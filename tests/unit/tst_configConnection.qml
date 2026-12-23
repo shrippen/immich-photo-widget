@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtTest
 import org.kde.plasma.workspace.dbus as DBus
+import "../../contents/ui"
+import "../../contents/ui/ImmichApi.js" as API
 
 TestCase {
     id: test
@@ -12,11 +14,47 @@ TestCase {
     visible: true
 
     readonly property string server: "http://127.0.0.1:18283/v4"
+    readonly property string host: "127.0.0.1:18283/v4"
+
+    Component { id: stores; KeyStore {} }
 
     SignalSpy { id: urlChanges; signalName: "cfg_serverUrlChanged" }
 
     function init() {
         DBus.SessionBus.reset();
+        change("");
+    }
+
+    function cleanupTestCase() {
+        change("");
+    }
+
+    // What the fake server does from now on, e.g. "fail=503"
+    function change(query) {
+        const got = { done: false };
+        API._json(server, "", "change?" + query, null, function() { got.done = true; });
+        tryVerify(function() { return got.done; });
+    }
+
+    function store(address, key) {
+        const got = { ok: null };
+        createTemporaryObject(stores, test).save(address, key, function(ok) { got.ok = ok; });
+        tryVerify(function() { return got.ok; });
+    }
+
+    // The page as opened with a stored address; `key` is in the wallet unless empty.
+    function openStored(key, address = server) {
+        if (key !== "") {
+            store(address, key);
+        }
+        return openPage({ cfg_serverUrl: address, cfg_keyRevision: 1 });
+    }
+
+    function openConnected() {
+        const page = openStored("key");
+        tryVerify(function() { return says(page, "Connected to " + host); });
+        urlChanges.clear();
+        return page;
     }
 
     function i18n(text, value) {
@@ -152,6 +190,14 @@ TestCase {
         return find(page, function(i) { return i instanceof QQC2.Button && i.text === text; });
     }
 
+    function icon(page, name) {
+        return find(page, function(i) { return i.source === name && i.visible; }) !== null;
+    }
+
+    function spinner(page) {
+        return find(page, function(i) { return i instanceof QQC2.BusyIndicator; });
+    }
+
     function guide(page) {
         return find(page, function(i) {
             return i instanceof QQC2.Label && i.text.includes("Required API key permissions:");
@@ -160,30 +206,194 @@ TestCase {
 
     function test_state_data() {
         return [
-            { tag: "nothing", url: "", revision: 0, isConnected: false },
-            { tag: "address only", url: "https://photos.example.org", revision: 0, isConnected: false },
-            { tag: "key only", url: "", revision: 1, isConnected: false },
-            { tag: "connected", url: "https://photos.example.org/", revision: 2, isConnected: true }
+            { tag: "nothing", url: "", revision: 0 },
+            { tag: "address only", url: "https://photos.example.org", revision: 0 },
+            { tag: "key only", url: "", revision: 1 }
         ];
     }
 
-    // The card or the fields; the guide is open beside the fields. Showing writes nothing.
+    // The fields with the guide; showing writes nothing and asks nothing.
     function test_state(data) {
         const page = openPage();
         page.cfg_keyRevision = data.revision;
         page.cfg_serverUrl = data.url;
+        wait(50);
 
-        compare(card(page).visible, data.isConnected);
-        compare(urlField(page).visible, !data.isConnected);
-        compare(guide(page).visible, !data.isConnected);
-        compare(says(page, "Connected to photos.example.org"), data.isConnected);
+        verify(!card(page).visible);
+        verify(urlField(page).visible);
+        verify(guide(page).visible);
+        compare(DBus.SessionBus.reads, 0);
         compare(page.cfg_serverUrl, data.url);
         compare(urlChanges.count, data.url === "" ? 0 : 1);
     }
 
-    function test_change() {
-        const page = openPage({ cfg_serverUrl: "https://photos.example.org", cfg_keyRevision: 1 });
+    function test_checked_data() {
+        return [
+            { tag: "address first", first: "cfg_serverUrl", second: "cfg_keyRevision" },
+            { tag: "revision first", first: "cfg_keyRevision", second: "cfg_serverUrl" }
+        ];
+    }
+
+    // Asked once; "connected" only after the server said so.
+    function test_checked(data) {
+        store(server, "key");
+        change("fail=late");
+        const values = { cfg_serverUrl: server + "/", cfg_keyRevision: 2 };
+        const page = openPage();
+        page[data.first] = values[data.first];
+        page[data.second] = values[data.second];
         urlChanges.clear();
+
+        verify(card(page).visible);
+        verify(says(page, "Checking the connection…"));
+        verify(!says(page, "Connected to"));
+        verify(!icon(page, "checkmark"));
+        verify(spinner(page).visible);
+
+        tryVerify(function() { return says(page, "Connected to " + host); });
+        verify(icon(page, "checkmark"));
+        verify(!spinner(page).visible);
+        verify(!guide(page).visible);
+        compare(DBus.SessionBus.reads, 1);
+        compare(urlChanges.count, 0);
+        compare(page.cfg_keyRevision, 2);
+    }
+
+    function test_refused_data() {
+        return [
+            { tag: "rejected", key: "typo", query: "", says: "does not know this API key" },
+            { tag: "none stored", key: "", query: "", says: "Connect to your photo server" },
+            { tag: "right missing", key: "key", query: "fail=403", says: "may not show these photos" }
+        ];
+    }
+
+    // The fields with the reason above them and the guide open.
+    function test_refused(data) {
+        change(data.query);
+        const page = openStored(data.key);
+        tryVerify(function() { return says(page, data.says); });
+
+        verify(!card(page).visible);
+        verify(urlField(page).visible);
+        compare(urlField(page).text, server);
+        verify(guide(page).visible);
+        verify(!button(page, "Cancel").visible);
+
+        const reason = find(page, function(i) {
+            return i instanceof QQC2.Label && i.visible && i.text.includes(data.says);
+        });
+        tryVerify(function() {
+            return reason.mapToItem(page, 0, 0).y < urlField(page).mapToItem(page, 0, 0).y;
+        });
+        compare(urlChanges.count, 0);
+        compare(page.cfg_keyRevision, 1);
+    }
+
+    // The reason goes once the person tries again.
+    function test_refusedThenConnect() {
+        const page = openStored("typo");
+        tryVerify(function() { return says(page, "does not know this API key"); });
+
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryCompare(page, "cfg_keyRevision", 2);
+        verify(card(page).visible);
+        verify(says(page, "Connected to " + host));
+        verify(!says(page, "does not know this API key"));
+    }
+
+    function test_away_data() {
+        return [
+            { tag: "no answer", address: "http://127.0.0.1:1", query: "" },
+            { tag: "server error", address: server, query: "fail=500" },
+            { tag: "unavailable", address: server, query: "fail=503" }
+        ];
+    }
+
+    function test_away(data) {
+        change(data.query);
+        const page = openStored("key", data.address);
+        const name = data.address.replace("http://", "");
+        tryVerify(function() { return says(page, name + " is not answering right now."); });
+
+        verify(card(page).visible);
+        verify(!says(page, "Connected to"));
+        verify(icon(page, "dialog-warning"));
+        verify(button(page, "Change").visible);
+        verify(button(page, "Check again").visible);
+        verify(!guide(page).visible);
+    }
+
+    function test_checkAgain() {
+        change("fail=503");
+        const page = openStored("key");
+        tryVerify(function() { return says(page, "is not answering"); });
+
+        change("");
+        button(page, "Check again").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        verify(says(page, "Checking the connection…"));
+        tryVerify(function() { return says(page, "Connected to " + host); });
+        verify(!button(page, "Check again").visible);
+    }
+
+    function test_locked() {
+        store(server, "key");
+        DBus.SessionBus.isLocked = true;
+        const page = openStored("");
+        tryVerify(function() { return says(page, "wallet with the API key is locked"); });
+        verify(card(page).visible);
+        verify(!says(page, "Connected to"));
+        verify(!button(page, "Change").visible);
+
+        DBus.SessionBus.isLocked = false;
+        button(page, "Check again").clicked();
+        tryVerify(function() { return says(page, "Connected to " + host); });
+    }
+
+    // An answer to a question the person has moved on from changes nothing.
+    function test_lateAfterChange() {
+        store(server, "typo");
+        DBus.SessionBus.isHeld = true;
+        const page = openStored("");
+        tryCompare(DBus.SessionBus.held, "length", 1);
+
+        button(page, "Change").clicked();
+        DBus.SessionBus.release();
+        wait(500);
+
+        verify(!says(page, "does not know this API key"));
+        verify(button(page, "Cancel").visible);
+
+        // Back at the card, the question is still open, so it is asked again.
+        button(page, "Cancel").clicked();
+        tryVerify(function() { return says(page, "does not know this API key"); });
+    }
+
+    function test_lateAfterConnect() {
+        store(server, "typo");
+        change("fail=late");
+        const page = openStored("");
+        tryCompare(DBus.SessionBus, "reads", 1);
+
+        // Only the question is slow: connecting is done before its answer.
+        wait(50);
+        change("");
+
+        button(page, "Change").clicked();
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryCompare(page, "cfg_keyRevision", 2);
+        wait(500);
+
+        verify(card(page).visible);
+        verify(says(page, "Connected to " + host));
+        verify(!says(page, "does not know this API key"));
+        compare(DBus.SessionBus.reads, 1);
+    }
+
+    function test_change() {
+        const page = openConnected();
 
         button(page, "How to get the key").forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Return);
@@ -193,7 +403,7 @@ TestCase {
         keyClick(Qt.Key_Return);
         verify(!card(page).visible);
         verify(urlField(page).activeFocus);
-        compare(urlField(page).text, "https://photos.example.org");
+        compare(urlField(page).text, server);
         compare(urlChanges.count, 0);
         compare(page.cfg_keyRevision, 1);
     }
@@ -213,8 +423,7 @@ TestCase {
 
     // "Cancel" goes back to the card and forgets what was typed.
     function test_cancel() {
-        const page = openPage({ cfg_serverUrl: "https://photos.example.org", cfg_keyRevision: 1 });
-        urlChanges.clear();
+        const page = openConnected();
         button(page, "Change").clicked();
         urlField(page).text = "https://other.example";
         const secret = find(page, function(i) { return i.echoMode === TextInput.Password; });
@@ -224,22 +433,22 @@ TestCase {
         keyClick(Qt.Key_Return);
 
         verify(card(page).visible);
-        verify(says(page, "Connected to photos.example.org"));
-        compare(urlField(page).text, "https://photos.example.org");
+        verify(says(page, "Connected to " + host));
+        compare(urlField(page).text, server);
         compare(secret.text, "");
         compare(urlChanges.count, 0);
         compare(page.cfg_keyRevision, 1);
     }
 
     function test_cardAfterConnect() {
-        const page = openPage({ cfg_serverUrl: server, cfg_keyRevision: 1 });
+        const page = openConnected();
         button(page, "Change").clicked();
         find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
 
         button(page, "Connect").clicked();
         tryCompare(page, "cfg_keyRevision", 2);
         verify(card(page).visible);
-        verify(says(page, "Connected to 127.0.0.1:18283/v4"));
+        verify(says(page, "Connected to " + host));
         verify(says(page, "Connected. Press"));
         verify(!guide(page).visible);
     }

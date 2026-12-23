@@ -119,6 +119,36 @@ TestCase {
         compare(got.count, 1);
     }
 
+    function test_checkStored_data() {
+        return [
+            { tag: "right", key: "key", locked: false, kind: "" },
+            { tag: "rejected", key: "nope", locked: false, kind: Errors.ErrorKind.KEY },
+            { tag: "none", key: "", locked: false, kind: Errors.ErrorKind.NOT_CONNECTED },
+            { tag: "locked", key: "key", locked: true, kind: Errors.ErrorKind.LOCKED }
+        ];
+    }
+
+    function test_checkStored(data) {
+        if (data.key !== "") {
+            store(data.key);
+        }
+        DBus.SessionBus.isLocked = data.locked;
+
+        const link = createTemporaryObject(links, test);
+        const got = answerOf(function(done) { link.checkStored(" " + server + "/ ", done); });
+        compare(got.err ? got.err.kind : "", data.kind);
+    }
+
+    // As long as "Connect" waits: somebody is looking at the card.
+    function test_checkTooLate() {
+        store("key");
+        const link = createTemporaryObject(links, test);
+        link._connecting.limit = 50;
+        change("fail=late");
+        const got = answerOf(function(done) { link.checkStored(server, done); });
+        compare(got.err.kind, Errors.ErrorKind.UNREACHABLE);
+    }
+
     function test_lists_data() {
         return [
             { tag: "albums", method: "fetchAlbums", names: ["shared", "second"], field: "albumName" },

@@ -345,3 +345,12 @@ msgstr "Poista suosikeista"
 
 msgid "Only your own photos can be favorites."
 msgstr "Vain omat kuvasi voivat olla suosikkeja."
+
+msgid "Checking the connection…"
+msgstr "Tarkistetaan yhteyttä…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 ei vastaa juuri nyt."
+
+msgid "Check again"
+msgstr "Tarkista uudelleen"

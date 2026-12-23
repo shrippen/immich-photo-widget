@@ -345,3 +345,12 @@ msgstr "Rimuovi dai preferiti"
 
 msgid "Only your own photos can be favorites."
 msgstr "Solo le tue foto possono essere preferite."
+
+msgid "Checking the connection…"
+msgstr "Controllo della connessione…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 al momento non risponde."
+
+msgid "Check again"
+msgstr "Controlla di nuovo"

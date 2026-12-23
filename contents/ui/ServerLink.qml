@@ -4,7 +4,7 @@ import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
 
 /**
- * What the settings pages ask of the server: connect, list albums, list people. The key goes
+ * What the settings pages ask of the server: connect, check, list albums, list people. The key goes
  * only to the server and the wallet. Every callback is callback(error, result).
  *
  *   settings page ─► ServerLink ─┬► KeyStore
@@ -56,18 +56,23 @@ QtObject {
         }));
     }
 
+    // Whether the server still takes the stored key. callback(error)
+    function checkStored(url, callback) {
+        _withKey(API.checkKey, url, _connecting, callback);
+    }
+
     // callback(error, albums)
     function fetchAlbums(url, callback) {
-        _list(API.fetchAlbums, url, callback);
+        _withKey(API.fetchAlbums, url, _listing, callback);
     }
 
     // callback(error, people): the named ones
     function fetchPeople(url, callback) {
-        _list(API.fetchPeople, url, callback);
+        _withKey(API.fetchPeople, url, _listing, callback);
     }
 
-    // fetch: API.fetchAlbums or API.fetchPeople, with the key stored for this address
-    function _list(fetch, url, callback) {
+    // ask: API.checkKey, API.fetchAlbums or API.fetchPeople, with the key stored for this address
+    function _withKey(ask, url, deadline, callback) {
         const server = API.cleanUrl(url);
         _turnTo(server);
         const done = _log.watch(callback);
@@ -80,7 +85,7 @@ QtObject {
                 done({ kind: Errors.ErrorKind.NOT_CONNECTED }, null);
                 return;
             }
-            fetch(server, key, _listing.guard(done));
+            ask(server, key, deadline.guard(done));
         });
     }
 }

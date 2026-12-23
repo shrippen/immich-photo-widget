@@ -343,3 +343,12 @@ msgstr "取消收藏"
 
 msgid "Only your own photos can be favorites."
 msgstr "只有你自己的照片可以收藏。"
+
+msgid "Checking the connection…"
+msgstr "正在检查连接…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 目前没有响应。"
+
+msgid "Check again"
+msgstr "重新检查"

@@ -345,3 +345,12 @@ msgstr "Fjern fra favoritter"
 
 msgid "Only your own photos can be favorites."
 msgstr "Bare dine egne bilder kan være favoritter."
+
+msgid "Checking the connection…"
+msgstr "Sjekker tilkoblingen…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 svarer ikke akkurat nå."
+
+msgid "Check again"
+msgstr "Sjekk igjen"

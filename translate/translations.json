@@ -110,7 +110,10 @@
     "Undo": "Rückgängig",
     "Add to favorites": "Als Lieblingsfoto merken",
     "Remove from favorites": "Nicht mehr als Lieblingsfoto",
-    "Only your own photos can be favorites.": "Nur eigene Fotos können Lieblingsfotos sein."
+    "Only your own photos can be favorites.": "Nur eigene Fotos können Lieblingsfotos sein.",
+    "Checking the connection…": "Verbindung wird geprüft…",
+    "%1 is not answering right now.": "%1 antwortet gerade nicht.",
+    "Check again": "Nochmal prüfen"
   },
   "es": {
     "Connection": "Conexión",
@@ -223,7 +226,10 @@
     "Undo": "Deshacer",
     "Add to favorites": "Añadir a favoritas",
     "Remove from favorites": "Quitar de favoritas",
-    "Only your own photos can be favorites.": "Solo tus propias fotos pueden ser favoritas."
+    "Only your own photos can be favorites.": "Solo tus propias fotos pueden ser favoritas.",
+    "Checking the connection…": "Comprobando la conexión…",
+    "%1 is not answering right now.": "%1 no responde en este momento.",
+    "Check again": "Comprobar de nuevo"
   },
   "fi": {
     "Connection": "Yhteys",
@@ -336,7 +342,10 @@
     "Undo": "Kumoa",
     "Add to favorites": "Lisää suosikkeihin",
     "Remove from favorites": "Poista suosikeista",
-    "Only your own photos can be favorites.": "Vain omat kuvasi voivat olla suosikkeja."
+    "Only your own photos can be favorites.": "Vain omat kuvasi voivat olla suosikkeja.",
+    "Checking the connection…": "Tarkistetaan yhteyttä…",
+    "%1 is not answering right now.": "%1 ei vastaa juuri nyt.",
+    "Check again": "Tarkista uudelleen"
   },
   "fr": {
     "Connection": "Connexion",
@@ -449,7 +458,10 @@
     "Undo": "Annuler",
     "Add to favorites": "Ajouter aux favoris",
     "Remove from favorites": "Retirer des favoris",
-    "Only your own photos can be favorites.": "Seules vos propres photos peuvent être des favorites."
+    "Only your own photos can be favorites.": "Seules vos propres photos peuvent être des favorites.",
+    "Checking the connection…": "Vérification de la connexion…",
+    "%1 is not answering right now.": "%1 ne répond pas pour le moment.",
+    "Check again": "Vérifier à nouveau"
   },
   "it": {
     "Connection": "Connessione",
@@ -562,7 +574,10 @@
     "Undo": "Annulla",
     "Add to favorites": "Aggiungi ai preferiti",
     "Remove from favorites": "Rimuovi dai preferiti",
-    "Only your own photos can be favorites.": "Solo le tue foto possono essere preferite."
+    "Only your own photos can be favorites.": "Solo le tue foto possono essere preferite.",
+    "Checking the connection…": "Controllo della connessione…",
+    "%1 is not answering right now.": "%1 al momento non risponde.",
+    "Check again": "Controlla di nuovo"
   },
   "ja": {
     "Connection": "接結",
@@ -675,7 +690,10 @@
     "Undo": "元に戻す",
     "Add to favorites": "お気に入りに追加",
     "Remove from favorites": "お気に入りから削除",
-    "Only your own photos can be favorites.": "お気に入りにできるのは自分の写真だけです。"
+    "Only your own photos can be favorites.": "お気に入りにできるのは自分の写真だけです。",
+    "Checking the connection…": "接続を確認しています…",
+    "%1 is not answering right now.": "%1 は現在応答していません。",
+    "Check again": "もう一度確認"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -788,7 +806,10 @@
     "Undo": "Angre",
     "Add to favorites": "Legg til i favoritter",
     "Remove from favorites": "Fjern fra favoritter",
-    "Only your own photos can be favorites.": "Bare dine egne bilder kan være favoritter."
+    "Only your own photos can be favorites.": "Bare dine egne bilder kan være favoritter.",
+    "Checking the connection…": "Sjekker tilkoblingen…",
+    "%1 is not answering right now.": "%1 svarer ikke akkurat nå.",
+    "Check again": "Sjekk igjen"
   },
   "sv": {
     "Connection": "Anslutning",
@@ -901,7 +922,10 @@
     "Undo": "Ångra",
     "Add to favorites": "Lägg till som favorit",
     "Remove from favorites": "Ta bort från favoriter",
-    "Only your own photos can be favorites.": "Bara dina egna foton kan vara favoriter."
+    "Only your own photos can be favorites.": "Bara dina egna foton kan vara favoriter.",
+    "Checking the connection…": "Kontrollerar anslutningen…",
+    "%1 is not answering right now.": "%1 svarar inte just nu.",
+    "Check again": "Kontrollera igen"
   },
   "zh_CN": {
     "Connection": "连接",
@@ -1014,6 +1038,9 @@
     "Undo": "撤销",
     "Add to favorites": "添加到收藏",
     "Remove from favorites": "取消收藏",
-    "Only your own photos can be favorites.": "只有你自己的照片可以收藏。"
+    "Only your own photos can be favorites.": "只有你自己的照片可以收藏。",
+    "Checking the connection…": "正在检查连接…",
+    "%1 is not answering right now.": "%1 目前没有响应。",
+    "Check again": "重新检查"
   }
 }

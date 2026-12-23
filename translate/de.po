@@ -345,3 +345,12 @@ msgstr "Nicht mehr als Lieblingsfoto"
 
 msgid "Only your own photos can be favorites."
 msgstr "Nur eigene Fotos können Lieblingsfotos sein."
+
+msgid "Checking the connection…"
+msgstr "Verbindung wird geprüft…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 antwortet gerade nicht."
+
+msgid "Check again"
+msgstr "Nochmal prüfen"

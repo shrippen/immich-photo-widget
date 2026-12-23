@@ -343,3 +343,12 @@ msgstr "お気に入りから削除"
 
 msgid "Only your own photos can be favorites."
 msgstr "お気に入りにできるのは自分の写真だけです。"
+
+msgid "Checking the connection…"
+msgstr "接続を確認しています…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 は現在応答していません。"
+
+msgid "Check again"
+msgstr "もう一度確認"
