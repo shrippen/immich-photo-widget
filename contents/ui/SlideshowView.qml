@@ -10,6 +10,8 @@ Item {
 
     readonly property bool canBrowse: feed.photos.length > 1
     property bool paused: false
+    // The longest a pause leaves a missing photo missing, in seconds.
+    readonly property int catchUpSeconds: 30
 
     property int _index: 0
     property int _step: 1
@@ -66,6 +68,19 @@ Item {
         }
         _index = at;
         fader.show(fader.failedId);
+    }
+
+    // Fetches the photo that is missing on screen, without moving on otherwise.
+    function _catchUp() {
+        if (fader.busy) {
+            return;
+        }
+        fader.resetSkips();
+        if (feed.photos.some(function(p) { return p.id === fader.failedId; })) {
+            _retryFailed();
+            return;
+        }
+        fader.show(feed.photos[_index].id);
     }
 
     // A new list goes on from the photo on screen, or starts at the top when it is not in there.
@@ -144,5 +159,14 @@ Item {
         repeat: true
         running: !slideshowView.paused && slideshowView.feed.photos.length > 0
         onTriggered: slideshowView.advance()
+    }
+
+    // A pause holds the change of photos only: one that could not be shown is still fetched.
+    Timer {
+        interval: Math.min(slideshowView.intervalSeconds, slideshowView.catchUpSeconds) * 1000
+        repeat: true
+        running: slideshowView.paused && slideshowView.feed.photos.length > 0
+                 && (fader.shownId === "" || fader.failedId !== "")
+        onTriggered: slideshowView._catchUp()
     }
 }

@@ -455,4 +455,32 @@ TestCase {
             verify(text.visible && !text.truncated && bar.visible);
         }
     }
+
+    function test_pauseCatchesUp_data() {
+        return [{ tag: "hide" }, { tag: "next" }];
+    }
+
+    // A pause holds the change of photos, not the fetching of a missing one.
+    function test_pauseCatchesUp(data) {
+        // Enough photos, so that the view gives up instead of coming round to the one shown.
+        const s = connectTo("v4", { kind: "favorites" });
+        s.view.intervalSeconds = 1;
+        tryCompare(s.view, "shownId", "favorite-0000");
+        s.view.togglePause();
+        change("fail=503");
+        if (data.tag === "hide") {
+            s.actions.hide();
+        } else {
+            s.view.advance();
+        }
+        tryCompare(s.feed, "photoError", Errors.ErrorKind.SERVER);
+
+        change("");
+        tryCompare(s.feed, "photoError", Errors.ErrorKind.NONE, 3000);
+        verify(s.view.shownId !== "");
+        compare(s.view.paused, true);
+        const shown = s.view.shownId;
+        wait(1300);
+        compare(s.view.shownId, shown);
+    }
 }
