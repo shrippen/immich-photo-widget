@@ -46,6 +46,14 @@ QtObject {
         }
     }
 
+    // The same for the lists of albums and people: the address is right, but nothing tries again.
+    function listText(kind) {
+        if (kind === API.ErrorKind.GONE || kind === API.ErrorKind.SERVER) {
+            return i18n("The photo server has a problem. Please try again later.");
+        }
+        return text(kind);
+    }
+
     // True when only a change in the settings helps.
     function needsSettings(kind) {
         return [API.ErrorKind.KEY, API.ErrorKind.PERMISSION, API.ErrorKind.GONE, API.ErrorKind.NOT_CONNECTED,

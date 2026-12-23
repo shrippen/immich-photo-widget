@@ -76,6 +76,10 @@ Item {
             if (dailyView.feed.photos.length === 0) {
                 fader.clear();
             }
+            // Nothing left in the source, so the photo of today is archived or deleted, too.
+            if (dailyView.feed.error === API.ErrorKind.EMPTY) {
+                Store.forget(dailyView.widgetId);
+            }
             dailyView.update();
         }
     }
@@ -93,6 +97,8 @@ Item {
         id: fader
         anchors.fill: parent
         feed: dailyView.feed
+
+        onShown: dailyView.feed.photoError = API.ErrorKind.NONE
 
         // Deleted or damaged: take another one.
         onFailed: function(id, kind) {

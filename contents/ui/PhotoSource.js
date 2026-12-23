@@ -43,8 +43,6 @@ function open(settings) {
         single: !wantsAll && !isRandom,
         // Counts the batches asked for; the answer to an earlier one is dropped.
         turn: 0,
-        // Whether any album or person was found so far.
-        isFound: false,
         size: settings.count === null || isAlbum ? BATCH_SIZE : settings.count,
         streams: _filters(settings).map(function(filter) {
             return { filter: filter, next: null, done: false, tried: false };
@@ -59,6 +57,11 @@ function cancel(source) {
 
 function hasMore(source) {
     return source.streams.some(function(s) { return !s.done; });
+}
+
+// Streams change only when a batch arrived.
+function _hasStarted(source) {
+    return source.streams.some(function(s) { return s.done || s.tried; });
 }
 
 function shuffled(list) {
@@ -128,8 +131,8 @@ function _unique(photos) {
     });
 }
 
-// callback(error, photos). One album that is gone does not stop the others, only when nothing of
-// the choice is there it is an error. After an error the same batch can be asked for again.
+// callback(error, photos). One album that is gone does not stop the others, but without
+// any photo it is an error: a server that starts calls everything gone. After an error the same batch can be asked for again.
 function nextBatch(source, callback) {
     const open = source.streams.filter(function(s) { return !s.done; });
     const turn = ++source.turn;
@@ -140,8 +143,9 @@ function nextBatch(source, callback) {
     let gone = null;
 
     function finish() {
-        source.isFound = source.isFound || steps.length > 0;
-        const failed = error || (source.isFound ? null : gone);
+        const photos = steps.reduce(function(all, step) { return all.concat(step.photos); }, []);
+        const batch = _unique(photos);
+        const failed = error || (batch.length > 0 || _hasStarted(source) ? null : gone);
         if (failed) {
             callback(failed, null);
             return;
@@ -149,8 +153,6 @@ function nextBatch(source, callback) {
 
         goneStreams.forEach(function(stream) { stream.done = true; });
         steps.forEach(function(step) { step.move(); });
-        const photos = steps.reduce(function(all, step) { return all.concat(step.photos); }, []);
-        const batch = _unique(photos);
         callback(null, source.settings.shuffle ? shuffled(batch) : batch);
     }
 

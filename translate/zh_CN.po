@@ -206,3 +206,6 @@ msgstr "此地址没有正常运行的 Immich 服务器。请检查地址。"
 
 msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
 msgstr "照片服务器没有响应。请检查地址。在家庭网络中，地址通常以“http://”开头。"
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "照片服务器出现问题。请稍后再试。"

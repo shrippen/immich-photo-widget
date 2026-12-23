@@ -74,6 +74,7 @@ Item {
 
         onShown: {
             slideshowView._skips = 0;
+            slideshowView.feed.photoError = API.ErrorKind.NONE;
             slideshowTimer.restart();
         }
 

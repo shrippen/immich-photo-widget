@@ -11,6 +11,7 @@ QtObject {
     property int refreshSeconds: 0
     property var archived: []
     property string photoError: ""
+    property string error: ""
 
     function list(ids) {
         photos = ids.map(function(id) { return { id: id }; });

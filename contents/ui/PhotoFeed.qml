@@ -24,7 +24,7 @@ QtObject {
     property var photos: []
     property bool loading: false
     property string error: API.ErrorKind.NONE
-    // Why no photo can be shown although the list is there. The views set it, too.
+    // Why no photo can be shown although the list is there. Only the views know: they set it.
     property string photoError: API.ErrorKind.NONE
 
     // From here on the oldest entries leave when new ones come.
@@ -84,9 +84,9 @@ QtObject {
         _retry.stop();
         _retry.interval = firstRetry;
         loading = false;
-        photos = [];
         photoError = API.ErrorKind.NONE;
         error = _missing();
+        photos = [];
         if (error === API.ErrorKind.NONE) {
             _restart(null);
         }
@@ -121,11 +121,7 @@ QtObject {
     }
 
     function loadPhoto(assetId, callback) {
-        API.loadPhoto(serverUrl, apiKey, assetId, function(err, dataUri) {
-            // One missing photo is skipped, that needs no message.
-            photoError = err && err.kind !== API.ErrorKind.GONE ? err.kind : API.ErrorKind.NONE;
-            callback(err, dataUri);
-        });
+        API.loadPhoto(serverUrl, apiKey, assetId, callback);
     }
 
     // callback(error): GONE when the photo was deleted or archived.
@@ -154,6 +150,8 @@ QtObject {
 
     function _load(source, accept) {
         const run = _run;
+        // This is the next try.
+        _retry.stop();
         loading = true;
         Source.nextBatch(source, _deadline.guard(function(err, batch) {
             if (run !== _run) {
@@ -168,7 +166,6 @@ QtObject {
                 return;
             }
             error = API.ErrorKind.NONE;
-            _retry.stop();
             _retry.interval = firstRetry;
             accept(batch);
         }));
@@ -180,8 +177,8 @@ QtObject {
 
     function _replace(batch, current) {
         if (batch.length === 0) {
-            photos = [];
             error = API.ErrorKind.EMPTY;
+            photos = [];
             _again = function() { _restart(null); };
             _retry.interval = longestRetry;
             _retry.start();

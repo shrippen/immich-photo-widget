@@ -29,6 +29,10 @@ function save(widget, source, day, photo) {
     _query("INSERT OR REPLACE INTO photo_of_day VALUES (?, ?, ?, ?)", [widget, source, day, photo]);
 }
 
+function forget(widget) {
+    _query("DELETE FROM photo_of_day WHERE widget = ?", [widget]);
+}
+
 // The photo's id, or "" when this day or this source has none yet.
 function load(widget, source, day) {
     const rows = _query("SELECT photo FROM photo_of_day WHERE widget = ? AND source = ? AND day = ?",

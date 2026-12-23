@@ -168,17 +168,6 @@ TestCase {
         tryVerify(function() { return has(feed, "favorite-0250") && has(feed, "favorite-0499"); });
     }
 
-    function test_photoTellsWrongKey() {
-        const feed = start({});
-        tryVerify(function() { return feed.photos.length === 2; });
-        change("fail=401");
-        feed.loadPhoto("own", function() {});
-        tryCompare(feed, "photoError", API.ErrorKind.KEY);
-        change("");
-        feed.loadPhoto("own", function() {});
-        tryCompare(feed, "photoError", API.ErrorKind.NONE);
-    }
-
     // A proxy answers 404 while Immich starts.
     function test_comesBackAfterMissing() {
         change("fail=404");
@@ -197,13 +186,14 @@ TestCase {
         compare(feed.error, API.ErrorKind.GONE);
     }
 
-    // "Choose something else" is no advice for one missing photo.
-    function test_missingPhotoIsNoError() {
+    // A damaged photo arrives well; only the views know that it cannot be shown.
+    function test_loadedIsNotShown() {
         const feed = start({});
         tryVerify(function() { return feed.photos.length === 2; });
-        const got = { err: null };
-        feed.loadPhoto("missing-one", function(err) { got.err = err; });
-        tryVerify(function() { return got.err !== null; });
-        compare(feed.photoError, API.ErrorKind.NONE);
+        feed.photoError = API.ErrorKind.SERVER;
+        const got = { done: false };
+        feed.loadPhoto("damaged-one", function() { got.done = true; });
+        tryVerify(function() { return got.done; });
+        compare(feed.photoError, API.ErrorKind.SERVER);
     }
 }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/ImmichApi.js" as API
 
 TestCase {
     id: test
@@ -13,6 +14,7 @@ TestCase {
     readonly property int slowPhoto: 600
 
     Component { id: feeds; FakeFeed {} }
+    Component { id: spies; SignalSpy {} }
     Component { id: views; SlideshowView { anchors.fill: parent; intervalSeconds: 3600 } }
 
     function start(ids) {
@@ -57,11 +59,14 @@ TestCase {
 
     function test_skipsBrokenPhotos() {
         const s = start(["one", "missing-two", "damaged-three", "four"]);
+        // "Choose something else" is no advice for one missing photo.
+        const spy = createTemporaryObject(spies, test, { target: s.feed, signalName: "photoErrorChanged" });
         tryCompare(s.view, "shownId", "one");
         s.view.advance();
         tryCompare(s.view, "shownId", "four");
         s.view.goBack();
         tryCompare(s.view, "shownId", "one");
+        compare(spy.count, 0);
     }
 
     function test_onlyBrokenPhotosEnd() {
@@ -90,6 +95,12 @@ TestCase {
         s.view.advance();
         wait(300);
         compare(s.feed.asked, ["one", "two"]);
+        compare(s.feed.photoError, API.ErrorKind.KEY);
+
+        s.feed.key = "key";
+        s.view.advance();
+        tryCompare(s.view, "shownId", "three");
+        compare(s.feed.photoError, API.ErrorKind.NONE);
     }
 
     function test_newListKeepsPlace() {
@@ -134,7 +145,13 @@ TestCase {
 
     function test_tellsWhenNothingWorks() {
         const s = start(["damaged-one"]);
-        tryCompare(s.feed, "photoError", "server");
+        tryCompare(s.feed, "photoError", API.ErrorKind.SERVER);
         compare(s.view.shownId, "");
+
+        // The message stays while the slideshow tries on.
+        const spy = createTemporaryObject(spies, test, { target: s.feed, signalName: "photoErrorChanged" });
+        s.view.advance();
+        wait(300);
+        compare(spy.count, 0);
     }
 }

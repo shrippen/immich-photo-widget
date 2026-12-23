@@ -348,7 +348,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             Layout.preferredWidth: Kirigami.Units.gridUnit * 20
             visible: displayPage._loadError !== API.ErrorKind.NONE
-            text: errorTexts.settingsText(displayPage._loadError)
+            text: errorTexts.listText(displayPage._loadError)
             wrapMode: Text.Wrap
             color: Kirigami.Theme.negativeTextColor
         }

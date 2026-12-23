@@ -19,16 +19,20 @@ PAGE_SIZE = 250
 FAVORITES = 600
 PEOPLE = 5
 PEOPLE_PAGE = 2
+EMPTY_ALBUM = "bare"
 
 KEY = "key"
 KEY_WITHOUT_RIGHTS = "key-without-rights"
 SLOW_SECONDS = 0.6
 SILENT_SECONDS = 3
+LATE = "late"
+LATE_SECONDS = 0.2
 
 # Servers that are none: a web page for every address, nothing at all, an answer that never comes.
 WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
 
 # What a test changes while the widget runs, e.g. GET /v4/api/change?archived=own&fail=503
+# `only=second` fails for that album or person alone, `fail=late` answers rightly, but too late.
 CHANGES = {}
 
 # Every path that was asked for, for the tests to look at: GET /v4/api/requests
@@ -117,12 +121,22 @@ class Handler(BaseHTTPRequestHandler):
             return int(server[1:]), path, query
         return None, path, query
 
-    def is_allowed(self, path):
+    def fails(self, path, chosen):
+        """Plays the failure that a test asked for; True when that was the answer."""
+        only = CHANGES.get("only")
+        if "fail" not in CHANGES or (only and only not in path.split("/") + chosen):
+            return False
+        if CHANGES["fail"] == LATE:
+            time.sleep(LATE_SECONDS)
+            return False
+        self.answer({"message": "On purpose"}, int(CHANGES["fail"]))
+        return True
+
+    def is_allowed(self, path, chosen=()):
         """Answers 401 or 403 itself. The ping and the key's own record need no permission."""
         if path in ("server/ping", "requests", "change"):
             return True
-        if "fail" in CHANGES:
-            self.answer({"message": "On purpose"}, int(CHANGES["fail"]))
+        if self.fails(path, list(chosen)):
             return False
 
         key = self.headers.get("x-api-key")
@@ -181,7 +195,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def album(self, name, version):
         inside = [a for a in with_changes(ASSETS) if name in a["albums"]]
-        if not inside:
+        if not inside and name != EMPTY_ALBUM:
             return self.answer({"message": "Not found or no album.read access"}, 400)
 
         body = {"id": name, "albumName": name}
@@ -198,7 +212,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         version, path, _ = self.route()
         query = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        if version is None or not self.is_allowed(path):
+        chosen = query.get("albumIds", []) + query.get("personIds", [])
+        if version is None or not self.is_allowed(path, chosen):
             return None
 
         pool = with_changes(FAVORITE_ASSETS if query.get("isFavorite") else ASSETS)

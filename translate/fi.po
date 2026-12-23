@@ -206,3 +206,6 @@ msgstr "Tässä osoitteessa ei ole toimivaa Immich-palvelinta. Tarkista osoite."
 
 msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
 msgstr "Kuvapalvelin ei vastaa. Tarkista osoite. Kotiverkossa se alkaa usein ”http://”."
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "Kuvapalvelimessa on ongelma. Yritä myöhemmin uudelleen."

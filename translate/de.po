@@ -206,3 +206,6 @@ msgstr "Unter dieser Adresse läuft kein Immich-Server. Bitte die Adresse prüfe
 
 msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
 msgstr "Der Fotoserver antwortet nicht. Bitte die Adresse prüfen. Im Heimnetz beginnt sie oft mit „http://“."
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "Der Fotoserver hat gerade ein Problem. Bitte später noch einmal versuchen."
