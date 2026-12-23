@@ -28,8 +28,17 @@ Rectangle {
     // What was typed, and the address the server answered at.
     property string _address: ""
     property string _server: ""
-    // What is chosen for the photos, stored with "Done".
+    // What is shown as chosen: the settings, and over them what was picked here (_choice). Only
+    // what was picked is stored with "Done".
+    readonly property var _stored: ({
+        contentSource: settings.contentSource,
+        albumId: settings.albumId,
+        albumName: settings.albumName,
+        personId: settings.personId,
+        personName: settings.personName
+    })
     property var _choice: ({})
+    readonly property var _shown: Object.assign({}, _stored, _choice)
     property string _problem: ""
     property bool _isBusy: false
     // The optional rights the key does not have
@@ -39,10 +48,10 @@ Rectangle {
 
     // The key is in the wallet for this address.
     readonly property bool _isKept: settings.keyRevision > 0 && _link.cleanUrl(settings.serverUrl) === _server
-    readonly property var _source: Source.row(_choice.contentSource)
+    readonly property var _source: Source.row(_shown.contentSource)
     readonly property bool _lacksRight: _lacking.includes(_source.right)
     readonly property bool _hasChosen: _source.setting === Source.Setting.NONE
-                                       || Choice.ids(_choice[_source.setting] || "").length > 0
+                                       || Choice.ids(_shown[_source.setting] || "").length > 0
     readonly property bool _canGoOn: {
         if (_isBusy || !page.item) {
             return false;
@@ -142,22 +151,20 @@ Rectangle {
         step = SetupView.Step.PHOTOS;
     }
 
+    // Chosen in the settings meanwhile: that is newer than what was picked here.
+    on_StoredChanged: _choice = ({})
+
     function _finish() {
-        for (const name in _choice) {
-            settings[name] = _choice[name];
+        // Writing the first one empties _choice.
+        const picked = _choice;
+        for (const name in picked) {
+            settings[name] = picked[name];
         }
         settings.setupOpen = false;
     }
 
     // Begins at the first open step.
     Component.onCompleted: {
-        _choice = {
-            contentSource: settings.contentSource,
-            albumId: settings.albumId,
-            albumName: settings.albumName,
-            personId: settings.personId,
-            personName: settings.personName
-        };
         _address = settings.serverUrl;
         _server = _link.cleanUrl(settings.serverUrl);
         if (!_isKept) {
@@ -323,7 +330,7 @@ Rectangle {
             link: setup._link
             serverUrl: setup.settings.serverUrl
             revision: setup.settings.keyRevision
-            choice: setup._choice
+            choice: setup._shown
             lacking: setup._lacking
             problem: setup._problem
             stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)

@@ -204,6 +204,36 @@ TestCase {
         compare(s.settings.contentSource, "random");
     }
 
+    // What was chosen in the settings while the step was open stays with "Done".
+    function test_chosenInSettings_data() {
+        return [{ tag: "untouched", pick: "" }, { tag: "picked before", pick: "favorites" }];
+    }
+
+    function test_chosenInSettings(data) {
+        const s = open();
+        toPhotos(s);
+        if (data.pick) {
+            card(s, data.pick).clicked();
+        }
+
+        s.settings.contentSource = "album";
+        s.settings.albumId = "shared";
+        next(s);
+        compare(s.settings.contentSource, "album");
+        compare(s.settings.albumId, "shared");
+        compare(s.settings.setupOpen, false);
+    }
+
+    // What is picked afterwards counts again.
+    function test_pickedAfterSettings() {
+        const s = open();
+        toPhotos(s);
+        s.settings.contentSource = "random";
+        card(s, "favorites").clicked();
+        next(s);
+        compare(s.settings.contentSource, "favorites");
+    }
+
     // A saved key counts for its own address only.
     function test_otherAddress() {
         const s = open();
