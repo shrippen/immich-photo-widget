@@ -24,13 +24,26 @@ QtObject {
 
     readonly property ErrorLog _log: ErrorLog {}
 
+    // The server asked last.
+    property string _server: ""
+
     // The address as it is used, for the page to show: "photos.example.org/" -> "https://photos.example.org"
     function cleanUrl(url) {
         return API.cleanUrl(url);
     }
 
+    // The same failure at another server is news again.
+    function _turnTo(server) {
+        if (server === _server) {
+            return;
+        }
+        _server = server;
+        _log.forget();
+    }
+
     // Checks the key and keeps it in the wallet. `server` is a cleaned address.
     function connectTo(server, key, callback) {
+        _turnTo(server);
         const done = _log.watch(callback);
         API.checkKey(server, key, _connecting.guard(function(err) {
             if (err) {
@@ -56,6 +69,7 @@ QtObject {
     // fetch: API.fetchAlbums or API.fetchPeople, with the key stored for this address
     function _list(fetch, url, callback) {
         const server = API.cleanUrl(url);
+        _turnTo(server);
         const done = _log.watch(callback);
         _keys.load(server, function(ok, key) {
             if (!ok) {

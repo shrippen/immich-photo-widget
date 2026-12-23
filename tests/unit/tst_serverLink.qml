@@ -106,6 +106,19 @@ TestCase {
         compare(stored(), "");
     }
 
+    function test_listTooLate() {
+        store("key");
+        const link = createTemporaryObject(links, test);
+        link._listing.limit = 50;
+        change("fail=late");
+        const got = answerOf(function(done) { link.fetchAlbums(server, done); });
+        compare(got.err.kind, Errors.ErrorKind.UNREACHABLE);
+
+        // The late answer of the server changes nothing.
+        wait(500);
+        compare(got.count, 1);
+    }
+
     function test_lists_data() {
         return [
             { tag: "albums", method: "fetchAlbums", names: ["shared", "second"], field: "albumName" },
@@ -147,5 +160,19 @@ TestCase {
         const link = createTemporaryObject(links, test);
         const got = answerOf(function(done) { link[data.method](server, done); });
         compare(got.err.kind, data.kind);
+    }
+
+    // The settings page was closed while its request was on the way.
+    function test_closedWhileWaiting() {
+        failOnWarning(/TypeError|ReferenceError/);
+        change("fail=late");
+        const link = links.createObject(test);
+        const got = { count: 0 };
+        link.connectTo(server, "key", function() { got.count++; });
+        link.destroy();
+
+        // Past the late answer of the server.
+        wait(500);
+        compare(got.count, 0);
     }
 }

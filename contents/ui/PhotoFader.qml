@@ -32,6 +32,7 @@ Item {
     property int _request: 0
     property bool _frontIsA: true
     property int _skips: 0
+    readonly property Lifetime _life: Lifetime {}
     readonly property Image _back: _frontIsA ? imageB : imageA
 
     function show(id) {
@@ -43,7 +44,7 @@ Item {
         const request = _request;
         _pendingId = id;
         watchdog.restart();
-        fader.feed.loadPhoto(id, function(err, dataUri) {
+        fader.feed.loadPhoto(id, _life.bind(function(err, dataUri) {
             if (request !== fader._request) {
                 return;
             }
@@ -56,7 +57,7 @@ Item {
             // Emptied first: the same address again would not load again.
             fader._back.source = "";
             fader._back.source = dataUri;
-        });
+        }));
     }
 
     // The view decides when broken photos count anew.
@@ -100,6 +101,7 @@ Item {
             return;
         }
         if (image.status === Image.Error) {
+            feed.reportPhoto({ kind: Errors.ErrorKind.SERVER, detail: Errors.LogDetail.UNREADABLE_PICTURE });
             _fail(Errors.ErrorKind.GONE);
             return;
         }
@@ -121,7 +123,10 @@ Item {
     Timer {
         id: watchdog
         interval: fader.timeout
-        onTriggered: fader._fail(Errors.ErrorKind.UNREACHABLE)
+        onTriggered: {
+            fader.feed.reportPhoto({ kind: Errors.ErrorKind.UNREACHABLE, detail: Errors.LogDetail.TIMEOUT });
+            fader._fail(Errors.ErrorKind.UNREACHABLE);
+        }
     }
 
     // The old photo stays below at full strength: two half transparent ones would let the desktop

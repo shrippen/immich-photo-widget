@@ -87,10 +87,119 @@ TestCase {
         change("");
         tryVerify(function() { return feed.photos.length === 2; });
 
+        // Nothing was changed, so this is the same failure: no second line.
         change("fail=500");
-        expectLine("server (HTTP 500)");
         feed.reload();
         tryCompare(feed, "error", Errors.ErrorKind.SERVER);
+    }
+
+    function test_listAfterNewSettings() {
+        expectLine("unreachable (HTTP 0)");
+        const feed = start({ serverUrl: dead });
+        tryCompare(feed, "error", Errors.ErrorKind.UNREACHABLE);
+
+        expectLine("unreachable (HTTP 0)");
+        feed.serverUrl = "http://127.0.0.1:10";
+        tryCompare(feed, "loading", true);
+        tryCompare(feed, "loading", false);
+    }
+
+    function test_photoAfterNewSettings() {
+        const feed = start({ apiKey: "key" });
+        tryVerify(function() { return feed.photos.length === 2; });
+        const load = function() { answer(function(done) { feed.loadPhoto("failing-one", done); }); };
+
+        expectLine("server (HTTP 500)");
+        load();
+        feed.count = 10;
+        expectLine("server (HTTP 500)");
+        load();
+    }
+
+    Component { id: logs; ErrorLog { repeatAfter: 200 } }
+
+    // Each cause once in a while, also when two take turns.
+    function test_repeats() {
+        const log = createTemporaryObject(logs, test);
+        const server = { kind: Errors.ErrorKind.SERVER, detail: "HTTP 500" };
+        const key = { kind: Errors.ErrorKind.KEY, detail: "HTTP 401" };
+
+        expectLine("server (HTTP 500)");
+        expectLine("key (HTTP 401)");
+        log.report(server);
+        log.report(key);
+        log.report(server);
+        log.report(key);
+
+        wait(300);
+        expectLine("server (HTTP 500)");
+        log.report(server);
+    }
+
+    Component { id: faders; PhotoFader { width: 20; height: 20 } }
+
+    function test_silentPhoto() {
+        const feed = start({ apiKey: "key" });
+        tryVerify(function() { return feed.photos.length === 2; });
+        const fader = createTemporaryObject(faders, test, { feed: feed, timeout: 50 });
+
+        expectLine("unreachable (timeout)");
+        fader.show("slow-one");
+        tryCompare(feed, "photoError", Errors.ErrorKind.UNREACHABLE);
+        // Past the late answer of the server.
+        wait(800);
+    }
+
+    function test_brokenPicture() {
+        const feed = start({ apiKey: "key" });
+        tryVerify(function() { return feed.photos.length === 2; });
+        const fader = createTemporaryObject(faders, test, { feed: feed });
+        const spy = createTemporaryObject(spies, test, { target: fader, signalName: "skipped" });
+
+        expectLine("server (unreadable picture)");
+        fader.show("damaged-one");
+        tryCompare(spy, "count", 1);
+    }
+
+    Component {
+        id: states
+        WidgetState {
+            settings: QtObject {
+                property string serverUrl: test.server
+                property int keyRevision: 0
+                property string viewMode: "slideshow"
+                property string contentSource: "recent"
+                property string albumId: ""
+                property string personId: ""
+                property int photoCount: 30
+                property bool useAllPhotos: false
+                property bool shufflePhotos: false
+                property int refreshInterval: 300
+            }
+        }
+    }
+
+    function keep(url) {
+        const got = { ok: false };
+        createTemporaryObject(stores, test).save(url, secret, function(ok) { got.ok = ok; });
+        tryVerify(function() { return got.ok; });
+    }
+
+    function test_lockedWallet() {
+        keep(server);
+        keep(server + "0");
+        DBus.SessionBus.isLocked = true;
+        expectLine("locked");
+        const state = createTemporaryObject(states, test);
+        tryCompare(state, "error", Errors.ErrorKind.LOCKED);
+        // Asked again: still one line.
+        state.retry();
+        tryCompare(state, "status", WidgetState.Status.FAILED);
+
+        expectLine("locked");
+        state.settings.serverUrl = server + "0";
+        tryCompare(state, "error", Errors.ErrorKind.LOCKED);
+        wait(100);
     }
 
     function test_photo() {
@@ -101,8 +210,8 @@ TestCase {
         expectLine("server (HTTP 500)");
         load("failing-one");
         load("failing-two");
+        // A photo that loads in between does not make the broken one news again.
         load("own");
-        expectLine("server (HTTP 500)");
         load("failing-one");
     }
 
@@ -143,5 +252,26 @@ TestCase {
         expectLine(data.line);
         answer(function(done) { link.fetchAlbums(server, done); });
         answer(function(done) { link.fetchPeople(server, done); });
+    }
+
+    // The same failure at another server is news.
+    function test_otherServerConnect() {
+        const link = createTemporaryObject(links, test);
+        const connect = function(url) { answer(function(done) { link.connectTo(url, secret, done); }); };
+        expectLine("key (HTTP 401)");
+        connect(server);
+        expectLine("key (HTTP 401)");
+        connect(server.replace("v4", "v3"));
+    }
+
+    function test_otherServerList() {
+        const link = createTemporaryObject(links, test);
+        const list = function(url) { answer(function(done) { link.fetchAlbums(url, done); }); };
+        expectLine("notConnected");
+        list(server);
+        // Written differently, still the same server.
+        list(server + "/");
+        expectLine("notConnected");
+        list(server.replace("v4", "v3"));
     }
 }

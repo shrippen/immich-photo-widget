@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtTest
 import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/PhotoSource.js" as Source
 
 TestCase {
@@ -223,6 +224,69 @@ TestCase {
         list.forceLayout();
         list.itemAtIndex(0).clicked();
         compare(summary(page), data.summary);
+    }
+
+    function lists(page) {
+        return findAll(page, function(i) { return i instanceof ListView; });
+    }
+
+    function test_loadTwice() {
+        store("key");
+        const page = openPage({ cfg_contentSource: "album", cfg_serverUrl: server });
+        const load = findAll(page, function(i) { return i.visible && i.text === "Load"; })[0];
+        load.clicked();
+        load.clicked();
+
+        // Long enough for both answers.
+        wait(500);
+        compare(lists(page)[0].count, 2);
+    }
+
+    // Asks for a list and keeps the answer for later: fetch(url, callback).
+    function ask(page, which) {
+        const asked = {};
+        const model = lists(page)[which].model;
+        page._loadList(function(url, callback) { asked.answer = callback; }, model, function(name) {
+            model.append({ entryId: name, entryName: name });
+        });
+        asked.model = model;
+        return asked;
+    }
+
+    function test_lateAnswer() {
+        const page = openPage({ cfg_serverUrl: server });
+        const first = ask(page, 0);
+        const second = ask(page, 0);
+
+        second.answer(null, ["new"]);
+        first.answer(null, ["old"]);
+        compare(second.model.count, 1);
+
+        first.answer({ kind: Errors.ErrorKind.SERVER }, null);
+        compare(page._loadError, Errors.ErrorKind.NONE);
+    }
+
+    function test_answerOfOldAddress() {
+        const page = openPage({ cfg_serverUrl: server });
+        const old = ask(page, 0);
+        page.cfg_serverUrl = server + "0";
+
+        old.answer(null, ["old"]);
+        compare(old.model.count, 0);
+        old.answer({ kind: Errors.ErrorKind.SERVER }, null);
+        compare(page._loadError, Errors.ErrorKind.NONE);
+    }
+
+    // One list does not cancel the other.
+    function test_bothLists() {
+        const page = openPage({ cfg_serverUrl: server });
+        const albums = ask(page, 0);
+        const people = ask(page, 1);
+
+        albums.answer(null, ["album"]);
+        people.answer(null, ["person"]);
+        compare(albums.model.count, 1);
+        compare(people.model.count, 1);
     }
 
     function test_loadFails_data() {

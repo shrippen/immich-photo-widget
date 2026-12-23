@@ -25,6 +25,8 @@ QtObject {
 
     // What came of it
     property var photos: []
+    // The source the photos are of; it lags behind chosenSource until the list is emptied.
+    property string listSource: ""
     property bool loading: false
     property string error: Errors.ErrorKind.NONE
     // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
@@ -45,9 +47,16 @@ QtObject {
     // Answers of an earlier configuration are dropped.
     property int _run: 0
 
+    // Names what to show, e.g. "https://photos.example.org album 1a2b"
+    readonly property string chosenSource: [serverUrl, kind].concat(ids).join(" ")
+
     readonly property string _settings: JSON.stringify(
         [serverUrl, apiKey, kind, ids, count, useAll, shuffle])
-    on_SettingsChanged: Qt.callLater(reload)
+    on_SettingsChanged: {
+        // Other settings: the same failure is news again.
+        _log.forget();
+        Qt.callLater(reload);
+    }
 
     readonly property Timer _retry: Timer {
         interval: feed.firstRetry
@@ -61,9 +70,7 @@ QtObject {
         limit: feed.patience
     }
 
-    // Apart, so photos that load do not make a failing list count as new, and the other way round.
-    readonly property ErrorLog _listLog: ErrorLog {}
-    readonly property ErrorLog _photoLog: ErrorLog {}
+    readonly property ErrorLog _log: ErrorLog {}
 
     readonly property Timer _refresh: Timer {
         interval: feed.refreshSeconds * 1000
@@ -87,6 +94,7 @@ QtObject {
         loading = false;
         photoError = Errors.ErrorKind.NONE;
         error = _missing();
+        listSource = chosenSource;
         photos = [];
         if (error === Errors.ErrorKind.NONE) {
             _restart(null);
@@ -122,12 +130,17 @@ QtObject {
     }
 
     function loadPhoto(assetId, callback) {
-        API.loadPhoto(serverUrl, apiKey, assetId, _photoLog.watch(callback));
+        API.loadPhoto(serverUrl, apiKey, assetId, _log.watch(callback));
     }
 
     // callback(error): GONE when the photo was deleted or archived.
     function checkPhoto(assetId, callback) {
-        API.checkPhoto(serverUrl, apiKey, assetId, _photoLog.watch(callback));
+        API.checkPhoto(serverUrl, apiKey, assetId, _log.watch(callback));
+    }
+
+    // For a photo that fails without an answer of the server, e.g. a picture that cannot be read.
+    function reportPhoto(error) {
+        _log.report(error);
     }
 
     // From the top. The photo on screen, if given, stays in front, so it is not cut short.
@@ -159,8 +172,8 @@ QtObject {
                 return;
             }
             loading = false;
-            _listLog.report(err);
             if (err) {
+                _log.report(err);
                 Source.cancel(source);
                 error = err.kind;
                 _again = function() { _load(source, accept); };

@@ -59,7 +59,7 @@ PlasmoidItem {
             DailyPhotoView {
                 feed: widgetState.feed
                 widgetId: String(Plasmoid.id)
-                sourceId: [widgetState.feed.serverUrl, widgetState.feed.kind].concat(widgetState.feed.ids).join(" ")
+                sourceId: widgetState.feed.chosenSource
                 resetHour: root.config.dailyResetHour
             }
         }

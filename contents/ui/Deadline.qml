@@ -14,7 +14,10 @@ QtObject {
         }
     }
 
-    // Wraps callback(error, result): it is called once, at the latest with "unreachable".
+    readonly property Lifetime _life: Lifetime {}
+
+    // Wraps callback(error, result): it is called once, at the latest with "unreachable",
+    // or never when the deadline is gone before the answer.
     function guard(callback) {
         const clock = _clock.createObject(deadline, { interval: limit });
         let isOpen = true;
@@ -29,8 +32,8 @@ QtObject {
         }
 
         clock.triggered.connect(function() {
-            answer({ kind: Errors.ErrorKind.UNREACHABLE, detail: "timeout" }, null);
+            answer({ kind: Errors.ErrorKind.UNREACHABLE, detail: Errors.LogDetail.TIMEOUT }, null);
         });
-        return answer;
+        return _life.bind(answer);
     }
 }
