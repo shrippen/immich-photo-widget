@@ -288,8 +288,24 @@ function _explainRefusal(server, key, assetId, err, callback) {
 // Pickers in the settings
 // ---------------------------------------------------------------------------
 
+// Every album the user sees, each once. Up to v2 the plain list has only own albums, and the
+// shared ones, also other people's, come with shared=true. As with the photos of an album, only
+// v2 lists `assets`; an empty list does not tell, so it is asked then, too.
 function fetchAlbums(server, key, callback) {
-    _json(server, key, "albums", null, callback);
+    _json(server, key, "albums", null, function(err, own) {
+        if (err || (own.length > 0 && !Array.isArray(own[0].assets))) {
+            callback(err, own);
+            return;
+        }
+        _json(server, key, "albums?shared=true", null, function(sharedErr, shared) {
+            if (sharedErr) {
+                callback(sharedErr, null);
+                return;
+            }
+            const ids = new Set(own.map(function(album) { return album.id; }));
+            callback(null, own.concat(shared.filter(function(album) { return !ids.has(album.id); })));
+        });
+    });
 }
 
 function loadCover(server, key, assetId, callback) {

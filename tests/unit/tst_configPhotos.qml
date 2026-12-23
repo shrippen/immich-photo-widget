@@ -472,10 +472,10 @@ TestCase {
 
     function test_load_data() {
         return [
-            { tag: "album", source: "album", rows: 2, first: "shared", second: "1 photo",
-              subtitle: "2 photos" },
+            { tag: "album", source: "album", rows: 2, first: "second", second: "2 photos",
+              subtitle: "1 photo", pictured: 1 },
             // The fifth has no name, so it is not offered.
-            { tag: "person", source: "people", rows: 4, first: "Person 1", subtitle: "" },
+            { tag: "person", source: "people", rows: 4, first: "Person 1", subtitle: "", pictured: 0 },
         ];
     }
 
@@ -490,7 +490,7 @@ TestCase {
         if (data.second) {
             compare(tiles(page)[1].subtitle, data.second);
         }
-        tryVerify(function() { return tiles(page)[0]._uri.startsWith("data:image/"); });
+        tryVerify(function() { return tiles(page)[data.pictured]._uri.startsWith("data:image/"); });
         compare(asked(before, /key/).filter(function(p) { return !p.includes("api-keys"); }), []);
         compare(asked(before, data.source === "album" ? /people/ : /albums/), []);
 
@@ -656,6 +656,58 @@ TestCase {
         verify(last.activeFocus);
         keyClick(Qt.Key_Backtab, Qt.ShiftModifier);
         verify(!tiles(page).some(function(t) { return t.activeFocus; }));
+    }
+
+    function names(page) {
+        return tiles(page).map(function(t) { return t.name; });
+    }
+
+    function test_albumsOfOthers_data() {
+        return [{ tag: "v2" }, { tag: "v3" }, { tag: "v4" }];
+    }
+
+    // Each album once, also one shared with me.
+    function test_albumsOfOthers(data) {
+        const url = server.replace("v4", data.tag);
+        const got = { ok: null };
+        createTemporaryObject(stores, test).save(url, "key", function(ok) { got.ok = ok; });
+        tryVerify(function() { return got.ok; });
+        change("theirs=1");
+
+        const page = openPage({ cfg_contentSource: "album", cfg_serverUrl: url, cfg_keyRevision: 1 });
+        tryVerify(function() { return picker(page)._isReady; });
+        compare(names(page), ["second", "shared", "theirs"]);
+    }
+
+    // Up to v2 the list takes two requests; without one it is not complete.
+    function test_sharedListFails() {
+        const url = server.replace("v4", "v2");
+        const got = { ok: null };
+        createTemporaryObject(stores, test).save(url, "key", function(ok) { got.ok = ok; });
+        tryVerify(function() { return got.ok; });
+        change("fail=503&only=shared%3Dtrue");
+
+        const page = openPage({ cfg_contentSource: "album", cfg_serverUrl: url, cfg_keyRevision: 1 });
+        tryVerify(function() { return errors(page, "has a problem") === 1; });
+        compare(picker(page)._rows, []);
+    }
+
+    // Sorted as the system's language sorts; choosing moves nothing.
+    function test_sortedByName() {
+        const page = connected("album");
+        picker(page).fetch = function(url, callback) {
+            callback(null, ["Rome", "öl", "berlin", "Zoo"].map(function(name) {
+                return { id: name, albumName: name };
+            }));
+        };
+        page.cfg_keyRevision = 2;
+        tryCompare(grid(page), "count", 4);
+        // Whatever language the tests run in
+        const sorted = ["Rome", "öl", "berlin", "Zoo"].sort(function(a, b) { return a.localeCompare(b); });
+        compare(names(page), sorted);
+
+        tile(page, "Rome").clicked();
+        compare(names(page), sorted);
     }
 
     function test_loadFails_data() {

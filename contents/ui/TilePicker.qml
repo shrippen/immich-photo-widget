@@ -111,7 +111,9 @@ ColumnLayout {
                 _progress = TilePicker.Progress.Failed;
                 return;
             }
-            _rows = entries.map(entryOf);
+            _rows = entries.map(entryOf).sort(function(a, b) {
+                return a.entryName.localeCompare(b.entryName);
+            });
             _progress = TilePicker.Progress.Ready;
             _findGone();
         }));

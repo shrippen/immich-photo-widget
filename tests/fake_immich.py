@@ -81,13 +81,38 @@ def png(name, size=8):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 
 
-def album_list():
-    """GET /albums; the two real ones, or as many as `albums` asks for."""
+# GET /v4/api/change?theirs=1 adds an album somebody else shared with me.
+THEIRS = "theirs"
+
+
+def own_albums():
+    """(album, is shared); the two real ones, or as many as `albums` asks for."""
     if "albums" in CHANGES:
-        return [{"id": f"album-{n:03}", "albumName": f"Album {n:03}", "assetCount": n,
-                 "albumThumbnailAssetId": f"cover-{n:03}"} for n in range(int(CHANGES["albums"]))]
-    return [{"id": "shared", "albumName": "shared", "assetCount": 2, "albumThumbnailAssetId": "own"},
-            {"id": "second", "albumName": "second", "assetCount": 1, "albumThumbnailAssetId": None}]
+        return [({"id": f"album-{n:03}", "albumName": f"Album {n:03}", "assetCount": n,
+                  "albumThumbnailAssetId": f"cover-{n:03}"}, False) for n in range(int(CHANGES["albums"]))]
+    return [({"id": "shared", "albumName": "shared", "assetCount": 2, "albumThumbnailAssetId": "own"}, True),
+            ({"id": "second", "albumName": "second", "assetCount": 1, "albumThumbnailAssetId": None}, False)]
+
+
+def album_list(version, query):
+    """GET /albums. Up to v2 it has only own albums, and with shared=true every shared one, also
+    other people's. From v3 it has all, and `shared` means nothing."""
+    theirs = []
+    if THEIRS in CHANGES:
+        theirs = [({"id": THEIRS, "albumName": THEIRS, "assetCount": 1, "albumThumbnailAssetId": "daughters"}, True)]
+    if version >= 3:
+        return [album for album, _ in own_albums() + theirs]
+
+    if query.get("shared") == "true":
+        found = [album for album, is_shared in own_albums() + theirs if is_shared]
+    else:
+        found = [album for album, _ in own_albums()]
+    return [dict(album, assets=[]) for album in found]
+
+
+def pairs(query):
+    """{"shared": "true"} -> ["shared=true"]"""
+    return [f"{k}={v}" for k, v in query.items()]
 
 
 def matches(item, query, version):
@@ -192,7 +217,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         version, path, query = self.route()
-        if version is None or not self.is_allowed(path):
+        # `only=shared=true` fails for the request with this query alone.
+        if version is None or not self.is_allowed(path, pairs(query)):
             return None
 
         parts = path.split("/")
@@ -210,7 +236,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "api-keys/me":
             return self.answer({"id": "1", "name": "widget"})
         if path == "albums":
-            return self.answer(album_list())
+            return self.answer(album_list(version, query))
         if parts[0] == "albums":
             return self.album(parts[1], version)
         if path == "people":
