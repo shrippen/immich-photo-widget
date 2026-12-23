@@ -32,7 +32,7 @@ QtObject {
         }
 
         clock.triggered.connect(function() {
-            answer({ kind: Errors.ErrorKind.UNREACHABLE, detail: "timeout" }, null);
+            answer({ kind: Errors.ErrorKind.UNREACHABLE, detail: Errors.LogDetail.TIMEOUT }, null);
         });
         return _life.bind(answer);
     }
