@@ -14,8 +14,15 @@ TestCase {
 
     // Longer than the English texts, as the stubs have a smaller font than Breeze and German is
     // longer: "Alle Fotos versteckt" takes three lines in 80 pixels.
+    // Set for a test: every text is this one.
+    property string onlyText: ""
+
     function i18n(text) {
-        return text + " " + text;
+        return onlyText || text + " " + text;
+    }
+
+    function cleanup() {
+        onlyText = "";
     }
 
     Component { id: views; MessageView {} }
@@ -127,7 +134,7 @@ TestCase {
         verify(button.visible);
         compare(button.Accessible.name, button.text);
         verify(button.text !== "");
-        compare(heading.visible, bare <= room);
+        compare(heading.visible, heading.contentWidth <= heading.width && bare <= room);
         compare(sentence.visible, heading.visible && bare + sentence.implicitHeight + 4 <= room);
         verify(!icon.visible || !heading.visible || sentence.visible);
     }
@@ -152,6 +159,22 @@ TestCase {
         view.problem = data.kind;
         checkInside(view);
         verify(findChild(view, "heading").visible);
+    }
+
+    // A heading breaks between words only: where one is too long, icon and button say it.
+    function test_wholeWords_data() {
+        return [{ tag: "too narrow", w: 100, h: 100, heading: false },
+                { tag: "wide", w: 470, h: 300, heading: true }];
+    }
+
+    function test_wholeWords(data) {
+        onlyText = "Passwortspeicherverwaltung gesperrt";
+        const view = createTemporaryObject(views, test, {
+            problem: Errors.ErrorKind.LOCKED, width: data.w, height: data.h
+        });
+        settle(view);
+        compare(findChild(view, "heading").visible, data.heading);
+        checkInside(view);
     }
 
     // The corner note has its words where they fit, else its icon, which names itself.

@@ -53,7 +53,8 @@ Item {
     readonly property real _room: height - 2 * Kirigami.Units.smallSpacing
     readonly property real _core: heading.implicitHeight + button.implicitHeight + content.spacing
     readonly property real _text: sentence.implicitHeight + content.spacing
-    readonly property bool _fitsHeading: _core <= _room
+    // Never broken inside a word.
+    readonly property bool _fitsHeading: heading.contentWidth <= heading.width && _core <= _room
     readonly property bool _fitsSentence: _fitsHeading && _core + _text <= _room
     // The room the icon may take instead of the words.
     readonly property real _iconRoom: _room - button.implicitHeight - content.spacing
@@ -105,7 +106,7 @@ Item {
             level: 3
             font.weight: Font.Bold
             text: texts.title(view.problem)
-            wrapMode: Text.Wrap
+            wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             visible: view._fitsHeading
         }
