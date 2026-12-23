@@ -2,6 +2,9 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Kante"
+import "KantePlasma"
+
 /**
  * Back, pause, next, favorite and "large" on the photo. Seen while the mouse points at the widget, a while
  * after a tap, or while a button has the keyboard focus; unseen it takes no click and no tap.
@@ -47,7 +50,7 @@ FocusScope {
         }
     }
 
-    component BarButton: PlasmaComponents3.ToolButton {
+    component BarButton: KantePlasmaToolButton {
         id: button
         implicitWidth: bar.buttonSize
         implicitHeight: bar.buttonSize
@@ -71,10 +74,10 @@ FocusScope {
     }
 
     // Lets the photo through a little, readable on light and dark ones.
-    Rectangle {
+    // Empty and behind the buttons: only its ground may be faint.
+    KanteFloatingCard {
+        objectName: "barCard"
         anchors.fill: parent
-        radius: Kirigami.Units.cornerRadius
-        color: Kirigami.Theme.backgroundColor
         opacity: 0.85
     }
 
