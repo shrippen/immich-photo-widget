@@ -90,10 +90,10 @@ function isDowngrade(asked, answered) {
     return asked.startsWith("https:") && answered.startsWith("http:");
 }
 
-// "https://user@Nas:2283/photos" -> "nas"
+// The computer of a URL that Qt has written: "https://user@nas.lan.:2283/photos" -> "nas.lan"
 function _hostOf(url) {
     const match = url.match(/^[a-z]+:\/\/(?:[^\/?#]*@)?(\[[^\]]*\]|[^\/?#:]*)/i);
-    return match ? match[1].toLowerCase() : "";
+    return match ? match[1].toLowerCase().replace(/\.$/, "") : "";
 }
 
 // Where the ping of `asked` ended: {server: the address for the key}, e.g. https where http was
@@ -107,7 +107,9 @@ function redirectTarget(asked, answered) {
     if (isDowngrade(asked, answered)) {
         return { error: { kind: Errors.ErrorKind.PLAIN_ONLY, detail: "redirected to http" } };
     }
-    if (_hostOf(answered) !== _hostOf(asked)) {
+    // `answered` is written by Qt: "127.1" comes back as "127.0.0.1", "xn--mller-kva.de" as
+    // "müller.de". So Qt writes the asked address the same way before they are compared.
+    if (_hostOf(answered) !== _hostOf(String(Qt.resolvedUrl(asked)))) {
         return { error: { kind: Errors.ErrorKind.UNREACHABLE, detail: "redirected elsewhere" } };
     }
     if (!asked.startsWith("http:") || !answered.startsWith("https:")) {

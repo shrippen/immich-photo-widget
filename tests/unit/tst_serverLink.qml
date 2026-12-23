@@ -136,6 +136,58 @@ TestCase {
         ];
     }
 
+    // One computer, typed in one way and written by Qt in another, as `got`; and others that only
+    // look alike.
+    function test_sameComputer_data() {
+        const same = [
+            ["http://xn--mller-kva.de:2283", "http://müller.de:2283"],
+            ["http://XN--MLLER-KVA.de", "http://müller.de"],
+            ["http://müller.example", "http://xn--mller-kva.example"],
+            ["http://127.1:2283", "http://127.0.0.1:2283"],
+            ["http://2130706433", "http://127.0.0.1"],
+            ["http://[0:0:0:0:0:0:0:1]", "http://[::1]"],
+            ["http://[::ffff:7f00:1]", "http://[::ffff:127.0.0.1]"],
+            ["http://nas.lan.", "http://nas.lan"],
+            ["http://nas.lan", "http://nas.lan."],
+            ["https://nas:443", "https://nas"],
+            ["http://nas:80", "http://nas"],
+            ["http://me:pw@nas", "http://nas"],
+            ["http://%6eas", "http://nas"]
+        ];
+        const other = [
+            ["https://muller.de", "https://müller.de"],
+            ["https://mueller.example", "https://xn--mller-kva.example"],
+            ["https://nas", "https://nas.example.org"],
+            ["http://127.1", "http://127.0.0.2"],
+            ["http://[::1]", "http://127.0.0.1"],
+            ["https://nas@other", "https://nas"],
+            ["https://nas", "https://nas@other"]
+        ];
+        const row = function(isSame) {
+            return function(pair) {
+                return { tag: pair.join(" "), asked: pair[0], got: pair[1] + "/api/server/ping", isSame: isSame };
+            };
+        };
+        return same.map(row(true)).concat(other.map(row(false)));
+    }
+
+    function test_sameComputer(data) {
+        compare(!API.redirectTarget(data.asked, data.got).error, data.isSame);
+    }
+
+    // With the real Qt: no redirect, however the address is written.
+    function test_writtenOtherwise_data() {
+        return ["127.1", "2130706433", "0x7f.0.0.1", "127.000.000.001", "%31%32%37.0.0.1"].map(function(host) {
+            return { tag: host, url: "http://" + host + ":18283/v4" };
+        });
+    }
+
+    function test_writtenOtherwise(data) {
+        const link = createTemporaryObject(links, test);
+        const got = answerOf(function(done) { link.connectTo(data.url, "key", done); });
+        compare(got.err, null);
+    }
+
     function test_redirect(data) {
         const target = API.redirectTarget(data.asked, data.got);
         compare(target.error ? "" : target.server, data.use);
