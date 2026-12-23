@@ -31,6 +31,7 @@ TestCase {
     Component { id: menus; PhotoMenu {} }
     Component { id: overlays; PhotoControls { anchors.fill: parent } }
     Component { id: spies; SignalSpy {} }
+    Component { id: layers; PhotoOverlay {} }
 
     function i18n(text, value) {
         return text.replace("%1", value);
@@ -495,5 +496,57 @@ TestCase {
         tryVerify(function() { return done !== undefined; });
         wait(500);
         compare(s.feed.isFavorite("unlisted"), true);
+    }
+
+    // The widget as main.qml lays it: bar and notes below the message.
+    function layered(size) {
+        const s = connectTo("v4");
+        overlay = layers.createObject(test, { actions: s.actions, width: size[0], height: size[1] });
+        overlay.problem = Qt.binding(function() {
+            return s.feed.allHidden ? Errors.ErrorKind.ALL_HIDDEN : Errors.ErrorKind.NONE;
+        });
+        overlay.hasPhoto = Qt.binding(function() { return s.view.shownId !== ""; });
+        tryCompare(s.view, "shownId", "own");
+        return s;
+    }
+
+    function textIn(item, text) {
+        if (item.text === text && item.visible) {
+            return item;
+        }
+        for (const child of item.children) {
+            const found = textIn(child, text);
+            if (found) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    function test_allHiddenMessage_data() {
+        return [{ tag: "150x110", size: [150, 110] }, { tag: "480x320", size: [480, 320] }];
+    }
+
+    function test_allHiddenMessage(data) {
+        const s = layered(data.size);
+        s.actions.hide();
+        tryCompare(s.view, "shownId", "other-album");
+        s.actions.hide();
+        tryCompare(s.feed, "allHidden", true);
+
+        // "Undo" first: the message waits.
+        const note = findChild(overlay, "undo") || findChild(overlay, "noticeButton");
+        verify(note.visible);
+        compare(textIn(overlay, "All photos hidden"), null);
+        note.parent.parent.duration = 100;
+        s.actions.noticed(PhotoActions.Notice.HIDDEN);
+
+        tryVerify(function() { return textIn(overlay, "All photos hidden") !== null; });
+        const button = textIn(overlay, "Show hidden photos again");
+        verify(button !== null && liesIn(button, overlay));
+        compare(textIn(overlay, "Try again"), null);
+        mouseClick(button);
+        tryVerify(function() { return s.view.shownId !== ""; });
+        compare(s.settings.hiddenPhotos.length, 0);
     }
 }

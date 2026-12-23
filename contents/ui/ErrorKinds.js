@@ -14,6 +14,7 @@ var ErrorKind = {
     NO_ALBUM: "noAlbum",
     NO_PERSON: "noPerson",
     EMPTY: "empty",
+    ALL_HIDDEN: "allHidden",
     LOCKED: "locked",
     NOT_STORED: "notStored"
 };

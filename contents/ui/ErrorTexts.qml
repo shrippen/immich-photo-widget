@@ -20,6 +20,8 @@ QtObject {
             return i18n("Please choose a person in the settings.");
         case Errors.ErrorKind.EMPTY:
             return i18n("New photos appear here by themselves.");
+        case Errors.ErrorKind.ALL_HIDDEN:
+            return i18n("You hid every photo of this selection.");
         case Errors.ErrorKind.LOCKED:
             return i18n("The KDE wallet with the API key is locked. Please unlock it and try again.");
         case Errors.ErrorKind.NOT_STORED:
@@ -48,6 +50,8 @@ QtObject {
             return i18n("No person chosen");
         case Errors.ErrorKind.EMPTY:
             return i18n("No photos yet");
+        case Errors.ErrorKind.ALL_HIDDEN:
+            return i18n("All photos hidden");
         case Errors.ErrorKind.LOCKED:
             return i18n("Wallet locked");
         default:
@@ -74,6 +78,8 @@ QtObject {
             return "user-identity";
         case Errors.ErrorKind.EMPTY:
             return "image-x-generic";
+        case Errors.ErrorKind.ALL_HIDDEN:
+            return "view-hidden";
         case Errors.ErrorKind.LOCKED:
             return "wallet-closed";
         default:

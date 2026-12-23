@@ -6,6 +6,8 @@ Item {
     id: controls
 
     required property var actions
+    // A note with "Undo" is on screen; nothing may cover it.
+    readonly property bool undoShown: note.visible && note.offersUndo
 
     HoverHandler {
         id: hover

@@ -297,3 +297,9 @@ msgstr "Rimuovi dai preferiti"
 
 msgid "Only your own photos can be favorites."
 msgstr "Solo le tue foto possono essere preferite."
+
+msgid "All photos hidden"
+msgstr "Tutte le foto nascoste"
+
+msgid "You hid every photo of this selection."
+msgstr "Hai nascosto tutte le foto di questa selezione."

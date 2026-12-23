@@ -297,3 +297,9 @@ msgstr "Poista suosikeista"
 
 msgid "Only your own photos can be favorites."
 msgstr "Vain omat kuvasi voivat olla suosikkeja."
+
+msgid "All photos hidden"
+msgstr "Kaikki kuvat piilotettu"
+
+msgid "You hid every photo of this selection."
+msgstr "Olet piilottanut kaikki tämän valinnan kuvat."

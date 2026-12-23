@@ -90,6 +90,18 @@ TestCase {
         compare(retries.count, data.opens ? 0 : 1);
     }
 
+    function test_allHidden() {
+        const view = show({ problem: Errors.ErrorKind.ALL_HIDDEN });
+        verify(label(view, "All photos hidden"));
+        verify(label(view, "You hid every photo of this selection."));
+        verify(icon(view, "view-hidden"));
+        verify(!label(view, "Try again"));
+
+        mouseClick(label(view, "Show hidden photos again"));
+        compare(retries.count, 0);
+        compare(settings.count, 0);
+    }
+
     function test_noProblemShowsNothing() {
         const view = show({});
         verify(!label(view, "Try again").visible);

@@ -297,3 +297,9 @@ msgstr "Nicht mehr als Lieblingsfoto"
 
 msgid "Only your own photos can be favorites."
 msgstr "Nur eigene Fotos können Lieblingsfotos sein."
+
+msgid "All photos hidden"
+msgstr "Alle Fotos versteckt"
+
+msgid "You hid every photo of this selection."
+msgstr "Du hast alle Fotos dieser Auswahl versteckt."

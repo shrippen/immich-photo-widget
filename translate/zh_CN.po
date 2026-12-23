@@ -295,3 +295,9 @@ msgstr "取消收藏"
 
 msgid "Only your own photos can be favorites."
 msgstr "只有你自己的照片可以收藏。"
+
+msgid "All photos hidden"
+msgstr "照片已全部隐藏"
+
+msgid "You hid every photo of this selection."
+msgstr "你已隐藏此选择中的所有照片。"

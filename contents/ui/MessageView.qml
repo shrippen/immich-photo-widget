@@ -25,6 +25,7 @@ Item {
 
     signal settingsRequested()
     signal retryRequested()
+    signal showHiddenRequested()
 
     // Dark ground and light text read on every photo, whatever the theme.
     readonly property color noteBackground: "#b0000000"
@@ -32,6 +33,7 @@ Item {
     readonly property int narrowWidth: Kirigami.Units.gridUnit * 12
 
     readonly property bool _needsSettings: texts.needsSettings(problem)
+    readonly property bool _allHidden: problem === Errors.ErrorKind.ALL_HIDDEN
     readonly property bool _covers: problem !== Errors.ErrorKind.NONE
                                     && (_needsSettings || (!hasPhoto && !loading))
     // Told by the state of the list or after the view gave up. A broken photo is skipped without
@@ -101,13 +103,38 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             // In a narrow widget the text needs the room of the icon and of the margins.
             width: Math.min(implicitWidth, view.width)
-            display: view.width < view.narrowWidth ? T.AbstractButton.TextOnly
-                                                   : T.AbstractButton.TextBesideIcon
+            display: {
+                // Long words would be cut: the icon says more than half a sentence.
+                if (view._allHidden && wordButton.implicitWidth > view.width) {
+                    return T.AbstractButton.IconOnly;
+                }
+                return view.width < view.narrowWidth ? T.AbstractButton.TextOnly
+                                                     : T.AbstractButton.TextBesideIcon;
+            }
             Keys.onReturnPressed: clicked()
             Keys.onEnterPressed: clicked()
-            icon.name: view._needsSettings ? "configure" : "view-refresh"
-            text: view._needsSettings ? i18n("Open settings") : i18n("Try again")
+            icon.name: {
+                if (view._allHidden) {
+                    return "view-visible";
+                }
+                return view._needsSettings ? "configure" : "view-refresh";
+            }
+            text: {
+                if (view._allHidden) {
+                    return i18n("Show hidden photos again");
+                }
+                return view._needsSettings ? i18n("Open settings") : i18n("Try again");
+            }
+            Accessible.name: text
+            PlasmaComponents3.ToolTip {
+                text: button.text
+                visible: button.hovered && button.display === T.AbstractButton.IconOnly
+            }
             onClicked: {
+                if (view._allHidden) {
+                    view.showHiddenRequested();
+                    return;
+                }
                 if (view._needsSettings) {
                     view.settingsRequested();
                     return;
@@ -115,6 +142,14 @@ Item {
                 view.retryRequested();
             }
         }
+    }
+
+    // What the button would need with its words.
+    PlasmaComponents3.Button {
+        id: wordButton
+        visible: false
+        text: button.text
+        icon.name: button.icon.name
     }
 
     Rectangle {

@@ -297,3 +297,9 @@ msgstr "Ta bort från favoriter"
 
 msgid "Only your own photos can be favorites."
 msgstr "Bara dina egna foton kan vara favoriter."
+
+msgid "All photos hidden"
+msgstr "Alla foton dolda"
+
+msgid "You hid every photo of this selection."
+msgstr "Du har dolt alla foton i det här urvalet."

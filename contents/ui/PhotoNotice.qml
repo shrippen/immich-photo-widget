@@ -18,6 +18,7 @@ Rectangle {
     property real room: 0
     property real roomHeight: 0
     property int duration: 8000
+    readonly property bool offersUndo: _notice === PhotoActions.Notice.HIDDEN
 
     property int _notice: PhotoActions.Notice.HIDDEN
     readonly property string _text: {
@@ -37,14 +38,13 @@ Rectangle {
     readonly property real _gap: Kirigami.Units.largeSpacing
     readonly property real _inner: room - _pad * 2
     readonly property real _innerHeight: roomHeight - _pad * 2
-    readonly property bool _hasUndo: _notice === PhotoActions.Notice.HIDDEN
     // Too narrow for the word on the button: only its icon.
     readonly property bool _iconOnly: wordButton.implicitWidth > _inner
-    readonly property real _buttonWidth: _hasUndo ? Math.min(undo.implicitWidth, _inner) : 0
-    readonly property real _buttonHeight: _hasUndo ? undo.implicitHeight : 0
-    readonly property bool _beside: _hasUndo && oneLine.implicitWidth + _gap + _buttonWidth <= _inner
+    readonly property real _buttonWidth: offersUndo ? Math.min(undo.implicitWidth, _inner) : 0
+    readonly property real _buttonHeight: offersUndo ? undo.implicitHeight : 0
+    readonly property bool _beside: offersUndo && oneLine.implicitWidth + _gap + _buttonWidth <= _inner
     // Too low for both: the button says enough.
-    readonly property bool _showsText: !_hasUndo || _beside
+    readonly property bool _showsText: !offersUndo || _beside
                                        || wrapped.implicitHeight + _gap + _buttonHeight <= _innerHeight
     readonly property real _textWidth: _showsText ? Math.min(oneLine.implicitWidth, _inner) : 0
     readonly property real _textHeight: _showsText ? Math.min(wrapped.implicitHeight, _innerHeight) : 0
@@ -52,7 +52,7 @@ Rectangle {
     visible: false
     width: _pad * 2 + (_beside ? _textWidth + _gap + _buttonWidth : Math.max(_textWidth, _buttonWidth))
     height: _pad * 2 + (_beside ? Math.max(_textHeight, _buttonHeight)
-                                : _textHeight + _buttonHeight + (_showsText && _hasUndo ? _gap : 0))
+                                : _textHeight + _buttonHeight + (_showsText && offersUndo ? _gap : 0))
     radius: Kirigami.Units.cornerRadius
     color: Kirigami.Theme.backgroundColor
 
@@ -126,7 +126,7 @@ Rectangle {
         PlasmaComponents3.Button {
             id: undo
             objectName: "undo"
-            visible: note._hasUndo
+            visible: note.offersUndo
             width: note._buttonWidth
             x: note._beside ? parent.width - width : (parent.width - width) / 2
             y: note._beside ? (parent.height - height) / 2 : parent.height - height

@@ -295,3 +295,9 @@ msgstr "お気に入りから削除"
 
 msgid "Only your own photos can be favorites."
 msgstr "お気に入りにできるのは自分の写真だけです。"
+
+msgid "All photos hidden"
+msgstr "すべての写真が非表示です"
+
+msgid "You hid every photo of this selection."
+msgstr "この選択の写真をすべて非表示にしました。"
