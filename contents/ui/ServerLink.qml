@@ -5,7 +5,7 @@ import "ImmichApi.js" as API
 
 /**
  * What the settings pages ask of the server: connect, list albums, list people. The key goes
- * from the wallet to the server and nowhere else. Every callback is callback(error, result).
+ * only to the server and the wallet. Every callback is callback(error, result).
  *
  *   settings page ─► ServerLink ─┬► KeyStore
  *                                └► ImmichApi, guarded by a Deadline
