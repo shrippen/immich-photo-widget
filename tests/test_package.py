@@ -13,6 +13,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCALE = ROOT / "contents" / "locale"
+UI = ROOT / "contents" / "ui"
+# Unchanged copies of the design system (scripts/sync-kante.sh), with their own texts and colours.
+COPIES = {"Kante", "KantePlasma"}
+# Colours of the widget's own: only from KanteStyle or the theme.
+OWN_STYLE = re.compile(r'"#[0-9a-fA-F]{3,8}"|\bQt\.rgba\b|\bfont\.family\b')
+# Files that still have their own, each with why.
+OWN_STYLE_LEFT = {
+    "MessageView.qml": "ground of the corner note, changed with the messages",
+    "PhotoCaption.qml": "ground of the caption, changed with the messages",
+    "LargePhoto.qml": "ground of the large view, changed with the large view",
+}
 PLUGIN = json.loads((ROOT / "metadata.json").read_text(encoding="utf-8"))["KPlugin"]
 DOMAIN = f"plasma_applet_{PLUGIN['Id']}"
 LANGS = sorted(po.stem for po in (ROOT / "translate").glob("*.po"))
@@ -38,10 +49,15 @@ def js_values(file, name):
     return set(re.findall(r'"(\w+)"', body))
 
 
+def own_files(pattern):
+    """The files of contents/ that are not copies."""
+    return [f for f in (ROOT / "contents").rglob(pattern) if not COPIES & set(f.parts)]
+
+
 def source_texts():
     """All texts the QML files mark for translation: (key in the catalog, has a plural)."""
     texts = set()
-    for page in (ROOT / "contents").rglob("*.qml"):
+    for page in own_files("*.qml"):
         for call in I18N.findall(page.read_text(encoding="utf-8")):
             function = call.split("(")[0]
             parts = [json.loads(m) for m in LITERAL.findall(call)]
@@ -165,6 +181,20 @@ class Package(unittest.TestCase):
             bare = [text for text in texts if WORDS.search(text) and text != PLUGIN["Name"]]
             with self.subTest(page=page.name):
                 self.assertEqual(bare, [])
+
+    def test_no_own_colours_or_fonts(self):
+        offending = {f.name for f in own_files("*") if f.suffix in (".qml", ".js")
+                     and OWN_STYLE.search(f.read_text(encoding="utf-8"))}
+        self.assertEqual(offending, set(OWN_STYLE_LEFT))
+
+    def test_kante_stays_system(self):
+        # System is the default: nothing chooses another kind. Its update check asks GitHub.
+        for page in own_files("*.qml"):
+            with self.subTest(page=page.name):
+                code = page.read_text(encoding="utf-8")
+                self.assertNotRegex(code, r"KanteStyle\.kind\b|target:\s*KanteStyle\b|KanteUpdateCheck")
+                # Imported as a folder only, or KanteStyle would exist twice.
+                self.assertNotRegex(code, r"(?m)^\s*import\s+Kante")
 
     def test_name_is_translated(self):
         for lang in LANGS:
