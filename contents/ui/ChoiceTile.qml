@@ -117,6 +117,7 @@ QQC2.AbstractButton {
         QQC2.Label {
             Layout.fillWidth: true
             text: tile.subtitle
+            visible: text !== ""
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
         }

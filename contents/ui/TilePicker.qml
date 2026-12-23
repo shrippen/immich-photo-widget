@@ -77,6 +77,12 @@ ColumnLayout {
         chosen(Choice.idText(next), next.names);
     }
 
+    // Lines below a face: a second one only for a long name, one more for "No longer there".
+    function _faceLines(room) {
+        const isLong = _all.some(function(entry) { return nameMetrics.advanceWidth(entry.entryName) >= room; });
+        return (isLong ? 2 : 1) + (_gone.length > 0 ? 1 : 0);
+    }
+
     function _matching(entries, query) {
         const wanted = query.toLocaleLowerCase();
         return entries.filter(function(entry) {
@@ -223,6 +229,12 @@ ColumnLayout {
         id: metrics
     }
 
+    // As the names on the tiles are written
+    FontMetrics {
+        id: nameMetrics
+        font.bold: true
+    }
+
     QQC2.ScrollView {
         id: scroller
 
@@ -243,10 +255,13 @@ ColumnLayout {
             clip: true
             model: picker._shown
             cellWidth: Math.floor(width / columns)
-            // Picture, two lines of name, a count below albums, and the tile's padding
-            readonly property int lines: picker.shape === ChoiceTile.Shape.Face ? 2 : 3
-            cellHeight: Math.round(cellWidth * 0.75 + metrics.lineSpacing * lines
-                                   + Kirigami.Units.smallSpacing * 6)
+            // Width of a tile's content: the cell without margin and padding
+            readonly property int room: cellWidth - Kirigami.Units.smallSpacing * 5
+            // Albums: two lines of name and the count
+            readonly property int lines: picker.shape === ChoiceTile.Shape.Face ? picker._faceLines(room) : 3
+            // Picture, the lines, and the space around them
+            cellHeight: Math.round(room * 0.75) + Math.ceil(metrics.lineSpacing) * lines
+                        + Kirigami.Units.smallSpacing * 6
             boundsBehavior: Flickable.StopAtBounds
             // Only what is on screen exists, so only its pictures are asked for.
             reuseItems: true
