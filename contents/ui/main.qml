@@ -12,7 +12,10 @@ PlasmoidItem {
     Plasmoid.backgroundHints: config.frameStyle === Frames.Frame.PLASMA
         ? PlasmaCore.Types.DefaultBackground : PlasmaCore.Types.NoBackground
 
-    preferredRepresentation: fullRepresentation
+    readonly property bool isInPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
+                                      || Plasmoid.formFactor === PlasmaCore.Types.Vertical
+
+    preferredRepresentation: isInPanel ? compactRepresentation : fullRepresentation
 
     WidgetState {
         id: photoState
@@ -34,12 +37,36 @@ PlasmoidItem {
 
     Plasmoid.contextualActions: photoMenu.entries
 
+    // Where the photos run until the full view shows them, e.g. in a closed panel widget.
+    Item {
+        visible: false
+
+        PhotoStage {
+            id: photoStage
+            feed: photoState.feed
+            settings: root.config
+            widgetId: String(Plasmoid.id)
+        }
+    }
+
+    Binding {
+        target: photoActions
+        property: "view"
+        value: photoStage.view
+    }
+
     // ---- The visible widget ----
+
+    compactRepresentation: CompactPhoto {
+        photo: photoStage.shownSource
+        orientation: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? Qt.Vertical : Qt.Horizontal
+        onClicked: root.expanded = !root.expanded
+    }
 
     fullRepresentation: PhotoWidget {
         widgetState: photoState
         actions: photoActions
-        widgetId: String(Plasmoid.id)
+        stage: photoStage
         onSettingsRequested: Plasmoid.internalAction("configure").trigger()
     }
 }

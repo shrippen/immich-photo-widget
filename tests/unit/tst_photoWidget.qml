@@ -1,0 +1,211 @@
+import QtQuick
+import QtTest
+import "../../contents/ui"
+import "../../contents/ui/Sizes.js" as Sizes
+
+// The frames, what each size shows, and the small photo in the panel.
+TestCase {
+    id: test
+    name: "PhotoWidget"
+    when: windowShown
+    width: 600
+    height: 500
+    visible: true
+
+    // Units.gridUnit of the stubs
+    readonly property int unit: 18
+
+    Component {
+        id: configs
+        QtObject {
+            property string frameStyle: "rounded"
+            property string viewMode: "slideshow"
+            property int slideshowInterval: 3600
+            property int dailyResetHour: 0
+            property double widgetOpacity: 1.0
+            property var hiddenPhotos: []
+            property bool showDateAndPlace: true
+            property bool showPeople: true
+        }
+    }
+    // As FakeFeed, with something to tell about each photo.
+    Component {
+        id: feeds
+        FakeFeed {
+            property string chosenSource: "recent"
+            property bool allHidden: false
+
+            function info(id) {
+                return id === "" ? null : { taken: "2019-06-15T1", place: "Garden", people: ["Lina"] };
+            }
+        }
+    }
+    Component {
+        id: states
+        QtObject {
+            property var settings
+            property var feed
+            property string error: ""
+            property int status: 2
+        }
+    }
+    Component { id: actionSets; PhotoActions {} }
+    Component { id: homes; Item { visible: false } }
+    Component { id: stages; PhotoStage {} }
+    Component { id: widgets; PhotoWidget {} }
+    Component { id: compacts; CompactPhoto { width: 40; height: 40 } }
+    Component { id: spies; SignalSpy {} }
+
+    // Views go first: what they look at must still be there.
+    property var views: []
+
+    function cleanup() {
+        views.forEach(function(v) {
+            if (v) {
+                v.destroy();
+            }
+        });
+        views = [];
+        wait(0);
+    }
+
+    function i18n(text) {
+        const args = Array.from(arguments).slice(1);
+        return text.replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
+    }
+
+    function i18np(one, many, count) {
+        return (count === 1 ? one : many).replace("%1", count);
+    }
+
+    // What main.qml sets up: the stage waits at home until the full view takes it.
+    function setUpWidget(changes) {
+        const settings = createTemporaryObject(configs, test, changes || {});
+        const feed = createTemporaryObject(feeds, test);
+        feed.list(["one", "two", "three"]);
+        const home = createTemporaryObject(homes, test);
+        const stage = createTemporaryObject(stages, home,
+                                            { feed: feed, settings: settings, widgetId: "test" });
+        views.push(home);
+        const actions = createTemporaryObject(actionSets, test, { feed: feed, settings: settings });
+        actions.view = Qt.binding(function() { return stage.view; });
+        const state = createTemporaryObject(states, test, { settings: settings, feed: feed });
+        return { settings: settings, feed: feed, stage: stage, actions: actions, state: state };
+    }
+
+    function open(s, width, height) {
+        const widget = createTemporaryObject(widgets, test, {
+            widgetState: s.state, actions: s.actions, stage: s.stage, width: width, height: height
+        });
+        views.unshift(widget);
+        tryVerify(function() { return s.stage.shownSource !== ""; });
+        return widget;
+    }
+
+    function test_thresholds_data() {
+        return [
+            { tag: "tiny", width: 5, height: 5, detail: Sizes.Detail.PHOTO },
+            { tag: "narrow", width: 11.9, height: 30, detail: Sizes.Detail.PHOTO },
+            { tag: "flat", width: 30, height: 8.9, detail: Sizes.Detail.PHOTO },
+            { tag: "medium", width: 12, height: 9, detail: Sizes.Detail.DATE },
+            { tag: "almost large", width: 17.9, height: 30, detail: Sizes.Detail.DATE },
+            { tag: "large", width: 18, height: 12, detail: Sizes.Detail.FULL },
+            { tag: "as added", width: 20, height: 15, detail: Sizes.Detail.FULL }
+        ];
+    }
+
+    function test_thresholds(data) {
+        compare(Sizes.detailFor(data.width * unit, data.height * unit, unit), data.detail);
+    }
+
+    function test_sizes_data() {
+        const month = Qt.locale().standaloneMonthName(5) + " 2019";
+        return [
+            { tag: "small", width: 150, height: 120, text: "", bar: false },
+            { tag: "medium", width: 250, height: 180, text: month, bar: false },
+            { tag: "large", width: 360, height: 270, text: "Garden, " + month + " · Lina", bar: true }
+        ];
+    }
+
+    function test_sizes(data) {
+        const widget = open(setUpWidget(), data.width, data.height);
+        const caption = findChild(widget, "caption");
+        compare(caption.text, data.text);
+        compare(caption.parent.visible, data.text !== "");
+        compare(findChild(widget, "favorite").parent.parent.visible, data.bar);
+    }
+
+    function test_frames_data() {
+        return [
+            // side, top and bottom of the photo inside a widget of 360 x 270
+            { tag: "rounded", mat: false, side: 0, bottom: 0 },
+            { tag: "plasma", mat: false, side: 0, bottom: 0 },
+            { tag: "passepartout", mat: true, side: 22, bottom: 31 }
+        ];
+    }
+
+    function test_frames(data) {
+        const widget = open(setUpWidget({ frameStyle: data.tag }), 360, 270);
+        const photo = findChild(widget, "photoArea");
+        compare(findChild(widget, "mat").visible, data.mat);
+        compare(findChild(widget, "line").visible, data.mat);
+        compare(photo.x, data.side);
+        compare(photo.y, data.side);
+        compare(photo.height, 270 - data.side - data.bottom);
+        // The photo moved in.
+        compare(findChild(photo, "caption").text !== "", true);
+    }
+
+    // Closing and opening keeps the photo and the pause, and loads nothing anew.
+    function test_stageStays() {
+        const s = setUpWidget();
+        const first = open(s, 360, 270);
+        s.actions.next();
+        tryCompare(s.actions, "photoId", "two");
+        s.actions.togglePause();
+        const view = s.stage.view;
+        const source = s.stage.shownSource;
+        const loads = s.feed.asked.length;
+
+        first.destroy();
+        views.shift();
+        wait(0);
+        compare(s.stage.view, view);
+        compare(s.stage.shownSource, source);
+
+        const again = open(s, 360, 270);
+        wait(100);
+        compare(s.stage.view, view);
+        compare(s.actions.photoId, "two");
+        compare(s.actions.paused, true);
+        compare(s.feed.asked.length, loads);
+    }
+
+    // The closed panel widget shows the photo that is on.
+    function test_compactFollows() {
+        const s = setUpWidget();
+        const compact = createTemporaryObject(compacts, test);
+        compact.photo = Qt.binding(function() { return s.stage.shownSource; });
+        const thumbnail = findChild(compact, "thumbnail");
+        tryCompare(thumbnail, "visible", true);
+        const first = compact.photo;
+
+        s.actions.next();
+        tryCompare(s.actions, "photoId", "two");
+        verify(compact.photo !== first);
+
+        s.feed.list([]);
+        tryCompare(thumbnail, "visible", false);
+    }
+
+    function test_compactOpens() {
+        const compact = createTemporaryObject(compacts, test);
+        const clicks = createTemporaryObject(spies, test, { target: compact, signalName: "clicked" });
+        mouseClick(compact);
+        compact.forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        keyClick(Qt.Key_Enter);
+        keyClick(Qt.Key_Space);
+        compare(clicks.count, 4);
+    }
+}

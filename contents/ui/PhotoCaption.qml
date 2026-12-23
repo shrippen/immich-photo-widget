@@ -2,6 +2,8 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Sizes.js" as Sizes
+
 /**
  * Says at the bottom of the photo when and where it was taken and who is on it, e.g.
  * Hamburg, June 2019 · Lina and Ruth. What is unknown is left out.
@@ -13,11 +15,18 @@ Item {
     property var info: null
     property bool showDateAndPlace: true
     property bool showPeople: true
+    // A medium widget has the date only, a small one nothing.
+    property string detail: Sizes.Detail.FULL
     property real cornerRadius: 0
     // Kept free below the text, e.g. for the bar.
     property real bottomRoom: 0
 
-    readonly property string text: info ? [_when(), _who()].filter(Boolean).join(" · ") : ""
+    readonly property string text: {
+        if (!info || detail === Sizes.Detail.PHOTO) {
+            return "";
+        }
+        return [_when(), _who()].filter(Boolean).join(" · ");
+    }
     readonly property int namesShown: 3
     // Dark ground and light text read on every photo, whatever the theme.
     readonly property color ground: "#b0000000"
@@ -28,6 +37,9 @@ Item {
             return "";
         }
         const date = _month(info.taken);
+        if (detail === Sizes.Detail.DATE) {
+            return date;
+        }
         return info.place && date ? i18n("%1, %2", info.place, date) : info.place || date;
     }
 
@@ -46,7 +58,7 @@ Item {
     }
 
     function _who() {
-        if (!showPeople) {
+        if (!showPeople || detail !== Sizes.Detail.FULL) {
             return "";
         }
         const names = info.people;

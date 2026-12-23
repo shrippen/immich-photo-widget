@@ -2,7 +2,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
-import "ViewModes.js" as Views
+import "Sizes.js" as Sizes
 
 /** The widget in full: the photo in its frame, with buttons and messages on it. */
 Item {
@@ -10,14 +10,16 @@ Item {
 
     required property var widgetState
     required property var actions
-    required property string widgetId
+    // The PhotoStage; it moves in here and stays alive when this view goes.
+    required property Item stage
 
     signal settingsRequested()
 
     readonly property var settings: widgetState.settings
     readonly property string problem: widgetState.error
     readonly property bool isBusy: widgetState.status === WidgetState.Status.LOADING
-    readonly property bool isEmpty: widgetState.feed.photos.length === 0 || !view.item || view.item.shownId === ""
+    readonly property bool isEmpty: widgetState.feed.photos.length === 0 || actions.photoId === ""
+    readonly property string detail: Sizes.detailFor(width, height, Kirigami.Units.gridUnit)
 
     implicitWidth:  Kirigami.Units.gridUnit * 20
     implicitHeight: Kirigami.Units.gridUnit * 15
@@ -27,11 +29,9 @@ Item {
         anchors.fill: parent
         style: widget.settings.frameStyle
 
-        Loader {
-            id: view
+        Item {
+            id: place
             anchors.fill: parent
-            opacity: widget.settings.widgetOpacity
-            sourceComponent: widget.settings.viewMode === Views.View.SLIDESHOW ? slideshow : dailyPhoto
         }
 
         overlay: [
@@ -42,6 +42,7 @@ Item {
             PhotoControls {
                 anchors.fill: parent
                 actions: widget.actions
+                detail: widget.detail
                 cornerRadius: photoFrame.photoRadius
                 bottomTaken: messages.noteRoom
             },
@@ -59,27 +60,5 @@ Item {
         ]
     }
 
-    Binding {
-        target: widget.actions
-        property: "view"
-        value: view.item
-    }
-
-    Component {
-        id: slideshow
-        SlideshowView {
-            feed: widget.widgetState.feed
-            intervalSeconds: widget.settings.slideshowInterval
-        }
-    }
-
-    Component {
-        id: dailyPhoto
-        DailyPhotoView {
-            feed: widget.widgetState.feed
-            widgetId: widget.widgetId
-            sourceId: widget.widgetState.feed.chosenSource
-            resetHour: widget.settings.dailyResetHour
-        }
-    }
+    Component.onCompleted: stage.parent = place
 }

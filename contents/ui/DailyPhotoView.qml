@@ -13,6 +13,7 @@ Item {
     required property string sourceId
     property int resetHour: 0
     readonly property string shownId: fader.shownId
+    readonly property string shownSource: fader.shownSource
 
     // One photo a day: nothing to browse or pause.
     readonly property bool canBrowse: false

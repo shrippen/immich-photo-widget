@@ -374,3 +374,6 @@ msgid "%2 and %1 other"
 msgid_plural "%2 and %1 others"
 msgstr[0] "%2 y %1 más"
 msgstr[1] "%2 y %1 más"
+
+msgid "Show photo"
+msgstr "Mostrar foto"

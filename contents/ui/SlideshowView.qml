@@ -7,6 +7,7 @@ Item {
     required property var feed
     property int intervalSeconds: 5
     readonly property string shownId: fader.shownId
+    readonly property string shownSource: fader.shownSource
 
     readonly property bool canBrowse: feed.photos.length > 1
     property bool paused: false

@@ -17,6 +17,8 @@ Item {
     required property var feed
     property string shownId: ""
     readonly property bool busy: _pendingId !== ""
+    // The picture on screen, e.g. for the small one in the panel.
+    readonly property string shownSource: shownId === "" ? "" : (_frontIsA ? imageA : imageB).source
 
     property int timeout: 30000
     property int fadeDuration: 800
