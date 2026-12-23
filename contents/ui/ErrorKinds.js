@@ -18,7 +18,9 @@ var ErrorKind = {
     LOCKED: "locked",
     NOT_STORED: "notStored",
     // Only http answers, away from home: the key would travel readable.
-    PLAIN_ONLY: "plainOnly"
+    PLAIN_ONLY: "plainOnly",
+    // Immich answers, but at another computer than the address says.
+    MOVED: "moved"
 };
 
 // True when every other request would fail the same way.

@@ -311,6 +311,17 @@ TestCase {
     }
 
     // Without a scheme https fails here, so http is taken.
+    function test_movedServer() {
+        change("redirect=http://localhost:18283");
+        const s = open();
+        item(s, "address").text = server;
+        next(s);
+        tryVerify(function() {
+            return problem(s) === "The photo server has a new address: localhost. Type it in above.";
+        });
+        compare(s.view.step, SetupView.Step.ADDRESS);
+    }
+
     function test_bareAddress() {
         const s = open();
         toKey(s, host);

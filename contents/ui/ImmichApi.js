@@ -96,6 +96,18 @@ function _hostOf(url) {
     return match ? match[1].toLowerCase().replace(/\.$/, "") : "";
 }
 
+// What may be shown as the name of a computer: "www.example.org" or "[2001:db8::1]", no markup,
+// no sentence that a server made up.
+const HOST_NAME = /^(\[[0-9a-f:.]+\]|[a-z0-9_\u00c0-\u024f-]+(\.[a-z0-9_\u00c0-\u024f-]+)*)$/;
+const HOST_LENGTH = 253;
+
+// The redirect leads to another computer; `host` is told when it can be shown.
+function _elsewhere(host) {
+    const isName = host.length <= HOST_LENGTH && HOST_NAME.test(host);
+    const kind = isName ? Errors.ErrorKind.MOVED : Errors.ErrorKind.UNREACHABLE;
+    return { kind: kind, detail: "redirected elsewhere", host: isName ? host : "" };
+}
+
 // Where the ping of `asked` ended: {server: the address for the key}, e.g. https where http was
 // asked and the server redirects there, so the key never goes unencrypted; or {error} when the key
 // must not follow. Qt sends it along with every redirect, also to http and to other computers.
@@ -109,8 +121,9 @@ function redirectTarget(asked, answered) {
     }
     // `answered` is written by Qt: "127.1" comes back as "127.0.0.1", "xn--mller-kva.de" as
     // "müller.de". So Qt writes the asked address the same way before they are compared.
-    if (_hostOf(answered) !== _hostOf(String(Qt.resolvedUrl(asked)))) {
-        return { error: { kind: Errors.ErrorKind.UNREACHABLE, detail: "redirected elsewhere" } };
+    const host = _hostOf(answered);
+    if (host !== _hostOf(String(Qt.resolvedUrl(asked)))) {
+        return { error: _elsewhere(host) };
     }
     if (!asked.startsWith("http:") || !answered.startsWith("https:")) {
         return { server: asked };
@@ -138,7 +151,9 @@ function _askPing(server, callback) {
 function ping(server, callback) {
     _askPing(server, function(isPong, answered) {
         const target = redirectTarget(server, answered);
-        if (target.error) {
+        // A new address only when Immich is there, not a login page.
+        const isMoved = target.error && target.error.kind === Errors.ErrorKind.MOVED;
+        if (target.error && (isPong || !isMoved)) {
             callback(target.error);
             return;
         }

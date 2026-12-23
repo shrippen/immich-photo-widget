@@ -266,6 +266,8 @@ SettingsPage {
         QQC2.Label {
             visible: _status !== ""
             text: _status
+            // May name a computer that a server redirects to.
+            textFormat: Text.PlainText
             wrapMode: Text.Wrap
             Layout.fillWidth: true
             // A long sentence wraps instead of widening the page beyond the window.

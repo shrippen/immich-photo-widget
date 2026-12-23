@@ -28,6 +28,8 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: step.problem !== ""
         text: step.problem
+        // May name a computer that a server redirects to.
+        textFormat: Text.PlainText
         wrapMode: Text.Wrap
         color: Kirigami.Theme.negativeTextColor
         Accessible.role: Accessible.AlertMessage

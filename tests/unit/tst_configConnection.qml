@@ -151,6 +151,13 @@ TestCase {
         return { page: page, secret: secret, button: button };
     }
 
+    function test_movedServer() {
+        change("redirect=http://localhost:18283");
+        const got = connectWith("key");
+        change("");
+        verify(says(got.page, "The photo server has a new address: localhost. Type it in above."));
+    }
+
     // Whether a line of the page contains this text.
     function says(page, text) {
         return find(page, function(i) {

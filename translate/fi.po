@@ -479,5 +479,8 @@ msgstr "Tälle kuvapalvelimelle ei ole tallennettu avainta."
 msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
 msgstr "Kuvapalvelimeen saa yhteyden vain salaamattomana. Jos haluat sen silti, kirjoita eteen http://."
 
+msgid "The photo server has a new address: %1. Type it in above."
+msgstr "Kuvapalvelimella on uusi osoite: %1. Kirjoita se yllä olevaan kenttään."
+
 msgid "Not encrypted, which is common in your own network."
 msgstr "Ei salattu, mikä on tavallista omassa verkossa."

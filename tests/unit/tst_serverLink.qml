@@ -188,6 +188,52 @@ TestCase {
         compare(got.err, null);
     }
 
+    // Only a plain computer name is shown to the user.
+    function test_newAddress_data() {
+        return [
+            { tag: "name", got: "https://www.example.org", host: "www.example.org" },
+            { tag: "umlaut", got: "https://www.müller.de:8443", host: "www.müller.de" },
+            { tag: "IPv6", got: "https://[2001:db8::1]", host: "[2001:db8::1]" },
+            { tag: "markup", got: "https://<b>click</b>", host: "" },
+            { tag: "sentence", got: "https://call%20us", host: "" },
+            { tag: "too long", got: "https://" + "a".repeat(300), host: "" },
+            { tag: "none", got: "https://", host: "" }
+        ];
+    }
+
+    function test_newAddress(data) {
+        const error = API.redirectTarget("https://example.org", data.got + "/api/server/ping").error;
+        compare(error.kind, data.host ? Errors.ErrorKind.MOVED : Errors.ErrorKind.UNREACHABLE);
+        compare(error.host || "", data.host);
+    }
+
+    // Said when connecting and when looking for the server, and written into no log.
+    function test_moved_data() {
+        return [{ tag: "connectTo" }, { tag: "findServer" }];
+    }
+
+    function test_moved(data) {
+        failOnWarning(/localhost/);
+        change("redirect=http://localhost:18283");
+        const link = createTemporaryObject(links, test);
+        const got = answerOf(function(done) {
+            if (data.tag === "connectTo") {
+                link.connectTo(server, "key", done);
+                return;
+            }
+            link.findServer(server, done);
+        });
+        compare(got.err.kind, Errors.ErrorKind.MOVED);
+        compare(got.err.host, "localhost");
+    }
+
+    // A login page at another computer is not the server's new address.
+    function test_movedToNoServer() {
+        change("redirect=http://localhost:18283/web?from=");
+        const got = connectTo(createTemporaryObject(links, test), "key");
+        compare(got.err.kind, Errors.ErrorKind.UNREACHABLE);
+    }
+
     function test_redirect(data) {
         const target = API.redirectTarget(data.asked, data.got);
         compare(target.error ? "" : target.server, data.use);

@@ -110,8 +110,9 @@ Rectangle {
         _address = page.item.address.trim();
         _link.findServer(_address, _ask(function(err, server) {
             if (err) {
-                _problem = err.kind === Errors.ErrorKind.PLAIN_ONLY
-                    ? errorTexts.settingsText(err.kind)
+                const says = [Errors.ErrorKind.PLAIN_ONLY, Errors.ErrorKind.MOVED];
+                _problem = says.includes(err.kind)
+                    ? errorTexts.refusal(err)
                     : i18n("No photo server answers at this address. Please check it.");
                 return;
             }
