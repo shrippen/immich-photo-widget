@@ -6,6 +6,7 @@ The path prefix picks the server version, so one process plays them all:
 Usage: fake_immich.py    (runs until it is killed)
 """
 
+import base64
 import json
 import struct
 import time
@@ -69,6 +70,10 @@ ASSETS = [
 # Joins the shared album when a test sets `added`.
 LATE_ASSET = asset("late", albums=["shared"])
 FAVORITE_ASSETS = [asset(f"favorite-{n:04}", favorite=True) for n in range(FAVORITES)]
+
+
+# Immich sends thumbnails as WebP unless set otherwise: one gray pixel.
+WEBP = base64.b64decode("UklGRjIAAABXRUJQVlA4ICYAAACQAQCdASoBAAEAAsBMJaACdLoAA5gA/uns/61MjHyx+RSLF4AAAA==")
 
 
 def png(name, size=8):
@@ -208,8 +213,9 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def photo(self, name):
-        """The id says what goes wrong: slow-…, missing-…, damaged-…, failing-…"""
+    def photo(self, name, size=None):
+        """The id says what goes wrong: slow-…, missing-…, damaged-…, truncated-…, failing-…;
+        webp-… is WebP in every size."""
         if name.startswith("slow"):
             time.sleep(SLOW_SECONDS)
         if name.startswith("missing"):
@@ -218,6 +224,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer({"message": "Internal server error"}, 500)
         if name.startswith("damaged"):
             return self.answer(b"no picture", mime="image/jpeg")
+        if name.startswith("truncated"):
+            return self.answer(png(name)[:40], mime="image/png")
+        # cover-…, the many albums, stay PNG: a picture for every Qt.
+        if name.startswith("webp") or size == "thumbnail" and not name.startswith("cover-"):
+            return self.answer(WEBP, mime="image/webp")
         return self.answer(png(name), mime="image/png")
 
     def do_GET(self):
@@ -251,7 +262,7 @@ class Handler(BaseHTTPRequestHandler):
         if parts[0] == "assets" and len(parts) == 2:
             return self.record(parts[1])
         if parts[0] == "assets":
-            return self.photo(parts[1])
+            return self.photo(parts[1], query.get("size"))
         return self.answer({"message": "Not found"}, 404)
 
     def record(self, name):

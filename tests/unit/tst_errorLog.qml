@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui"
+import "../../contents/ui/PictureFormat.js" as Pictures
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 
@@ -159,6 +160,21 @@ TestCase {
         expectLine("server (unreadable picture)");
         fader.show("damaged-one");
         tryCompare(spy, "count", 1);
+    }
+
+    // Without qt6-imageformats a WebP photo is skipped, and the line says what helps.
+    function test_webpNotSupported() {
+        const feed = start({ apiKey: "key" });
+        tryVerify(function() { return feed.photos.length === 2; });
+        const fader = createTemporaryObject(faders, test, { feed: feed });
+        const spy = createTemporaryObject(spies, test, { target: fader, signalName: "skipped" });
+
+        Pictures.webp.isReadable = false;
+        failOnWarning(/data:/);
+        expectLine("server (picture format webp not supported, install qt6-imageformats)");
+        fader.show("webp-one");
+        tryCompare(spy, "count", 1);
+        Pictures.webp.isReadable = null;
     }
 
     Component {

@@ -16,6 +16,9 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - KDE Plasma 6.2 or later
 - A running [Immich](https://immich.app) instance (v2 to v4) with an API key
 - KWallet, which keeps the API key (part of KDE)
+- Recommended: `qt6-imageformats` (Fedora `qt6-qtimageformats`, Debian and Ubuntu
+  `qt6-image-formats-plugins`), for WebP pictures, which Immich sends for small sizes. Without it
+  the widget skips WebP photos, and the settings load larger pictures instead.
 
 ## Installation
 
