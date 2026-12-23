@@ -2,52 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
-import org.kde.kcmutils as KCM
 
 import "ImmichApi.js" as API
 
-KCM.SimpleKCM {
+SettingsPage {
     id: displayPage
-
-    // ------------------------------------------------------------------
-    // cfg_ properties — auto-synced with KConfig
-    // ------------------------------------------------------------------
-    property string cfg_viewMode:          "slideshow"
-    property int    cfg_slideshowInterval: 5
-    property int    cfg_refreshInterval:   300
-    property int    cfg_photoCount:        30
-    property string cfg_contentSource:     "recent"
-    property string cfg_albumId:           ""   // comma-separated IDs
-    property var    cfg_albumName:         []
-    property string cfg_personId:          ""   // comma-separated IDs
-    property var    cfg_personName:        []
-    property bool   cfg_shufflePhotos:     false
-    property bool   cfg_useAllPhotos:      false
-    property double cfg_widgetOpacity:     1.0
-    property bool   cfg_noBorder:          false
-    property int    cfg_dailyResetHour:    0
-
-    // Read-only mirror, needed for album/person API calls in pickers
-    property string cfg_serverUrl: ""
-    property int    cfg_keyRevision: 0
-
-    // cfg_*Default stubs — Plasma injects these alongside cfg_* properties
-    property string cfg_serverUrlDefault:        ""
-    property int    cfg_keyRevisionDefault:      0
-    property string cfg_viewModeDefault:         "slideshow"
-    property int    cfg_slideshowIntervalDefault: 5
-    property int    cfg_refreshIntervalDefault:   300
-    property int    cfg_photoCountDefault:        30
-    property string cfg_contentSourceDefault:    "recent"
-    property string cfg_albumIdDefault:          ""
-    property var    cfg_albumNameDefault:        []
-    property string cfg_personIdDefault:         ""
-    property var    cfg_personNameDefault:       []
-    property bool   cfg_shufflePhotosDefault:    false
-    property bool   cfg_useAllPhotosDefault:     false
-    property double cfg_widgetOpacityDefault:    1.0
-    property bool   cfg_noBorderDefault:         false
-    property int    cfg_dailyResetHourDefault:   0
 
     // ------------------------------------------------------------------
     // Sync ComboBoxes when framework writes cfg_ (happens after onCompleted)

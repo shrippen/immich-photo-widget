@@ -4,6 +4,7 @@ import gettext
 import json
 import re
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +19,11 @@ I18N = re.compile(r'\bi18n\(\s*("(?:[^"\\]|\\.)*")')
 # A text of several words, e.g. "\n  • Asset — Read".
 LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 WORDS = re.compile(r"[A-Za-z]{2,}\W* \W*[A-Za-z]{2,}")
+
+# A setting declared by a page, e.g. property int cfg_photoCount: 30
+SETTING = re.compile(r"\bproperty\s+(\w+)\s+(cfg_\w+)")
+KCFG = "{http://www.kde.org/standards/kcfg/1.0}"
+QML_TYPES = {"String": "string", "StringList": "var", "Int": "int", "Bool": "bool", "Double": "double"}
 
 
 def source_texts():
@@ -51,6 +57,23 @@ class Package(unittest.TestCase):
         for page in (ROOT / "contents").rglob("*.qml"):
             with self.subTest(page=page.name):
                 self.assertNotIn('"executable"', page.read_text(encoding="utf-8"))
+
+    def test_settings_page_declares_all(self):
+        # Once each, on the base page only: the pages inherit them.
+        ui = ROOT / "contents" / "ui"
+        wanted = {}
+        for entry in ET.parse(ROOT / "contents" / "config" / "main.xml").iter(f"{KCFG}entry"):
+            name = f"cfg_{entry.get('name')}"
+            wanted[name] = wanted[f"{name}Default"] = QML_TYPES[entry.get("type")]
+
+        declared = SETTING.findall((ui / "SettingsPage.qml").read_text(encoding="utf-8"))
+        self.assertEqual({name: kind for kind, name in declared}, wanted)
+
+        for page in ui.glob("config*.qml"):
+            with self.subTest(page=page.name):
+                code = page.read_text(encoding="utf-8")
+                self.assertIn("\nSettingsPage {", code)
+                self.assertEqual(SETTING.findall(code), [])
 
     def test_pages_have_no_bare_text(self):
         for page in (ROOT / "contents" / "ui").glob("*.qml"):
