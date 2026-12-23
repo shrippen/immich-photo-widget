@@ -14,6 +14,8 @@ Item {
     property int resetHour: 0
     readonly property string shownId: fader.shownId
 
+    // One photo a day: nothing to browse or pause.
+    readonly property bool canBrowse: false
     readonly property int checkInterval: 60000
 
     property string _day: ""

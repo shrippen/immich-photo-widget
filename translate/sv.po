@@ -207,3 +207,15 @@ msgstr "Fotoservern svarar inte. Kontrollera adressen. Hemma börjar den ofta me
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "Fotoservern har ett problem. Försök igen senare."
+
+msgid "Previous photo"
+msgstr "Föregående foto"
+
+msgid "Next photo"
+msgstr "Nästa foto"
+
+msgid "Pause"
+msgstr "Pausa"
+
+msgid "Resume"
+msgstr "Fortsätt"

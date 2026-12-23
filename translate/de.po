@@ -207,3 +207,15 @@ msgstr "Der Fotoserver antwortet nicht. Bitte die Adresse prüfen. Im Heimnetz b
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "Der Fotoserver hat gerade ein Problem. Bitte später noch einmal versuchen."
+
+msgid "Previous photo"
+msgstr "Voriges Foto"
+
+msgid "Next photo"
+msgstr "Nächstes Foto"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Resume"
+msgstr "Weiter"

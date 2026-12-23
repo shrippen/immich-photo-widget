@@ -207,3 +207,15 @@ msgstr "Kuvapalvelin ei vastaa. Tarkista osoite. Kotiverkossa se alkaa usein ”
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "Kuvapalvelimessa on ongelma. Yritä myöhemmin uudelleen."
+
+msgid "Previous photo"
+msgstr "Edellinen kuva"
+
+msgid "Next photo"
+msgstr "Seuraava kuva"
+
+msgid "Pause"
+msgstr "Tauko"
+
+msgid "Resume"
+msgstr "Jatka"

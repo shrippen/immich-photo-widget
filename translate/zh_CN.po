@@ -205,3 +205,15 @@ msgstr "照片服务器没有响应。请检查地址。在家庭网络中，地
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "照片服务器出现问题。请稍后再试。"
+
+msgid "Previous photo"
+msgstr "上一张照片"
+
+msgid "Next photo"
+msgstr "下一张照片"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Resume"
+msgstr "继续"

@@ -207,3 +207,15 @@ msgstr "Il server delle foto non risponde. Controlla l’indirizzo. In casa iniz
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "Il server delle foto ha un problema. Riprova più tardi."
+
+msgid "Previous photo"
+msgstr "Foto precedente"
+
+msgid "Next photo"
+msgstr "Foto successiva"
+
+msgid "Pause"
+msgstr "Pausa"
+
+msgid "Resume"
+msgstr "Riprendi"

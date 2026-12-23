@@ -27,6 +27,11 @@ PlasmoidItem {
         id: errorTexts
     }
 
+    // What the bar does with the photo on screen.
+    PhotoActions {
+        id: photoActions
+    }
+
     // ---- The visible widget ----
 
     fullRepresentation: Item {
@@ -44,6 +49,12 @@ PlasmoidItem {
             anchors.fill: parent
             opacity: root.config.widgetOpacity
             sourceComponent: root.config.viewMode === Views.View.SLIDESHOW ? slideshow : dailyPhoto
+        }
+
+        Binding {
+            target: photoActions
+            property: "view"
+            value: view.item
         }
 
         Component {
@@ -109,6 +120,11 @@ PlasmoidItem {
                 text: i18n("Try again")
                 onClicked: widgetState.retry()
             }
+        }
+
+        PhotoControls {
+            anchors.fill: parent
+            actions: photoActions
         }
     }
 }

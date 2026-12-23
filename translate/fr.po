@@ -207,3 +207,15 @@ msgstr "Le serveur photo ne répond pas. Vérifiez l’adresse. À la maison, el
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "Le serveur photo a un problème. Réessayez plus tard."
+
+msgid "Previous photo"
+msgstr "Photo précédente"
+
+msgid "Next photo"
+msgstr "Photo suivante"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Resume"
+msgstr "Reprendre"
