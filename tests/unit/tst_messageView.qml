@@ -51,6 +51,29 @@ TestCase {
         return find(view, function(i) { return i.source === name; });
     }
 
+    SignalSpy { id: unhides; signalName: "showHiddenRequested" }
+
+    function test_allHidden() {
+        const view = show({ problem: Errors.ErrorKind.EMPTY, allHidden: true });
+        unhides.target = view;
+        unhides.clear();
+        compare(label(view, "Try again"), null);
+
+        const button = label(view, "Show hidden photos again");
+        mouseClick(button);
+        button.forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+
+        compare(unhides.count, 2);
+        compare(retries.count, 0);
+    }
+
+    // A lost connection is still retried, hidden photos or not.
+    function test_allHiddenOffline() {
+        const view = show({ problem: Errors.ErrorKind.UNREACHABLE, allHidden: true });
+        verify(label(view, "Try again") !== null);
+    }
+
     function test_eachProblem_data() {
         return [
             { kind: Errors.ErrorKind.UNREACHABLE, title: "No connection", icon: "network-disconnect",

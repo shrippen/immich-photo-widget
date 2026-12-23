@@ -94,6 +94,8 @@ PlasmoidItem {
             problem: widget.problem
             hasPhoto: !widget.isEmpty
             loading: widget.isBusy
+            allHidden: widgetState.feed.allHidden
+            onShowHiddenRequested: photoActions.showHidden()
             onSettingsRequested: Plasmoid.internalAction("configure").trigger()
             onRetryRequested: widgetState.retry()
         }

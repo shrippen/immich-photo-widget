@@ -22,9 +22,12 @@ Item {
     property string problem: Errors.ErrorKind.NONE
     property bool hasPhoto: false
     property bool loading: false
+    // The list is empty only because every photo in it was hidden.
+    property bool allHidden: false
 
     signal settingsRequested()
     signal retryRequested()
+    signal showHiddenRequested()
 
     // Dark ground and light text read on every photo, whatever the theme.
     readonly property color noteBackground: "#b0000000"
@@ -32,6 +35,8 @@ Item {
     readonly property int narrowWidth: Kirigami.Units.gridUnit * 12
 
     readonly property bool _needsSettings: texts.needsSettings(problem)
+    // Trying again would not help then.
+    readonly property bool _unhides: allHidden && problem === Errors.ErrorKind.EMPTY
     readonly property bool _covers: problem !== Errors.ErrorKind.NONE
                                     && (_needsSettings || (!hasPhoto && !loading))
     // Told by the state of the list or after the view gave up, never for a single broken photo.
@@ -105,9 +110,14 @@ Item {
                                                    : T.AbstractButton.TextBesideIcon
             Keys.onReturnPressed: clicked()
             Keys.onEnterPressed: clicked()
-            icon.name: view._needsSettings ? "configure" : "view-refresh"
-            text: view._needsSettings ? i18n("Open settings") : i18n("Try again")
+            icon.name: view._needsSettings ? "configure" : view._unhides ? "view-visible" : "view-refresh"
+            text: view._needsSettings ? i18n("Open settings")
+                : view._unhides ? i18n("Show hidden photos again") : i18n("Try again")
             onClicked: {
+                if (view._unhides) {
+                    view.showHiddenRequested();
+                    return;
+                }
                 if (view._needsSettings) {
                     view.settingsRequested();
                     return;
