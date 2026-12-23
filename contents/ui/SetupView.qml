@@ -1,0 +1,330 @@
+import QtQuick
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.components 3.0 as PlasmaComponents3
+
+import "Choice.js" as Choice
+import "ErrorKinds.js" as Errors
+import "PhotoSource.js" as Source
+
+/**
+ * From the new widget to the first photo in three steps. It holds what was typed and chosen; the
+ * steps only show it.
+ *
+ *   ADDRESS ─ ping ─► KEY ─ check, wallet ─► PHOTOS ─ "Done"
+ *     nothing stored     address and key stored    source stored
+ */
+Rectangle {
+    id: setup
+
+    // Has the properties of Plasmoid.configuration.
+    required property var settings
+
+    enum Step { ADDRESS, KEY, PHOTOS }
+
+    property int step: SetupView.Step.ADDRESS
+
+    readonly property var _names: [i18n("Address"), i18n("Key"), i18n("Photos")]
+    // What was typed, and the address the server answered at.
+    property string _address: ""
+    property string _server: ""
+    // What is chosen for the photos, stored with "Done".
+    property var _choice: ({})
+    property string _problem: ""
+    property bool _isBusy: false
+    // The optional rights the key does not have
+    property var _lacking: []
+    // Counts the questions; the answer to an earlier one is dropped.
+    property int _turn: 0
+
+    // The key is in the wallet for this address.
+    readonly property bool _isKept: settings.keyRevision > 0 && _link.cleanUrl(settings.serverUrl) === _server
+    readonly property var _source: Source.row(_choice.contentSource)
+    readonly property bool _lacksRight: _lacking.includes(_source.right)
+    readonly property bool _hasChosen: _source.setting === Source.Setting.NONE
+                                       || Choice.ids(_choice[_source.setting] || "").length > 0
+    readonly property bool _canGoOn: {
+        if (_isBusy || !page.item) {
+            return false;
+        }
+        return step === SetupView.Step.PHOTOS ? !_lacksRight && _hasChosen : page.item.isFilled;
+    }
+
+    readonly property ServerLink _link: ServerLink {}
+
+    color: Kirigami.Theme.backgroundColor
+    radius: Kirigami.Units.cornerRadius
+
+    ErrorTexts {
+        id: errorTexts
+    }
+
+    function back() {
+        _turn++;
+        _isBusy = false;
+        _problem = "";
+        step--;
+    }
+
+    function next() {
+        if (!_canGoOn) {
+            return;
+        }
+        switch (step) {
+        case SetupView.Step.ADDRESS:
+            _findServer();
+            return;
+        case SetupView.Step.KEY:
+            _takeKey(page.item.key);
+            return;
+        default:
+            _finish();
+        }
+    }
+
+    // Marks a question as on its way. done(error, result) is only called for the latest one.
+    function _ask(done) {
+        const turn = ++_turn;
+        _isBusy = true;
+        _problem = "";
+        return function(err, result) {
+            if (turn !== _turn) {
+                return;
+            }
+            _isBusy = false;
+            done(err, result);
+        };
+    }
+
+    function _findServer() {
+        _address = page.item.address.trim();
+        _link.findServer(_address, _ask(function(err, server) {
+            if (err) {
+                _problem = i18n("No photo server answers at this address. Please check it.");
+                return;
+            }
+            _server = server;
+            step = SetupView.Step.KEY;
+        }));
+    }
+
+    // An empty field keeps the saved key.
+    function _takeKey(typed) {
+        const key = typed.trim();
+        if (key === "") {
+            _link.checkStored(_server, _ask(_keyTaken));
+            return;
+        }
+        _link.connectTo(_server, key, _ask(function(err, lacking) {
+            if (!err) {
+                // First of all, so the photos do not show in between.
+                settings.setupOpen = true;
+                settings.serverUrl = _server;
+                settings.keyRevision++;
+            }
+            _keyTaken(err, lacking);
+        }));
+    }
+
+    function _keyTaken(err, lacking) {
+        if (err) {
+            _problem = err.kind === Errors.ErrorKind.NOT_STORED
+                ? i18n("The key could not be saved. Please unlock the KDE wallet and press “Next” again.")
+                : errorTexts.refusal(err);
+            return;
+        }
+        _lacking = lacking;
+        // The field and its key go with the step.
+        step = SetupView.Step.PHOTOS;
+    }
+
+    function _finish() {
+        for (const name in _choice) {
+            settings[name] = _choice[name];
+        }
+        settings.setupOpen = false;
+    }
+
+    // Begins at the first open step.
+    Component.onCompleted: {
+        _choice = {
+            contentSource: settings.contentSource,
+            albumId: settings.albumId,
+            albumName: settings.albumName,
+            personId: settings.personId,
+            personName: settings.personName
+        };
+        _address = settings.serverUrl;
+        _server = _link.cleanUrl(settings.serverUrl);
+        if (!_isKept) {
+            return;
+        }
+
+        step = SetupView.Step.PHOTOS;
+        _link.checkStored(_server, _ask(function(err, lacking) {
+            if (err) {
+                _problem = errorTexts.refusal(err);
+                return;
+            }
+            _lacking = lacking;
+        }));
+    }
+
+    // The popup of a panel widget keeps the setup while it is closed.
+    onVisibleChanged: {
+        if (visible && page.item) {
+            page.item.focusFirst();
+        }
+    }
+
+    // What has the focus is scrolled into view.
+    function _reveal() {
+        const item = Window.activeFocusItem;
+        for (let up = item; up; up = up.parent) {
+            if (up === view.contentItem) {
+                const top = item.mapToItem(view.contentItem, 0, 0).y;
+                const lowest = top + item.height - view.height;
+                view.contentY = Math.max(0, Math.min(top, Math.max(view.contentY, lowest)));
+                return;
+            }
+        }
+    }
+
+    Connections {
+        target: setup.Window.window
+        function onActiveFocusItemChanged() {
+            Qt.callLater(setup._reveal);
+        }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: Kirigami.Units.largeSpacing
+        spacing: Kirigami.Units.smallSpacing
+
+        // 1 Address · 2 Key · 3 Photos
+        Row {
+            objectName: "steps"
+            Layout.alignment: Qt.AlignHCenter
+            spacing: Kirigami.Units.largeSpacing
+
+            Accessible.role: Accessible.StaticText
+            Accessible.name: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
+
+            Repeater {
+                model: setup._names
+
+                PlasmaComponents3.Label {
+                    required property string modelData
+                    required property int index
+
+                    text: (index + 1) + " " + modelData
+                    font.bold: index === setup.step
+                    color: index <= setup.step ? Kirigami.Theme.textColor : Kirigami.Theme.disabledTextColor
+                }
+            }
+        }
+
+        Flickable {
+            id: view
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            contentWidth: width
+            contentHeight: page.height
+            boundsBehavior: Flickable.StopAtBounds
+
+            PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
+                id: scrollBar
+            }
+
+            Loader {
+                id: page
+                width: view.width - (view.contentHeight > view.height ? scrollBar.width : 0)
+                sourceComponent: [addressStep, keyStep, photosStep][setup.step]
+                onLoaded: {
+                    view.contentY = 0;
+                    item.focusFirst();
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            PlasmaComponents3.Button {
+                objectName: "back"
+                visible: setup.step !== SetupView.Step.ADDRESS
+                text: i18n("Back")
+                icon.name: "go-previous"
+                onClicked: setup.back()
+                Keys.onReturnPressed: clicked()
+                Keys.onEnterPressed: clicked()
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            PlasmaComponents3.BusyIndicator {
+                visible: setup._isBusy
+                running: visible
+                Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                Accessible.name: i18n("Checking the connection…")
+            }
+
+            PlasmaComponents3.Button {
+                objectName: "next"
+                text: setup.step === SetupView.Step.PHOTOS ? i18n("Done") : i18n("Next")
+                icon.name: setup.step === SetupView.Step.PHOTOS ? "dialog-ok-apply" : "go-next"
+                enabled: setup._canGoOn
+                onClicked: setup.next()
+                Keys.onReturnPressed: clicked()
+                Keys.onEnterPressed: clicked()
+            }
+        }
+    }
+
+    Component {
+        id: addressStep
+
+        SetupAddressStep {
+            text: setup._address
+            problem: setup._problem
+            isBusy: setup._isBusy
+            stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
+            onAccepted: setup.next()
+        }
+    }
+
+    Component {
+        id: keyStep
+
+        SetupKeyStep {
+            server: setup._server
+            problem: setup._problem
+            isBusy: setup._isBusy
+            isKept: setup._isKept
+            stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
+            onAccepted: setup.next()
+        }
+    }
+
+    Component {
+        id: photosStep
+
+        SetupPhotosStep {
+            link: setup._link
+            serverUrl: setup.settings.serverUrl
+            revision: setup.settings.keyRevision
+            choice: setup._choice
+            lacking: setup._lacking
+            problem: setup._problem
+            stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
+            onPicked: function(changes) {
+                setup._choice = Object.assign({}, setup._choice, changes);
+            }
+        }
+    }
+}

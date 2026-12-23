@@ -1,0 +1,62 @@
+import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.components 3.0 as PlasmaComponents3
+import org.kde.plasma.extras as PlasmaExtras
+
+/** Step 2: the key, with the way to it in Immich. */
+SetupStep {
+    id: step
+
+    property string server
+    property bool isBusy: false
+    // A key is saved already, the field may stay empty.
+    property bool isKept: false
+    readonly property alias key: field.text
+    readonly property bool isFilled: field.text.trim() !== "" || isKept
+
+    // The page of the API keys, in Immich v2 to v4
+    readonly property string keyPage: server + "/user-settings?isOpen=api-keys"
+
+    signal accepted()
+
+    function focusFirst() {
+        field.forceActiveFocus(Qt.TabFocusReason);
+    }
+
+    heading: i18n("Make a key in Immich and paste it here.")
+
+    PlasmaExtras.PasswordField {
+        id: field
+        objectName: "key"
+        Layout.fillWidth: true
+        readOnly: step.isBusy
+        placeholderText: step.isKept ? i18n("Saved in the wallet") : i18n("Paste the key here")
+        onAccepted: step.accepted()
+        Accessible.name: step.heading
+        Accessible.description: step.stepText
+    }
+
+    PlasmaComponents3.Button {
+        objectName: "openImmich"
+        text: i18n("Open Immich")
+        icon.name: "internet-services"
+        onClicked: Qt.openUrlExternally(step.keyPage)
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
+    }
+
+    KeyDrawing {
+        Layout.fillWidth: true
+        host: step.server.replace(/^[a-z]+:\/\//i, "")
+    }
+
+    PlasmaComponents3.Label {
+        Layout.fillWidth: true
+        text: i18n("Tick these permissions for the key:")
+        wrapMode: Text.Wrap
+    }
+
+    RightsList {
+        Layout.fillWidth: true
+    }
+}

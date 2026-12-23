@@ -7,6 +7,7 @@ import org.kde.kcmutils as KCM
 KCM.SimpleKCM {
     property string cfg_serverUrl:         ""
     property int    cfg_keyRevision:       0
+    property bool   cfg_setupOpen:         false
     property string cfg_viewMode:          "slideshow"
     property int    cfg_slideshowInterval: 10
     property int    cfg_refreshInterval:   300
@@ -28,6 +29,7 @@ KCM.SimpleKCM {
     // cfg_*Default stubs — Plasma injects these alongside cfg_* properties
     property string cfg_serverUrlDefault:        ""
     property int    cfg_keyRevisionDefault:      0
+    property bool   cfg_setupOpenDefault:        false
     property string cfg_viewModeDefault:         "slideshow"
     property int    cfg_slideshowIntervalDefault: 10
     property int    cfg_refreshIntervalDefault:   300

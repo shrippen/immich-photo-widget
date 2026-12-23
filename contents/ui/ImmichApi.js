@@ -38,6 +38,20 @@ function cleanUrl(url) {
     return text === "" || text.includes("://") ? text : "https://" + text;
 }
 
+// Where a typed address may be: without a scheme https first, then http, e.g.
+// "192.168.1.2:2283" -> ["https://192.168.1.2:2283", "http://192.168.1.2:2283"]
+function serverUrls(text) {
+    const url = cleanUrl(text);
+    return url === "" || text.includes("://") ? [url] : [url, url.replace(/^https:/, "http:")];
+}
+
+// callback(error): whether Immich answers at this address
+function ping(server, callback) {
+    _ping(server, function(isUp) {
+        callback(isUp ? null : { kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" });
+    });
+}
+
 function _httpError(status) {
     return Object.assign({ status: status }, _errorOf(status));
 }

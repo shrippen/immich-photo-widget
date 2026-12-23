@@ -22,6 +22,17 @@ PlasmoidItem {
         settings: root.config
     }
 
+    // During the setup the popup stays while the key is fetched in the browser, and the widget on
+    // the desktop takes the keyboard.
+    hideOnWindowDeactivate: !photoState.settingUp
+
+    Binding {
+        when: photoState.settingUp && !root.isInPanel
+        target: Plasmoid
+        property: "status"
+        value: PlasmaCore.Types.AcceptingInputStatus
+    }
+
     // What the bar and the context menu do with the photo on screen.
     PhotoActions {
         id: photoActions

@@ -376,6 +376,72 @@ msgstr "この選択の写真をすべて非表示にしました。"
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "このキーでは写真を変更できません。不足している権限は設定で確認できます。"
 
+msgid "Address"
+msgstr "アドレス"
+
+msgid "Key"
+msgstr "キー"
+
+msgid "Step %1 of %2"
+msgstr "ステップ %1/%2"
+
+msgid "Back"
+msgstr "戻る"
+
+msgid "Next"
+msgstr "次へ"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "Type the address of your photo server."
+msgstr "写真サーバーのアドレスを入力してください。"
+
+msgid "For example: %1"
+msgstr "例: %1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "このアドレスでは写真サーバーが応答しません。確認してください。"
+
+msgid "Make a key in Immich and paste it here."
+msgstr "Immich でキーを作成して、ここに貼り付けてください。"
+
+msgid "Paste the key here"
+msgstr "ここにキーを貼り付け"
+
+msgid "Open Immich"
+msgstr "Immich を開く"
+
+msgid "Tick these permissions for the key:"
+msgstr "キーに次の権限を選んでください:"
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "キーを保存できませんでした。KDE ウォレットのロックを解除して、もう一度「次へ」を押してください。"
+
+msgid "Choose your photos, then press “Done”."
+msgstr "写真を選んで「完了」を押してください。"
+
+msgid "Choose at least one album."
+msgstr "アルバムを 1 つ以上選んでください。"
+
+msgid "Choose at least one person."
+msgstr "人物を 1 人以上選んでください。"
+
+msgid "Set up photos"
+msgstr "写真を設定"
+
+msgid "Account"
+msgstr "アカウント"
+
+msgid "API Keys"
+msgstr "APIキー"
+
+msgid "Authorized devices"
+msgstr "認可済みデバイス"
+
+msgid "New API Key"
+msgstr "新しいAPI キー"
+
 msgid "find photos"
 msgstr "写真を探す"
 

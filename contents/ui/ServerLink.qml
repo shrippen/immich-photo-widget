@@ -36,6 +36,21 @@ QtObject {
         return API.cleanUrl(url);
     }
 
+    // The server behind what was typed. callback(error, address), e.g. "http://nas:2283"
+    function findServer(text, callback) {
+        _tryUrls(API.serverUrls(text), _log.watch(callback));
+    }
+
+    function _tryUrls(urls, callback) {
+        API.ping(urls[0], _connecting.guard(function(err) {
+            if (err && urls.length > 1) {
+                _tryUrls(urls.slice(1), callback);
+                return;
+            }
+            callback(err, err ? null : urls[0]);
+        }));
+    }
+
     // The same failure at another server is news again.
     function _turnTo(server) {
         if (server === _server) {

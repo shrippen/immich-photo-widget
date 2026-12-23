@@ -380,6 +380,72 @@ msgstr "Hai nascosto tutte le foto di questa selezione."
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "La tua chiave non può modificare le foto. Nelle impostazioni trovi il permesso mancante."
 
+msgid "Address"
+msgstr "Indirizzo"
+
+msgid "Key"
+msgstr "Chiave"
+
+msgid "Step %1 of %2"
+msgstr "Passaggio %1 di %2"
+
+msgid "Back"
+msgstr "Indietro"
+
+msgid "Next"
+msgstr "Avanti"
+
+msgid "Done"
+msgstr "Fine"
+
+msgid "Type the address of your photo server."
+msgstr "Scrivi l’indirizzo del tuo server di foto."
+
+msgid "For example: %1"
+msgstr "Per esempio: %1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "Nessun server di foto risponde a questo indirizzo. Controllalo."
+
+msgid "Make a key in Immich and paste it here."
+msgstr "Crea una chiave in Immich e incollala qui."
+
+msgid "Paste the key here"
+msgstr "Incolla qui la chiave"
+
+msgid "Open Immich"
+msgstr "Apri Immich"
+
+msgid "Tick these permissions for the key:"
+msgstr "Seleziona questi permessi per la chiave:"
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "Impossibile salvare la chiave. Sblocca il portafoglio di KDE e premi di nuovo «Avanti»."
+
+msgid "Choose your photos, then press “Done”."
+msgstr "Scegli le tue foto, poi premi «Fine»."
+
+msgid "Choose at least one album."
+msgstr "Scegli almeno un album."
+
+msgid "Choose at least one person."
+msgstr "Scegli almeno una persona."
+
+msgid "Set up photos"
+msgstr "Configura le foto"
+
+msgid "Account"
+msgstr "Profilo"
+
+msgid "API Keys"
+msgstr "Chiavi API"
+
+msgid "Authorized devices"
+msgstr "Dispositivi autorizzati"
+
+msgid "New API Key"
+msgstr "Nuova Chiave di API"
+
 msgid "find photos"
 msgstr "trovare le foto"
 

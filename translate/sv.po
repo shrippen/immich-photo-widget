@@ -380,6 +380,72 @@ msgstr "Du har dolt alla foton i det här urvalet."
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Din nyckel får inte ändra foton. I inställningarna ser du vilken behörighet som saknas."
 
+msgid "Address"
+msgstr "Adress"
+
+msgid "Key"
+msgstr "Nyckel"
+
+msgid "Step %1 of %2"
+msgstr "Steg %1 av %2"
+
+msgid "Back"
+msgstr "Tillbaka"
+
+msgid "Next"
+msgstr "Nästa"
+
+msgid "Done"
+msgstr "Klar"
+
+msgid "Type the address of your photo server."
+msgstr "Skriv in adressen till din fotoserver."
+
+msgid "For example: %1"
+msgstr "Till exempel: %1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "Ingen fotoserver svarar på den här adressen. Kontrollera den."
+
+msgid "Make a key in Immich and paste it here."
+msgstr "Skapa en nyckel i Immich och klistra in den här."
+
+msgid "Paste the key here"
+msgstr "Klistra in nyckeln här"
+
+msgid "Open Immich"
+msgstr "Öppna Immich"
+
+msgid "Tick these permissions for the key:"
+msgstr "Markera dessa behörigheter för nyckeln:"
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "Nyckeln kunde inte sparas. Lås upp KDE-plånboken och tryck på ”Nästa” igen."
+
+msgid "Choose your photos, then press “Done”."
+msgstr "Välj dina foton och tryck sedan på ”Klar”."
+
+msgid "Choose at least one album."
+msgstr "Välj minst ett album."
+
+msgid "Choose at least one person."
+msgstr "Välj minst en person."
+
+msgid "Set up photos"
+msgstr "Ställ in foton"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "API Keys"
+msgstr "API-Nycklar"
+
+msgid "Authorized devices"
+msgstr "Auktoriserade enheter"
+
+msgid "New API Key"
+msgstr "Ny API-nyckel"
+
 msgid "find photos"
 msgstr "hitta foton"
 

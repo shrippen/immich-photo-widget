@@ -16,6 +16,7 @@ Item {
     signal settingsRequested()
 
     readonly property var settings: widgetState.settings
+    readonly property bool settingUp: widgetState.settingUp === true
     readonly property string problem: widgetState.error
     readonly property bool isBusy: widgetState.status === WidgetState.Status.LOADING
     readonly property bool isEmpty: widgetState.feed.photos.length === 0 || actions.photoId === ""
@@ -27,6 +28,7 @@ Item {
     PhotoFrame {
         id: photoFrame
         anchors.fill: parent
+        visible: !widget.settingUp
         style: widget.settings.frameStyle
         contentOpacity: widget.settings.widgetOpacity
 
@@ -52,6 +54,14 @@ Item {
                 onRetryRequested: widget.widgetState.retry()
             }
         ]
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: widget.settingUp
+        sourceComponent: SetupEntry {
+            settings: widget.settings
+        }
     }
 
     Component.onCompleted: stage.parent = place

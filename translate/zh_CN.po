@@ -376,6 +376,72 @@ msgstr "你已隐藏此选择中的所有照片。"
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "你的密钥无权修改照片。设置中说明了缺少哪项权限。"
 
+msgid "Address"
+msgstr "地址"
+
+msgid "Key"
+msgstr "密钥"
+
+msgid "Step %1 of %2"
+msgstr "第 %1 步，共 %2 步"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Next"
+msgstr "下一步"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Type the address of your photo server."
+msgstr "请输入照片服务器的地址。"
+
+msgid "For example: %1"
+msgstr "例如：%1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "此地址没有照片服务器响应。请检查地址。"
+
+msgid "Make a key in Immich and paste it here."
+msgstr "在 Immich 中创建密钥并粘贴到这里。"
+
+msgid "Paste the key here"
+msgstr "在此粘贴密钥"
+
+msgid "Open Immich"
+msgstr "打开 Immich"
+
+msgid "Tick these permissions for the key:"
+msgstr "请为密钥勾选这些权限："
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "无法保存密钥。请解锁 KDE 钱包后再次按“下一步”。"
+
+msgid "Choose your photos, then press “Done”."
+msgstr "选择照片，然后按“完成”。"
+
+msgid "Choose at least one album."
+msgstr "请至少选择一个相册。"
+
+msgid "Choose at least one person."
+msgstr "请至少选择一个人物。"
+
+msgid "Set up photos"
+msgstr "设置照片"
+
+msgid "Account"
+msgstr "账号"
+
+msgid "API Keys"
+msgstr "API密钥"
+
+msgid "Authorized devices"
+msgstr "已授权设备"
+
+msgid "New API Key"
+msgstr "新增 API 密钥"
+
 msgid "find photos"
 msgstr "查找照片"
 

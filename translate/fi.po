@@ -380,6 +380,72 @@ msgstr "Olet piilottanut kaikki tämän valinnan kuvat."
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Avaimellasi ei saa muuttaa kuvia. Asetuksissa näkyy, mikä oikeus puuttuu."
 
+msgid "Address"
+msgstr "Osoite"
+
+msgid "Key"
+msgstr "Avain"
+
+msgid "Step %1 of %2"
+msgstr "Vaihe %1/%2"
+
+msgid "Back"
+msgstr "Takaisin"
+
+msgid "Next"
+msgstr "Seuraava"
+
+msgid "Done"
+msgstr "Valmis"
+
+msgid "Type the address of your photo server."
+msgstr "Kirjoita kuvapalvelimesi osoite."
+
+msgid "For example: %1"
+msgstr "Esimerkiksi: %1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "Tässä osoitteessa ei vastaa kuvapalvelinta. Tarkista osoite."
+
+msgid "Make a key in Immich and paste it here."
+msgstr "Luo avain Immichissä ja liitä se tähän."
+
+msgid "Paste the key here"
+msgstr "Liitä avain tähän"
+
+msgid "Open Immich"
+msgstr "Avaa Immich"
+
+msgid "Tick these permissions for the key:"
+msgstr "Valitse avaimelle nämä käyttöoikeudet:"
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "Avainta ei voitu tallentaa. Avaa KDE-lompakko ja paina ”Seuraava” uudelleen."
+
+msgid "Choose your photos, then press “Done”."
+msgstr "Valitse kuvat ja paina sitten ”Valmis”."
+
+msgid "Choose at least one album."
+msgstr "Valitse vähintään yksi albumi."
+
+msgid "Choose at least one person."
+msgstr "Valitse vähintään yksi henkilö."
+
+msgid "Set up photos"
+msgstr "Määritä kuvat"
+
+msgid "Account"
+msgstr "Tili"
+
+msgid "API Keys"
+msgstr "API-avaimet"
+
+msgid "Authorized devices"
+msgstr "Valtuutetut laitteet"
+
+msgid "New API Key"
+msgstr "Uusi API-avain"
+
 msgid "find photos"
 msgstr "kuvien haku"
 
