@@ -260,12 +260,14 @@ ColumnLayout {
     }
 
     // One line as a tile's label lays it out; with some fonts that is higher than the font's
-    // line spacing (Noto Sans: 17 and 16), and a second line stuck out of the tile.
+    // line spacing (Noto Sans: 17 and 16), and a second line stuck out of the tile. All names on
+    // it: letters from a fallback font, e.g. Thai, can make a line higher still.
     QQC2.Label {
         id: oneLine
         visible: false
-        text: " "
-        font.bold: true
+        text: " " + picker._all.map(function(entry) { return entry.entryName; }).join(" ")
+        textFormat: Text.PlainText
+        font.weight: Font.DemiBold
     }
 
     // As the names on the tiles are written

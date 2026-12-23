@@ -403,6 +403,20 @@ PhotosCase {
         });
     }
 
+    // A name whose letters come from another, higher font stays inside its tile.
+    function test_higherFontFits() {
+        const page = connected("album");
+        const name = "สมชาย ใจดี สมหญิง รักไทย กรุงเทพ มหานคร";
+        picker(page)._rows = [{ entryId: "a", entryName: name, count: 24, pictureId: "" }];
+        tryVerify(function() { return tiles(page).length === 1; });
+        const item = tiles(page)[0];
+
+        tryVerify(function() {
+            const last = labels(item).pop();
+            return last.mapToItem(item, 0, last.height).y <= item.height - item.padding;
+        });
+    }
+
     function test_loadFails_data() {
         return [
             { tag: "no key", key: "", isLocked: false, says: "Connect to your photo server" },
