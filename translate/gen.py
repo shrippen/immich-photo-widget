@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate .po files from translations.json. Run: python3 gen.py"""
-import json, os
+import json, os, re, sys
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 JP = os.path.join(DIR, "translations.json")
@@ -8,6 +8,11 @@ JP = os.path.join(DIR, "translations.json")
 with open(JP, "r", encoding="utf-8") as f:
     LANGS = json.load(f)
 
+# A text with a number maps to its plural text and one form per plural rule, in gettext order:
+#   "1 file": {"plural": "%1 files", "forms": ["1 Datei", "%1 Dateien"]}
+PLURAL, FORMS = "plural", "forms"
+
+# Plural rules: https://www.gnu.org/software/gettext/manual/html_node/Plural-forms.html
 META = {
     "de": ("German", "de", "nplurals=2; plural=(n != 1);"),
     "fr": ("French", "fr", "nplurals=2; plural=(n > 1);"),
@@ -27,9 +32,32 @@ STRINGS = list(first_lang.keys())
 def escape_po(s):
     return s.replace("\\", "\\\\").replace("\n", "\\n").replace('"', '\\"')
 
-if __name__ == "__main__":
+def check():
+    """Stop before writing: a language without a rule, or a wrong number of forms."""
     for code, tr in LANGS.items():
-        team, lang, plurals = META.get(code, (code, code, "nplurals=2; plural=(n != 1);"))
+        if code not in META:
+            sys.exit(f"gen.py: no plural rule for '{code}', add it to META")
+
+        wanted = int(re.match(r"nplurals=(\d+)", META[code][2]).group(1))
+        for src, t in tr.items():
+            if isinstance(t, dict) and len(t[FORMS]) != wanted:
+                sys.exit(f"gen.py: '{code}' needs {wanted} forms for '{src}', has {len(t[FORMS])}")
+
+
+def entry(src, t):
+    """The .po lines of one text."""
+    if not isinstance(t, dict):
+        return [f"msgid \"{escape_po(src)}\"", f"msgstr \"{escape_po(t)}\"", ""]
+
+    lines = [f"msgid \"{escape_po(src)}\"", f"msgid_plural \"{escape_po(t[PLURAL])}\""]
+    lines += [f"msgstr[{n}] \"{escape_po(form)}\"" for n, form in enumerate(t[FORMS])]
+    return lines + [""]
+
+
+if __name__ == "__main__":
+    check()
+    for code, tr in LANGS.items():
+        team, lang, plurals = META[code]
         lines = [
             f"# {team} translation for immich-photo-widget",
             'msgid ""',
@@ -44,10 +72,7 @@ if __name__ == "__main__":
             "",
         ]
         for src in STRINGS:
-            t = tr.get(src, "")
-            lines.append(f"msgid \"{escape_po(src)}\"")
-            lines.append(f"msgstr \"{escape_po(t)}\"")
-            lines.append("")
+            lines += entry(src, tr.get(src, ""))
         po_path = os.path.join(DIR, f"{code}.po")
         with open(po_path, "w", encoding="utf-8") as f:
             f.write("\n".join(lines))

@@ -24,6 +24,10 @@ TestCase {
         return text.replace("%1", value);
     }
 
+    function i18np(one, many, count) {
+        return i18n(count === 1 ? one : many, count);
+    }
+
     // The page as shipped, without the row labels: only Kirigami itself can attach those.
     function openPage(props) {
         const request = new XMLHttpRequest();
@@ -95,6 +99,25 @@ TestCase {
         click("Oslo, 2024");
         compare(summary(page), "Rome");
         compare(page[data.cfg], ["Rome"]);
+    }
+
+    function test_counted_data() {
+        return [
+            { tag: "album", source: "album", list: 0, one: "1 album", two: "2 albums selected" },
+            { tag: "person", source: "people", list: 1, one: "1 person", two: "2 people selected" },
+        ];
+    }
+
+    // Entries without a name are counted.
+    function test_counted(data) {
+        const page = openPage({ cfg_contentSource: data.source });
+        const click = fill(page, data.list, ["", "Rome"]);
+
+        click("");
+        compare(summary(page), data.one);
+
+        click("Rome");
+        compare(summary(page), data.two);
     }
 
     function store(key) {
