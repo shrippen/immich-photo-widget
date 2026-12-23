@@ -314,6 +314,23 @@ PhotosCase {
         compare(labels(tiles(page)[0])[0].lineCount, 2);
     }
 
+    // A click on a tile of the half row leaves the grid where it is.
+    function test_clickDoesNotScrollGrid() {
+        change("albums=20");
+        const page = connected("album");
+        const view = grid(page);
+        // Third row: half in the grid
+        const item = tile(page, "Album " + String(view.columns).padStart(3, "0"));
+        const top = item.mapToItem(view, 0, 0).y;
+        verify(top < view.height && top + item.height > view.height, top + " " + view.height);
+        waitForRendering(page);
+
+        mouseClick(item, item.width / 2, (view.height - top) / 2);
+        wait(400);
+        verify(item.isChosen);
+        compare(view.contentY, view.originY);
+    }
+
     // A name is never read as markup, wherever it stands.
     function test_namesArePlainText() {
         const name = "<h1>Rome</h1> & <img src='x'>";

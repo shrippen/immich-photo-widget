@@ -85,9 +85,10 @@ ColumnLayout {
         return (isLong ? 2 : 1) + (_gone.length > 0 ? 1 : 0);
     }
 
-    // Not for the mouse: the tile would move away from under the pointer.
-    function _reveal(tile) {
-        if (!tile || !tile.activeFocus || tile.focusReason === Qt.MouseFocusReason) {
+    // For the keys only, never for the mouse: the tile would move away from under the pointer.
+    function _reveal() {
+        const tile = grid.currentItem ? grid.currentItem.tile : null;
+        if (!tile || !tile.activeFocus) {
             return;
         }
         grid.positionViewAtIndex(grid.currentIndex, GridView.Contain);
@@ -277,7 +278,18 @@ ColumnLayout {
             boundsBehavior: Flickable.StopAtBounds
             // Only what is on screen exists, so only its pictures are asked for.
             reuseItems: true
-            highlightMoveDuration: 0
+            // Choosing a tile makes it current: the grid would move it from under the pointer.
+            // _reveal() scrolls for the keys instead.
+            highlightFollowsCurrentItem: false
+            // True while a click makes its tile current.
+            property bool isClicking: false
+
+            // The arrow keys
+            onCurrentIndexChanged: {
+                if (!isClicking) {
+                    Qt.callLater(picker._reveal);
+                }
+            }
             cacheBuffer: 0
 
             // The cell around a tile keeps the tiles apart.
@@ -286,6 +298,7 @@ ColumnLayout {
 
                 required property var modelData
                 required property int index
+                property alias tile: tile
 
                 width: grid.cellWidth
                 height: grid.cellHeight
@@ -319,14 +332,17 @@ ColumnLayout {
                     pictures: thumbnails
                     isChosen: picker._choice.ids.indexOf(cell.modelData.entryId) >= 0
 
-                    onActiveFocusChanged: {
-                        if (activeFocus) {
-                            Qt.callLater(picker._reveal, tile);
+                    // Tab
+                    onVisualFocusChanged: {
+                        if (visualFocus) {
+                            Qt.callLater(picker._reveal);
                         }
                     }
 
                     onClicked: {
+                        grid.isClicking = true;
                         grid.currentIndex = cell.index;
+                        grid.isClicking = false;
                         picker._toggle(cell.modelData.entryId, cell.modelData.entryName);
                     }
                 }
