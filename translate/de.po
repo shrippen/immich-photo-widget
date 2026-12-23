@@ -48,12 +48,12 @@ msgid "Unnamed Album"
 msgstr "Unbenanntes Album"
 
 msgid "No people selected"
-msgstr "Keine Personen ausgewählt"
+msgstr "Noch niemand ausgewählt"
 
 msgid "1 person"
 msgid_plural "%1 people selected"
-msgstr[0] "1 Person"
-msgstr[1] "%1 Personen ausgewählt"
+msgstr[0] "1 Mensch"
+msgstr[1] "%1 Menschen ausgewählt"
 
 msgid "Border:"
 msgstr "Rahmen:"
@@ -83,10 +83,10 @@ msgid "Album source"
 msgstr "Album-Quelle"
 
 msgid "• Person — Read  (%1)"
-msgstr "• Person — Lesen  (%1)"
+msgstr "• Menschen — Lesen  (%1)"
 
 msgid "People source"
-msgstr "Personen-Quelle"
+msgstr "Menschen-Quelle"
 
 msgid "Connect"
 msgstr "Verbinden"
