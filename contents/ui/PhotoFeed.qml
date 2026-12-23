@@ -247,8 +247,11 @@ QtObject {
                 feed._lookAgain.start();
                 return;
             }
-            feed._lookAgain.stop();
-            feed._lookAgain.interval = feed.firstRetry;
+            // Another photo's answer says nothing about the one on screen.
+            if (assetId === feed._onScreen) {
+                feed._lookAgain.stop();
+                feed._lookAgain.interval = feed.firstRetry;
+            }
             const infos = Object.assign({}, feed._infos);
             infos[assetId] = photo.info;
             feed._infos = infos;

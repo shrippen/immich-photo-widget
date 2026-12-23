@@ -177,6 +177,17 @@ TestCase {
         tryVerify(function() { return feed.info("again-3") !== null; });
     }
 
+    // The answer for a photo seen before must not end the retry for the one on screen.
+    function test_lateOtherAnswer() {
+        const feed = makeFeed("v4", { firstRetry: 1500 });
+        change("fail=500&once=1&only=again-5");
+        feed.lookUp("tardy-3");
+        feed.lookUp("again-5");
+        tryVerify(function() { return feed.info("tardy-3") !== null; });
+        compare(feed.info("again-5"), null);
+        tryVerify(function() { return feed.info("again-5") !== null; });
+    }
+
     // A list that loaded says the server is there.
     function test_asksAfterList() {
         const feed = makeFeed("v4", { firstRetry: 100000 });
