@@ -173,6 +173,7 @@ TestCase {
                 property string personId: ""
                 property int photoCount: 30
                 property bool useAllPhotos: false
+                property var hiddenPhotos: []
                 property bool shufflePhotos: false
                 property int refreshInterval: 300
             }

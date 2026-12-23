@@ -104,6 +104,60 @@ msgstr "打开设置"
 msgid "Try again"
 msgstr "重试"
 
+msgid "No connection"
+msgstr "无法连接"
+
+msgid "Access refused"
+msgstr "访问被拒绝"
+
+msgid "Not allowed"
+msgstr "没有权限"
+
+msgid "Selection is gone"
+msgstr "所选内容已不存在"
+
+msgid "Server problem"
+msgstr "服务器出现问题"
+
+msgid "Not connected yet"
+msgstr "尚未连接"
+
+msgid "No album chosen"
+msgstr "未选择相册"
+
+msgid "No person chosen"
+msgstr "未选择人物"
+
+msgid "No photos yet"
+msgstr "还没有照片"
+
+msgid "Wallet locked"
+msgstr "钱包已锁定"
+
+msgid "Key not saved"
+msgstr "密钥未保存"
+
+msgid "Check your internet, then the photos come back by themselves."
+msgstr "请检查网络，照片会自动恢复。"
+
+msgid "Please connect again in the settings."
+msgstr "请在设置中重新连接。"
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "设置中列出了 API 密钥需要的权限。"
+
+msgid "Please choose something else in the settings."
+msgstr "请在设置中选择其他内容。"
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "请解锁 KDE 钱包后重试。"
+
+msgid "New photos appear here by themselves."
+msgstr "新照片会自动显示在这里。"
+
+msgid "The widget tries again by itself."
+msgstr "小部件会自动重试。"
+
 msgid "The photo server does not answer. Is this computer online?"
 msgstr "照片服务器没有响应。这台电脑已连接到互联网吗？"
 
@@ -124,12 +178,6 @@ msgstr "请在设置中选择一个相册。"
 
 msgid "Please choose a person in the settings."
 msgstr "请在设置中选择一个人物。"
-
-msgid "There are no photos here yet."
-msgstr "这里还没有照片。"
-
-msgid "The photo server has a problem. The widget tries again by itself."
-msgstr "照片服务器出现问题。小部件会自动重试。"
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "照片服务器无法识别此 API 密钥。请重新复制。"
@@ -247,3 +295,51 @@ msgstr "如何获取密钥"
 
 msgid "Cancel"
 msgstr "取消"
+
+msgid "• Asset — Update  (%1)"
+msgstr "• 项目 — 更新（%1）"
+
+msgid "Previous photo"
+msgstr "上一张照片"
+
+msgid "Next photo"
+msgstr "下一张照片"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Resume"
+msgstr "继续"
+
+msgid "Favorite"
+msgstr "收藏"
+
+msgid "Don't show this photo again"
+msgstr "不再显示这张照片"
+
+msgid "Show hidden photos again"
+msgstr "重新显示已隐藏的照片"
+
+msgid "Choose photos…"
+msgstr "选择照片…"
+
+msgid "The API key may not change photos."
+msgstr "此 API 密钥无权修改照片。"
+
+msgid "That did not work. Please try again later."
+msgstr "操作没有成功，请稍后再试。"
+
+msgid "This photo is no longer shown."
+msgstr "这张照片将不再显示。"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Add to favorites"
+msgstr "添加到收藏"
+
+msgid "Remove from favorites"
+msgstr "取消收藏"
+
+msgid "Only your own photos can be favorites."
+msgstr "只有你自己的照片可以收藏。"

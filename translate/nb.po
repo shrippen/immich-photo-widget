@@ -106,6 +106,60 @@ msgstr "Åpne innstillinger"
 msgid "Try again"
 msgstr "Prøv igjen"
 
+msgid "No connection"
+msgstr "Ingen forbindelse"
+
+msgid "Access refused"
+msgstr "Tilgang avvist"
+
+msgid "Not allowed"
+msgstr "Ingen tillatelse"
+
+msgid "Selection is gone"
+msgstr "Utvalget er borte"
+
+msgid "Server problem"
+msgstr "Problem med serveren"
+
+msgid "Not connected yet"
+msgstr "Ikke koblet til ennå"
+
+msgid "No album chosen"
+msgstr "Ingen album valgt"
+
+msgid "No person chosen"
+msgstr "Ingen person valgt"
+
+msgid "No photos yet"
+msgstr "Ingen bilder ennå"
+
+msgid "Wallet locked"
+msgstr "Lommeboken er låst"
+
+msgid "Key not saved"
+msgstr "Nøkkelen ble ikke lagret"
+
+msgid "Check your internet, then the photos come back by themselves."
+msgstr "Sjekk internettforbindelsen, så kommer bildene tilbake av seg selv."
+
+msgid "Please connect again in the settings."
+msgstr "Koble til på nytt i innstillingene."
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "Innstillingene viser hva API-nøkkelen må ha lov til."
+
+msgid "Please choose something else in the settings."
+msgstr "Velg noe annet i innstillingene."
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "Lås opp KDE-lommeboken og prøv igjen."
+
+msgid "New photos appear here by themselves."
+msgstr "Nye bilder dukker opp her av seg selv."
+
+msgid "The widget tries again by itself."
+msgstr "Miniprogrammet prøver igjen av seg selv."
+
 msgid "The photo server does not answer. Is this computer online?"
 msgstr "Bildeserveren svarer ikke. Er denne datamaskinen på nett?"
 
@@ -126,12 +180,6 @@ msgstr "Velg et album i innstillingene."
 
 msgid "Please choose a person in the settings."
 msgstr "Velg en person i innstillingene."
-
-msgid "There are no photos here yet."
-msgstr "Det er ingen bilder her ennå."
-
-msgid "The photo server has a problem. The widget tries again by itself."
-msgstr "Bildeserveren har et problem. Widgeten prøver igjen av seg selv."
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "Bildeserveren kjenner ikke denne API-nøkkelen. Kopier den på nytt."
@@ -249,3 +297,51 @@ msgstr "Slik får du nøkkelen"
 
 msgid "Cancel"
 msgstr "Avbryt"
+
+msgid "• Asset — Update  (%1)"
+msgstr "• Ressurs — Oppdater  (%1)"
+
+msgid "Previous photo"
+msgstr "Forrige bilde"
+
+msgid "Next photo"
+msgstr "Neste bilde"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Resume"
+msgstr "Fortsett"
+
+msgid "Favorite"
+msgstr "Favorittbilde"
+
+msgid "Don't show this photo again"
+msgstr "Ikke vis dette bildet igjen"
+
+msgid "Show hidden photos again"
+msgstr "Vis skjulte bilder igjen"
+
+msgid "Choose photos…"
+msgstr "Velg bilder…"
+
+msgid "The API key may not change photos."
+msgstr "API-nøkkelen har ikke lov til å endre bilder."
+
+msgid "That did not work. Please try again later."
+msgstr "Det gikk ikke. Prøv igjen senere."
+
+msgid "This photo is no longer shown."
+msgstr "Dette bildet vises ikke lenger."
+
+msgid "Undo"
+msgstr "Angre"
+
+msgid "Add to favorites"
+msgstr "Legg til i favoritter"
+
+msgid "Remove from favorites"
+msgstr "Fjern fra favoritter"
+
+msgid "Only your own photos can be favorites."
+msgstr "Bare dine egne bilder kan være favoritter."

@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "../../contents/ui"
 import "../../contents/ui/ErrorKinds.js" as Errors
-import "../../contents/ui/ImmichApi.js" as API
 
 // A server that fails in one way and then in another, e.g. while Immich starts again. Whatever
 // the order: no photo is lost while the server is away, and the list is complete once it is back.

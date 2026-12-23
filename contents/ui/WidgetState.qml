@@ -36,7 +36,10 @@ QtObject {
         if (_walletLocked) {
             return Errors.ErrorKind.LOCKED;
         }
-        return feed.error !== Errors.ErrorKind.NONE ? feed.error : feed.photoError;
+        if (feed.error !== Errors.ErrorKind.NONE) {
+            return feed.error;
+        }
+        return feed.allHidden ? Errors.ErrorKind.EMPTY : feed.photoError;
     }
 
     readonly property PhotoFeed feed: PhotoFeed {
@@ -52,6 +55,7 @@ QtObject {
         shuffle: state.settings.shufflePhotos || state.settings.viewMode !== Views.View.SLIDESHOW
         refreshSeconds: state.settings.refreshInterval
         keepsPlace: state.settings.viewMode === Views.View.SLIDESHOW
+        hidden: Array.from(state.settings.hiddenPhotos)
     }
 
     // Asks for the key and the photos again.

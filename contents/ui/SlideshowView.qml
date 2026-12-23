@@ -1,8 +1,6 @@
 import QtQuick
-import QtQuick.Controls as QQC2
-import org.kde.kirigami as Kirigami
 
-/** One photo after the other, with arrows on hover. */
+/** One photo after the other; it can be paused. */
 Item {
     id: slideshowView
 
@@ -10,8 +8,32 @@ Item {
     property int intervalSeconds: 5
     readonly property string shownId: fader.shownId
 
+    readonly property bool canBrowse: feed.photos.length > 1
+    property bool paused: false
+
     property int _index: 0
     property int _step: 1
+    // The list as it was, to find what follows a photo that was hidden.
+    property var _before: []
+
+    function togglePause() {
+        paused = !paused;
+    }
+
+    // Shows this one now and goes on from there.
+    function showPhoto(id) {
+        const at = feed.photos.findIndex(function(p) { return p.id === id; });
+        _index = at >= 0 ? at : _index;
+        fader.resetSkips();
+        fader.show(id);
+    }
+
+    // The next turn counts from now; restart() alone would end a pause.
+    function _awaitTurn() {
+        if (!paused) {
+            slideshowTimer.restart();
+        }
+    }
 
     function advance() {
         fader.resetSkips();
@@ -39,8 +61,14 @@ Item {
     // A new list goes on from the photo on screen, or starts at the top when it is not in there.
     function _onPhotos() {
         const photos = feed.photos;
+        const before = _before;
+        _before = photos;
         if (photos.length === 0) {
             fader.clear();
+            return;
+        }
+        if (feed.hidden.includes(fader.shownId)) {
+            _leaveHidden(before);
             return;
         }
 
@@ -49,6 +77,23 @@ Item {
         if (current < 0) {
             fader.resetSkips();
             fader.show(photos[0].id);
+        }
+    }
+
+    // The hidden photo goes at once, and the one that followed it comes.
+    function _leaveHidden(before) {
+        const photos = feed.photos;
+        const from = before.findIndex(function(p) { return p.id === fader.shownId; });
+        const order = before.slice(from + 1).concat(before.slice(0, from + 1));
+        const ids = photos.map(function(p) { return p.id; });
+        const next = order.find(function(p) { return ids.includes(p.id); });
+
+        _index = next ? ids.indexOf(next.id) : 0;
+        fader.clear();
+        fader.resetSkips();
+        fader.show(ids[_index]);
+        if (_index === ids.length - 1) {
+            feed.reachedEnd();
         }
     }
 
@@ -68,66 +113,23 @@ Item {
 
         onShown: {
             fader.resetSkips();
-            slideshowTimer.restart();
+            slideshowView._awaitTurn();
         }
 
         // A failure starts the turn anew, too.
         onSkipped: {
-            slideshowTimer.restart();
+            slideshowView._awaitTurn();
             slideshowView._go(slideshowView._step);
         }
 
-        onGaveUp: slideshowTimer.restart()
+        onGaveUp: slideshowView._awaitTurn()
     }
 
     Timer {
         id: slideshowTimer
         interval: slideshowView.intervalSeconds * 1000
         repeat: true
-        running: slideshowView.feed.photos.length > 0
+        running: !slideshowView.paused && slideshowView.feed.photos.length > 0
         onTriggered: slideshowView.advance()
-    }
-
-    // ------------------------------------------------------------------
-    // Navigation buttons (appear on hover)
-    // ------------------------------------------------------------------
-    MouseArea {
-        id: hoverArea
-        anchors.fill: parent
-        hoverEnabled: true
-        // Do not eat clicks so the overlay buttons work
-        propagateComposedEvents: true
-
-        QQC2.RoundButton {
-            id: prevBtn
-            anchors {
-                left:           parent.left
-                leftMargin:     Kirigami.Units.largeSpacing
-                verticalCenter: parent.verticalCenter
-            }
-            visible: hoverArea.containsMouse && slideshowView.feed.photos.length > 1
-            icon.name: "arrow-left"
-            background: null
-            onClicked: {
-                slideshowTimer.restart();
-                slideshowView.goBack();
-            }
-        }
-
-        QQC2.RoundButton {
-            id: nextBtn
-            anchors {
-                right:          parent.right
-                rightMargin:    Kirigami.Units.largeSpacing
-                verticalCenter: parent.verticalCenter
-            }
-            visible: hoverArea.containsMouse && slideshowView.feed.photos.length > 1
-            icon.name: "arrow-right"
-            background: null
-            onClicked: {
-                slideshowTimer.restart();
-                slideshowView.advance();
-            }
-        }
     }
 }

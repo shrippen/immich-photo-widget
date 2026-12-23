@@ -1,0 +1,87 @@
+import QtQuick
+
+import "ErrorKinds.js" as Errors
+
+/**
+ * What can be done with the photo on screen, for the bar and the context menu alike.
+ *
+ *   PhotoBar, PhotoMenu ─► PhotoActions ─┬► view (next, pause)
+ *                                        ├► PhotoFeed (favorite)
+ *                                        └► settings (hidden photos)
+ */
+QtObject {
+    id: actions
+
+    required property var feed
+    // Has the properties of Plasmoid.configuration.
+    required property var settings
+    // SlideshowView or DailyPhotoView
+    property var view: null
+
+    enum Notice { HIDDEN, NOT_ALLOWED, NOT_OWN, FAILED }
+
+    // Something to tell for a moment.
+    signal noticed(int notice)
+
+    readonly property string photoId: view ? view.shownId : ""
+    readonly property bool hasPhoto: photoId !== ""
+    readonly property bool canBrowse: hasPhoto && view.canBrowse
+    readonly property bool paused: canBrowse && view.paused
+    readonly property bool isFavorite: feed.isFavorite(photoId)
+    readonly property bool hasHidden: settings.hiddenPhotos.length > 0
+
+    property string _lastHidden: ""
+
+    onPhotoIdChanged: feed.lookUpFavorite(photoId)
+
+    function next() {
+        view.advance();
+    }
+
+    function back() {
+        view.goBack();
+    }
+
+    function togglePause() {
+        view.togglePause();
+    }
+
+    function toggleFavorite() {
+        feed.toggleFavorite(photoId, function(err) {
+            if (err) {
+                actions.noticed(actions._refusal(err.kind));
+            }
+        });
+    }
+
+    function _refusal(kind) {
+        switch (kind) {
+        case Errors.ErrorKind.PERMISSION:
+            return PhotoActions.Notice.NOT_ALLOWED;
+        case Errors.ErrorKind.NOT_OWN:
+            return PhotoActions.Notice.NOT_OWN;
+        default:
+            return PhotoActions.Notice.FAILED;
+        }
+    }
+
+    function hide() {
+        if (!hasPhoto) {
+            return;
+        }
+        _lastHidden = photoId;
+        settings.hiddenPhotos = Array.from(settings.hiddenPhotos).concat([photoId]);
+        noticed(PhotoActions.Notice.HIDDEN);
+    }
+
+    // Brings back the photo hidden last.
+    function undo() {
+        const id = _lastHidden;
+        settings.hiddenPhotos = Array.from(settings.hiddenPhotos).filter(function(h) { return h !== id; });
+        view.showPhoto(id);
+    }
+
+    function showHidden() {
+        settings.hiddenPhotos = [];
+    }
+}

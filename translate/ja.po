@@ -104,6 +104,60 @@ msgstr "設定を開く"
 msgid "Try again"
 msgstr "再試行"
 
+msgid "No connection"
+msgstr "接続できません"
+
+msgid "Access refused"
+msgstr "アクセスが拒否されました"
+
+msgid "Not allowed"
+msgstr "権限がありません"
+
+msgid "Selection is gone"
+msgstr "選択した項目がありません"
+
+msgid "Server problem"
+msgstr "サーバーの問題"
+
+msgid "Not connected yet"
+msgstr "まだ接続していません"
+
+msgid "No album chosen"
+msgstr "アルバム未選択"
+
+msgid "No person chosen"
+msgstr "人物未選択"
+
+msgid "No photos yet"
+msgstr "写真はまだありません"
+
+msgid "Wallet locked"
+msgstr "ウォレットがロック中"
+
+msgid "Key not saved"
+msgstr "キーを保存できません"
+
+msgid "Check your internet, then the photos come back by themselves."
+msgstr "インターネット接続を確認してください。写真は自動で戻ります。"
+
+msgid "Please connect again in the settings."
+msgstr "設定でもう一度接続してください。"
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "APIキーに必要な権限は設定に書かれています。"
+
+msgid "Please choose something else in the settings."
+msgstr "設定で別の項目を選んでください。"
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "KDEウォレットのロックを解除して、もう一度試してください。"
+
+msgid "New photos appear here by themselves."
+msgstr "新しい写真はここに自動で表示されます。"
+
+msgid "The widget tries again by itself."
+msgstr "ウィジェットが自動で再試行します。"
+
 msgid "The photo server does not answer. Is this computer online?"
 msgstr "写真サーバーが応答しません。このコンピューターはインターネットに接続されていますか?"
 
@@ -124,12 +178,6 @@ msgstr "設定でアルバムを選んでください。"
 
 msgid "Please choose a person in the settings."
 msgstr "設定で人物を選んでください。"
-
-msgid "There are no photos here yet."
-msgstr "ここにはまだ写真がありません。"
-
-msgid "The photo server has a problem. The widget tries again by itself."
-msgstr "写真サーバーに問題があります。ウィジェットが自動的に再試行します。"
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "写真サーバーはこの API キーを認識できません。もう一度コピーしてください。"
@@ -247,3 +295,51 @@ msgstr "キーの取得方法"
 
 msgid "Cancel"
 msgstr "キャンセル"
+
+msgid "• Asset — Update  (%1)"
+msgstr "• アセット — 更新（%1）"
+
+msgid "Previous photo"
+msgstr "前の写真"
+
+msgid "Next photo"
+msgstr "次の写真"
+
+msgid "Pause"
+msgstr "一時停止"
+
+msgid "Resume"
+msgstr "再開"
+
+msgid "Favorite"
+msgstr "お気に入り"
+
+msgid "Don't show this photo again"
+msgstr "この写真を今後表示しない"
+
+msgid "Show hidden photos again"
+msgstr "非表示の写真を再び表示"
+
+msgid "Choose photos…"
+msgstr "写真を選ぶ…"
+
+msgid "The API key may not change photos."
+msgstr "このAPIキーでは写真を変更できません。"
+
+msgid "That did not work. Please try again later."
+msgstr "うまくいきませんでした。後でもう一度お試しください。"
+
+msgid "This photo is no longer shown."
+msgstr "この写真は今後表示されません。"
+
+msgid "Undo"
+msgstr "元に戻す"
+
+msgid "Add to favorites"
+msgstr "お気に入りに追加"
+
+msgid "Remove from favorites"
+msgstr "お気に入りから削除"
+
+msgid "Only your own photos can be favorites."
+msgstr "お気に入りにできるのは自分の写真だけです。"

@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "../../contents/ui"
 import "../../contents/ui/ErrorKinds.js" as Errors
-import "../../contents/ui/ImmichApi.js" as API
 
 FeedCase {
     id: test

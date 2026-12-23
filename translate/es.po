@@ -106,6 +106,60 @@ msgstr "Abrir ajustes"
 msgid "Try again"
 msgstr "Reintentar"
 
+msgid "No connection"
+msgstr "Sin conexión"
+
+msgid "Access refused"
+msgstr "Acceso rechazado"
+
+msgid "Not allowed"
+msgstr "Sin permiso"
+
+msgid "Selection is gone"
+msgstr "La selección ya no existe"
+
+msgid "Server problem"
+msgstr "Problema del servidor"
+
+msgid "Not connected yet"
+msgstr "Aún sin conexión"
+
+msgid "No album chosen"
+msgstr "Ningún álbum elegido"
+
+msgid "No person chosen"
+msgstr "Ninguna persona elegida"
+
+msgid "No photos yet"
+msgstr "Aún no hay fotos"
+
+msgid "Wallet locked"
+msgstr "Cartera bloqueada"
+
+msgid "Key not saved"
+msgstr "Clave no guardada"
+
+msgid "Check your internet, then the photos come back by themselves."
+msgstr "Comprueba tu internet y las fotos volverán solas."
+
+msgid "Please connect again in the settings."
+msgstr "Vuelve a conectar en los ajustes."
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "En los ajustes verás qué debe poder hacer la clave de API."
+
+msgid "Please choose something else in the settings."
+msgstr "Elige otra cosa en los ajustes."
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "Desbloquea la cartera de KDE y vuelve a intentarlo."
+
+msgid "New photos appear here by themselves."
+msgstr "Las fotos nuevas aparecerán aquí solas."
+
+msgid "The widget tries again by itself."
+msgstr "El widget vuelve a intentarlo solo."
+
 msgid "The photo server does not answer. Is this computer online?"
 msgstr "El servidor de fotos no responde. ¿Está este equipo conectado a Internet?"
 
@@ -126,12 +180,6 @@ msgstr "Elige un álbum en los ajustes."
 
 msgid "Please choose a person in the settings."
 msgstr "Elige una persona en los ajustes."
-
-msgid "There are no photos here yet."
-msgstr "Aquí todavía no hay fotos."
-
-msgid "The photo server has a problem. The widget tries again by itself."
-msgstr "El servidor de fotos tiene un problema. El widget volverá a intentarlo solo."
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "El servidor de fotos no conoce esta clave API. Cópiala de nuevo."
@@ -249,3 +297,51 @@ msgstr "Cómo obtener la clave"
 
 msgid "Cancel"
 msgstr "Cancelar"
+
+msgid "• Asset — Update  (%1)"
+msgstr "• Recurso — Actualizar  (%1)"
+
+msgid "Previous photo"
+msgstr "Foto anterior"
+
+msgid "Next photo"
+msgstr "Foto siguiente"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Resume"
+msgstr "Continuar"
+
+msgid "Favorite"
+msgstr "Foto favorita"
+
+msgid "Don't show this photo again"
+msgstr "No volver a mostrar esta foto"
+
+msgid "Show hidden photos again"
+msgstr "Volver a mostrar las fotos ocultas"
+
+msgid "Choose photos…"
+msgstr "Elegir fotos…"
+
+msgid "The API key may not change photos."
+msgstr "La clave API no puede cambiar fotos."
+
+msgid "That did not work. Please try again later."
+msgstr "No ha funcionado. Inténtalo de nuevo más tarde."
+
+msgid "This photo is no longer shown."
+msgstr "Esta foto ya no se muestra."
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Add to favorites"
+msgstr "Añadir a favoritas"
+
+msgid "Remove from favorites"
+msgstr "Quitar de favoritas"
+
+msgid "Only your own photos can be favorites."
+msgstr "Solo tus propias fotos pueden ser favoritas."
