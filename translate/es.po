@@ -398,8 +398,8 @@ msgstr "El servidor de fotos no responde. Las fotos volverán solas."
 msgid "All photos hidden"
 msgstr "Todas las fotos ocultas"
 
-msgid "You hid every photo of this selection."
-msgstr "Has ocultado todas las fotos de esta selección."
+msgid "You hid every photo here. The button shows them again."
+msgstr "Has ocultado aquí todas las fotos. El botón las vuelve a mostrar."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Tu clave no puede cambiar fotos. En los ajustes verás qué permiso falta."

@@ -398,8 +398,8 @@ msgstr "Fotoservern svarar inte. Fotona kommer tillbaka av sig själva."
 msgid "All photos hidden"
 msgstr "Alla foton dolda"
 
-msgid "You hid every photo of this selection."
-msgstr "Du har dolt alla foton i det här urvalet."
+msgid "You hid every photo here. The button shows them again."
+msgstr "Du har dolt alla foton här. Knappen visar dem igen."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Din nyckel får inte ändra foton. I inställningarna ser du vilken behörighet som saknas."

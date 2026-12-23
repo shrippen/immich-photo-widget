@@ -14,15 +14,133 @@ TestCase {
 
     // Longer than the English texts, as the stubs have a smaller font than Breeze and German is
     // longer: "Alle Fotos versteckt" takes three lines in 80 pixels.
-    // Set for a test: every text is this one.
+    // Set for a test: every text is this one, or the one of this table.
     property string onlyText: ""
+    property var table: null
 
     function i18n(text) {
+        if (table) {
+            return table[text] || text;
+        }
         return onlyText || text + " " + text;
     }
 
     function cleanup() {
         onlyText = "";
+        table = null;
+    }
+
+    // The real texts: German, and for each English one the longest of all languages.
+    property var shipped: ({})
+
+    function initTestCase() {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", "http://127.0.0.1:18283/v4/api/source?file=translations.json", false);
+        xhr.send();
+        const languages = JSON.parse(xhr.responseText);
+        const longest = {};
+        for (const language in languages) {
+            for (const key in languages[language]) {
+                const found = languages[language][key];
+                if (typeof found === "string" && found.length > (longest[key] || key).length) {
+                    longest[key] = found;
+                }
+            }
+        }
+        shipped = { german: languages.de, longest: longest };
+    }
+
+    // Says where a word would be broken: the same text, wrapped between words only.
+    Component {
+        id: probes
+        Text {
+            visible: false
+            wrapMode: Text.WordWrap
+        }
+    }
+
+    // Whether the words of this label fit its width, and how high they are then.
+    function measure(label) {
+        const probe = createTemporaryObject(probes, test, {
+            text: label.text, font: label.font, width: label.width
+        });
+        const found = { whole: probe.contentWidth <= Math.ceil(label.width), height: label.implicitHeight };
+        probe.destroy();
+        return found;
+    }
+
+    // The sentence says what to do and comes first; the heading takes what is left.
+    function checkWords(view) {
+        checkInside(view);
+        const heading = findChild(view, "heading");
+        const sentence = findChild(view, "sentence");
+        const button = findChild(view, "button");
+        const where = view.width + "x" + view.height + " " + view.problem;
+        if (!heading.parent.visible) {
+            return;
+        }
+        const title = measure(heading);
+        const what = measure(sentence);
+        const room = view.height - 8 - button.height - 4;
+
+        const says = what.whole && what.height <= room;
+        compare(sentence.visible, says, "sentence " + where);
+        const left = room - (says ? what.height + 4 : 0);
+        compare(heading.visible, title.whole && title.height <= left, "heading " + where);
+        verify(!sentence.visible || what.whole, "word broken " + where);
+        compare(heading.parent.Accessible.name, heading.text + ". " + sentence.text);
+    }
+
+    function test_realTexts_data() {
+        const rows = [];
+        for (const language of ["german", "longest"]) {
+            for (const frame of [false, true]) {
+                for (const name in Errors.ErrorKind) {
+                    const kind = Errors.ErrorKind[name];
+                    if (kind !== Errors.ErrorKind.NONE) {
+                        rows.push({ tag: language + " " + kind + (frame ? " passepartout" : ""),
+                                    language: language, kind: kind, frame: frame });
+                    }
+                }
+            }
+        }
+        return rows;
+    }
+
+    function test_realTexts(data) {
+        table = shipped[data.language];
+        const item = createTemporaryObject(data.frame ? framed : views, test, { width: 80, height: 60 });
+        const view = data.frame ? findChild(item, "message") : item;
+        view.problem = data.kind;
+        const sizes = [[130, 250], [130, 160], [174, 250], [100, 100], [210, 300]];
+        for (let w = 80; w <= 330; w += 25) {
+            for (let h = 60; h <= 400; h += 34) {
+                sizes.push([w, h]);
+            }
+        }
+        for (const size of sizes) {
+            item.width = size[0];
+            item.height = size[1];
+            checkWords(view);
+        }
+    }
+
+    // Where neither fits, the button still tells: by hovering and to screen readers.
+    function test_buttonTells() {
+        const view = createTemporaryObject(views, test, {
+            problem: Errors.ErrorKind.LOCKED, width: 80, height: 80
+        });
+        settle(view);
+        const button = findChild(view, "button");
+        const sentence = findChild(view, "sentence");
+        verify(!sentence.visible);
+        verify(button.Accessible.description.includes(sentence.text));
+        // The stub follows the offscreen platform, which has no hover.
+        button.hoverEnabled = true;
+        mouseMove(button);
+        const tip = findChild(view, "buttonTip");
+        tryCompare(tip, "visible", true);
+        verify(tip.text.includes(sentence.text));
     }
 
     Component { id: views; MessageView {} }
@@ -116,7 +234,8 @@ TestCase {
         checkInside(view);
     }
 
-    // Words go only where they really have no room, and in this order: icon, sentence, heading.
+    // Words go only where they really have no room: first the icon, then the heading, the
+    // sentence last.
     function test_wordsStay_data() {
         return test_nothingSticksOut_data().filter(function(r) { return !r.hasPhoto; });
     }
@@ -129,14 +248,12 @@ TestCase {
         const sentence = findChild(view, "sentence");
         const button = findChild(view, "button");
         const room = data.h - 8;
-        const bare = heading.implicitHeight + button.height + 4;
 
         verify(button.visible);
         compare(button.Accessible.name, button.text);
         verify(button.text !== "");
-        compare(heading.visible, heading.contentWidth <= heading.width && bare <= room);
-        compare(sentence.visible, heading.visible && bare + sentence.implicitHeight + 4 <= room);
-        verify(!icon.visible || !heading.visible || sentence.visible);
+        checkWords(view);
+        verify(!icon.visible || heading.visible === sentence.visible);
     }
 
     // The photo area of a passepartout is smaller than its widget, but has room for words.
@@ -157,8 +274,8 @@ TestCase {
         const frame = createTemporaryObject(framed, test, { width: data.w, height: data.h });
         const view = findChild(frame, "message");
         view.problem = data.kind;
-        checkInside(view);
-        verify(findChild(view, "heading").visible);
+        checkWords(view);
+        verify(findChild(view, "heading").visible || findChild(view, "sentence").visible);
     }
 
     // A heading breaks between words only: where one is too long, icon and button say it.

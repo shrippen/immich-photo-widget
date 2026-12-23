@@ -398,8 +398,8 @@ msgstr "Bildetjeneren svarer ikke. Bildene kommer tilbake av seg selv."
 msgid "All photos hidden"
 msgstr "Alle bilder er skjult"
 
-msgid "You hid every photo of this selection."
-msgstr "Du har skjult alle bildene i dette utvalget."
+msgid "You hid every photo here. The button shows them again."
+msgstr "Du har skjult alle bildene her. Knappen viser dem igjen."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Nøkkelen din har ikke lov til å endre bilder. I innstillingene ser du hvilken rettighet som mangler."
