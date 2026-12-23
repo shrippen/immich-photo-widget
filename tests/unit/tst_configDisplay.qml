@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtTest
 import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui"
+import "../../contents/ui/PhotoSource.js" as Source
 
 TestCase {
     id: test
@@ -119,6 +120,26 @@ TestCase {
         // The stored value comes back as the same row.
         const again = openPage({ cfg_contentSource: data.tag });
         compare(combo(again, 1).currentText, data.name);
+    }
+
+    // A new row in the table needs a name here, and a new id a row.
+    function test_everySource() {
+        compare(Source.SOURCES.map(function(s) { return s.kind; }).sort(),
+                Object.values(Source.Kind).sort());
+
+        const page = openPage({ cfg_contentSource: "none yet" });
+        const list = combo(page, 1);
+        compare(list.count, Source.SOURCES.length);
+
+        const names = new Set();
+        Source.SOURCES.forEach(function(source, row) {
+            verify(list.textAt(row) !== "", source.kind);
+            names.add(list.textAt(row));
+            list.currentIndex = row;
+            list.activated(row);
+            compare(page.cfg_contentSource, source.kind);
+        });
+        compare(names.size, Source.SOURCES.length);
     }
 
     function test_view_data() {

@@ -16,26 +16,83 @@ var Kind = {
     PEOPLE: "people"
 };
 
+// The setting that holds the chosen ids of a source.
+var Setting = {
+    NONE: "",
+    ALBUM: "albumId",
+    PERSON: "personId"
+};
+
+// How the photos of a source are read: page by page, as random picks, or an album as a whole.
+var Reading = {
+    PAGES: "pages",
+    RANDOM: "random",
+    ALBUM: "album"
+};
+
+// One row per source, in the order of the settings:
+//   filters(ids)  one search filter per stream
+//   reading       see Reading
+//   setting       where the choice is stored; NONE: nothing to choose
+//   missing       the error while nothing is chosen
+//   canBeGone     whether the server may lose what was chosen
+var SOURCES = [
+    {
+        kind: Kind.RECENT,
+        filters: function() { return [{}]; },
+        reading: Reading.PAGES,
+        setting: Setting.NONE,
+        missing: Errors.ErrorKind.NONE,
+        canBeGone: false
+    },
+    {
+        kind: Kind.FAVORITES,
+        filters: function() { return [{ isFavorite: true }]; },
+        reading: Reading.PAGES,
+        setting: Setting.NONE,
+        missing: Errors.ErrorKind.NONE,
+        canBeGone: false
+    },
+    {
+        kind: Kind.RANDOM,
+        filters: function() { return [{}]; },
+        reading: Reading.RANDOM,
+        setting: Setting.NONE,
+        missing: Errors.ErrorKind.NONE,
+        canBeGone: false
+    },
+    {
+        kind: Kind.ALBUM,
+        filters: function(ids) { return ids.map(function(id) { return { albumIds: [id] }; }); },
+        reading: Reading.ALBUM,
+        setting: Setting.ALBUM,
+        missing: Errors.ErrorKind.NO_ALBUM,
+        canBeGone: true
+    },
+    {
+        kind: Kind.PEOPLE,
+        // One stream each: several ids in one search mean "all of them in one photo".
+        filters: function(ids) { return ids.map(function(id) { return { personIds: [id] }; }); },
+        reading: Reading.PAGES,
+        setting: Setting.PERSON,
+        missing: Errors.ErrorKind.NO_PERSON,
+        canBeGone: true
+    }
+];
+
 const BATCH_SIZE = 250;
 
-function _filters(settings) {
-    switch (settings.kind) {
-    case Kind.FAVORITES:
-        return [{ isFavorite: true }];
-    case Kind.ALBUM:
-        return settings.ids.map(function(id) { return { albumIds: [id] }; });
-    case Kind.PEOPLE: // one stream each: several ids in one search mean "all of them in one photo"
-        return settings.ids.map(function(id) { return { personIds: [id] }; });
-    default:
-        return [{}];
-    }
+// The row of a source; an unknown one, e.g. a typo in the config file, counts as recent.
+function row(kind) {
+    return SOURCES.find(function(source) { return source.kind === kind; }) || SOURCES[0];
 }
 
 // settings: { server, key, kind, ids, count (null: all photos), shuffle }
 function open(settings) {
-    const isAlbum = settings.kind === Kind.ALBUM;
+    const source = row(settings.kind);
+    const isAlbum = source.reading === Reading.ALBUM;
     const wantsAll = settings.count === null || isAlbum;
-    const isRandom = settings.kind === Kind.RANDOM || (settings.shuffle && wantsAll);
+    const isRandom = source.reading === Reading.RANDOM || (settings.shuffle && wantsAll);
 
     return {
         settings: settings,
@@ -45,7 +102,7 @@ function open(settings) {
         // Counts the batches asked for; the answer to an earlier one is dropped.
         turn: 0,
         size: settings.count === null || isAlbum ? BATCH_SIZE : settings.count,
-        streams: _filters(settings).map(function(filter) {
+        streams: source.filters(settings.ids).map(function(filter) {
             return { filter: filter, next: null, done: false, tried: false };
         })
     };
@@ -103,7 +160,7 @@ function _search(source, stream, callback) {
 
 function _readStream(source, stream, callback) {
     const s = source.settings;
-    if (s.kind !== Kind.ALBUM || stream.tried) {
+    if (row(s.kind).reading !== Reading.ALBUM || stream.tried) {
         _search(source, stream, callback);
         return;
     }
@@ -130,11 +187,6 @@ function _unique(photos) {
         seen[p.id] = true;
         return true;
     });
-}
-
-// Only an album or a person can be gone; the other sources are always there.
-function _canBeGone(source) {
-    return [Kind.ALBUM, Kind.PEOPLE].includes(source.settings.kind);
 }
 
 // callback(error, photos). One album that is gone does not stop the others; GONE means that
@@ -167,7 +219,7 @@ function nextBatch(source, callback) {
             if (turn !== source.turn) {
                 return;
             }
-            if (err && err.kind === Errors.ErrorKind.GONE && _canBeGone(source)) {
+            if (err && err.kind === Errors.ErrorKind.GONE && row(source.settings.kind).canBeGone) {
                 gone = err;
                 goneStreams.push(stream);
             } else if (err && err.kind === Errors.ErrorKind.GONE) {

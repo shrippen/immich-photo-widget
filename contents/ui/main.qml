@@ -6,6 +6,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 import "ErrorKinds.js" as Errors
+import "ViewModes.js" as Views
 
 PlasmoidItem {
     id: root
@@ -42,7 +43,7 @@ PlasmoidItem {
             id: view
             anchors.fill: parent
             opacity: root.config.widgetOpacity
-            sourceComponent: root.config.viewMode === "slideshow" ? slideshow : dailyPhoto
+            sourceComponent: root.config.viewMode === Views.View.SLIDESHOW ? slideshow : dailyPhoto
         }
 
         Component {

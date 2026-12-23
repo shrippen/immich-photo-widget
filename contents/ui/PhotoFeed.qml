@@ -76,13 +76,7 @@ QtObject {
         if (serverUrl === "" || apiKey === "") {
             return Errors.ErrorKind.NOT_CONNECTED;
         }
-        if (kind === Source.Kind.ALBUM && ids.length === 0) {
-            return Errors.ErrorKind.NO_ALBUM;
-        }
-        if (kind === Source.Kind.PEOPLE && ids.length === 0) {
-            return Errors.ErrorKind.NO_PERSON;
-        }
-        return Errors.ErrorKind.NONE;
+        return ids.length === 0 ? Source.row(kind).missing : Errors.ErrorKind.NONE;
     }
 
     // Starts over with the current settings.
