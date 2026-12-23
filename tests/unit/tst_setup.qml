@@ -42,6 +42,16 @@ TestCase {
     Component { id: views; SetupView { width: 360; height: 300 } }
     Component { id: entries; SetupEntry {} }
     Component { id: states; WidgetState {} }
+    // A list which already has its photos and tells nothing more.
+    Component {
+        id: quietFeeds
+        QtObject {
+            property int firstRetry: 50
+            property int longestRetry: 200
+            property bool loading: false
+            property string error: ""
+        }
+    }
 
     function init() {
         DBus.SessionBus.reset();
@@ -520,6 +530,32 @@ TestCase {
         tryCompare(item(s, "problem"), "visible", false);
         tryVerify(function() { return item(s, "heartNote").visible; });
         // Before its settings, which the test drops first.
+        entry.destroy();
+    }
+
+    // Only the question about the key's rights failed: step 3 asks again by itself, as long as
+    // it is on screen.
+    function test_asksRightsAgain() {
+        store("key");
+        change("fail=500");
+        const settings = createTemporaryObject(configs, test,
+                                               { serverUrl: server, keyRevision: 1, setupOpen: true });
+        const entry = createTemporaryObject(entries, test,
+                                            { settings: settings, width: 360, height: 300,
+                                              feed: createTemporaryObject(quietFeeds, test) });
+        tryVerify(function() { return findChild(entry, "problem") !== null; });
+        const s = { view: entry, settings: settings };
+        tryCompare(item(s, "problem"), "visible", true);
+
+        entry.visible = false;
+        change("rights=asset.read,asset.view");
+        wait(500);
+        const problemLabel = findChild(entry, "problem");
+        compare(problemLabel.text, "The photo server does not answer. The photos come back by themselves.");
+
+        entry.visible = true;
+        tryCompare(problemLabel, "text", "");
+        tryVerify(function() { return item(s, "heartNote").visible; });
         entry.destroy();
     }
 

@@ -46,6 +46,8 @@ Rectangle {
     property bool _isBusy: false
     // Step 3 could not ask for the key's rights, the server is not there.
     property bool _isAway: false
+    // Until it is asked again
+    property int _pause: 0
     // The optional rights the key does not have
     property var _lacking: []
     // Counts the questions; the answer to an earlier one is dropped.
@@ -184,26 +186,49 @@ Rectangle {
     }
 
     // For step 3 after a restart: the address is right and there is no field, so while the server
-    // is away there is nothing to do but wait.
+    // is away there is nothing to do but wait and ask again.
     function _askStored() {
-        _link.checkStored(_server, _ask(function(err, lacking) {
-            _isAway = err !== null && Errors.isOutage(err.kind);
-            if (err) {
-                _problem = _isAway ? errorTexts.sentence(Errors.ErrorKind.UNREACHABLE)
-                                   : errorTexts.refusal(err);
-                return;
+        _pause = feed ? feed.firstRetry : 0;
+        _link.checkStored(_server, _ask(_rightsTold));
+    }
+
+    // Asks without showing that it does: the sentence stays until there is an answer.
+    function _askQuietly() {
+        const turn = _turn;
+        _isAway = false;
+        _link.checkStored(_server, function(err, lacking) {
+            if (turn === _turn) {
+                _rightsTold(err, lacking);
             }
-            _lacking = lacking;
-        }));
+        });
+    }
+
+    function _rightsTold(err, lacking) {
+        _isAway = err !== null && Errors.isOutage(err.kind);
+        if (err) {
+            _problem = _isAway ? errorTexts.sentence(Errors.ErrorKind.UNREACHABLE)
+                               : errorTexts.refusal(err);
+            return;
+        }
+        _problem = "";
+        _lacking = lacking;
     }
 
     // The list has tried again, and no longer says that the server is away.
     function _askAgain() {
-        if (!_isAway || Errors.isOutage(feed.error)) {
-            return;
+        if (_isAway && !Errors.isOutage(feed.error)) {
+            _askQuietly();
         }
-        _isAway = false;
-        _askStored();
+    }
+
+    // The same pauses as the list's, which grow. The list itself does not ask while it has photos.
+    Timer {
+        interval: setup._pause
+        running: setup._isAway && setup.visible && setup.feed !== null
+        onTriggered: {
+            setup._pause = Math.min(setup._pause * 2, setup.feed.longestRetry);
+            setup._askQuietly();
+        }
     }
 
     // Later: the list sets its error after it says that loading ended.
