@@ -14,9 +14,8 @@ ColumnLayout {
     property var names: []
 
     property string noneText
-    // For a single entry whose name is unknown
-    property string oneText
-    property string manyText
+    // How many are chosen, e.g. "2 albums selected"; a single known name stands instead
+    property string countText
 
     readonly property int chosenCount: _choice.ids.length
     // The rows to choose from, { entryId, entryName }; filled by who answers loadRequested
@@ -45,9 +44,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: picker.chosenCount === 0
                   ? picker.noneText
-                  : picker.chosenCount === 1
-                    ? (picker._choice.names[0] || picker.oneText)
-                    : picker.manyText
+                  : (picker.chosenCount === 1 && picker._choice.names[0]) || picker.countText
             elide: Text.ElideRight
         }
 

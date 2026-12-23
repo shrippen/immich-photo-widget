@@ -82,10 +82,8 @@ msgid "No albums selected"
 msgstr "アルバムが選択されていません"
 
 msgid "1 album"
-msgstr "1 アルバム"
-
-msgid "%1 albums selected"
-msgstr "%1 アルバム選択中"
+msgid_plural "%1 albums selected"
+msgstr[0] "%1 アルバム選択中"
 
 msgid "Load"
 msgstr "読み込み"
@@ -100,10 +98,8 @@ msgid "No people selected"
 msgstr "人物が選択されていません"
 
 msgid "1 person"
-msgstr "1 人"
-
-msgid "%1 people selected"
-msgstr "%1 人選択中"
+msgid_plural "%1 people selected"
+msgstr[0] "%1 人選択中"
 
 msgid "Border:"
 msgstr "ボーダー："

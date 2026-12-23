@@ -82,10 +82,9 @@ msgid "No albums selected"
 msgstr "No se seleccionaron álbumes"
 
 msgid "1 album"
-msgstr "1 álbum"
-
-msgid "%1 albums selected"
-msgstr "%1 álbumes seleccionados"
+msgid_plural "%1 albums selected"
+msgstr[0] "1 álbum"
+msgstr[1] "%1 álbumes seleccionados"
 
 msgid "Load"
 msgstr "Cargar"
@@ -100,10 +99,9 @@ msgid "No people selected"
 msgstr "No se seleccionaron personas"
 
 msgid "1 person"
-msgstr "1 persona"
-
-msgid "%1 people selected"
-msgstr "%1 personas seleccionadas"
+msgid_plural "%1 people selected"
+msgstr[0] "1 persona"
+msgstr[1] "%1 personas seleccionadas"
 
 msgid "Border:"
 msgstr "Borde:"

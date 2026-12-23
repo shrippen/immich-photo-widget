@@ -140,8 +140,7 @@ SettingsPage {
             idText: cfg_albumId
             names: cfg_albumName
             noneText: i18n("No albums selected")
-            oneText: i18n("1 album")
-            manyText: i18n("%1 albums selected", chosenCount)
+            countText: i18np("1 album", "%1 albums selected", chosenCount)
             onChosen: function(idText, names) {
                 cfg_albumId = idText;
                 cfg_albumName = names;
@@ -158,8 +157,7 @@ SettingsPage {
             idText: cfg_personId
             names: cfg_personName
             noneText: i18n("No people selected")
-            oneText: i18n("1 person")
-            manyText: i18n("%1 people selected", chosenCount)
+            countText: i18np("1 person", "%1 people selected", chosenCount)
             onChosen: function(idText, names) {
                 cfg_personId = idText;
                 cfg_personName = names;

@@ -22,8 +22,7 @@ TestCase {
         ChoicePicker {
             width: 300
             noneText: "none"
-            oneText: "one"
-            manyText: chosenCount + " chosen"
+            countText: chosenCount + " chosen"
         }
     }
 
@@ -71,7 +70,7 @@ TestCase {
         return [
             { tag: "none", idText: "", names: [], summary: "none" },
             { tag: "one", idText: "a", names: ["Rome"], summary: "Rome" },
-            { tag: "unnamed", idText: "a", names: [], summary: "one" },
+            { tag: "unnamed", idText: "a", names: [], summary: "1 chosen" },
             { tag: "two", idText: "a,b", names: ["Rome", "Oslo"], summary: "2 chosen" },
         ];
     }

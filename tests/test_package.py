@@ -3,6 +3,10 @@
 import gettext
 import json
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -13,8 +17,9 @@ PLUGIN = json.loads((ROOT / "metadata.json").read_text(encoding="utf-8"))["KPlug
 DOMAIN = f"plasma_applet_{PLUGIN['Id']}"
 LANGS = sorted(po.stem for po in (ROOT / "translate").glob("*.po"))
 
-# First argument of i18n("…"), e.g. i18n("Shuffle").
-I18N = re.compile(r'\bi18n\(\s*("(?:[^"\\]|\\.)*")')
+# The texts of i18n("…"), i18nc (context first), i18np (singular, plural) and i18ncp.
+QUOTED = r'\s*"(?:[^"\\]|\\.)*"\s*'
+I18N = re.compile(rf'\bi18n(?:cp\({QUOTED},{QUOTED},{QUOTED}|[cp]\({QUOTED},{QUOTED}|\({QUOTED})')
 
 # A text of several words, e.g. "\n  • Asset — Read".
 LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"')
@@ -27,9 +32,33 @@ QML_TYPES = {"String": "string", "StringList": "var", "Int": "int", "Bool": "boo
 
 
 def source_texts():
-    """All texts the QML files mark for translation."""
-    files = (ROOT / "contents").rglob("*.qml")
-    return {json.loads(m) for f in files for m in I18N.findall(f.read_text(encoding="utf-8"))}
+    """All texts the QML files mark for translation: (key in the catalog, has a plural)."""
+    texts = set()
+    for page in (ROOT / "contents").rglob("*.qml"):
+        for call in I18N.findall(page.read_text(encoding="utf-8")):
+            function = call.split("(")[0]
+            parts = [json.loads(m) for m in LITERAL.findall(call)]
+            # gettext joins context and text with \x04
+            key = "\x04".join(parts[:2]) if "c" in function[4:] else parts[0]
+            texts.add((key, function.endswith("p")))
+    return texts
+
+
+def missing(catalog, texts):
+    """Texts without a translation, or without every plural form of the language."""
+    count = int(re.match(r"nplurals=(\d+)", catalog.info()["plural-forms"]).group(1))
+    found = catalog._catalog
+    bad = []
+    for key, has_plural in texts:
+        if not has_plural:
+            if not found.get(key):
+                bad.append(key)
+            continue
+
+        forms = [found.get((key, n)) for n in range(count)]
+        if not all(forms) or (key, count) in found:
+            bad.append(key)
+    return sorted(bad)
 
 
 class Package(unittest.TestCase):
@@ -46,9 +75,39 @@ class Package(unittest.TestCase):
         self.assertTrue(texts)
 
         for lang in LANGS:
-            catalog = gettext.translation(DOMAIN, LOCALE, [lang])._catalog
+            catalog = gettext.translation(DOMAIN, LOCALE, [lang])
             with self.subTest(lang=lang):
-                self.assertEqual(sorted(t for t in texts if not catalog.get(t)), [])
+                self.assertEqual(missing(catalog, texts), [])
+
+    def test_german_plurals(self):
+        german = gettext.translation(DOMAIN, LOCALE, ["de"])
+        for one, many, words in (("1 album", "%1 albums selected", ("1 Album", "%1 Alben ausgewählt")),
+                                 ("1 person", "%1 people selected", ("1 Person", "%1 Personen ausgewählt"))):
+            with self.subTest(text=one):
+                found = [german.ngettext(one, many, n) for n in (1, 2, 5)]
+                self.assertEqual(found, [words[0], words[1], words[1]])
+
+    def generate(self, translations):
+        """Runs gen.py on other translations, away from the real ones."""
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(ROOT / "translate" / "gen.py", folder)
+            source = Path(folder) / "translations.json"
+            source.write_text(json.dumps(translations), encoding="utf-8")
+            run = subprocess.run([sys.executable, "-B", "gen.py"], cwd=folder, capture_output=True, text=True)
+            return run, list(Path(folder).glob("*.po"))
+
+    def test_unknown_language_stops(self):
+        run, written = self.generate({"de": {"Load": "Laden"}, "pl": {"Load": "Wczytaj"}})
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("no plural rule for 'pl'", run.stderr)
+        self.assertEqual(written, [])
+
+    def test_wrong_form_count_stops(self):
+        text = {"1 album": {"plural": "%1 albums", "forms": ["1 Album"]}}
+        run, written = self.generate({"de": text})
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("'de' needs 2 forms for '1 album', has 1", run.stderr)
+        self.assertEqual(written, [])
 
     def test_key_stays_in_the_wallet(self):
         # Neither in the configuration file nor on a command line.
