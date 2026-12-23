@@ -253,4 +253,25 @@ TestCase {
         answer(function(done) { link.fetchAlbums(server, done); });
         answer(function(done) { link.fetchPeople(server, done); });
     }
+
+    // The same failure at another server is news.
+    function test_otherServerConnect() {
+        const link = createTemporaryObject(links, test);
+        const connect = function(url) { answer(function(done) { link.connectTo(url, secret, done); }); };
+        expectLine("key (HTTP 401)");
+        connect(server);
+        expectLine("key (HTTP 401)");
+        connect(server.replace("v4", "v3"));
+    }
+
+    function test_otherServerList() {
+        const link = createTemporaryObject(links, test);
+        const list = function(url) { answer(function(done) { link.fetchAlbums(url, done); }); };
+        expectLine("notConnected");
+        list(server);
+        // Written differently, still the same server.
+        list(server + "/");
+        expectLine("notConnected");
+        list(server.replace("v4", "v3"));
+    }
 }
