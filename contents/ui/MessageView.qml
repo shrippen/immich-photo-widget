@@ -4,7 +4,6 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 import "ErrorKinds.js" as Errors
-import "Sizes.js" as Sizes
 
 /**
  * Says over the widget what is wrong. Photos on screen stay: only what the settings solve covers
@@ -49,17 +48,20 @@ Item {
     // it, but one without an answer for 30 s counts as a lost connection.
     readonly property bool _offline: hasPhoto && Errors.isOutage(problem)
 
-    // A small widget has no room for words: icon and button say it.
-    readonly property bool _small: Sizes.detailFor(width, height, Kirigami.Units.gridUnit) === Sizes.Detail.PHOTO
-    // Else, too low for everything: first the icon goes, then the sentence.
+    // Too low for everything, the words stay as long as they can: first the icon goes, then the
+    // sentence, then the heading, and the icon comes back where there is room.
     readonly property real _room: height - 2 * Kirigami.Units.smallSpacing
     readonly property real _core: heading.implicitHeight + button.implicitHeight + content.spacing
     readonly property real _text: sentence.implicitHeight + content.spacing
-    readonly property bool _fitsSentence: !_small && _core + _text <= _room
-    // The room the icon may take in a small widget.
+    readonly property bool _fitsHeading: _core <= _room
+    readonly property bool _fitsSentence: _fitsHeading && _core + _text <= _room
+    // The room the icon may take instead of the words.
     readonly property real _iconRoom: _room - button.implicitHeight - content.spacing
-    readonly property bool _fitsIcon: _small ? _iconRoom >= Kirigami.Units.iconSizes.small
-                                             : _core + _text + icon.height + content.spacing <= _room
+    readonly property bool _fitsIcon: _fitsHeading
+        ? _core + _text + icon.height + content.spacing <= _room : _iconRoom >= Kirigami.Units.iconSizes.small
+    // Whole words only, else the corner note is its icon.
+    readonly property bool _fitsNoteText: noteText.contentWidth <= noteText.width
+        && noteText.implicitHeight + 4 * Kirigami.Units.smallSpacing <= height
 
     ErrorTexts {
         id: texts
@@ -86,9 +88,10 @@ Item {
 
         Kirigami.Icon {
             id: icon
+            objectName: "icon"
             anchors.horizontalCenter: parent.horizontalCenter
-            width: view._small ? Math.min(Kirigami.Units.iconSizes.huge, view._iconRoom)
-                               : Kirigami.Units.iconSizes.huge
+            width: view._fitsHeading ? Kirigami.Units.iconSizes.huge
+                                     : Math.min(Kirigami.Units.iconSizes.huge, view._iconRoom)
             height: width
             source: texts.icon(view.problem)
             visible: view._fitsIcon
@@ -103,7 +106,7 @@ Item {
             text: texts.title(view.problem)
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
-            visible: !view._small
+            visible: view._fitsHeading
         }
 
         PlasmaComponents3.Label {
@@ -124,7 +127,7 @@ Item {
             width: Math.min(implicitWidth, view.width)
             display: {
                 // Long words would be cut: the icon says more than half a sentence.
-                if ((view._small || view._allHidden) && wordButton.implicitWidth > view.width) {
+                if (wordButton.implicitWidth > view.width) {
                     return T.AbstractButton.IconOnly;
                 }
                 return view.width < view.narrowWidth ? T.AbstractButton.TextOnly
@@ -208,13 +211,24 @@ Item {
 
             PlasmaComponents3.Label {
                 id: noteText
-                visible: !view._small
+                objectName: "noteText"
+                visible: view._fitsNoteText
                 width: Math.min(implicitWidth, view.width - noteIcon.width - noteRow.spacing
                                                - 4 * Kirigami.Units.smallSpacing)
                 text: texts.title(view.problem)
-                wrapMode: Text.Wrap
+                wrapMode: Text.WordWrap
                 color: view.noteForeground
             }
+        }
+
+        HoverHandler {
+            id: noteHover
+        }
+
+        PlasmaComponents3.ToolTip {
+            objectName: "noteTip"
+            text: noteText.text
+            visible: noteHover.hovered && !noteText.visible
         }
     }
 }

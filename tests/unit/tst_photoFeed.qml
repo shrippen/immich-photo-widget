@@ -206,13 +206,13 @@ FeedCase {
         compare(feed.error, Errors.ErrorKind.GONE);
     }
 
-    // A damaged photo arrives well; only the views know that it cannot be shown.
+    // A photo that arrives is not yet shown: only the views know whether it can be.
     function test_loadedIsNotShown() {
         const feed = start({});
         tryVerify(function() { return feed.photos.length === 2; });
         feed.photoError = Errors.ErrorKind.SERVER;
         const got = { done: false };
-        feed.loadPhoto("damaged-one", function() { got.done = true; });
+        feed.loadPhoto("own", function() { got.done = true; });
         tryVerify(function() { return got.done; });
         compare(feed.photoError, Errors.ErrorKind.SERVER);
     }

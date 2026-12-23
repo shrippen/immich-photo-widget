@@ -28,6 +28,7 @@ Item {
         id: photoFrame
         anchors.fill: parent
         style: widget.settings.frameStyle
+        contentOpacity: widget.settings.widgetOpacity
 
         Item {
             id: place

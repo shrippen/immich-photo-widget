@@ -45,8 +45,9 @@ SettingsPage {
                         text: modelData.name
                         checked: cfg_frameStyle === modelData.style
                         onToggled: cfg_frameStyle = modelData.style
-                        Keys.onReturnPressed: { toggle(); toggled(); }
-                        Keys.onEnterPressed: { toggle(); toggled(); }
+                        // Choosing again must not unchoose, as toggle() would.
+                        Keys.onReturnPressed: cfg_frameStyle = modelData.style
+                        Keys.onEnterPressed: cfg_frameStyle = modelData.style
                     }
                 }
             }

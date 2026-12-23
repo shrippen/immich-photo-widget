@@ -22,6 +22,9 @@ Item {
     default property alias content: photo.data
     // Lies on the photo and is not cut.
     property alias overlay: above.data
+    // Of the content as a whole. Set here, not inside: the shader of the round corners would apply
+    // it a second time to anything see-through, and 50 % would look like 25 %.
+    property real contentOpacity: 1
 
     readonly property bool isMatted: style === Frames.Frame.PASSEPARTOUT
     // Room for the shadow inside the widget, and the width of the mat.
@@ -61,7 +64,10 @@ Item {
             id: photo
             objectName: "rounded"
             anchors.fill: parent
-            layer.enabled: frame.photoRadius > 0 && GraphicsInfo.api !== GraphicsInfo.Software
+            opacity: frame.contentOpacity
+            // Also without corners when see-through: the two photos of a crossfade are one.
+            layer.enabled: (frame.photoRadius > 0 || frame.contentOpacity < 1)
+                           && GraphicsInfo.api !== GraphicsInfo.Software
             layer.effect: Kirigami.ShadowedTexture {
                 radius: frame.photoRadius
                 // Nothing where there is no photo.

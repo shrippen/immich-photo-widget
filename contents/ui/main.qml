@@ -81,7 +81,8 @@ PlasmoidItem {
     compactRepresentation: CompactPhoto {
         photo: photoStage.shownSource
         orientation: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? Qt.Vertical : Qt.Horizontal
-        onClicked: root.expanded = !root.expanded
+        expanded: root.expanded
+        onClicked: root.expanded = !wasExpanded
     }
 
     fullRepresentation: PhotoWidget {

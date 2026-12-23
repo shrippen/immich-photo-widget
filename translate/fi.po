@@ -41,11 +41,28 @@ msgid_plural "%1 albums selected"
 msgstr[0] "1 albumi"
 msgstr[1] "%1 albumia valittu"
 
-msgid "Load"
-msgstr "Lataa"
-
 msgid "Unnamed Album"
 msgstr "Nimetön albumi"
+
+msgid "No longer there"
+msgstr "Ei enää olemassa"
+
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] "1 kohde"
+msgstr[1] "%1 kohdetta"
+
+msgid "Connect to your photo server first: choose “%1” on the left."
+msgstr "Yhdistä ensin kuvapalvelimeesi: valitse vasemmalta ”%1”."
+
+msgid "There are no albums here yet."
+msgstr "Täällä ei ole vielä albumeja."
+
+msgid "People appear here once you have given them a name in Immich."
+msgstr "Henkilöt näkyvät täällä, kun olet antanut heille nimen Immichissä."
+
+msgid "Nothing found."
+msgstr "Mitään ei löytynyt."
 
 msgid "No people selected"
 msgstr "Henkilöitä ei valittu"

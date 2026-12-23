@@ -23,7 +23,6 @@ Item {
     Loader {
         id: loader
         anchors.fill: parent
-        opacity: stage.settings.widgetOpacity
         sourceComponent: stage.settings.viewMode === Views.View.SLIDESHOW ? slideshow : dailyPhoto
     }
 

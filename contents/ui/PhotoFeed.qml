@@ -100,6 +100,15 @@ QtObject {
         onTriggered: feed.refresh()
     }
 
+    // Asks again for the photo on screen after a look-up that failed; the pauses grow.
+    readonly property Timer _lookAgain: Timer {
+        interval: feed.firstRetry
+        onTriggered: {
+            interval = Math.min(interval * 2, feed.longestRetry);
+            feed.lookUp(feed._onScreen);
+        }
+    }
+
     onHiddenChanged: Qt.callLater(_fillUp)
 
     // Goes on loading while all photos loaded so far are hidden.
@@ -130,6 +139,8 @@ QtObject {
         _run++;
         _retry.stop();
         _retry.interval = firstRetry;
+        _lookAgain.stop();
+        _lookAgain.interval = firstRetry;
         _hurried = false;
         loading = false;
         photoError = Errors.ErrorKind.NONE;
@@ -236,14 +247,17 @@ QtObject {
         }
         const run = _run;
         _asked[assetId] = true;
-        API.readPhoto(serverUrl, apiKey, assetId, _log.watch(function(err, photo) {
+        API.readPhoto(serverUrl, apiKey, assetId, _deadline.guard(_log.watch(function(err, photo) {
             if (run !== feed._run) {
                 return;
             }
             delete feed._asked[assetId];
             if (err) {
+                feed._lookAgain.start();
                 return;
             }
+            feed._lookAgain.stop();
+            feed._lookAgain.interval = feed.firstRetry;
             const infos = Object.assign({}, feed._infos);
             infos[assetId] = photo.info;
             feed._infos = infos;
@@ -251,7 +265,7 @@ QtObject {
             if (!feed._changing[assetId] && !(assetId in feed._favorites)) {
                 feed._know([{ id: assetId, isFavorite: photo.isFavorite }]);
             }
-        }));
+        })));
     }
 
     // Switches at once and back when the server says no. callback(error)
@@ -359,6 +373,8 @@ QtObject {
             accept(batch);
             _forgetMarks();
             _endOutage();
+            // The server is there: a photo on screen that could not be looked up can be now.
+            lookUp(_onScreen);
         }));
     }
 

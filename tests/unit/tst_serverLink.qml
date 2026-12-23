@@ -154,7 +154,7 @@ TestCase {
             { tag: "albums", method: "fetchAlbums", names: ["shared", "second"], field: "albumName" },
             // The first person has no name, the others come in pages.
             { tag: "people", method: "fetchPeople", field: "name",
-              names: ["Person 1", "Person 2", "Person 3", "Person 4"] },
+              names: ["", "Person 1", "Person 2", "Person 3", "Person 4"] },
         ];
     }
 

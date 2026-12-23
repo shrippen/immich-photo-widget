@@ -52,6 +52,7 @@ Rectangle {
             anchors.margins: plasmaFrame.visible ? Kirigami.Units.largeSpacing : 0
             id: photoFrame
             style: preview.frameStyle
+            contentOpacity: preview.photoOpacity
 
             overlay: PhotoCaption {
                 info: preview._sample
@@ -65,7 +66,6 @@ Rectangle {
             Rectangle {
                 objectName: "photo"
                 anchors.fill: parent
-                opacity: preview.photoOpacity
                 color: Kirigami.Theme.backgroundColor
                 clip: true
 

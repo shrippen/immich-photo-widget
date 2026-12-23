@@ -27,10 +27,10 @@ TestCase {
     }
 
     // Loaded: a feed starts over once after it is set up.
-    function makeFeed(version) {
-        const feed = createTemporaryObject(feeds, test, {
+    function makeFeed(version, settings) {
+        const feed = createTemporaryObject(feeds, test, Object.assign({
             serverUrl: "http://127.0.0.1:18283/" + version, apiKey: "key"
-        });
+        }, settings || {}));
         tryVerify(function() { return feed.photos.length > 0; });
         return feed;
     }
@@ -129,6 +129,64 @@ TestCase {
         feed.toggleFavorite("tardy-2", function() {});
         tryVerify(function() { return feed.info("tardy-2") !== null; });
         compare(feed.isFavorite("tardy-2"), true);
+    }
+
+    function change(query) {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", "http://127.0.0.1:18283/v4/api/change?" + query, false);
+        xhr.send();
+    }
+
+    function cleanup() {
+        change("");
+    }
+
+    // A failed request is asked again after a pause, without the photo being shown anew.
+    function test_asksAgain() {
+        const feed = makeFeed("v4", { firstRetry: 200 });
+        const before = asked("v4", "again-1");
+        change("fail=500&once=1&only=again-1");
+        feed.lookUp("again-1");
+        tryVerify(function() { return feed.info("again-1") !== null; });
+        compare(asked("v4", "again-1"), before + 2);
+    }
+
+    // While it keeps failing the pauses grow: at 0, 200 and 600 ms here.
+    function test_pausesGrow() {
+        const feed = makeFeed("v4", { firstRetry: 200 });
+        const before = asked("v4", "again-2");
+        change("fail=500&only=again-2");
+        feed.lookUp("again-2");
+        wait(100);
+        compare(asked("v4", "again-2"), before + 1);
+        wait(900);
+        verify(asked("v4", "again-2") <= before + 3);
+        verify(asked("v4", "again-2") >= before + 2);
+    }
+
+    // No answer at all ends as a failure, too.
+    function test_noAnswer() {
+        const feed = makeFeed("v4", { firstRetry: 100 });
+        feed.patience = 50;
+        change("fail=late&only=again-3");
+        feed.lookUp("again-3");
+        wait(300);
+        compare(feed.info("again-3"), null);
+        change("");
+        feed.patience = 5000;
+        tryVerify(function() { return feed.info("again-3") !== null; });
+    }
+
+    // A list that loaded says the server is there.
+    function test_asksAfterList() {
+        const feed = makeFeed("v4", { firstRetry: 100000 });
+        const before = asked("v4", "again-4");
+        change("fail=500&once=1&only=again-4");
+        feed.lookUp("again-4");
+        tryVerify(function() { return asked("v4", "again-4") === before + 1; });
+        wait(100);
+        feed.refresh();
+        tryVerify(function() { return feed.info("again-4") !== null; });
     }
 
     // Above what takes room at the bottom.

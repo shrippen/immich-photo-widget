@@ -40,11 +40,27 @@ msgid "1 album"
 msgid_plural "%1 albums selected"
 msgstr[0] "已选择 %1 个相册"
 
-msgid "Load"
-msgstr "加载"
-
 msgid "Unnamed Album"
 msgstr "未命名相册"
+
+msgid "No longer there"
+msgstr "已不存在"
+
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] "%1 个项目"
+
+msgid "Connect to your photo server first: choose “%1” on the left."
+msgstr "请先连接到您的照片服务器：在左侧选择“%1”。"
+
+msgid "There are no albums here yet."
+msgstr "这里还没有相册。"
+
+msgid "People appear here once you have given them a name in Immich."
+msgstr "在 Immich 中为人物命名后，他们会显示在这里。"
+
+msgid "Nothing found."
+msgstr "未找到任何内容。"
 
 msgid "No people selected"
 msgstr "未选择人物"

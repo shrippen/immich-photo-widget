@@ -121,10 +121,9 @@ TestCase {
 
     function test_smallSizes_data() {
         return [
-            { tag: "large", w: 480, h: 320, icon: true, heading: true, sentence: true },
-            { tag: "no icon", w: 240, h: 165, icon: false, heading: true, sentence: true },
-            { tag: "small: icon and button", w: 150, h: 70, icon: true, heading: false, sentence: false },
-            { tag: "small: button", w: 150, h: 45, icon: false, heading: false, sentence: false }
+            { tag: "large", w: 480, h: 320, icon: true, sentence: true },
+            { tag: "no icon", w: 240, h: 130, icon: false, sentence: true },
+            { tag: "heading and button", w: 150, h: 70, icon: false, sentence: false }
         ];
     }
 
@@ -135,10 +134,7 @@ TestCase {
         const textOnly = data.w < view.narrowWidth;
         compare(label(view, "Try again").display === T.AbstractButton.TextOnly, textOnly);
 
-        compare(label(view, "No connection").visible, data.heading);
-
-        const shown = [label(view, "Try again")].concat(data.heading ? [label(view, "No connection")] : []);
-        for (const item of shown) {
+        for (const item of [label(view, "No connection"), label(view, "Try again")]) {
             verify(item.visible);
             const top = item.mapToItem(view, 0, 0);
             verify(top.x >= 0 && top.y >= 0);

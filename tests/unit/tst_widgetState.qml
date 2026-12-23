@@ -166,13 +166,16 @@ TestCase {
     }
 
     // One question to the wallet and one search, however many settings arrive at the start.
+    // At an address of its own: a search of an earlier test may still be on its way.
     function test_startsOnce() {
+        const own = server.replace("v4", "v5");
+        keep(own, "key");
         const before = requests().length;
-        const state = start({});
+        const state = start({ serverUrl: own });
         tryPhotos(state);
         wait(100);
         compare(DBus.SessionBus.reads, 1);
-        compare(requests().slice(before).filter(function(p) { return p.endsWith("search/metadata"); }).length, 1);
+        compare(requests().slice(before).filter(function(p) { return p === "/v5/api/search/metadata"; }).length, 1);
     }
 
     function test_loading() {

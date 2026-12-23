@@ -550,9 +550,7 @@ TestCase {
     }
 
     function test_allHiddenMessage_data() {
-        // A small widget has no heading, only icon and button.
-        return [{ tag: "150x110", size: [150, 110], heading: false },
-                { tag: "480x320", size: [480, 320], heading: true }];
+        return [{ tag: "150x110", size: [150, 110] }, { tag: "480x320", size: [480, 320] }];
     }
 
     function test_allHiddenMessage(data) {
@@ -569,10 +567,9 @@ TestCase {
         note.parent.parent.duration = 100;
         s.actions.noticed(PhotoActions.Notice.HIDDEN);
 
-        tryVerify(function() { return textIn(overlay, "Show hidden photos again") !== null; });
+        tryVerify(function() { return textIn(overlay, "All photos hidden") !== null; });
         const button = textIn(overlay, "Show hidden photos again");
-        verify(liesIn(button, overlay));
-        compare(textIn(overlay, "All photos hidden") !== null, data.heading);
+        verify(button !== null && liesIn(button, overlay));
         compare(textIn(overlay, "Try again"), null);
         mouseClick(button);
         tryVerify(function() { return s.view.shownId !== ""; });
