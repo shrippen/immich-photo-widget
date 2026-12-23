@@ -18,9 +18,9 @@ KCM.SimpleKCM {
     property int    cfg_photoCount:        30
     property string cfg_contentSource:     "recent"
     property string cfg_albumId:           ""   // comma-separated IDs
-    property string cfg_albumName:         ""   // comma-separated names
+    property var    cfg_albumName:         []
     property string cfg_personId:          ""   // comma-separated IDs
-    property string cfg_personName:        ""   // comma-separated names
+    property var    cfg_personName:        []
     property bool   cfg_shufflePhotos:     false
     property bool   cfg_useAllPhotos:      false
     property double cfg_widgetOpacity:     1.0
@@ -40,9 +40,9 @@ KCM.SimpleKCM {
     property int    cfg_photoCountDefault:        30
     property string cfg_contentSourceDefault:    "recent"
     property string cfg_albumIdDefault:          ""
-    property string cfg_albumNameDefault:        ""
+    property var    cfg_albumNameDefault:        []
     property string cfg_personIdDefault:         ""
-    property string cfg_personNameDefault:       ""
+    property var    cfg_personNameDefault:       []
     property bool   cfg_shufflePhotosDefault:    false
     property bool   cfg_useAllPhotosDefault:     false
     property double cfg_widgetOpacityDefault:    1.0
@@ -50,7 +50,7 @@ KCM.SimpleKCM {
     property int    cfg_dailyResetHourDefault:   0
 
     // ------------------------------------------------------------------
-    // Local multi-select state (arrays, synced from cfg_ strings)
+    // Local multi-select state (arrays, synced from cfg_ values)
     // ------------------------------------------------------------------
     property var _albumIds:   []
     property var _albumNames: []
@@ -63,7 +63,7 @@ KCM.SimpleKCM {
             : [];
     }
     onCfg_albumNameChanged: {
-        _albumNames = cfg_albumName ? cfg_albumName.split(",") : [];
+        _albumNames = cfg_albumName.slice();
     }
     onCfg_personIdChanged: {
         _personIds = cfg_personId
@@ -71,7 +71,7 @@ KCM.SimpleKCM {
             : [];
     }
     onCfg_personNameChanged: {
-        _personNames = cfg_personName ? cfg_personName.split(",") : [];
+        _personNames = cfg_personName.slice();
     }
 
     // ------------------------------------------------------------------
@@ -144,7 +144,7 @@ KCM.SimpleKCM {
         _albumIds   = ids;
         _albumNames = names;
         cfg_albumId   = ids.join(",");
-        cfg_albumName = names.join(",");
+        cfg_albumName = names;
     }
 
     function _togglePerson(pId, pName) {
@@ -156,7 +156,7 @@ KCM.SimpleKCM {
         _personIds   = ids;
         _personNames = names;
         cfg_personId   = ids.join(",");
-        cfg_personName = names.join(",");
+        cfg_personName = names;
     }
 
     // ------------------------------------------------------------------
