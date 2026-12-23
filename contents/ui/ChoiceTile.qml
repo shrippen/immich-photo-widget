@@ -96,6 +96,8 @@ TopTile {
 
     media: Item {
         objectName: "cover"
+        // The software renderer draws the rounded picture outside a scroll area too.
+        layer.enabled: visible && GraphicsInfo.api === GraphicsInfo.Software
         Layout.fillWidth: true
         Layout.preferredHeight: tile._pictureHeight
 
