@@ -22,6 +22,8 @@ Item {
     property string problem: Errors.ErrorKind.NONE
     property bool hasPhoto: false
     property bool loading: false
+    // Taken at the bottom by the buttons on the photo.
+    property real lift: 0
 
     signal settingsRequested()
     signal retryRequested()
@@ -158,10 +160,13 @@ Item {
             right: parent.right
             bottom: parent.bottom
             margins: Kirigami.Units.smallSpacing
+            bottomMargin: Kirigami.Units.smallSpacing + view.lift
         }
         width: noteRow.width + 2 * Kirigami.Units.smallSpacing
         height: noteRow.height + 2 * Kirigami.Units.smallSpacing
         visible: view._offline
+        // Above the buttons; where the widget is too low for both, they go first.
+        opacity: view.lift === 0 || height + view.lift + 2 * Kirigami.Units.smallSpacing <= view.height ? 1 : 0
         radius: Kirigami.Units.cornerRadius
         color: view.noteBackground
 

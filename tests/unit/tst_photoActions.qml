@@ -612,4 +612,32 @@ TestCase {
         tap(overlay);
         verify(bar.isShown);
     }
+
+    function test_cornerNoteAboveBar_data() {
+        return [{ tag: "80x80", size: [80, 80], room: false }, { tag: "300x200", size: [300, 200], room: true }];
+    }
+
+    function test_cornerNoteAboveBar(data) {
+        const s = layered(data.size);
+        overlay.problem = Errors.ErrorKind.UNREACHABLE;
+        const bar = findChild(overlay, "back").parent.parent;
+        const note = textIn(overlay, "No connection").parent.parent;
+        mouseMove(test, -10, -10);
+        tryCompare(bar, "isShown", false);
+        const below = note.mapToItem(overlay, 0, 0).y;
+
+        mouseMove(overlay, data.size[0] / 2, data.size[1] / 2);
+        tryCompare(bar, "isShown", true);
+        // Without room above the bar the note waits.
+        compare(note.opacity, data.room ? 1 : 0);
+        if (data.room) {
+            verify(note.mapToItem(overlay, 0, 0).y + note.height <= bar.mapToItem(overlay, 0, 0).y,
+                   "covers the bar");
+            verify(liesIn(note, overlay));
+        }
+
+        // Back in the corner once the bar is gone.
+        mouseMove(test, -10, -10);
+        tryVerify(function() { return note.mapToItem(overlay, 0, 0).y === below; });
+    }
 }

@@ -30,6 +30,7 @@ Item {
         anchors.fill: parent
         // "Undo" first; the message stays long enough.
         visible: !controls.undoShown
+        lift: controls.barSpace
         onSettingsRequested: overlay.settingsRequested()
         onRetryRequested: overlay.retryRequested()
         onShowHiddenRequested: overlay.actions.showHidden()
