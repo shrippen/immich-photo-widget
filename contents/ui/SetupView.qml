@@ -140,15 +140,12 @@ Rectangle {
     function _keyTaken(err, lacking) {
         if (err) {
             // What is wrong with the address is mended where it can be typed.
-            const atAddress = [Errors.ErrorKind.PLAIN_ONLY, Errors.ErrorKind.MOVED,
-                               Errors.ErrorKind.MOVED_PLAIN];
-            const isAtAddress = atAddress.includes(err.kind);
-            if (isAtAddress) {
+            if (err.kind === Errors.ErrorKind.PLAIN_ONLY || err.kind === Errors.ErrorKind.MOVED) {
                 step = SetupView.Step.ADDRESS;
             }
             _problem = err.kind === Errors.ErrorKind.NOT_STORED
                 ? i18n("The key could not be saved. Please unlock the KDE wallet and press “Next” again.")
-                : errorTexts.refusal(err, isAtAddress ? _address : "");
+                : errorTexts.refusal(err);
             return;
         }
         _lacking = lacking;

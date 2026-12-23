@@ -236,7 +236,7 @@ TestCase {
             }
             link.findServer(server, done);
         });
-        compare(got.err.kind, Errors.ErrorKind.MOVED_PLAIN);
+        compare(got.err.kind, Errors.ErrorKind.PLAIN_ONLY);
         compare(got.err.address, "http://0.0.0.0:18283/v4");
 
         compare(answerOf(function(done) { link.connectTo(got.err.address, "key", done); }).err, null);
@@ -246,7 +246,7 @@ TestCase {
     function test_plainMoveUmlaut() {
         const got = "http://m\u00fcller.lan/api/server/ping";
         const error = API.redirectTarget("http://nas", got).error;
-        compare(error.kind, Errors.ErrorKind.MOVED_PLAIN);
+        compare(error.kind, Errors.ErrorKind.PLAIN_ONLY);
         compare(error.address, "http://m\u00fcller.lan");
     }
 

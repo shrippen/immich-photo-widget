@@ -293,7 +293,7 @@ TestCase {
         const s = open();
         item(s, "address").text = "0.0.0.0:18283/v4";
         next(s);
-        tryVerify(function() { return problem(s).includes("write http:// before it"); });
+        tryVerify(function() { return problem(s).includes("type this address: http://0.0.0.0:18283/v4"); });
         compare(s.view.step, SetupView.Step.ADDRESS);
     }
 
@@ -317,7 +317,7 @@ TestCase {
         item(s, "address").text = server;
         next(s);
         tryVerify(function() {
-            return problem(s) === "The photo server has moved and can only be reached unencrypted there."
+            return problem(s) === "The photo server can only be reached unencrypted."
                 + " If you want that anyway, type this address: http://0.0.0.0:18283/v4";
         });
     }
@@ -394,7 +394,7 @@ TestCase {
     function test_movedAtKey_data() {
         return [
             { tag: "moved", to: "http://localhost:18283", says: "Type this address: http://localhost:18283/v4" },
-            { tag: "unencrypted", to: "http://0.0.0.0:18283", says: "type this address: http://0.0.0.0:18283/v4" }
+            { tag: "unencrypted", to: "http://0.0.0.0:18283", says: "unencrypted. If you want that anyway, type this address: http://0.0.0.0:18283/v4" }
         ];
     }
 
@@ -408,23 +408,6 @@ TestCase {
         tryVerify(function() { return problem(s).includes(data.says); });
         compare(item(s, "address").text, server);
         compare(stored(), "");
-    }
-
-    // Typed with https://, so the sentence must not ask to write http:// before that. The server
-    // is made up, as the fake server has no https.
-    function test_plainAtKeyStep() {
-        const s = open();
-        const typed = "https://photos.example.org";
-        let isRedirected = false;
-        s.view._link._ping = function(url, callback) {
-            callback(isRedirected ? { kind: Errors.ErrorKind.PLAIN_ONLY } : null, url);
-        };
-        toKey(s, typed);
-        isRedirected = true;
-        item(s, "key").text = "key";
-        next(s);
-        reach(s, SetupView.Step.ADDRESS);
-        verify(problem(s).includes("write http:// instead of https://"), problem(s));
     }
 
     function test_lockedWallet() {

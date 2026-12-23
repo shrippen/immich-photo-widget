@@ -479,17 +479,11 @@ msgstr "No hay ninguna clave guardada para este servidor de fotos. Pega tu clave
 msgid "%1. Allow this for the key in Immich and try again."
 msgstr "%1. Permítelo para la clave en Immich e inténtalo de nuevo."
 
-msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
-msgstr "El servidor de fotos solo es accesible sin cifrar. Si aun así lo quieres, escribe http:// delante."
-
-msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://."
-msgstr "El servidor de fotos solo es accesible sin cifrar. Si aun así lo quieres, escribe http:// en lugar de https://."
+msgid "The photo server can only be reached unencrypted. If you want that anyway, type this address: %1"
+msgstr "El servidor de fotos solo es accesible sin cifrar. Si aun así lo quieres, escribe esta dirección: %1"
 
 msgid "The photo server has moved. Type this address: %1"
 msgstr "El servidor de fotos se ha mudado. Escribe esta dirección: %1"
-
-msgid "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1"
-msgstr "El servidor de fotos se ha mudado y allí solo es accesible sin cifrar. Si aun así lo quieres, escribe esta dirección: %1"
 
 msgid "Not encrypted, which is common in your own network."
 msgstr "Sin cifrar, habitual en la red propia."

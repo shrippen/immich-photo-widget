@@ -479,17 +479,11 @@ msgstr "Ingen nøkkel er lagret for denne bildeserveren. Lim inn API-nøkkelen d
 msgid "%1. Allow this for the key in Immich and try again."
 msgstr "%1. Tillat dette for nøkkelen i Immich og prøv igjen."
 
-msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
-msgstr "Bildeserveren kan bare nås ukryptert. Vil du det likevel, skriv http:// foran."
-
-msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://."
-msgstr "Bildeserveren kan bare nås ukryptert. Vil du det likevel, skriv http:// i stedet for https://."
+msgid "The photo server can only be reached unencrypted. If you want that anyway, type this address: %1"
+msgstr "Bildeserveren kan bare nås ukryptert. Vil du det likevel, skriv inn denne adressen: %1"
 
 msgid "The photo server has moved. Type this address: %1"
 msgstr "Bildeserveren har flyttet. Skriv inn denne adressen: %1"
-
-msgid "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1"
-msgstr "Bildeserveren har flyttet og kan bare nås ukryptert der. Vil du det likevel, skriv inn denne adressen: %1"
 
 msgid "Not encrypted, which is common in your own network."
 msgstr "Ikke kryptert, noe som er vanlig i eget nett."

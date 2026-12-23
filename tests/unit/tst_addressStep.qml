@@ -4,9 +4,10 @@ import "../../contents/ui"
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 
-// Every way the address step can end, for every way to type the address: the sentence fits what
-// was typed, and typing what it proposes connects or leads on. The servers are made up, as the
-// fake server has no https.
+// Every way the address step can end, for every way to type the address: a named address connects
+// as it stands, none is named where no Immich answers, and no sentence leads in circles. The
+// servers are made up, as the fake server has no https: http and https at the typed computer each
+// behave on their own, and every other computer or port answers one way.
 TestCase {
     id: test
     name: "AddressStep"
@@ -15,9 +16,8 @@ TestCase {
     Component { id: texts; ErrorTexts {} }
 
     readonly property string path: "/api/server/ping"
-    // What sentences ask to start with
-    readonly property var httpHints: ["start the address with http://", "write http:// before it",
-                                      "write http:// instead of https://", "starts with “http://”"]
+    // Qt gives up on a chain of redirects, too.
+    readonly property int hops: 4
 
     function i18n(text) {
         const args = Array.from(arguments).slice(1);
@@ -28,34 +28,48 @@ TestCase {
         return String(Qt.resolvedUrl(url));
     }
 
-    // world: { home, to, scheme, isRedirecting, isPong }. The server is at scheme://to, e.g.
-    // "nas" typed and reached there, or elsewhere. Asked any other way, the typed computer sends
-    // on; the server's own computer sends on or, without redirects, is silent.
+    // The port written out only where one was typed or another one is meant.
+    function at(world, scheme, host, isOtherPort) {
+        return written(scheme + "://" + host + (isOtherPort ? ":9000" : world.port) + path);
+    }
+
+    // "shut", "pong", "page" (a web page, no Immich) or "http|https same|other same|other": sent
+    // to that scheme, computer and port.
+    function behaviour(world, url) {
+        if (url === at(world, "https", world.host, false)) {
+            return world.https;
+        }
+        return url === at(world, "http", world.host, false) ? world.http : world.elsewhere;
+    }
+
+    // Where the ping of url ends, as Qt follows it: { answered, isPong }
     function answer(world, url) {
-        const parts = written(url).match(/^(https?):\/\/([^\/]+)(.*)$/);
-        const target = written(world.scheme + "://" + world.to + path);
-        const host = parts[2];
-        const isHome = host === written("http://" + world.home + "/").slice(7, -1);
-        const isThere = host === target.match(/^https?:\/\/([^\/]+)/)[1];
-        if (isThere && parts[1] === world.scheme) {
-            return { answered: written(url), isPong: world.isPong };
+        let now = written(url);
+        for (let hop = 0; hop < hops; hop++) {
+            const does = behaviour(world, now);
+            if (does === "shut") {
+                return { answered: hop ? now : "", isPong: false };
+            }
+            if (does === "pong" || does === "page") {
+                return { answered: now, isPong: does === "pong" };
+            }
+            const to = does.split(" ");
+            now = at(world, to[0], to[1] === "same" ? world.host : world.other, to[2] === "other");
         }
-        if (isThere && !world.isRedirecting || !isThere && !isHome) {
-            return { answered: "", isPong: false };
-        }
-        return { answered: target, isPong: world.isPong };
+        return { answered: now, isPong: false };
     }
 
     // findServer against the made-up world; typed with a scheme it asks that one address, as the
-    // page "Connection" does with connectTo.
+    // page "Connection" does with connectTo. isPong: whether any ping of it found Immich.
     function find(world, typed) {
         const link = createTemporaryObject(links, test);
+        const found = { isDone: false, isPong: false, err: null, server: "" };
         link._ping = function(url, callback) {
-            const got = answer(world, url);
+            const got = answer(world, url + path);
             const result = API.pingResult(url, got.answered, got.isPong);
-            callback(result.error || null, result.server || null);
+            found.isPong = found.isPong || got.isPong;
+            callback(result.error || null, result.server || null, got.answered);
         };
-        const found = { isDone: false, err: null, server: "" };
         link.findServer(typed, function(err, server) {
             found.isDone = true;
             found.err = err;
@@ -77,17 +91,35 @@ TestCase {
         if (sentence.includes("leave out http://")) {
             return bare(typed);
         }
-        return httpHints.some(function(hint) { return sentence.includes(hint); }) ? "http://" + bare(typed) : "";
+        return sentence.includes("starts with “http://”") ? "http://" + bare(typed) : "";
     }
 
-    // The servers: typed computer, the one the server is at, its scheme, whether the other scheme
-    // is sent on, and whether Immich is there.
+    // The two sentences that name an address, and which one is right for it.
+    function checkNamed(sentence, address) {
+        const isPlain = address.startsWith("http://") && !API.isHomeAddress(address);
+        const start = isPlain ? "The photo server can only be reached unencrypted."
+                              : "The photo server has moved.";
+        verify(sentence.startsWith(start) && sentence.endsWith(": " + address), sentence);
+    }
+
     function worlds() {
-        const places = [["nas", "nas"], ["nas", "cloud"], ["nas", "cloud.example.org"],
-                        ["photos.example.org", "photos.example.org"], ["photos.example.org", "nas"],
-                        ["photos.example.org", "www.example.org:8443/immich"], ["nas", "m\u00fcller.lan"]];
-        let all = places.map(function(place) { return { home: place[0], to: place[1] }; });
-        const choices = { scheme: ["http", "https"], isRedirecting: [true, false], isPong: [true, false] };
+        const does = ["shut", "pong", "page"];
+        for (const scheme of ["http", "https"]) {
+            for (const host of ["same", "other"]) {
+                for (const port of ["same", "other"]) {
+                    does.push([scheme, host, port].join(" "));
+                }
+            }
+        }
+        const choices = {
+            https: does,
+            http: does,
+            elsewhere: ["pong", "page"],
+            host: ["nas", "photos.example.org"],
+            other: ["cloud", "cloud.example.org"],
+            port: ["", ":8000"]
+        };
+        let all = [{}];
         for (const name in choices) {
             all = [].concat(...all.map(function(world) {
                 return choices[name].map(function(value) {
@@ -95,57 +127,56 @@ TestCase {
                 });
             }));
         }
-        return all;
-    }
-
-    function row(world, typed) {
-        return { tag: [typed + world.home, "->", world.scheme, world.to,
-                       world.isRedirecting ? "sends" : "silent", world.isPong ? "pong" : "none"].join(" "),
-                 world: world, typed: typed + world.home };
+        // An address that sends to itself is no case.
+        return all.filter(function(w) { return w.https !== "https same same" && w.http !== "http same same"; });
     }
 
     function test_addressStep_data() {
-        return [].concat(...worlds().map(function(world) {
-            return ["", "http://", "https://"].map(function(typed) { return row(world, typed); });
-        }));
+        return worlds().map(function(w) {
+            return { tag: [w.host + w.port, "https:", w.https, "http:", w.http, "else:", w.other,
+                           w.elsewhere].join(" "), world: w };
+        });
     }
 
-    function test_addressStep(data) {
+    // One chain: type, read, type what the sentence proposes. Returns whether it ends connected.
+    function follow(world, first) {
         const errorTexts = createTemporaryObject(texts, test);
         const seen = [];
-        let typed = data.typed;
+        let typed = first;
         for (;;) {
-            const found = find(data.world, typed);
+            const found = find(world, typed);
             if (!found.err) {
                 // Unencrypted and away only when the user wrote http:// himself.
                 const isPlain = found.server.startsWith("http:") && !API.isHomeAddress(found.server);
                 verify(!isPlain || typed.startsWith("http://"), "plain by itself: " + found.server);
-                return;
+                return true;
             }
 
+            // Immich answered somewhere: the sentence says where. Else it names nothing.
             const sentence = errorTexts.refusal(found.err, typed);
+            compare(!!found.err.address, found.isPong, typed + ": " + sentence);
             verify(!seen.includes(sentence), "said again for " + typed + ": " + sentence);
             seen.push(sentence);
-            if (typed.startsWith("http://")) {
-                verify(!httpHints.some(function(hint) { return sentence.includes(hint); }),
-                       "asks for what is there: " + sentence);
-            }
-            if (typed.startsWith("https://")) {
-                verify(!sentence.includes("write http:// before it"), "before https://: " + sentence);
-            }
-
-            if (!typed.startsWith("http://")) {
-                verify(!sentence.includes("leave out http://"), "nothing to leave out: " + sentence);
-            }
 
             const next = proposed(sentence, found.err, typed);
+            if (found.err.address) {
+                checkNamed(sentence, next);
+                verify(!find(world, next).err, typed + " names " + next + ", which does not connect");
+            }
             if (next === "") {
-                // Without a proposal only where nothing is there.
-                verify(!data.world.isPong, "dead end at " + typed + ": " + sentence);
-                return;
+                return false;
             }
             verify(next !== typed, "proposes what was typed: " + sentence);
             typed = next;
+        }
+    }
+
+    function test_addressStep(data) {
+        const host = data.world.host + data.world.port;
+        const isThere = follow(data.world, host);
+        for (const scheme of ["http://", "https://"]) {
+            const isReached = follow(data.world, scheme + host);
+            verify(isReached || !isThere, "dead end from " + scheme + host);
         }
     }
 }

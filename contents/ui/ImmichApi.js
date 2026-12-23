@@ -125,17 +125,16 @@ function _typedAddress(url) {
     return address.length <= ADDRESS_LENGTH ? address : "";
 }
 
-// The redirect leads to another computer; its `address` is told when it can be shown. An http
-// address away from home is told with a warning: typed in, the key would travel readable.
-function _elsewhere(answered) {
+// Immich answered, but the key may not go there unasked: the error names where, as one types it.
+// Unencrypted and away from home it warns. Without an address to show, nothing is to be said.
+function consentError(answered, detail) {
     const address = _typedAddress(answered);
-    let kind = Errors.ErrorKind.MOVED;
+    const isPlain = address.startsWith("http://") && !isHomeAddress(address);
+    let kind = isPlain ? Errors.ErrorKind.PLAIN_ONLY : Errors.ErrorKind.MOVED;
     if (address === "") {
         kind = Errors.ErrorKind.UNREACHABLE;
-    } else if (address.startsWith("http://") && !isHomeAddress(address)) {
-        kind = Errors.ErrorKind.MOVED_PLAIN;
     }
-    return { kind: kind, detail: "redirected elsewhere", address: address };
+    return { kind: kind, detail: detail, address: address };
 }
 
 // Where the ping of `asked` ended: {server: the address for the key}, e.g. https where http was
@@ -147,12 +146,12 @@ function redirectTarget(asked, answered) {
         return { server: asked };
     }
     if (isDowngrade(asked, answered)) {
-        return { error: { kind: Errors.ErrorKind.PLAIN_ONLY, detail: "redirected to http" } };
+        return { error: consentError(answered, "redirected to http") };
     }
     // `answered` is written by Qt: "127.1" comes back as "127.0.0.1", "xn--mller-kva.de" as
     // "müller.de". So Qt writes the asked address the same way before they are compared.
     if (_hostOf(answered) !== _hostOf(String(Qt.resolvedUrl(asked)))) {
-        return { error: _elsewhere(answered) };
+        return { error: consentError(answered, "redirected elsewhere") };
     }
     if (!asked.startsWith("http:") || !answered.startsWith("https:")) {
         return { server: asked };
@@ -160,7 +159,7 @@ function redirectTarget(asked, answered) {
 
     const path = "/api/" + PING_PATH;
     if (!answered.endsWith(path)) {
-        return { error: { kind: Errors.ErrorKind.SERVER, detail: "redirected" } };
+        return { error: { kind: Errors.ErrorKind.UNREACHABLE, detail: "redirected" } };
     }
     // As the widget reads it from the settings: it is also the name of the key in the wallet.
     return { server: cleanUrl(answered.slice(0, -path.length)) };
@@ -186,12 +185,12 @@ function pingResult(asked, answered, isPong) {
     return target.error ? { error: target.error } : { server: target.server };
 }
 
-// For connecting. callback(error, server): whether Immich answers at this address, and the
-// address to use for it. It needs no key for that.
+// For connecting. callback(error, server, answered): whether Immich answers at this address, the
+// address to use for it, and the last URL of its ping. It needs no key for that.
 function ping(server, callback) {
     _askPing(server, function(isPong, answered) {
         const result = pingResult(server, answered, isPong);
-        callback(result.error || null, result.server || null);
+        callback(result.error || null, result.server || null, answered);
     });
 }
 

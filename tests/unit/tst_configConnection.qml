@@ -165,7 +165,7 @@ TestCase {
         change("redirect=http://0.0.0.0:18283");
         const got = connectWith("key");
         change("");
-        verify(says(got.page, "can only be reached unencrypted there. If you want that anyway, type this "
+        verify(says(got.page, "can only be reached unencrypted. If you want that anyway, type this "
                               + "address: http://0.0.0.0:18283/v4"));
     }
 
@@ -535,7 +535,7 @@ TestCase {
         urlField(page).text = "0.0.0.0:18283/v4";
         find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
         button(page, "Connect").clicked();
-        tryVerify(function() { return says(page, "write http:// before it"); });
+        tryVerify(function() { return says(page, "type this address: http://0.0.0.0:18283/v4"); });
         compare(page.cfg_serverUrl, "");
         compare(page.cfg_keyRevision, 0);
     }

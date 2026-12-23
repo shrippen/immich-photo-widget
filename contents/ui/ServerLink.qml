@@ -47,13 +47,17 @@ QtObject {
     function findServer(text, callback) {
         const urls = API.serverUrls(text);
         const done = _log.watch(callback);
-        _tryUrls(urls, null, function(err, server) {
+        _tryUrls(urls, null, function(err, server, answered) {
             const isPlain = !err && server !== urls[0] && server.startsWith("http:");
-            if (isPlain && !API.isHomeAddress(server)) {
-                done({ kind: Errors.ErrorKind.PLAIN_ONLY, detail: Errors.LogDetail.NO_HTTPS }, null);
+            if (!isPlain || API.isHomeAddress(server)) {
+                done(err, server);
                 return;
             }
-            done(err, server);
+            const unasked = API.consentError(answered, Errors.LogDetail.NO_HTTPS);
+            if (unasked.address !== "") {
+                unasked.kind = Errors.ErrorKind.PLAIN_ONLY;
+            }
+            done(unasked, null);
         });
     }
 
@@ -62,18 +66,19 @@ QtObject {
         return url.startsWith("http://") && API.isHomeAddress(url);
     }
 
-    // refused: the error that tells more than a later "no answer". A new address ends the search:
-    // https is tried first, and what http says then must not replace it.
+    // refused: the error that named an address, told rather than a later "no answer". The first
+    // one counts: https is tried first. It ends the search, unless it only names the same address
+    // over http, which is tried next: at home that connects.
     function _tryUrls(urls, refused, callback) {
-        _ping(urls[0], _connecting.guard(function(err, server) {
-            const isMoved = err && err.kind === Errors.ErrorKind.MOVED;
-            const telling = [Errors.ErrorKind.PLAIN_ONLY, Errors.ErrorKind.MOVED, Errors.ErrorKind.MOVED_PLAIN];
-            const told = err && telling.includes(err.kind) ? err : refused;
-            if (err && !isMoved && urls.length > 1) {
+        _ping(urls[0], _connecting.guard(function(err, server, answered) {
+            const address = err && err.address || "";
+            const told = refused || (address !== "" ? err : null);
+            const overHttp = urls[0].replace(/^https:/, "http:");
+            if (err && urls.length > 1 && (address === "" || address === overHttp)) {
                 _tryUrls(urls.slice(1), told, callback);
                 return;
             }
-            callback(err ? told || err : null, err ? null : server);
+            callback(err ? told || err : null, err ? null : server, answered);
         }));
     }
 
