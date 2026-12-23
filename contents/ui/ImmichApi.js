@@ -144,11 +144,11 @@ function _photoQuery(filter, size) {
 }
 
 // Whether a photo is still shown: error GONE when it was deleted, trashed, archived or locked.
-// The record may then be refused (403) instead of saying so.
+// Immich says 400 for a photo that is gone and 403 when the key lacks the right to read it,
+// which says nothing about the photo.
 function checkPhoto(server, key, assetId, callback) {
     _json(server, key, "assets/" + assetId, null, function(err, asset) {
-        const isRefused = err && err.status === HTTP_FORBIDDEN;
-        if (isRefused || (!err && (asset.isTrashed || !_isShown(asset)))) {
+        if (!err && (asset.isTrashed || !_isShown(asset))) {
             err = { kind: Errors.ErrorKind.GONE, detail: "photo not shown" };
         }
         callback(err, null);

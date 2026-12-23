@@ -102,8 +102,9 @@ Item {
         fader.show(feed.photos[_index].id);
     }
 
-    // Asks whether the photo on screen may still be shown. If not, the next one comes, also in
-    // a pause. Without a clear answer it stays until asked again.
+    // Asks whether the photo on screen may still be shown: it may have left the newest or the
+    // choice only, or be gone for good. Then the next one comes, also in a pause. Without a
+    // clear answer it stays until asked again.
     function _checkShown() {
         const id = fader.shownId;
         if (id === "") {
@@ -140,8 +141,6 @@ Item {
         _isLost = current < 0 && paused && fader.shownId !== "";
         if (_isLost) {
             _index = _following(before);
-            // Left the newest or the choice, or gone for good? Only the server knows.
-            _checkShown();
             return;
         }
         _index = Math.max(current, 0);

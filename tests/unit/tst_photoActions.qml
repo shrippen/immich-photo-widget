@@ -670,6 +670,22 @@ TestCase {
         verify(timer.running);
     }
 
+    // Without asset.read the photo of the day stays: the refusal says nothing about it.
+    function test_dailyNoRightToRead() {
+        const s = connectTo("v4", { refreshSeconds: 1 }, dailies);
+        tryVerify(function() { return s.view.shownId !== "" && s.feed.photos.length > 1; });
+        const shown = s.view.shownId;
+        change("forbidden=" + shown);
+
+        for (let turn = 0; turn < 2; turn++) {
+            // The next check is due after the refresh time.
+            wait(1100);
+            s.view.update();
+            wait(200);
+            compare(s.view.shownId, shown);
+        }
+    }
+
     function test_cornerNoteAboveBar_data() {
         return [{ tag: "80x80", size: [80, 80], room: false }, { tag: "300x200", size: [300, 200], room: true }];
     }

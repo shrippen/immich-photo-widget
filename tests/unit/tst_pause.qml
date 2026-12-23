@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import "../../contents/ui"
 import "../../contents/ui/ErrorKinds.js" as Errors
+import "../../contents/ui/ImmichApi.js" as API
 
 // A pause can always be ended and there is always a way on, whatever happens to the list: in every
 // mix of pause, the shown photo still listed or not, how many others are left and how it came to
@@ -238,7 +239,8 @@ TestCase {
         { name: "locked", param: "locked", isGone: true, kind: "album" },
         { name: "in the trash", param: "trashed", isGone: true, kind: "album" },
         { name: "deleted", param: "deleted", isGone: true, kind: "album" },
-        { name: "forbidden", param: "forbidden", more: "removed", isGone: true, kind: "album" },
+        // The key lacks the right to read the record: that says nothing about the photo.
+        { name: "forbidden", param: "forbidden", more: "removed", isGone: false, kind: "album" },
         { name: "out of the album", param: "removed", isGone: false, kind: "album" },
         { name: "no longer among the newest", param: "removed", isGone: false, kind: "recent" }
     ]
@@ -357,6 +359,56 @@ TestCase {
         wait(500);
         compare(s.view.shownId, next);
         verify(has(s.feed, "own"));
+    }
+
+    // How often the record of this photo was asked for.
+    function asked(id) {
+        const got = { count: -1 };
+        API._json("http://127.0.0.1:18283/v4", "", "requests", null, function(err, paths) {
+            got.count = paths.filter(function(path) { return path === "/v4/api/assets/" + id; }).length;
+        });
+        until(function() { return got.count >= 0; });
+        return got.count;
+    }
+
+    // Without asset.read every record is refused: nothing leaves, and each refresh asks once.
+    function test_noRightToRead_data() {
+        let rows = [{ tag: "" }];
+        rows = crossed(rows, "where", ["widget", "large"]);
+        rows = crossed(rows, "reloads", [true, false]);
+        rows = crossed(rows, "others", [0, 2]);
+        rows = crossed(rows, "isPaused", [true, false]);
+        rows = crossed(rows, "isListed", [true, false]);
+        // A running slideshow asks only where it has no other photo; only a new list drops one.
+        return rows.filter(function(r) {
+            return (r.isPaused || r.others === 0) && (r.isListed || r.reloads && r.isPaused && r.others > 0);
+        });
+    }
+
+    function test_noRightToRead(data) {
+        const s = connected({ fate: fates[0], version: "v4", where: data.where, others: data.others,
+                              reloads: data.reloads });
+        if (data.isPaused) {
+            s.actions.togglePause();
+        }
+        const removed = s.unwanted.concat(data.isListed ? [] : ["own"]);
+        const shown = ["own", "daughters", "late"];
+        change("added=1&removed=" + removed.join() + "&forbidden=" + shown.join());
+        const ids = s.feed.photos.map(function(p) { return p.id; });
+
+        const before = asked("own");
+        for (let turn = 1; turn <= 3; turn++) {
+            s.feed.refresh();
+            until(function() { return !s.feed.loading; });
+            // Long enough for the answers, and for a question too many.
+            wait(100);
+            compare(asked("own"), before + turn);
+        }
+        compare(s.view.shownId, "own");
+        compare(s.view.paused, data.isPaused);
+        // The tiles of the large view stay, too.
+        const kept = data.isListed ? ids : ids.filter(function(id) { return id !== "own"; });
+        compare(s.feed.photos.map(function(p) { return p.id; }).sort(), kept.sort());
     }
 
     // The tile of an archived photo leaves the strip, too.

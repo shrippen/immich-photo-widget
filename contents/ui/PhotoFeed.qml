@@ -42,7 +42,7 @@ QtObject {
     // A photo that failed in an outage is worth another try.
     signal photoDue()
 
-    // Time to look at the server again: what is on screen may be gone there.
+    // The list had its turn, asked for anew or not: what is on screen may be gone at the server.
     signal refreshed()
 
     // From here on the oldest entries leave when new ones come.
@@ -173,7 +173,6 @@ QtObject {
         if (loading || !_source) {
             return;
         }
-        refreshed();
         // With nothing to show there is no place to lose.
         if (keepsPlace && photos.length > 0 && (_source.random || _batches > 1)) {
             _stale = true;
@@ -181,6 +180,7 @@ QtObject {
             if (Errors.isOutage(photoError)) {
                 photoDue();
             }
+            refreshed();
             return;
         }
         _restart(null);
@@ -357,6 +357,7 @@ QtObject {
             _stale = false;
             _replace(batch, current);
             _fillUp();
+            refreshed();
         });
     }
 
