@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.kde.kirigami as Kirigami
 import "../../contents/ui"
 
 // The rights to tick: the names in one column as wide as the longest, the purpose beside or below.
@@ -23,10 +24,13 @@ TestCase {
         return Array.from(item.children).reduce(function(all, child) { return all.concat(texts(child)); }, own);
     }
 
-    // [name, purpose] of each right, in a list of this width with a large font
-    function rows(width) {
-        const list = createTemporaryObject(lists, test, { width: width });
+    // [name, purpose] of each right, in a large font and with this much room beside the longest
+    // name. The width follows the fonts: the CI has none, and its text is narrower.
+    function rows(room) {
+        const list = createTemporaryObject(lists, test, { width: 800 });
         texts(list).forEach(function(label) { label.font.pixelSize = 24; });
+        const names = texts(list).filter(function(label) { return !label.visible; })[0];
+        list.width = Math.ceil(names.implicitWidth) + Kirigami.Units.largeSpacing + room;
         waitForRendering(list);
         const shown = texts(list).filter(function(label) { return label.visible; });
         compare(shown.length, 10);
@@ -40,7 +44,7 @@ TestCase {
     }
 
     function test_beside() {
-        rows(600).forEach(function(row) {
+        rows(Kirigami.Units.gridUnit * 20).forEach(function(row) {
             verify(at(row.purpose).x >= at(row.name).x + row.name.contentWidth, row.name.text);
             compare(at(row.purpose).y, at(row.name).y);
         });
@@ -48,7 +52,7 @@ TestCase {
 
     // Where there is no room beside the longest name.
     function test_below() {
-        rows(260).forEach(function(row) {
+        rows(Kirigami.Units.gridUnit * 4).forEach(function(row) {
             verify(at(row.purpose).y >= at(row.name).y + row.name.height, row.name.text);
             verify(row.purpose.width <= row.list.width);
         });

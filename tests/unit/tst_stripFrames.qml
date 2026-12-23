@@ -42,7 +42,9 @@ TestCase {
 
     function test_frames() {
         const feed = createTemporaryObject(feeds, test);
-        const strip = createTemporaryObject(strips, test, { feed: feed, currentId: "one" });
+        const strip = createTemporaryObject(strips, test, { feed: feed });
+        // After the feed: the strip looks the photo up in it.
+        strip.currentId = "one";
         tryVerify(function() { return tiles(strip).length === 3; });
         const current = tiles(strip)[0];
         const other = tiles(strip)[1];
