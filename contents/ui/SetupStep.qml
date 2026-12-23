@@ -14,6 +14,9 @@ ColumnLayout {
     // e.g. "Step 2 of 3", for the screen reader
     property string stepText
     default property alias content: body.data
+    // The message, and the field it is about, if the step has one
+    readonly property alias notice: message
+    property Item input: null
 
     spacing: Kirigami.Units.largeSpacing
 
@@ -27,6 +30,7 @@ ColumnLayout {
 
     // Kante shows it as plain text: it may name a computer that a server redirects to.
     KanteCallout {
+        id: message
         objectName: "problem"
         Layout.fillWidth: true
         visible: step.problem !== ""

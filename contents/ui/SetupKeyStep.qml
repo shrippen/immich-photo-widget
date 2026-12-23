@@ -25,6 +25,8 @@ SetupStep {
 
     signal accepted()
 
+    input: field
+
     function focusFirst() {
         field.forceActiveFocus(Qt.TabFocusReason);
     }

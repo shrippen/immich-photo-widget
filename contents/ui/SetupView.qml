@@ -48,6 +48,8 @@ Rectangle {
     property bool _isBusy: false
     // Step 3 could not ask for the key's rights, the server is not there.
     property bool _isAway: false
+    // How long the layout has to rest before a new message is scrolled to, in ms
+    readonly property int _settleTime: 50
     // Until it is asked again
     property int _pause: 0
     // The optional rights the key does not have
@@ -248,22 +250,69 @@ Rectangle {
         }
     }
 
-    // What has the focus is scrolled into view, as little as needed.
-    function _reveal() {
-        // Before the first layout there is nothing to scroll by; it would push the step's
-        // first words out of view.
-        if (view.height <= 0) {
-            return;
-        }
-
+    // The focused item, if it is part of the step
+    function _focused() {
         const item = Window.activeFocusItem;
         for (let up = item; up; up = up.parent) {
             if (up === view.contentItem) {
-                const top = item.mapToItem(view.contentItem, 0, 0).y;
-                const lowest = top + item.height - view.height;
-                view.contentY = Math.max(0, Math.min(top, Math.max(view.contentY, lowest)));
-                return;
+                return item;
             }
+        }
+        return null;
+    }
+
+    function _top(item) {
+        return item.mapToItem(view.contentItem, 0, 0).y;
+    }
+
+    // As little as needed; of what is higher than the view, the top shows.
+    function _scrollTo(top, bottom) {
+        view.contentY = Math.max(0, Math.min(top, Math.max(view.contentY, bottom - view.height)));
+    }
+
+    // What has the focus is scrolled into view.
+    function _reveal() {
+        // Before the first layout there is nothing to scroll by; it would push the step's
+        // first words out of view.
+        const item = view.height > 0 ? _focused() : null;
+        if (!item) {
+            return;
+        }
+
+        // The field a message is about: the message must not leave the view.
+        if (page.item && item === page.item.input && page.item.problem !== "") {
+            _showProblem();
+            return;
+        }
+        _scrollTo(_top(item), _top(item) + item.height);
+    }
+
+    // The message, and with it what has the focus, if both fit.
+    function _showProblem() {
+        if (view.height <= 0 || !page.item || page.item.problem === "") {
+            return;
+        }
+
+        const top = _top(page.item.notice);
+        let bottom = top + page.item.notice.height;
+        const item = _focused();
+        if (item && _top(item) + item.height - top <= view.height) {
+            bottom = Math.max(bottom, _top(item) + item.height);
+        }
+        _scrollTo(top, bottom);
+    }
+
+    // A new message has its place only after the layout: wait until the step rests.
+    Timer {
+        id: settle
+        interval: setup._settleTime
+        onTriggered: setup._showProblem()
+    }
+
+    Connections {
+        target: page.item
+        function onProblemChanged() {
+            settle.restart();
         }
     }
 
@@ -301,6 +350,12 @@ Rectangle {
             clip: true
             contentWidth: width
             contentHeight: page.height
+            // The layout moved while a new message waits.
+            onContentHeightChanged: {
+                if (settle.running) {
+                    settle.restart();
+                }
+            }
             boundsBehavior: Flickable.StopAtBounds
             // The first layout, or a resized window
             onHeightChanged: Qt.callLater(setup._reveal)
@@ -316,6 +371,8 @@ Rectangle {
                 onLoaded: {
                     view.contentY = 0;
                     item.focusFirst();
+                    // A step can open with a message, e.g. a moved server.
+                    settle.restart();
                 }
             }
         }

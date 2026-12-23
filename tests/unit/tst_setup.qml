@@ -207,6 +207,28 @@ TestCase {
         verify(isSeen(s, "key"));
     }
 
+    function test_problemShown_data() {
+        return sizes();
+    }
+
+    // Read further down, then "Next": the message comes into view, with the field if both fit.
+    function test_problemShown(data) {
+        const s = sized(data.width, data.height);
+        toKey(s);
+        wait(200);
+        const view = item(s, "view");
+        item(s, "key").text = "wrong";
+        view.contentY = view.contentHeight - view.height;
+        next(s);
+        tryVerify(function() { return problem(s) !== ""; });
+        tryVerify(function() { return isSeen(s, "problem"); });
+        const top = item(s, "problem").mapToItem(view, 0, 0).y;
+        const low = item(s, "key").mapToItem(view, 0, item(s, "key").height).y;
+        if (low - top <= view.height) {
+            verify(isSeen(s, "key"));
+        }
+    }
+
     function test_walk_data() {
         return [{ tag: "v2" }, { tag: "v3" }, { tag: "v4" }];
     }
