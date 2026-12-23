@@ -548,7 +548,9 @@ TestCase {
     }
 
     function test_allHiddenMessage_data() {
-        return [{ tag: "150x110", size: [150, 110] }, { tag: "480x320", size: [480, 320] }];
+        // A small widget has no heading, only icon and button.
+        return [{ tag: "150x110", size: [150, 110], heading: false },
+                { tag: "480x320", size: [480, 320], heading: true }];
     }
 
     function test_allHiddenMessage(data) {
@@ -565,9 +567,10 @@ TestCase {
         note.parent.parent.duration = 100;
         s.actions.noticed(PhotoActions.Notice.HIDDEN);
 
-        tryVerify(function() { return textIn(overlay, "All photos hidden") !== null; });
+        tryVerify(function() { return textIn(overlay, "Show hidden photos again") !== null; });
         const button = textIn(overlay, "Show hidden photos again");
-        verify(button !== null && liesIn(button, overlay));
+        verify(liesIn(button, overlay));
+        compare(textIn(overlay, "All photos hidden") !== null, data.heading);
         compare(textIn(overlay, "Try again"), null);
         mouseClick(button);
         tryVerify(function() { return s.view.shownId !== ""; });
@@ -645,7 +648,8 @@ TestCase {
         const s = layered(data.size);
         overlay.problem = Errors.ErrorKind.UNREACHABLE;
         const bar = findChild(overlay, "back").parent.parent;
-        const note = textIn(overlay, "No connection").parent.parent;
+        // By name: a small widget shows its icon only.
+        const note = findChild(overlay, "cornerNote");
         mouseMove(test, -10, -10);
         tryCompare(bar, "isShown", false);
         const below = note.mapToItem(overlay, 0, 0).y;

@@ -4,6 +4,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 import "ErrorKinds.js" as Errors
+import "Sizes.js" as Sizes
 
 /**
  * Says over the widget what is wrong. Photos on screen stay: only what the settings solve covers
@@ -48,12 +49,17 @@ Item {
     // it, but one without an answer for 30 s counts as a lost connection.
     readonly property bool _offline: hasPhoto && Errors.isOutage(problem)
 
-    // Too small for everything: first the icon goes, then the sentence.
+    // A small widget has no room for words: icon and button say it.
+    readonly property bool _small: Sizes.detailFor(width, height, Kirigami.Units.gridUnit) === Sizes.Detail.PHOTO
+    // Else, too low for everything: first the icon goes, then the sentence.
     readonly property real _room: height - 2 * Kirigami.Units.smallSpacing
     readonly property real _core: heading.implicitHeight + button.implicitHeight + content.spacing
     readonly property real _text: sentence.implicitHeight + content.spacing
-    readonly property bool _fitsSentence: _core + _text <= _room
-    readonly property bool _fitsIcon: _core + _text + icon.height + content.spacing <= _room
+    readonly property bool _fitsSentence: !_small && _core + _text <= _room
+    // The room the icon may take in a small widget.
+    readonly property real _iconRoom: _room - button.implicitHeight - content.spacing
+    readonly property bool _fitsIcon: _small ? _iconRoom >= Kirigami.Units.iconSizes.small
+                                             : _core + _text + icon.height + content.spacing <= _room
 
     ErrorTexts {
         id: texts
@@ -81,7 +87,8 @@ Item {
         Kirigami.Icon {
             id: icon
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Kirigami.Units.iconSizes.huge
+            width: view._small ? Math.min(Kirigami.Units.iconSizes.huge, view._iconRoom)
+                               : Kirigami.Units.iconSizes.huge
             height: width
             source: texts.icon(view.problem)
             visible: view._fitsIcon
@@ -89,16 +96,19 @@ Item {
 
         Kirigami.Heading {
             id: heading
+            objectName: "heading"
             width: parent.width
             level: 3
             font.weight: Font.Bold
             text: texts.title(view.problem)
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
+            visible: !view._small
         }
 
         PlasmaComponents3.Label {
             id: sentence
+            objectName: "sentence"
             width: parent.width
             text: texts.sentence(view.problem)
             wrapMode: Text.Wrap
@@ -108,12 +118,13 @@ Item {
 
         PlasmaComponents3.Button {
             id: button
+            objectName: "button"
             anchors.horizontalCenter: parent.horizontalCenter
             // In a narrow widget the text needs the room of the icon and of the margins.
             width: Math.min(implicitWidth, view.width)
             display: {
                 // Long words would be cut: the icon says more than half a sentence.
-                if (view._allHidden && wordButton.implicitWidth > view.width) {
+                if ((view._small || view._allHidden) && wordButton.implicitWidth > view.width) {
                     return T.AbstractButton.IconOnly;
                 }
                 return view.width < view.narrowWidth ? T.AbstractButton.TextOnly
@@ -197,6 +208,7 @@ Item {
 
             PlasmaComponents3.Label {
                 id: noteText
+                visible: !view._small
                 width: Math.min(implicitWidth, view.width - noteIcon.width - noteRow.spacing
                                                - 4 * Kirigami.Units.smallSpacing)
                 text: texts.title(view.problem)
