@@ -7,6 +7,8 @@ import "PhotoSource.js" as Source
 /**
  * The photos to show: loads them in batches, keeps the list fresh and tries again after an error.
  * Photos already loaded stay when the server is away, but not when their album was deleted.
+ *
+ *   server ──batches──► _all ──without `hidden`──► photos
  */
 QtObject {
     id: feed
@@ -22,9 +24,14 @@ QtObject {
     property int refreshSeconds: 300
     // A slideshow goes through the list; the photo of the day only picks from it.
     property bool keepsPlace: true
+    // Ids of photos this widget never shows.
+    property var hidden: []
 
     // What came of it
-    property var photos: []
+    readonly property var photos: hidden.length === 0
+        ? _all : _all.filter(function(p) { return !feed.hidden.includes(p.id); })
+    // There are photos, but each one is hidden.
+    readonly property bool allHidden: !loading && _all.length > 0 && photos.length === 0
     // The source the photos are of; it lags behind chosenSource until the list is emptied.
     property string listSource: ""
     property bool loading: false
@@ -38,6 +45,7 @@ QtObject {
     property int firstRetry: 7000
     readonly property int longestRetry: 300000
 
+    property var _all: []
     // Which photos are favorites, e.g. { "1a2b": true }, and which are being changed.
     property var _favorites: ({})
     property var _changing: ({})
@@ -78,8 +86,20 @@ QtObject {
     readonly property Timer _refresh: Timer {
         interval: feed.refreshSeconds * 1000
         repeat: true
-        running: feed.photos.length > 0
+        running: feed._all.length > 0
         onTriggered: feed.refresh()
+    }
+
+    onHiddenChanged: Qt.callLater(_fillUp)
+
+    // Goes on loading while all photos loaded so far are hidden.
+    function _fillUp() {
+        if (loading || !_source || _all.length === 0 || photos.length > 0) {
+            return;
+        }
+        if (Source.hasMore(_source)) {
+            _load(_source, _append);
+        }
     }
 
     function _missing() {
@@ -100,7 +120,7 @@ QtObject {
         listSource = chosenSource;
         _favorites = {};
         _changing = {};
-        photos = [];
+        _all = [];
         if (error === Errors.ErrorKind.NONE) {
             _restart(null);
         }
@@ -112,7 +132,8 @@ QtObject {
         if (loading || !_source) {
             return;
         }
-        if (keepsPlace && (_source.random || _batches > 1)) {
+        // With nothing to show there is no place to lose.
+        if (keepsPlace && photos.length > 0 && (_source.random || _batches > 1)) {
             _stale = true;
             return;
         }
@@ -210,6 +231,7 @@ QtObject {
             _trimmed = false;
             _stale = false;
             _replace(batch, current);
+            _fillUp();
         });
     }
 
@@ -229,7 +251,7 @@ QtObject {
                 error = err.kind;
                 _again = function() { _load(source, accept); };
                 if (error === Errors.ErrorKind.GONE) {
-                    photos = [];
+                    _all = [];
                     _again = function() { _restart(null); };
                 }
                 _retry.start();
@@ -249,34 +271,36 @@ QtObject {
     function _replace(batch, current) {
         if (batch.length === 0) {
             error = Errors.ErrorKind.EMPTY;
-            photos = [];
+            _all = [];
             _again = function() { _restart(null); };
             _retry.interval = longestRetry;
             _retry.start();
             return;
         }
         // Unchanged: keep the list, a shuffled one would only change its order.
-        if (_idList(batch) === _idList(photos)) {
+        if (_idList(batch) === _idList(_all)) {
             return;
         }
         if (!current) {
-            photos = batch;
+            _all = batch;
             return;
         }
-        photos = [current].concat(batch.filter(function(p) { return p.id !== current.id; }));
+        _all = [current].concat(batch.filter(function(p) { return p.id !== current.id; }));
     }
 
     function _append(batch) {
-        const known = new Set(photos.map(function(p) { return p.id; }));
+        const known = new Set(_all.map(function(p) { return p.id; }));
         const added = batch.filter(function(p) { return !known.has(p.id); });
         if (added.length === 0) {
             return;
         }
         _batches++;
-        const all = photos.concat(added);
+        const all = _all.concat(added);
         // The new ones stay, however many: they were not shown yet. So does the one on screen.
         const kept = Math.max(maxPhotos, added.length + 1);
         _trimmed = _trimmed || all.length > kept;
-        photos = all.slice(-kept);
+        _all = all.slice(-kept);
+        // Only after new photos: random ones that are all known would be asked for forever.
+        _fillUp();
     }
 }

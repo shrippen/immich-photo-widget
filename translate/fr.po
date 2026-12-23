@@ -226,6 +226,12 @@ msgstr "Reprendre"
 msgid "Favorite"
 msgstr "Photo favorite"
 
+msgid "Don't show this photo again"
+msgstr "Ne plus afficher cette photo"
+
+msgid "Show hidden photos again"
+msgstr "Réafficher les photos masquées"
+
 msgid "Choose photos…"
 msgstr "Choisir des photos…"
 
@@ -234,3 +240,9 @@ msgstr "La clé API n’a pas le droit de modifier les photos."
 
 msgid "That did not work. Please try again later."
 msgstr "Cela n’a pas fonctionné. Veuillez réessayer plus tard."
+
+msgid "This photo is no longer shown."
+msgstr "Cette photo n’est plus affichée."
+
+msgid "Undo"
+msgstr "Annuler"

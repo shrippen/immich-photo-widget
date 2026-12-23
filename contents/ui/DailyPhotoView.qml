@@ -23,6 +23,13 @@ Item {
 
     readonly property Lifetime _life: Lifetime {}
 
+    // Shows this one as the photo of today, e.g. to undo hiding it.
+    function showPhoto(id) {
+        Store.save(widgetId, sourceId, _day, id);
+        fader.resetSkips();
+        fader.show(id);
+    }
+
     // Takes a photo for today, but not the unusable one.
     function _pick(unusable) {
         const others = feed.photos.filter(function(p) { return p.id !== unusable; });
@@ -64,12 +71,15 @@ Item {
         fader.resetSkips();
         _day = Store.dayOf(new Date(), resetHour);
         const stored = Store.load(widgetId, sourceId, _day);
-        if (stored !== "") {
+        if (feed.hidden.includes(fader.shownId)) {
+            fader.clear();
+        }
+        if (stored !== "" && !feed.hidden.includes(stored)) {
             fader.show(stored);
             _check(stored);
             return;
         }
-        _pick("");
+        _pick(stored);
     }
 
     Component.onCompleted: update()

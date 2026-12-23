@@ -226,6 +226,12 @@ msgstr "Weiter"
 msgid "Favorite"
 msgstr "Lieblingsfoto"
 
+msgid "Don't show this photo again"
+msgstr "Dieses Foto nicht mehr zeigen"
+
+msgid "Show hidden photos again"
+msgstr "Versteckte Fotos wieder zeigen"
+
 msgid "Choose photos…"
 msgstr "Fotos auswählen…"
 
@@ -234,3 +240,9 @@ msgstr "Der Schlüssel darf keine Fotos ändern."
 
 msgid "That did not work. Please try again later."
 msgstr "Das hat nicht geklappt. Bitte versuche es später noch einmal."
+
+msgid "This photo is no longer shown."
+msgstr "Dieses Foto wird nicht mehr gezeigt."
+
+msgid "Undo"
+msgstr "Rückgängig"

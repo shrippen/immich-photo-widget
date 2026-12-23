@@ -224,6 +224,12 @@ msgstr "再開"
 msgid "Favorite"
 msgstr "お気に入り"
 
+msgid "Don't show this photo again"
+msgstr "この写真を今後表示しない"
+
+msgid "Show hidden photos again"
+msgstr "非表示の写真を再び表示"
+
 msgid "Choose photos…"
 msgstr "写真を選ぶ…"
 
@@ -232,3 +238,9 @@ msgstr "このAPIキーでは写真を変更できません。"
 
 msgid "That did not work. Please try again later."
 msgstr "うまくいきませんでした。後でもう一度お試しください。"
+
+msgid "This photo is no longer shown."
+msgstr "この写真は今後表示されません。"
+
+msgid "Undo"
+msgstr "元に戻す"

@@ -71,9 +71,13 @@
     "Pause": "Pause",
     "Resume": "Weiter",
     "Favorite": "Lieblingsfoto",
+    "Don't show this photo again": "Dieses Foto nicht mehr zeigen",
+    "Show hidden photos again": "Versteckte Fotos wieder zeigen",
     "Choose photos…": "Fotos auswählen…",
     "The API key may not change photos.": "Der Schlüssel darf keine Fotos ändern.",
-    "That did not work. Please try again later.": "Das hat nicht geklappt. Bitte versuche es später noch einmal."
+    "That did not work. Please try again later.": "Das hat nicht geklappt. Bitte versuche es später noch einmal.",
+    "This photo is no longer shown.": "Dieses Foto wird nicht mehr gezeigt.",
+    "Undo": "Rückgängig"
   },
   "es": {
     "Connection": "Conexión",
@@ -147,9 +151,13 @@
     "Pause": "Pausar",
     "Resume": "Continuar",
     "Favorite": "Foto favorita",
+    "Don't show this photo again": "No volver a mostrar esta foto",
+    "Show hidden photos again": "Volver a mostrar las fotos ocultas",
     "Choose photos…": "Elegir fotos…",
     "The API key may not change photos.": "La clave API no puede cambiar fotos.",
-    "That did not work. Please try again later.": "No ha funcionado. Inténtalo de nuevo más tarde."
+    "That did not work. Please try again later.": "No ha funcionado. Inténtalo de nuevo más tarde.",
+    "This photo is no longer shown.": "Esta foto ya no se muestra.",
+    "Undo": "Deshacer"
   },
   "fi": {
     "Connection": "Yhteys",
@@ -223,9 +231,13 @@
     "Pause": "Tauko",
     "Resume": "Jatka",
     "Favorite": "Suosikkikuva",
+    "Don't show this photo again": "Älä näytä tätä kuvaa enää",
+    "Show hidden photos again": "Näytä piilotetut kuvat uudelleen",
     "Choose photos…": "Valitse kuvat…",
     "The API key may not change photos.": "API-avaimella ei saa muuttaa kuvia.",
-    "That did not work. Please try again later.": "Se ei onnistunut. Yritä myöhemmin uudelleen."
+    "That did not work. Please try again later.": "Se ei onnistunut. Yritä myöhemmin uudelleen.",
+    "This photo is no longer shown.": "Tätä kuvaa ei enää näytetä.",
+    "Undo": "Kumoa"
   },
   "fr": {
     "Connection": "Connexion",
@@ -299,9 +311,13 @@
     "Pause": "Pause",
     "Resume": "Reprendre",
     "Favorite": "Photo favorite",
+    "Don't show this photo again": "Ne plus afficher cette photo",
+    "Show hidden photos again": "Réafficher les photos masquées",
     "Choose photos…": "Choisir des photos…",
     "The API key may not change photos.": "La clé API n’a pas le droit de modifier les photos.",
-    "That did not work. Please try again later.": "Cela n’a pas fonctionné. Veuillez réessayer plus tard."
+    "That did not work. Please try again later.": "Cela n’a pas fonctionné. Veuillez réessayer plus tard.",
+    "This photo is no longer shown.": "Cette photo n’est plus affichée.",
+    "Undo": "Annuler"
   },
   "it": {
     "Connection": "Connessione",
@@ -375,9 +391,13 @@
     "Pause": "Pausa",
     "Resume": "Riprendi",
     "Favorite": "Foto preferita",
+    "Don't show this photo again": "Non mostrare più questa foto",
+    "Show hidden photos again": "Mostra di nuovo le foto nascoste",
     "Choose photos…": "Scegli foto…",
     "The API key may not change photos.": "La chiave API non può modificare le foto.",
-    "That did not work. Please try again later.": "Non ha funzionato. Riprova più tardi."
+    "That did not work. Please try again later.": "Non ha funzionato. Riprova più tardi.",
+    "This photo is no longer shown.": "Questa foto non viene più mostrata.",
+    "Undo": "Annulla"
   },
   "ja": {
     "Connection": "接結",
@@ -451,9 +471,13 @@
     "Pause": "一時停止",
     "Resume": "再開",
     "Favorite": "お気に入り",
+    "Don't show this photo again": "この写真を今後表示しない",
+    "Show hidden photos again": "非表示の写真を再び表示",
     "Choose photos…": "写真を選ぶ…",
     "The API key may not change photos.": "このAPIキーでは写真を変更できません。",
-    "That did not work. Please try again later.": "うまくいきませんでした。後でもう一度お試しください。"
+    "That did not work. Please try again later.": "うまくいきませんでした。後でもう一度お試しください。",
+    "This photo is no longer shown.": "この写真は今後表示されません。",
+    "Undo": "元に戻す"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -527,9 +551,13 @@
     "Pause": "Pause",
     "Resume": "Fortsett",
     "Favorite": "Favorittbilde",
+    "Don't show this photo again": "Ikke vis dette bildet igjen",
+    "Show hidden photos again": "Vis skjulte bilder igjen",
     "Choose photos…": "Velg bilder…",
     "The API key may not change photos.": "API-nøkkelen har ikke lov til å endre bilder.",
-    "That did not work. Please try again later.": "Det gikk ikke. Prøv igjen senere."
+    "That did not work. Please try again later.": "Det gikk ikke. Prøv igjen senere.",
+    "This photo is no longer shown.": "Dette bildet vises ikke lenger.",
+    "Undo": "Angre"
   },
   "sv": {
     "Connection": "Anslutning",
@@ -603,9 +631,13 @@
     "Pause": "Pausa",
     "Resume": "Fortsätt",
     "Favorite": "Favoritfoto",
+    "Don't show this photo again": "Visa inte det här fotot igen",
+    "Show hidden photos again": "Visa dolda foton igen",
     "Choose photos…": "Välj foton…",
     "The API key may not change photos.": "API-nyckeln får inte ändra foton.",
-    "That did not work. Please try again later.": "Det gick inte. Försök igen senare."
+    "That did not work. Please try again later.": "Det gick inte. Försök igen senare.",
+    "This photo is no longer shown.": "Det här fotot visas inte längre.",
+    "Undo": "Ångra"
   },
   "zh_CN": {
     "Connection": "连接",
@@ -679,8 +711,12 @@
     "Pause": "暂停",
     "Resume": "继续",
     "Favorite": "收藏",
+    "Don't show this photo again": "不再显示这张照片",
+    "Show hidden photos again": "重新显示已隐藏的照片",
     "Choose photos…": "选择照片…",
     "The API key may not change photos.": "此 API 密钥无权修改照片。",
-    "That did not work. Please try again later.": "操作没有成功，请稍后再试。"
+    "That did not work. Please try again later.": "操作没有成功，请稍后再试。",
+    "This photo is no longer shown.": "这张照片将不再显示。",
+    "Undo": "撤销"
   }
 }

@@ -19,6 +19,7 @@ KCM.SimpleKCM {
     property bool   cfg_shufflePhotos:     false
     property bool   cfg_useAllPhotos:      false
     property double cfg_widgetOpacity:     1.0
+    property var    cfg_hiddenPhotos:      []
     property bool   cfg_noBorder:          false
     property int    cfg_dailyResetHour:    0
 
@@ -37,6 +38,7 @@ KCM.SimpleKCM {
     property bool   cfg_shufflePhotosDefault:    false
     property bool   cfg_useAllPhotosDefault:     false
     property double cfg_widgetOpacityDefault:    1.0
+    property var    cfg_hiddenPhotosDefault:     []
     property bool   cfg_noBorderDefault:         false
     property int    cfg_dailyResetHourDefault:   0
 }

@@ -226,6 +226,12 @@ msgstr "Jatka"
 msgid "Favorite"
 msgstr "Suosikkikuva"
 
+msgid "Don't show this photo again"
+msgstr "Älä näytä tätä kuvaa enää"
+
+msgid "Show hidden photos again"
+msgstr "Näytä piilotetut kuvat uudelleen"
+
 msgid "Choose photos…"
 msgstr "Valitse kuvat…"
 
@@ -234,3 +240,9 @@ msgstr "API-avaimella ei saa muuttaa kuvia."
 
 msgid "That did not work. Please try again later."
 msgstr "Se ei onnistunut. Yritä myöhemmin uudelleen."
+
+msgid "This photo is no longer shown."
+msgstr "Tätä kuvaa ei enää näytetä."
+
+msgid "Undo"
+msgstr "Kumoa"

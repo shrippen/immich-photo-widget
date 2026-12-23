@@ -13,9 +13,19 @@ Item {
 
     property int _index: 0
     property int _step: 1
+    // The list as it was, to find what follows a photo that was hidden.
+    property var _before: []
 
     function togglePause() {
         paused = !paused;
+    }
+
+    // Shows this one now and goes on from there.
+    function showPhoto(id) {
+        const at = feed.photos.findIndex(function(p) { return p.id === id; });
+        _index = at >= 0 ? at : _index;
+        fader.resetSkips();
+        fader.show(id);
     }
 
     // The next turn counts from now; restart() alone would end a pause.
@@ -51,8 +61,14 @@ Item {
     // A new list goes on from the photo on screen, or starts at the top when it is not in there.
     function _onPhotos() {
         const photos = feed.photos;
+        const before = _before;
+        _before = photos;
         if (photos.length === 0) {
             fader.clear();
+            return;
+        }
+        if (feed.hidden.includes(fader.shownId)) {
+            _leaveHidden(before);
             return;
         }
 
@@ -61,6 +77,23 @@ Item {
         if (current < 0) {
             fader.resetSkips();
             fader.show(photos[0].id);
+        }
+    }
+
+    // The hidden photo goes at once, and the one that followed it comes.
+    function _leaveHidden(before) {
+        const photos = feed.photos;
+        const from = before.findIndex(function(p) { return p.id === fader.shownId; });
+        const order = before.slice(from + 1).concat(before.slice(0, from + 1));
+        const ids = photos.map(function(p) { return p.id; });
+        const next = order.find(function(p) { return ids.includes(p.id); });
+
+        _index = next ? ids.indexOf(next.id) : 0;
+        fader.clear();
+        fader.resetSkips();
+        fader.show(ids[_index]);
+        if (_index === ids.length - 1) {
+            feed.reachedEnd();
         }
     }
 

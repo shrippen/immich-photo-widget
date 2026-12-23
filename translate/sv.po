@@ -226,6 +226,12 @@ msgstr "Fortsätt"
 msgid "Favorite"
 msgstr "Favoritfoto"
 
+msgid "Don't show this photo again"
+msgstr "Visa inte det här fotot igen"
+
+msgid "Show hidden photos again"
+msgstr "Visa dolda foton igen"
+
 msgid "Choose photos…"
 msgstr "Välj foton…"
 
@@ -234,3 +240,9 @@ msgstr "API-nyckeln får inte ändra foton."
 
 msgid "That did not work. Please try again later."
 msgstr "Det gick inte. Försök igen senare."
+
+msgid "This photo is no longer shown."
+msgstr "Det här fotot visas inte längre."
+
+msgid "Undo"
+msgstr "Ångra"

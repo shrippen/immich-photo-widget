@@ -31,6 +31,18 @@ QtObject {
             onTriggered: menu.actions.toggleFavorite()
         },
         PlasmaCore.Action {
+            text: i18n("Don't show this photo again")
+            icon.name: "view-hidden"
+            visible: menu.actions.hasPhoto
+            onTriggered: menu.actions.hide()
+        },
+        PlasmaCore.Action {
+            text: i18n("Show hidden photos again")
+            icon.name: "view-visible"
+            visible: menu.actions.hasHidden
+            onTriggered: menu.actions.showHidden()
+        },
+        PlasmaCore.Action {
             isSeparator: true
         },
         PlasmaCore.Action {

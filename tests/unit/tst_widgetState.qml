@@ -26,6 +26,7 @@ TestCase {
             property string personId: ""
             property bool shufflePhotos: false
             property bool useAllPhotos: false
+            property var hiddenPhotos: []
         }
     }
     Component { id: states; WidgetState {} }

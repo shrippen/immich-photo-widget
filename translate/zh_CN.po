@@ -224,6 +224,12 @@ msgstr "继续"
 msgid "Favorite"
 msgstr "收藏"
 
+msgid "Don't show this photo again"
+msgstr "不再显示这张照片"
+
+msgid "Show hidden photos again"
+msgstr "重新显示已隐藏的照片"
+
 msgid "Choose photos…"
 msgstr "选择照片…"
 
@@ -232,3 +238,9 @@ msgstr "此 API 密钥无权修改照片。"
 
 msgid "That did not work. Please try again later."
 msgstr "操作没有成功，请稍后再试。"
+
+msgid "This photo is no longer shown."
+msgstr "这张照片将不再显示。"
+
+msgid "Undo"
+msgstr "撤销"
