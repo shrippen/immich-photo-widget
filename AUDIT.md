@@ -56,6 +56,7 @@ Vorschlag: ein eigener Baustein, der aus den Einstellungen eine fertige Fotolist
 Beleg: `contents/ui/main.qml:23-90` (Schlüssel und Liste), `:101-108` (Zustand), `:133` (Kennung der Quelle), `:98-187` (Anzeige).
 
 ### 5. Eine neue Fotoquelle muss an vielen Stellen eingetragen werden
+Behoben: #20
 Welche Quellen es gibt und was sie brauchen, ist verstreut: ihr Filter, ob sie eine Auswahl braucht, welche Meldung ohne Auswahl kommt, ob sie verschwinden kann und wie sie in den Einstellungen heißt. Die Einstellungsseite schreibt die Namen der Quellen und der beiden Ansichten außerdem als freie Texte, obwohl es für die Quellen eine feste Liste gibt. Ein Tippfehler fällt dort nicht auf.
 
 Teurer wird: „Heute vor … Jahren“, „Neues im gemeinsamen Album“, „Themen“ und „Quellen mischen“ (Issue 5). Für das Mischen kommt hinzu, dass überall genau eine Quelle angenommen wird.
