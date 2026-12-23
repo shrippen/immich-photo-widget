@@ -1,6 +1,7 @@
 import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.kde.kirigami as Kirigami
 
 import "FrameStyles.js" as Frames
 
@@ -16,6 +17,11 @@ PlasmoidItem {
                                       || Plasmoid.formFactor === PlasmaCore.Types.Vertical
 
     preferredRepresentation: isInPanel ? compactRepresentation : fullRepresentation
+
+    // The desktop takes the size of a new widget from these, not from the layout of the full
+    // representation; without them it starts too small for the setup.
+    switchWidth: Kirigami.Units.gridUnit * 22
+    switchHeight: Kirigami.Units.gridUnit * 18
 
     WidgetState {
         id: photoState

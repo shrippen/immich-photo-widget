@@ -449,6 +449,29 @@ TestCase {
         popup.close();
     }
 
+    // The words of the button wrap, or leave the icon alone; they are never cut.
+    function test_smallWords_data() {
+        return [
+            { tag: "narrow", width: 90, height: 120, shown: true },
+            { tag: "tiny", width: 40, height: 40, shown: false }
+        ];
+    }
+
+    function test_smallWords(data) {
+        const settings = createTemporaryObject(configs, test);
+        const entry = createTemporaryObject(entries, test,
+                                            { settings: settings, width: data.width, height: data.height });
+        const words = findChild(entry, "setupWords");
+        tryCompare(words, "visible", data.shown);
+        if (data.shown) {
+            verify(words.lineCount > 1);
+            verify(!words.truncated);
+            verify(words.contentWidth <= words.width);
+        }
+        entry.destroy();
+        wait(0);
+    }
+
     function test_roomEnough() {
         const settings = createTemporaryObject(configs, test);
         const entry = createTemporaryObject(entries, test, { settings: settings, width: 360, height: 270 });

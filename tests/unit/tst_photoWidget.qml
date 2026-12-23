@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import QtTest
 import "../../contents/ui"
 import "../../contents/ui/Sizes.js" as Sizes
@@ -197,6 +198,16 @@ TestCase {
         s.state.settingUp = false;
         tryVerify(function() { return findChild(widget, "steps") === null; });
         verify(photo.visible);
+    }
+
+    // Plasma takes the start size from the layout: large enough for the setup, and free to shrink.
+    function test_startSize() {
+        const widget = open(setUpWidget(), 360, 270);
+        compare(widget.Layout.preferredWidth, 22 * unit);
+        compare(widget.Layout.preferredHeight, 18 * unit);
+        verify(Sizes.fitsSetup(widget.Layout.preferredWidth, widget.Layout.preferredHeight, unit));
+        verify(widget.Layout.minimumWidth <= 6 * unit);
+        verify(widget.Layout.minimumHeight <= 6 * unit);
     }
 
     function test_frames_data() {

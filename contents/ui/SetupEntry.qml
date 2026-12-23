@@ -37,8 +37,6 @@ Item {
         objectName: "setupButton"
         anchors.fill: parent
         visible: !entry._fits
-        display: PlasmaComponents3.ToolButton.TextUnderIcon
-        icon.name: "network-connect"
         text: i18n("Set up photos")
         Accessible.name: text
         onClicked: {
@@ -48,9 +46,41 @@ Item {
         Keys.onReturnPressed: clicked()
         Keys.onEnterPressed: clicked()
 
+        // Icon above the words, which wrap; where they do not fit whole, the icon alone.
+        contentItem: Item {
+            id: face
+
+            readonly property real _iconSide: Math.min(Kirigami.Units.iconSizes.huge, width, height)
+            readonly property bool _fitsWords: words.contentWidth <= width
+                && words.implicitHeight + Kirigami.Units.iconSizes.small <= height
+
+            Column {
+                anchors.centerIn: parent
+                width: parent.width
+
+                Kirigami.Icon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: face._fitsWords ? Math.min(face._iconSide, face.height - words.implicitHeight)
+                                           : face._iconSide
+                    height: width
+                    source: "network-connect"
+                }
+
+                PlasmaComponents3.Label {
+                    id: words
+                    objectName: "setupWords"
+                    width: parent.width
+                    visible: face._fitsWords
+                    text: opener.text
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                }
+            }
+        }
+
         PlasmaComponents3.ToolTip {
             text: opener.text
-            visible: opener.hovered
+            visible: opener.hovered && !words.visible
         }
     }
 
