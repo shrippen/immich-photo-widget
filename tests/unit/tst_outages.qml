@@ -169,6 +169,32 @@ TestCase {
         compare(feed.photos.length, 0);
     }
 
+    // The photo of the day has no place in the list to keep: it need not wait for the end.
+    function test_deletedAlbumOfTheDay() {
+        const feed = start({ kind: "album", ids: ["shared"], shuffle: true, keepsPlace: false });
+        compare(feed.photos.length, 2);
+        change("fail=404&only=shared");
+        feed.refresh();
+        settle(feed);
+        compare(feed.error, API.ErrorKind.GONE);
+        compare(feed.photos.length, 0);
+    }
+
+    // The photo on screen was archived while its album was away.
+    function test_albumComesBack() {
+        const feed = start({ kind: "album", ids: ["shared"], shuffle: true });
+        const last = feed.photos[feed.photos.length - 1].id;
+        change("fail=404&only=shared");
+        feed.refresh();
+        feed.reachedEnd();
+        settle(feed);
+        compare(feed.error, API.ErrorKind.GONE);
+        change("archived=" + last);
+        turn(feed);
+        compare(feed.photos.length, 1);
+        verify(feed.photos[0].id !== last);
+    }
+
     // The server is back just after it called the album gone.
     function test_backInTheMeantime() {
         const feed = start({ kind: "album", ids: ["shared", "second"] });

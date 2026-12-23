@@ -43,7 +43,7 @@ Then choose your view mode, photo source, and display preferences.
 Continues [Plasma-Immich-Gallery](https://github.com/NotDonnovan/Plasma-Immich-Gallery) by
 NotDonnovan. GPL-2.0-or-later, see `LICENSE`. Not affiliated with Immich.
 
-What comes next: `ROADMAP.md`.
+What comes next: the [issues](https://git.arianw.de/shrippen/immich-photo-widget/issues).
 
 The plugin id changed: remove the old widget (`com.notd.immich-gallery`) and set up the new one.
 The old widget kept the API key readable in a file and sent it in addresses. Delete that key in Immich
