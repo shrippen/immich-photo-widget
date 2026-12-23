@@ -305,7 +305,11 @@ class Handler(BaseHTTPRequestHandler):
         found = [a for a in pool if matches(a, query, version)]
         size = query.get("size", PAGE_SIZE)
         if path == "search/metadata":
-            return self.answer({"assets": self.page(found, query, size, version)})
+            body = {"assets": self.page(found, query, size, version)}
+            # Read before a change, answered after it.
+            if "slow_list" in CHANGES:
+                time.sleep(SLOW_SECONDS)
+            return self.answer(body)
         if path == "search/random":
             return self.answer(found[:size])
         return self.answer({"message": "Not found"}, 404)

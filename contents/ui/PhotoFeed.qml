@@ -52,6 +52,9 @@ QtObject {
     // Which photos are favorites, e.g. { "1a2b": true }, and which are being changed.
     property var _favorites: ({})
     property var _changing: ({})
+    // Counts the changes of marks, and at which one each photo changed last.
+    property int _changes: 0
+    property var _changedAt: ({})
     // What is told about photos, e.g. { "1a2b": { place: "Hamburg", … } }, and what is on its way.
     property var _infos: ({})
     property var _asked: ({})
@@ -134,6 +137,7 @@ QtObject {
         listSource = chosenSource;
         _favorites = {};
         _changing = {};
+        _changedAt = {};
         _infos = {};
         _asked = {};
         _all = [];
@@ -254,12 +258,15 @@ QtObject {
         const was = isFavorite(assetId);
         const mark = was ? API.Favorite.NO : API.Favorite.YES;
         _changing[assetId] = true;
+        _stamp(assetId);
         _know([{ id: assetId, isFavorite: !was }]);
         API.setFavorite(serverUrl, apiKey, assetId, mark, _deadline.guard(_log.watch(function(err) {
             if (run !== feed._run) {
                 return;
             }
             delete feed._changing[assetId];
+            // A list asked for while the server was at it may show either.
+            feed._stamp(assetId);
             if (err) {
                 feed._know([{ id: assetId, isFavorite: was }]);
             }
@@ -267,7 +274,10 @@ QtObject {
         })));
     }
 
-    // A change on its way counts more than a list that was asked for before.
+    function _stamp(assetId) {
+        _changedAt[assetId] = ++_changes;
+    }
+
     function _know(list) {
         const known = Object.assign({}, _favorites);
         list.forEach(function(p) { known[p.id] = p.isFavorite === true; });
@@ -313,6 +323,7 @@ QtObject {
 
     function _load(source, accept) {
         const run = _run;
+        const asked = _changes;
         // This is the next try.
         _retry.stop();
         loading = true;
@@ -336,7 +347,10 @@ QtObject {
             error = Errors.ErrorKind.NONE;
             _retry.interval = firstRetry;
             _hurried = false;
-            _know(batch.filter(function(p) { return !feed._changing[p.id]; }));
+            // A change counts more than a list that was asked for before.
+            _know(batch.filter(function(p) {
+                return !feed._changing[p.id] && !(feed._changedAt[p.id] > asked);
+            }));
             accept(batch);
             _forgetMarks();
             _endOutage();
