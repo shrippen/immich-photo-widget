@@ -13,8 +13,6 @@ Item {
     // The PhotoStage; it moves in here and stays alive when this view goes.
     required property Item stage
 
-    signal settingsRequested()
-
     readonly property var settings: widgetState.settings
     readonly property string problem: widgetState.error
     readonly property bool isBusy: widgetState.status === WidgetState.Status.LOADING
@@ -48,7 +46,6 @@ Item {
                 problem: widget.problem
                 hasPhoto: !widget.isEmpty
                 loading: widget.isBusy
-                onSettingsRequested: widget.settingsRequested()
                 onRetryRequested: widget.widgetState.retry()
             }
         ]

@@ -585,7 +585,7 @@ TestCase {
     // It says where to look, and takes there where both fit; else the sentence is worth more.
     function test_permissionNotice(data) {
         const s = layered(data.size);
-        const asked = createTemporaryObject(spies, test, { target: overlay, signalName: "settingsRequested" });
+        const asked = createTemporaryObject(spies, test, { target: s.actions, signalName: "settingsRequested" });
         s.actions.noticed(PhotoActions.Notice.NOT_ALLOWED);
         const button = findChild(overlay, "noticeButton");
         const text = findChild(overlay, "noticeText");
