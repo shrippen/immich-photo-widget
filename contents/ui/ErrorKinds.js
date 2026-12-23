@@ -14,6 +14,7 @@ var ErrorKind = {
     NO_ALBUM: "noAlbum",
     NO_PERSON: "noPerson",
     EMPTY: "empty",
+    ALL_HIDDEN: "allHidden",
     LOCKED: "locked",
     NOT_STORED: "notStored"
 };
@@ -21,6 +22,11 @@ var ErrorKind = {
 // True when every other request would fail the same way.
 function stopsAll(kind) {
     return [ErrorKind.UNREACHABLE, ErrorKind.KEY, ErrorKind.PERMISSION].includes(kind);
+}
+
+// True when the connection or the server failed, which passes by itself.
+function isOutage(kind) {
+    return [ErrorKind.UNREACHABLE, ErrorKind.SERVER].includes(kind);
 }
 
 // Words for the system log where no server answer gives them.

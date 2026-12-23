@@ -84,13 +84,9 @@ PlasmoidItem {
             visible: widget.isBusy && widgetState.feed.photos.length === 0
         }
 
-        PhotoControls {
+        PhotoOverlay {
             anchors.fill: parent
             actions: photoActions
-        }
-
-        MessageView {
-            anchors.fill: parent
             problem: widget.problem
             hasPhoto: !widget.isEmpty
             loading: widget.isBusy

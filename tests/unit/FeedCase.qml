@@ -37,6 +37,11 @@ TestCase {
         change("");
     }
 
+    // How many photos the feed remembers as favorite or not.
+    function marksKept(feed) {
+        return Object.keys(feed._favorites).length;
+    }
+
     // The first photos have arrived.
     function hasLoaded(feed) {
         return feed._source !== null;
@@ -45,6 +50,11 @@ TestCase {
     // Waits to try again after a failure.
     function isWaiting(feed) {
         return feed._retry.running;
+    }
+
+    // How long it waits before the next try.
+    function pause(feed) {
+        return feed._retry.interval;
     }
 
     // Instead of waiting for the next try.

@@ -39,7 +39,7 @@ QtObject {
         if (feed.error !== Errors.ErrorKind.NONE) {
             return feed.error;
         }
-        return feed.allHidden ? Errors.ErrorKind.EMPTY : feed.photoError;
+        return feed.allHidden ? Errors.ErrorKind.ALL_HIDDEN : feed.photoError;
     }
 
     readonly property PhotoFeed feed: PhotoFeed {

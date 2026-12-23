@@ -3,12 +3,20 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
+import "ErrorKinds.js" as Errors
+
 SettingsPage {
     id: connectionPage
 
     // The field shows the stored address. The setting changes only once connecting worked, so it
     // never names a server without a key.
-    onCfg_serverUrlChanged: serverUrlField.text = cfg_serverUrl
+    onCfg_serverUrlChanged: {
+        serverUrlField.text = cfg_serverUrl;
+        Qt.callLater(_askOnce);
+    }
+    // Plasma writes the settings one by one, so the question waits until both are there.
+    onCfg_keyRevisionChanged: Qt.callLater(_askOnce)
+    Component.onCompleted: Qt.callLater(_askOnce)
 
     property string _status: ""
     property color  _statusColor: Kirigami.Theme.textColor
@@ -16,8 +24,17 @@ SettingsPage {
     // At the fields although connected: after "Change".
     property bool   _isEditing: false
 
-    // Shows what is stored: an address, and a key saved at some time. Nothing is asked here.
-    readonly property bool _showsCard: cfg_serverUrl !== "" && cfg_keyRevision > 0 && !_isEditing
+    // What the server said about the stored connection, see ConnectionCard.Check
+    property int    _check: ConnectionCard.Check.CHECKING
+    // Why it was refused, above the fields
+    property string _refusal: ""
+    property bool   _hasAsked: false
+    // Counts the questions; the answer to an earlier one is dropped.
+    property int    _turn: 0
+
+    // An address, and a key saved at some time
+    readonly property bool _isStored: cfg_serverUrl !== "" && cfg_keyRevision > 0
+    readonly property bool _showsCard: _isStored && !_isEditing && _check !== ConnectionCard.Check.REFUSED
 
     ServerLink {
         id: serverLink
@@ -25,6 +42,47 @@ SettingsPage {
 
     ErrorTexts {
         id: errorTexts
+    }
+
+    function _askOnce() {
+        if (_hasAsked || !_isStored) {
+            return;
+        }
+        _ask();
+    }
+
+    // Asks the server with the stored key. Writes no setting.
+    function _ask() {
+        const turn = ++_turn;
+        _hasAsked = true;
+        _check = ConnectionCard.Check.CHECKING;
+        serverLink.checkStored(cfg_serverUrl, function(err) {
+            if (turn !== _turn) {
+                return;
+            }
+            if (!err) {
+                _check = ConnectionCard.Check.CONNECTED;
+                return;
+            }
+            _check = _checkOf(err.kind);
+            if (_check === ConnectionCard.Check.REFUSED) {
+                _refusal = errorTexts.settingsText(err.kind);
+            }
+        });
+    }
+
+    // Refused: only other input helps. Anything else may pass.
+    function _checkOf(kind) {
+        switch (kind) {
+        case Errors.ErrorKind.KEY:
+        case Errors.ErrorKind.PERMISSION:
+        case Errors.ErrorKind.NOT_CONNECTED:
+            return ConnectionCard.Check.REFUSED;
+        case Errors.ErrorKind.LOCKED:
+            return ConnectionCard.Check.LOCKED;
+        default:
+            return ConnectionCard.Check.AWAY;
+        }
     }
 
     // The end of an attempt to connect.
@@ -39,6 +97,9 @@ SettingsPage {
         const server = serverLink.cleanUrl(serverUrlField.text);
         const key = apiKeyField.text.trim();
         serverUrlField.text = server;
+        _turn++;
+        _hasAsked = true;
+        _refusal = "";
         _isConnecting = true;
         _status = i18n("Connecting…");
         _statusColor = Kirigami.Theme.textColor;
@@ -48,6 +109,7 @@ SettingsPage {
                 return;
             }
             apiKeyField.clear();
+            _check = ConnectionCard.Check.CONNECTED;
             cfg_serverUrl = server;
             cfg_keyRevision++;
             _isEditing = false;
@@ -61,6 +123,7 @@ SettingsPage {
     }
 
     function _change() {
+        _turn++;
         _isEditing = true;
         _status = "";
         serverUrlField.forceActiveFocus(Qt.TabFocusReason);
@@ -72,51 +135,34 @@ SettingsPage {
         _status = "";
         serverUrlField.text = cfg_serverUrl;
         apiKeyField.clear();
+
+        // "Change" dropped the question before its answer.
+        if (_check === ConnectionCard.Check.CHECKING) {
+            _ask();
+        }
     }
 
     ColumnLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         spacing: Kirigami.Units.largeSpacing
 
-        // ── Connected ──────────────────────────────────────────────────
-        Rectangle {
+        ConnectionCard {
             objectName: "card"
             visible: connectionPage._showsCard
             Layout.fillWidth: true
-            implicitHeight: cardRow.implicitHeight + 2 * Kirigami.Units.largeSpacing
-            radius: Kirigami.Units.cornerRadius
-            color: Kirigami.Theme.backgroundColor
-            border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+            check: connectionPage._check
+            host: connectionPage._hostText(cfg_serverUrl)
+            onChangeRequested: connectionPage._change()
+            onRetryRequested: connectionPage._ask()
+        }
 
-            RowLayout {
-                id: cardRow
-                anchors.fill: parent
-                anchors.margins: Kirigami.Units.largeSpacing
-                spacing: Kirigami.Units.largeSpacing
-
-                Kirigami.Icon {
-                    source: "checkmark"
-                    isMask: true
-                    color: Kirigami.Theme.positiveTextColor
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-                }
-
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    text: i18n("Connected to %1", connectionPage._hostText(cfg_serverUrl))
-                    font.bold: true
-                    wrapMode: Text.Wrap
-                }
-
-                QQC2.Button {
-                    text: i18n("Change")
-                    icon.name: "document-edit"
-                    onClicked: connectionPage._change()
-                    Keys.onReturnPressed: clicked()
-                    Keys.onEnterPressed: clicked()
-                }
-            }
+        QQC2.Label {
+            visible: !connectionPage._showsCard && connectionPage._refusal !== ""
+            text: connectionPage._refusal
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+            color: Kirigami.Theme.negativeTextColor
         }
 
         // ── Fields ─────────────────────────────────────────────────────
