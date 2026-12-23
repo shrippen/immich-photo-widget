@@ -95,6 +95,7 @@ Vorschlag: entscheiden, ob die Angabe an einer Stelle ins Systemprotokoll geht (
 Beleg: geschrieben in `contents/ui/ImmichApi.js:50-62`, `:79`, `:122`, `:139`, `:155`, `contents/ui/PhotoSource.js:173`, `contents/ui/Deadline.qml:32`; gelesen nur, um sie weiterzureichen.
 
 ### 9. Einige Tests der Fotoliste hängen an ihrem Innenleben
+Behoben: #12
 Die Tests für Ausfälle greifen auf interne Teile der Fotoliste zu, lösen deren Uhr von Hand aus und tauschen ihre Quelle aus. Baut man die Liste innen um, schlagen sie fehl, obwohl das Widget richtig arbeitet. Der Helfer, der den nachgebauten Server umschaltet, steht außerdem in zwei Testdateien.
 
 Teurer wird: „Fotos auch ohne Internet“ (Issue 3), „Quellen mischen“ und „Dieses Foto nicht mehr zeigen“ (Issue 5), die alle die Fotoliste ändern.
