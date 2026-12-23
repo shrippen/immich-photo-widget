@@ -137,6 +137,13 @@ QtObject {
         }
     }
 
+    // A photo lost the connection too: its next return may bring the list forward again.
+    onPhotoErrorChanged: {
+        if (Errors.isOutage(photoError)) {
+            _hurried = false;
+        }
+    }
+
     // Looks for new and archived photos. In the middle of a large library or of random photos
     // that would lose the place: there it waits for the end of the list.
     function refresh() {
