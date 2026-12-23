@@ -485,6 +485,9 @@ msgstr "El servidor de fotos solo es accesible sin cifrar. Si aun así lo quiere
 msgid "The photo server has moved. Type this address: %1"
 msgstr "El servidor de fotos se ha mudado. Escribe esta dirección: %1"
 
+msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
+msgstr "El servidor de fotos se ha mudado, pero la nueva dirección no se puede mostrar aquí. Pregunta a quien lo configuró."
+
 msgid "Not encrypted, which is common in your own network."
 msgstr "Sin cifrar, habitual en la red propia."
 

@@ -485,6 +485,9 @@ msgstr "Bildeserveren kan bare nås ukryptert. Vil du det likevel, skriv inn den
 msgid "The photo server has moved. Type this address: %1"
 msgstr "Bildeserveren har flyttet. Skriv inn denne adressen: %1"
 
+msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
+msgstr "Bildeserveren har flyttet, men den nye adressen kan ikke vises her. Spør den som satte den opp."
+
 msgid "Not encrypted, which is common in your own network."
 msgstr "Ikke kryptert, noe som er vanlig i eget nett."
 

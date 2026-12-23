@@ -66,13 +66,15 @@ QtObject {
         return url.startsWith("http://") && API.isHomeAddress(url);
     }
 
-    // refused: the error that named an address, told rather than a later "no answer". The first
-    // one counts: https is tried first. It ends the search, unless it only names the same address
-    // over http, which is tried next: at home that connects.
+    // refused: the error of an Immich which answered, told rather than a later "no answer". One
+    // with an address beats one without, else the first counts: https is tried first. An address
+    // ends the search, unless it only names the same one over http, which is tried next: at home
+    // that connects.
     function _tryUrls(urls, refused, callback) {
         _ping(urls[0], _connecting.guard(function(err, server, answered) {
             const address = err && err.address || "";
-            const told = refused || (address !== "" ? err : null);
+            const isAnswered = err !== null && err.kind !== Errors.ErrorKind.UNREACHABLE;
+            const told = isAnswered && (!refused || !refused.address && address !== "") ? err : refused;
             const overHttp = urls[0].replace(/^https:/, "http:");
             if (err && urls.length > 1 && (address === "" || address === overHttp)) {
                 _tryUrls(urls.slice(1), told, callback);

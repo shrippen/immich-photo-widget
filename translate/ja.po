@@ -481,6 +481,9 @@ msgstr "写真サーバーには暗号化なしでしか接続できません。
 msgid "The photo server has moved. Type this address: %1"
 msgstr "写真サーバーは移転しました。次のアドレスを入力してください：%1"
 
+msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
+msgstr "写真サーバーは移転しましたが、新しいアドレスはここに表示できません。サーバーを設定した人に聞いてください。"
+
 msgid "Not encrypted, which is common in your own network."
 msgstr "暗号化されていません。自宅のネットワークでは一般的です。"
 

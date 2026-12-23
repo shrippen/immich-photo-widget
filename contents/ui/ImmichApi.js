@@ -96,10 +96,17 @@ function _hostOf(url) {
     return match ? match[1].toLowerCase().replace(/\.$/, "") : "";
 }
 
-// What may be shown of a new address: a computer and its folders, no markup, no sentence that a
-// server made up.
-const HOST_NAME = /^(\[[0-9a-f:.]+\]|[a-z0-9_\u00c0-\u024f-]+(\.[a-z0-9_\u00c0-\u024f-]+)*)$/;
-const FOLDERS = /^(\/[a-z0-9_.~\u00c0-\u024f-]+)*$/i;
+// What may be shown of a new address: a computer and its folders, named in any script. Not what
+// reads as something else: space, control and invisible or direction changing characters (\udb40
+// starts the invisible "tags"), and the marks of markup and URLs.
+const UNSEEN = "\\s\\x00-\\x1f\\x7f-\\x9f\\u00ad\\u034f\\u061c\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f"
+             + "\\u200b-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0"
+             + "\\ufff0-\\uffff\\udb40";
+const MARKS = "<>\"'`&%\\\\@?#(){}\\[\\]";
+const NAME_PART = "[^/:." + UNSEEN + MARKS + "]+";
+// e.g. "nas", "写真.jp" or "[fd00::1]"
+const HOST_NAME = new RegExp("^(\\[[0-9a-f:.]+\\]|" + NAME_PART + "(\\." + NAME_PART + ")*)$");
+const FOLDERS = new RegExp("^(/[^/" + UNSEEN + MARKS + "]+)*$");
 const ADDRESS_LENGTH = 100;
 const DEFAULT_PORTS = { http: "80", https: "443" };
 
@@ -126,14 +133,11 @@ function _typedAddress(url) {
 }
 
 // Immich answered, but the key may not go there unasked: the error names where, as one types it.
-// Unencrypted and away from home it warns. Without an address to show, nothing is to be said.
+// Unencrypted and away from home it warns. An address that cannot be shown stays "".
 function consentError(answered, detail) {
     const address = _typedAddress(answered);
     const isPlain = address.startsWith("http://") && !isHomeAddress(address);
-    let kind = isPlain ? Errors.ErrorKind.PLAIN_ONLY : Errors.ErrorKind.MOVED;
-    if (address === "") {
-        kind = Errors.ErrorKind.UNREACHABLE;
-    }
+    const kind = isPlain ? Errors.ErrorKind.PLAIN_ONLY : Errors.ErrorKind.MOVED;
     return { kind: kind, detail: detail, address: address };
 }
 
@@ -159,7 +163,7 @@ function redirectTarget(asked, answered) {
 
     const path = "/api/" + PING_PATH;
     if (!answered.endsWith(path)) {
-        return { error: { kind: Errors.ErrorKind.UNREACHABLE, detail: "redirected" } };
+        return { error: consentError(answered, "redirected") };
     }
     // As the widget reads it from the settings: it is also the name of the key in the wallet.
     return { server: cleanUrl(answered.slice(0, -path.length)) };

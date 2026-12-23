@@ -485,6 +485,9 @@ msgstr "Kuvapalvelimeen saa yhteyden vain salaamattomana. Jos haluat sen silti, 
 msgid "The photo server has moved. Type this address: %1"
 msgstr "Kuvapalvelin on muuttanut. Kirjoita tämä osoite: %1"
 
+msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
+msgstr "Kuvapalvelin on muuttanut, mutta uutta osoitetta ei voi näyttää tässä. Kysy siltä, joka otti sen käyttöön."
+
 msgid "Not encrypted, which is common in your own network."
 msgstr "Ei salattu, mikä on tavallista omassa verkossa."
 

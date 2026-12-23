@@ -216,7 +216,8 @@ TestCase {
 
     function test_newAddress(data) {
         const error = API.redirectTarget("https://example.org", data.got).error;
-        compare(error.kind, data.address ? Errors.ErrorKind.MOVED : Errors.ErrorKind.UNREACHABLE);
+        // Immich answered there, so it moved, even where the address cannot be shown.
+        compare(error.kind, Errors.ErrorKind.MOVED);
         compare(error.address || "", data.address);
     }
 
@@ -259,7 +260,8 @@ TestCase {
     // An answer from somewhere else than the ping's own path tells no address.
     function test_newPathUnknown() {
         const error = API.redirectTarget("https://example.org", "https://other/login").error;
-        compare(error.kind, Errors.ErrorKind.UNREACHABLE);
+        compare(error.kind, Errors.ErrorKind.MOVED);
+        compare(error.address, "");
     }
 
     // What the message names, typed in, connects.

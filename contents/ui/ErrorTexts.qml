@@ -120,6 +120,10 @@ QtObject {
         if (error.kind === Errors.ErrorKind.UNREACHABLE && !isHttps) {
             return i18n("No photo server answers at this address. Please check it.");
         }
+        // Immich has answered there, so never "no photo server".
+        if (error.kind === Errors.ErrorKind.MOVED && !error.address) {
+            return i18n("The photo server has moved, but the new address cannot be shown here. Ask whoever set it up.");
+        }
         if (error.kind === Errors.ErrorKind.MOVED) {
             return i18n("The photo server has moved. Type this address: %1", error.address);
         }

@@ -131,8 +131,85 @@ TestCase {
         return all.filter(function(w) { return w.https !== "https same same" && w.http !== "http same same"; });
     }
 
+    // Computers with names of every kind, each as the typed one and as the one sent to. isHome:
+    // in one's own network. isHidden: too long to be shown.
+    function names() {
+        const long = "a".repeat(60) + "." + "b".repeat(60) + ".org";
+        const rows = [
+            ["写真.jp"], ["фото.рф"], ["사진.com"], ["صور.com"], ["müller.org"], ["xn--mller-kva.org"],
+            ["192.168.1.2", "isHome"], ["[fd00::1]", "isHome"], ["my_nas", "isHome"],
+            ["nas.example.org."], ["Nas.LAN", "isHome"], [long, "isHidden"]
+        ];
+        return rows.map(function(r) {
+            return { name: r[0], isHome: r[1] === "isHome", isHidden: r[1] === "isHidden" };
+        });
+    }
+
+    function namedWorlds() {
+        const does = ["shut", "pong", "http other same", "https other same", "http same other",
+                      "https same other"];
+        const all = [];
+        for (const n of names()) {
+            for (const https of does) {
+                for (const http of does) {
+                    const port = n.name.startsWith("[") ? ":8000" : "";
+                    const base = { https: https, http: http, elsewhere: "pong", port: port };
+                    all.push(Object.assign({ host: n.name, other: "cloud.example.org" }, base, n));
+                    all.push(Object.assign({ host: "nas", other: n.name }, base, n));
+                }
+            }
+        }
+        return all;
+    }
+
+    function test_unshown_data() {
+        const marks = ["<", ">", "\"", "'", "`", "&", "%", "\\", "@", "?", "#", "(", ")", "{", "}",
+                       " ", "\t", "\u00a0", "\u0007", "\u009f", "\u00ad", "\u061c", "\u200b", "\u200f",
+                       "\u2028", "\u202e", "\u205f", "\u2066", "\u3000", "\ufe0f", "\ufeff", "\ufffd"];
+        return marks.map(function(mark) {
+            return { tag: "U+" + mark.charCodeAt(0).toString(16), mark: mark };
+        });
+    }
+
+    // Answered, but never shown: the sentence says so instead.
+    function test_unshown(data) {
+        const inName = "http://a" + data.mark + "b.org" + path;
+        const inFolder = "http://ab.org/x" + data.mark + "y" + path;
+        for (const url of [inName, inFolder]) {
+            // Where these end the authority, the URL is another one.
+            if (url === inName && "@?#\\".includes(data.mark) || "?#".includes(data.mark)) {
+                continue;
+            }
+            const error = API.consentError(url, "");
+            compare(error.address, "", url);
+            verify(createTemporaryObject(texts, test).refusal(error).includes("cannot be shown here"));
+        }
+    }
+
+    // Folders as typed, named as Qt writes them. isShown: else the sentence says it cannot.
+    function test_folder_data() {
+        return [
+            { tag: "umlaut", typed: "büro", shown: "büro" },
+            { tag: "encoded umlaut", typed: "b%C3%BCro", shown: "büro" },
+            { tag: "encoded letter", typed: "%62uro", shown: "buro" },
+            { tag: "other script", typed: "写真", shown: "写真" },
+            { tag: "plus and comma", typed: "a+b,c", shown: "a+b,c" },
+            { tag: "space", typed: "a%20b", shown: "" },
+            { tag: "encoded slash", typed: "a%2Fb", shown: "" }
+        ];
+    }
+
+    function test_folder(data) {
+        const answered = written("https://nas.lan/" + data.typed + path);
+        const address = API.consentError(answered, "").address;
+        compare(address, data.shown ? "nas.lan/" + data.shown : "");
+        if (data.shown) {
+            compare(written("https://" + address + path), answered);
+        }
+    }
+
     function test_addressStep_data() {
-        return worlds().map(function(w) {
+        return worlds().concat(namedWorlds()).map(function(w) {
             return { tag: [w.host + w.port, "https:", w.https, "http:", w.http, "else:", w.other,
                            w.elsewhere].join(" "), world: w };
         });
@@ -154,7 +231,10 @@ TestCase {
 
             // Immich answered somewhere: the sentence says where. Else it names nothing.
             const sentence = errorTexts.refusal(found.err, typed);
-            compare(!!found.err.address, found.isPong, typed + ": " + sentence);
+            const isHidden = found.isPong && !found.err.address;
+            compare(sentence.includes("cannot be shown here"), isHidden, typed + ": " + sentence);
+            verify(!isHidden || world.isHidden, typed + " hides the address: " + sentence);
+            verify(found.isPong || !found.err.address, typed + ": " + sentence);
             verify(!seen.includes(sentence), "said again for " + typed + ": " + sentence);
             seen.push(sentence);
 
@@ -164,7 +244,7 @@ TestCase {
                 verify(!find(world, next).err, typed + " names " + next + ", which does not connect");
             }
             if (next === "") {
-                return false;
+                return isHidden;
             }
             verify(next !== typed, "proposes what was typed: " + sentence);
             typed = next;
@@ -172,6 +252,11 @@ TestCase {
     }
 
     function test_addressStep(data) {
+        if (data.world.name) {
+            compare(API.isHomeAddress(data.world.name), data.world.isHome);
+            compare(API.isHomeAddress("http://" + written("http://" + data.world.name)
+                                      .slice(7).replace(/\/$/, "")), data.world.isHome);
+        }
         const host = data.world.host + data.world.port;
         const isThere = follow(data.world, host);
         for (const scheme of ["http://", "https://"]) {
