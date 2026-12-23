@@ -119,7 +119,6 @@
     "Check again": "Nochmal prüfen",
     "The photo server does not answer. The photos come back by themselves.": "Der Fotoserver antwortet nicht. Die Fotos kommen von selbst zurück.",
     "All photos hidden": "Alle Fotos versteckt",
-    "You hid every photo of this selection.": "Du hast alle Fotos dieser Auswahl versteckt.",
     "Your key may not change photos. The settings show which permission is missing.": "Dein Schlüssel darf keine Fotos ändern. In den Einstellungen steht, welches Recht fehlt.",
     "Address": "Adresse",
     "Key": "Schlüssel",
@@ -159,7 +158,8 @@
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.": "Der Fotoserver ist nur unverschlüsselt erreichbar. Willst du das trotzdem, schreib http:// statt https://.",
     "The photo server has moved. Type this address: %1": "Der Fotoserver ist umgezogen. Gib diese Adresse ein: %1",
     "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1": "Der Fotoserver ist umgezogen und dort nur unverschlüsselt erreichbar. Willst du das trotzdem, gib diese Adresse ein: %1",
-    "Not encrypted, which is common in your own network.": "Nicht verschlüsselt, im eigenen Netz üblich."
+    "Not encrypted, which is common in your own network.": "Nicht verschlüsselt, im eigenen Netz üblich.",
+    "You hid every photo here. The button shows them again.": "Du hast hier alle Fotos versteckt. Der Knopf zeigt sie wieder."
   },
   "es": {
     "Connection": "Conexión",
@@ -281,7 +281,6 @@
     "Check again": "Comprobar de nuevo",
     "The photo server does not answer. The photos come back by themselves.": "El servidor de fotos no responde. Las fotos volverán solas.",
     "All photos hidden": "Todas las fotos ocultas",
-    "You hid every photo of this selection.": "Has ocultado todas las fotos de esta selección.",
     "Your key may not change photos. The settings show which permission is missing.": "Tu clave no puede cambiar fotos. En los ajustes verás qué permiso falta.",
     "Address": "Dirección",
     "Key": "Clave",
@@ -321,7 +320,8 @@
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.": "El servidor de fotos solo es accesible sin cifrar. Si aun así lo quieres, escribe http:// en lugar de https://.",
     "The photo server has moved. Type this address: %1": "El servidor de fotos se ha mudado. Escribe esta dirección: %1",
     "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1": "El servidor de fotos se ha mudado y allí solo es accesible sin cifrar. Si aun así lo quieres, escribe esta dirección: %1",
-    "Not encrypted, which is common in your own network.": "Sin cifrar, habitual en la red propia."
+    "Not encrypted, which is common in your own network.": "Sin cifrar, habitual en la red propia.",
+    "You hid every photo here. The button shows them again.": "Has ocultado aquí todas las fotos. El botón las vuelve a mostrar."
   },
   "fi": {
     "Connection": "Yhteys",
@@ -443,7 +443,6 @@
     "Check again": "Tarkista uudelleen",
     "The photo server does not answer. The photos come back by themselves.": "Kuvapalvelin ei vastaa. Kuvat palaavat itsestään.",
     "All photos hidden": "Kaikki kuvat piilotettu",
-    "You hid every photo of this selection.": "Olet piilottanut kaikki tämän valinnan kuvat.",
     "Your key may not change photos. The settings show which permission is missing.": "Avaimellasi ei saa muuttaa kuvia. Asetuksissa näkyy, mikä oikeus puuttuu.",
     "Address": "Osoite",
     "Key": "Avain",
@@ -483,7 +482,8 @@
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.": "Kuvapalvelimeen saa yhteyden vain salaamattomana. Jos haluat sen silti, kirjoita https://:n tilalle http://.",
     "The photo server has moved. Type this address: %1": "Kuvapalvelin on muuttanut. Kirjoita tämä osoite: %1",
     "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1": "Kuvapalvelin on muuttanut, ja uuteen osoitteeseen saa yhteyden vain salaamattomana. Jos haluat sen silti, kirjoita tämä osoite: %1",
-    "Not encrypted, which is common in your own network.": "Ei salattu, mikä on tavallista omassa verkossa."
+    "Not encrypted, which is common in your own network.": "Ei salattu, mikä on tavallista omassa verkossa.",
+    "You hid every photo here. The button shows them again.": "Olet piilottanut täältä kaikki kuvat. Painike näyttää ne taas."
   },
   "fr": {
     "Connection": "Connexion",
@@ -605,7 +605,6 @@
     "Check again": "Vérifier à nouveau",
     "The photo server does not answer. The photos come back by themselves.": "Le serveur de photos ne répond pas. Les photos reviendront toutes seules.",
     "All photos hidden": "Toutes les photos sont masquées",
-    "You hid every photo of this selection.": "Vous avez masqué toutes les photos de cette sélection.",
     "Your key may not change photos. The settings show which permission is missing.": "Votre clé n’a pas le droit de modifier les photos. Les réglages indiquent l’autorisation manquante.",
     "Address": "Adresse",
     "Key": "Clé",
@@ -645,7 +644,8 @@
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.": "Le serveur photo n’est accessible que sans chiffrement. Si vous le voulez quand même, écrivez http:// à la place de https://.",
     "The photo server has moved. Type this address: %1": "Le serveur photo a déménagé. Saisissez cette adresse : %1",
     "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1": "Le serveur photo a déménagé et n’y est accessible que sans chiffrement. Si vous le voulez quand même, saisissez cette adresse : %1",
-    "Not encrypted, which is common in your own network.": "Non chiffré, ce qui est courant sur son propre réseau."
+    "Not encrypted, which is common in your own network.": "Non chiffré, ce qui est courant sur son propre réseau.",
+    "You hid every photo here. The button shows them again.": "Vous avez masqué toutes les photos ici. Le bouton les réaffiche."
   },
   "it": {
     "Connection": "Connessione",
@@ -767,7 +767,6 @@
     "Check again": "Controlla di nuovo",
     "The photo server does not answer. The photos come back by themselves.": "Il server delle foto non risponde. Le foto torneranno da sole.",
     "All photos hidden": "Tutte le foto nascoste",
-    "You hid every photo of this selection.": "Hai nascosto tutte le foto di questa selezione.",
     "Your key may not change photos. The settings show which permission is missing.": "La tua chiave non può modificare le foto. Nelle impostazioni trovi il permesso mancante.",
     "Address": "Indirizzo",
     "Key": "Chiave",
@@ -807,7 +806,8 @@
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.": "Il server di foto è raggiungibile solo senza cifratura. Se lo vuoi comunque, scrivi http:// al posto di https://.",
     "The photo server has moved. Type this address: %1": "Il server delle foto si è spostato. Scrivi questo indirizzo: %1",
     "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1": "Il server delle foto si è spostato e lì è raggiungibile solo senza cifratura. Se lo vuoi comunque, scrivi questo indirizzo: %1",
-    "Not encrypted, which is common in your own network.": "Non cifrato, come è usuale nella propria rete."
+    "Not encrypted, which is common in your own network.": "Non cifrato, come è usuale nella propria rete.",
+    "You hid every photo here. The button shows them again.": "Qui hai nascosto tutte le foto. Il pulsante le mostra di nuovo."
   },
   "ja": {
     "Connection": "接結",
@@ -929,7 +929,6 @@
     "Check again": "もう一度確認",
     "The photo server does not answer. The photos come back by themselves.": "写真サーバーが応答しません。写真は自動で戻ります。",
     "All photos hidden": "すべての写真が非表示です",
-    "You hid every photo of this selection.": "この選択の写真をすべて非表示にしました。",
     "Your key may not change photos. The settings show which permission is missing.": "このキーでは写真を変更できません。不足している権限は設定で確認できます。",
     "Address": "アドレス",
     "Key": "キー",
@@ -969,7 +968,8 @@
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.": "写真サーバーには暗号化なしでしか接続できません。それでもよければ、https:// の代わりに http:// を入力してください。",
     "The photo server has moved. Type this address: %1": "写真サーバーは移転しました。次のアドレスを入力してください：%1",
     "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1": "写真サーバーは移転し、移転先には暗号化なしでしか接続できません。それでもよければ、次のアドレスを入力してください：%1",
-    "Not encrypted, which is common in your own network.": "暗号化されていません。自宅のネットワークでは一般的です。"
+    "Not encrypted, which is common in your own network.": "暗号化されていません。自宅のネットワークでは一般的です。",
+    "You hid every photo here. The button shows them again.": "ここの写真はすべて非表示にしました。ボタンでもう一度表示できます。"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -1091,7 +1091,6 @@
     "Check again": "Sjekk igjen",
     "The photo server does not answer. The photos come back by themselves.": "Bildetjeneren svarer ikke. Bildene kommer tilbake av seg selv.",
     "All photos hidden": "Alle bilder er skjult",
-    "You hid every photo of this selection.": "Du har skjult alle bildene i dette utvalget.",
     "Your key may not change photos. The settings show which permission is missing.": "Nøkkelen din har ikke lov til å endre bilder. I innstillingene ser du hvilken rettighet som mangler.",
     "Address": "Adresse",
     "Key": "Nøkkel",
@@ -1131,7 +1130,8 @@
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.": "Bildeserveren kan bare nås ukryptert. Vil du det likevel, skriv http:// i stedet for https://.",
     "The photo server has moved. Type this address: %1": "Bildeserveren har flyttet. Skriv inn denne adressen: %1",
     "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1": "Bildeserveren har flyttet og kan bare nås ukryptert der. Vil du det likevel, skriv inn denne adressen: %1",
-    "Not encrypted, which is common in your own network.": "Ikke kryptert, noe som er vanlig i eget nett."
+    "Not encrypted, which is common in your own network.": "Ikke kryptert, noe som er vanlig i eget nett.",
+    "You hid every photo here. The button shows them again.": "Du har skjult alle bildene her. Knappen viser dem igjen."
   },
   "sv": {
     "Connection": "Anslutning",
@@ -1253,7 +1253,6 @@
     "Check again": "Kontrollera igen",
     "The photo server does not answer. The photos come back by themselves.": "Fotoservern svarar inte. Fotona kommer tillbaka av sig själva.",
     "All photos hidden": "Alla foton dolda",
-    "You hid every photo of this selection.": "Du har dolt alla foton i det här urvalet.",
     "Your key may not change photos. The settings show which permission is missing.": "Din nyckel får inte ändra foton. I inställningarna ser du vilken behörighet som saknas.",
     "Address": "Adress",
     "Key": "Nyckel",
@@ -1293,7 +1292,8 @@
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.": "Fotoservern kan bara nås okrypterat. Vill du det ändå, skriv http:// i stället för https://.",
     "The photo server has moved. Type this address: %1": "Fotoservern har flyttat. Skriv in den här adressen: %1",
     "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1": "Fotoservern har flyttat och kan bara nås okrypterat där. Vill du det ändå, skriv in den här adressen: %1",
-    "Not encrypted, which is common in your own network.": "Inte krypterat, vilket är vanligt i det egna nätverket."
+    "Not encrypted, which is common in your own network.": "Inte krypterat, vilket är vanligt i det egna nätverket.",
+    "You hid every photo here. The button shows them again.": "Du har dolt alla foton här. Knappen visar dem igen."
   },
   "zh_CN": {
     "Connection": "连接",
@@ -1415,7 +1415,6 @@
     "Check again": "重新检查",
     "The photo server does not answer. The photos come back by themselves.": "照片服务器没有响应。照片会自动恢复。",
     "All photos hidden": "照片已全部隐藏",
-    "You hid every photo of this selection.": "你已隐藏此选择中的所有照片。",
     "Your key may not change photos. The settings show which permission is missing.": "你的密钥无权修改照片。设置中说明了缺少哪项权限。",
     "Address": "地址",
     "Key": "密钥",
@@ -1455,6 +1454,7 @@
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.": "只能以未加密方式连接照片服务器。如果仍要这样做，请用 http:// 代替 https://。",
     "The photo server has moved. Type this address: %1": "照片服务器已搬迁。请输入此地址：%1",
     "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1": "照片服务器已搬迁，新地址只能以未加密方式连接。如果仍要这样做，请输入此地址：%1",
-    "Not encrypted, which is common in your own network.": "未加密，这在自己的网络中很常见。"
+    "Not encrypted, which is common in your own network.": "未加密，这在自己的网络中很常见。",
+    "You hid every photo here. The button shows them again.": "你已隐藏这里的所有照片。按按钮即可重新显示。"
   }
 }

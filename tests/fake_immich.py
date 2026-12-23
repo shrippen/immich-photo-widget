@@ -18,6 +18,8 @@ from urllib.parse import parse_qs, urlsplit
 PORT = 18283
 # The pages of the widget, for a test that loads one in a changed form.
 PAGES = Path(__file__).resolve().parent.parent / "contents" / "ui"
+# Read by the tests like a page of the widget.
+TRANSLATIONS = "translations.json"
 OWN = "mother"
 PAGE_SIZE = 250
 FAVORITES = 600
@@ -74,6 +76,12 @@ ASSETS = [
 ]
 # Joins the shared album when a test sets `added`.
 LATE_ASSET = asset("late", albums=["shared"])
+def source(name):
+    """A page of the widget, or its translations."""
+    folder = PAGES.parent.parent / "translate" if name == TRANSLATIONS else PAGES
+    return (folder / Path(name).name).read_bytes()
+
+
 def person(name, hidden=False):
     return {"id": "p-" + str(name), "name": name, "isHidden": hidden}
 
@@ -285,7 +293,7 @@ class Handler(BaseHTTPRequestHandler):
             MARKED.clear()
             return self.answer({})
         if path == "source":
-            return self.answer((PAGES / Path(query["file"]).name).read_bytes(), mime="text/plain")
+            return self.answer(source(query["file"]), mime="text/plain")
         if path == "server/ping":
             return self.answer({"res": "pong"})
         if path == "api-keys/me":

@@ -23,7 +23,7 @@ QtObject {
         case Errors.ErrorKind.EMPTY:
             return i18n("New photos appear here by themselves.");
         case Errors.ErrorKind.ALL_HIDDEN:
-            return i18n("You hid every photo of this selection.");
+            return i18n("You hid every photo here. The button shows them again.");
         case Errors.ErrorKind.LOCKED:
             return i18n("The KDE wallet with the API key is locked. Please unlock it and try again.");
         case Errors.ErrorKind.NOT_STORED:

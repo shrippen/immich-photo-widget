@@ -370,9 +370,6 @@ msgstr "写真サーバーが応答しません。写真は自動で戻ります
 msgid "All photos hidden"
 msgstr "すべての写真が非表示です"
 
-msgid "You hid every photo of this selection."
-msgstr "この選択の写真をすべて非表示にしました。"
-
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "このキーでは写真を変更できません。不足している権限は設定で確認できます。"
 
@@ -492,3 +489,6 @@ msgstr "写真サーバーは移転し、移転先には暗号化なしでしか
 
 msgid "Not encrypted, which is common in your own network."
 msgstr "暗号化されていません。自宅のネットワークでは一般的です。"
+
+msgid "You hid every photo here. The button shows them again."
+msgstr "ここの写真はすべて非表示にしました。ボタンでもう一度表示できます。"

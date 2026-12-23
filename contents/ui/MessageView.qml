@@ -48,20 +48,34 @@ Item {
     // it, but one without an answer for 30 s counts as a lost connection.
     readonly property bool _offline: hasPhoto && Errors.isOutage(problem)
 
-    // Too low for everything, the words stay as long as they can: first the icon goes, then the
-    // sentence, then the heading, and the icon comes back where there is room.
+    // The sentence says what to do, so it stays longest: where there is too little room, first the
+    // icon goes, then the heading. Each shows only without a word broken apart.
     readonly property real _room: height - 2 * Kirigami.Units.smallSpacing
-    readonly property real _core: heading.implicitHeight + button.implicitHeight + content.spacing
-    readonly property real _text: sentence.implicitHeight + content.spacing
-    readonly property bool _fitsHeading: _core <= _room
-    readonly property bool _fitsSentence: _fitsHeading && _core + _text <= _room
-    // The room the icon may take instead of the words.
-    readonly property real _iconRoom: _room - button.implicitHeight - content.spacing
-    readonly property bool _fitsIcon: _fitsHeading
-        ? _core + _text + icon.height + content.spacing <= _room : _iconRoom >= Kirigami.Units.iconSizes.small
+    // What the button leaves; each thing above it takes its height and one spacing.
+    readonly property real _free: _room - button.implicitHeight
+    readonly property real _headingTakes: heading.implicitHeight + content.spacing
+    readonly property real _sentenceTakes: sentence.implicitHeight + content.spacing
+    readonly property bool _wideHeading: _wordsFit(heading)
+    readonly property bool _wideSentence: _wordsFit(sentence)
+    readonly property bool _fitsSentence: _wideSentence && _sentenceTakes <= _free
+    readonly property real _shownSentence: _fitsSentence ? _sentenceTakes : 0
+    readonly property bool _fitsHeading: _wideHeading && _headingTakes <= _free - _shownSentence
+    readonly property bool _hasWords: _fitsHeading || _fitsSentence
+    readonly property real _iconRoom: _free - _shownSentence - (_fitsHeading ? _headingTakes : 0)
+                                      - content.spacing
+    // Beside words only in full size, and not while one of them had to go for lack of height.
+    readonly property bool _fitsIcon: !_hasWords ? _iconRoom >= Kirigami.Units.iconSizes.small
+        : (_fitsHeading || !_wideHeading) && (_fitsSentence || !_wideSentence)
+          && _iconRoom >= Kirigami.Units.iconSizes.huge
     // Whole words only, else the corner note is its icon.
-    readonly property bool _fitsNoteText: noteText.contentWidth <= noteText.width
+    readonly property bool _fitsNoteText: _wordsFit(noteText)
         && noteText.implicitHeight + 4 * Kirigami.Units.smallSpacing <= height
+
+    // With word wrap a text is wider than its label only where one word is. Qt gives the width
+    // of the text in whole pixels, the label may have half ones.
+    function _wordsFit(label) {
+        return label.contentWidth <= Math.ceil(label.width);
+    }
 
     ErrorTexts {
         id: texts
@@ -90,8 +104,9 @@ Item {
             id: icon
             objectName: "icon"
             anchors.horizontalCenter: parent.horizontalCenter
-            width: view._fitsHeading ? Kirigami.Units.iconSizes.huge
-                                     : Math.min(Kirigami.Units.iconSizes.huge, view._iconRoom)
+            // Never wider than the view, never taller than the room the words leave.
+            width: Math.min(Kirigami.Units.iconSizes.huge, view.width,
+                            view._hasWords ? Kirigami.Units.iconSizes.huge : view._iconRoom)
             height: width
             source: texts.icon(view.problem)
             visible: view._fitsIcon
@@ -104,7 +119,7 @@ Item {
             level: 3
             font.weight: Font.Bold
             text: texts.title(view.problem)
-            wrapMode: Text.Wrap
+            wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             visible: view._fitsHeading
         }
@@ -114,7 +129,7 @@ Item {
             objectName: "sentence"
             width: parent.width
             text: texts.sentence(view.problem)
-            wrapMode: Text.Wrap
+            wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             visible: view._fitsSentence
         }
@@ -125,6 +140,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             // In a narrow widget the text needs the room of the icon and of the margins.
             width: Math.min(implicitWidth, view.width)
+            height: Math.min(implicitHeight, view.height)
             display: {
                 // Long words would be cut: the icon says more than half a sentence.
                 if (wordButton.implicitWidth > view.width) {
@@ -148,9 +164,14 @@ Item {
                 return view._needsSettings ? i18n("Open settings") : i18n("Try again");
             }
             Accessible.name: text
+            // Also told where the sentence has no room.
+            Accessible.description: sentence.text
             PlasmaComponents3.ToolTip {
-                text: button.text
-                visible: button.hovered && button.display === T.AbstractButton.IconOnly
+                objectName: "buttonTip"
+                text: sentence.visible ? button.text
+                                       : heading.text + ". " + sentence.text + "\n" + button.text
+                visible: button.hovered
+                         && (!sentence.visible || button.display === T.AbstractButton.IconOnly)
             }
             onClicked: {
                 if (view._allHidden) {

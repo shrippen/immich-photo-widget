@@ -370,9 +370,6 @@ msgstr "照片服务器没有响应。照片会自动恢复。"
 msgid "All photos hidden"
 msgstr "照片已全部隐藏"
 
-msgid "You hid every photo of this selection."
-msgstr "你已隐藏此选择中的所有照片。"
-
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "你的密钥无权修改照片。设置中说明了缺少哪项权限。"
 
@@ -492,3 +489,6 @@ msgstr "照片服务器已搬迁，新地址只能以未加密方式连接。如
 
 msgid "Not encrypted, which is common in your own network."
 msgstr "未加密，这在自己的网络中很常见。"
+
+msgid "You hid every photo here. The button shows them again."
+msgstr "你已隐藏这里的所有照片。按按钮即可重新显示。"

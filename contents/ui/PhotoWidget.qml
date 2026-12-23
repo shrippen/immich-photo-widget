@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "ErrorKinds.js" as Errors
 import "Sizes.js" as Sizes
 
 /** The widget in full: the photo in its frame, with buttons and messages on it. */
@@ -38,6 +39,7 @@ Item {
         visible: !widget.settingUp
         style: widget.settings.frameStyle
         contentOpacity: widget.settings.widgetOpacity
+        lacksPhoto: !widget.stage.view || !widget.stage.view.isCovering
 
         Item {
             id: place
@@ -46,8 +48,12 @@ Item {
 
         overlay: [
             PlasmaComponents3.BusyIndicator {
+                objectName: "busy"
+                // Also while the first picture of a list loads.
+                readonly property bool _awaitsPicture: widget.actions.photoId === ""
+                                                       && widget.problem === Errors.ErrorKind.NONE
                 anchors.centerIn: parent
-                visible: widget.isBusy && widget.widgetState.feed.photos.length === 0
+                visible: widget.widgetState.feed.photos.length === 0 ? widget.isBusy : _awaitsPicture
             },
             PhotoOverlay {
                 anchors.fill: parent
