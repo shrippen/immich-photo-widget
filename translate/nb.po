@@ -153,6 +153,12 @@ msgstr "Kontoinnstillinger → API-nøkler → Ny API-nøkkel"
 msgid "Required API key permissions:"
 msgstr "Nødvendige API-nøkkelrettigheter:"
 
+msgid "• Asset — Read"
+msgstr "• Element — Lesing"
+
+msgid "• Asset — View"
+msgstr "• Element — Visning"
+
 msgid "• Album — Read  (%1)"
 msgstr "• Album — Lesing  (%1)"
 

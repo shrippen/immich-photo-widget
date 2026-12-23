@@ -153,6 +153,12 @@ msgstr "アカウント設定 → API キー → 新しい API キー"
 msgid "Required API key permissions:"
 msgstr "必要な API キーの権限："
 
+msgid "• Asset — Read"
+msgstr "• アセット — 読み取り"
+
+msgid "• Asset — View"
+msgstr "• アセット — 表示"
+
 msgid "• Album — Read  (%1)"
 msgstr "• アルバム — 読み取り  (%1)"
 

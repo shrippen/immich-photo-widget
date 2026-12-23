@@ -153,6 +153,12 @@ msgstr "账户设置 → API 密钥 → 新建 API 密钥"
 msgid "Required API key permissions:"
 msgstr "所需的 API 密钥权限："
 
+msgid "• Asset — Read"
+msgstr "• 资源 — 读取"
+
+msgid "• Asset — View"
+msgstr "• 资源 — 查看"
+
 msgid "• Album — Read  (%1)"
 msgstr "• 相册 — 读取  (%1)"
 

@@ -153,6 +153,12 @@ msgstr "Impostazioni account → Chiavi API → Nuova chiave API"
 msgid "Required API key permissions:"
 msgstr "Permessi richiesti per la chiave API:"
 
+msgid "• Asset — Read"
+msgstr "• Risorsa — Lettura"
+
+msgid "• Asset — View"
+msgstr "• Risorsa — Visualizzazione"
+
 msgid "• Album — Read  (%1)"
 msgstr "• Album — Lettura  (%1)"
 

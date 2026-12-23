@@ -19,6 +19,11 @@ This file holds only what is particular to this repository.
   writes `translate/*.po` and `contents/locale/` (needs `gettext`).
 - The catalog name holds the plugin id (`plasma_applet_<Id>.mo`).
 
+## Tests
+
+- `tests/run.sh` runs everything (needs `qt6-declarative`). `tests/fake_immich.py` plays
+  Immich v2, v3 and v4; a new API call gets its answer there.
+
 ## Repository (this project)
 
 - CI runs on Gitea (`.gitea/workflows/ci.yml`). The merge waits for its job `test`.

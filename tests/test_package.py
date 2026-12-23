@@ -15,6 +15,10 @@ LANGS = sorted(po.stem for po in (ROOT / "translate").glob("*.po"))
 # First argument of i18n("…"), e.g. i18n("Shuffle").
 I18N = re.compile(r'\bi18n\(\s*("(?:[^"\\]|\\.)*")')
 
+# A text of several words, e.g. "\n  • Asset — Read".
+LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"')
+WORDS = re.compile(r"[A-Za-z]{2,}\W* \W*[A-Za-z]{2,}")
+
 
 def source_texts():
     """All texts the QML files mark for translation."""
@@ -39,6 +43,15 @@ class Package(unittest.TestCase):
             catalog = gettext.translation(DOMAIN, LOCALE, [lang])._catalog
             with self.subTest(lang=lang):
                 self.assertEqual(sorted(t for t in texts if not catalog.get(t)), [])
+
+    def test_settings_have_no_bare_text(self):
+        # The widget itself (main.qml) still shows an English error page.
+        for page in (ROOT / "contents" / "ui").glob("config*.qml"):
+            code = re.sub(r"//.*", "", page.read_text(encoding="utf-8"))
+            texts = [json.loads(m) for m in LITERAL.findall(I18N.sub("", code))]
+            bare = [text for text in texts if WORDS.search(text)]
+            with self.subTest(page=page.name):
+                self.assertEqual(bare, [])
 
     def test_name_is_translated(self):
         for lang in LANGS:

@@ -153,6 +153,12 @@ msgstr "Kontoinställningar → API-nycklar → Ny API-nyckel"
 msgid "Required API key permissions:"
 msgstr "Nödvändiga API-nyckelbehörigheter:"
 
+msgid "• Asset — Read"
+msgstr "• Objekt — Läs"
+
+msgid "• Asset — View"
+msgstr "• Objekt — Visa"
+
 msgid "• Album — Read  (%1)"
 msgstr "• Album — Läs  (%1)"
 

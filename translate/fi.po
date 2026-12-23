@@ -153,6 +153,12 @@ msgstr "Tilin asetukset → API-avaimet → Uusi API-avain"
 msgid "Required API key permissions:"
 msgstr "Tarvittavat API-avaimen käyttöoikeudet:"
 
+msgid "• Asset — Read"
+msgstr "• Aineisto — Lukeminen"
+
+msgid "• Asset — View"
+msgstr "• Aineisto — Katselu"
+
 msgid "• Album — Read  (%1)"
 msgstr "• Albumi — Lukeminen  (%1)"
 

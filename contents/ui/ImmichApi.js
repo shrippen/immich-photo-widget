@@ -98,6 +98,18 @@ function _searchAssets(data) {
     return [];
 }
 
+// What every source shows: photos, no videos, nothing archived. Without `visibility` Immich v3
+// and later also return the archive.
+const PHOTO_FILTER = { type: "IMAGE", visibility: "timeline" };
+
+function _photoQuery(extra) {
+    return Object.assign({}, PHOTO_FILTER, extra);
+}
+
+function _isShown(asset) {
+    return asset.type === PHOTO_FILTER.type && asset.visibility === PHOTO_FILTER.visibility;
+}
+
 // Paginate through every page of a /api/search/metadata query.
 // Pass count=null to fetch all; otherwise stops after the first page of `count`.
 // Safety cap: 100 pages (100 000 photos at size=1000).
@@ -123,21 +135,37 @@ function _metadataSearch(serverUrl, apiKey, baseBody, count, accumulated, page, 
 
 // count=null → fetch all pages
 function fetchRecent(serverUrl, apiKey, count, callback) {
-    _metadataSearch(serverUrl, apiKey, { type: "IMAGE" }, count, [], 1, callback);
+    _metadataSearch(serverUrl, apiKey, _photoQuery({}), count, [], 1, callback);
 }
 
 function fetchFavorites(serverUrl, apiKey, count, callback) {
-    _metadataSearch(serverUrl, apiKey, { type: "IMAGE", isFavorite: true }, count, [], 1, callback);
+    _metadataSearch(serverUrl, apiKey, _photoQuery({ isFavorite: true }), count, [], 1, callback);
 }
 
 function fetchRandom(serverUrl, apiKey, count, callback) {
     apiPost(serverUrl + "/api/search/random", apiKey,
-            { size: count, type: "IMAGE" },
+            _photoQuery({ size: count }),
             function(err, data) {
                 if (err) { callback(err, null); return; }
                 var assets = Array.isArray(data) ? data : _searchAssets(data);
                 callback(null, assets);
             });
+}
+
+// The photos of one album, everyone's in a shared album.
+//   up to v2: the album answer holds them; the search would leave out photos of others
+//   from v3:  the album answer has no `assets`; the search finds photos of all members
+function _fetchOneAlbum(serverUrl, apiKey, albumId, callback) {
+    apiGet(serverUrl + "/api/albums/" + albumId, apiKey, function(err, album) {
+        if (err) { callback(err, null); return; }
+
+        if (Array.isArray(album.assets)) {
+            callback(null, album.assets.filter(_isShown));
+            return;
+        }
+
+        _metadataSearch(serverUrl, apiKey, _photoQuery({ albumIds: [albumId] }), null, [], 1, callback);
+    });
 }
 
 function fetchAlbum(serverUrl, apiKey, albumId, callback) {
@@ -146,16 +174,12 @@ function fetchAlbum(serverUrl, apiKey, albumId, callback) {
                      .filter(function(s) { return s !== ""; });
     if (ids.length === 0) { callback("No album selected", null); return; }
 
-    // Immich v3 removed the `assets` property from GET /api/albums/{id}.
-    // Fetch each album individually via search/metadata (albumIds is an AND
-    // filter, so we query one album at a time and merge+deduplicate).
-
     var merged = {};
     var pending = ids.length;
     var done = false;
 
     ids.forEach(function(id) {
-        _metadataSearch(serverUrl, apiKey, { albumIds: [id] }, null, [], 1,
+        _fetchOneAlbum(serverUrl, apiKey, id,
             function(err, assets) {
                 if (done) return;
                 if (err) { done = true; callback(err, null); return; }
@@ -181,7 +205,7 @@ function fetchPerson(serverUrl, apiKey, personId, count, callback) {
 
     if (ids.length === 1) {
         // Single person — straightforward
-        _metadataSearch(serverUrl, apiKey, { type: "IMAGE", personIds: [ids[0]] },
+        _metadataSearch(serverUrl, apiKey, _photoQuery({ personIds: [ids[0]] }),
                         count, [], 1, callback);
         return;
     }
@@ -194,7 +218,7 @@ function fetchPerson(serverUrl, apiKey, personId, count, callback) {
     var done    = false;
 
     ids.forEach(function(id) {
-        _metadataSearch(serverUrl, apiKey, { type: "IMAGE", personIds: [id] },
+        _metadataSearch(serverUrl, apiKey, _photoQuery({ personIds: [id] }),
                         count, [], 1, function(err, assets) {
             if (done) return;
             if (err) { done = true; callback(err, null); return; }

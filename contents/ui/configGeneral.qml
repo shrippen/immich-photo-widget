@@ -117,8 +117,8 @@ KCM.SimpleKCM {
                 + i18n("Account Settings \u2192 API Keys \u2192 New API Key")
                 + "\n\n"
                 + i18n("Required API key permissions:")
-                + "\n  \u2022 Asset \u2014 Read"
-                + "\n  \u2022 Asset \u2014 View"
+                + "\n  " + i18n("\u2022 Asset \u2014 Read")
+                + "\n  " + i18n("\u2022 Asset \u2014 View")
                 + "\n  " + i18n("\u2022 Album \u2014 Read  (%1)", i18n("Album source"))
                 + "\n  " + i18n("\u2022 Person \u2014 Read  (%1)", i18n("People source"))
         }
