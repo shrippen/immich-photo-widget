@@ -252,3 +252,6 @@ msgstr "Ajouter aux favoris"
 
 msgid "Remove from favorites"
 msgstr "Retirer des favoris"
+
+msgid "Only your own photos can be favorites."
+msgstr "Seules vos propres photos peuvent être des favorites."

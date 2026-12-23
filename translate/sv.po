@@ -252,3 +252,6 @@ msgstr "Lägg till som favorit"
 
 msgid "Remove from favorites"
 msgstr "Ta bort från favoriter"
+
+msgid "Only your own photos can be favorites."
+msgstr "Bara dina egna foton kan vara favoriter."

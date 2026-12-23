@@ -252,3 +252,6 @@ msgstr "Als Lieblingsfoto merken"
 
 msgid "Remove from favorites"
 msgstr "Nicht mehr als Lieblingsfoto"
+
+msgid "Only your own photos can be favorites."
+msgstr "Nur eigene Fotos können Lieblingsfotos sein."

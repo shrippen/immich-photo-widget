@@ -161,6 +161,34 @@ TestCase {
         compare(s.feed.error, Errors.ErrorKind.NONE);
     }
 
+    function test_othersPhoto_data() {
+        return test_favorite_data();
+    }
+
+    // In a shared album: "try again later" would never help.
+    function test_othersPhoto(data) {
+        const s = connectTo(data.tag, { kind: "album", ids: ["shared"] });
+        overlay = overlays.createObject(test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        s.view.advance();
+        tryCompare(s.view, "shownId", "daughters");
+
+        s.actions.toggleFavorite();
+        tryCompare(s.notices, "count", 1);
+        compare(findChild(overlay, "noticeText").text, "Only your own photos can be favorites.");
+        compare(s.actions.isFavorite, false);
+    }
+
+    // A photo that is gone is not somebody else's.
+    function test_goneFavorite() {
+        const s = connectTo("v4");
+        tryCompare(s.view, "shownId", "own");
+        let failed;
+        s.feed.toggleFavorite("missing-one", function(err) { failed = err; });
+        tryVerify(function() { return failed !== undefined; });
+        compare(failed.kind, Errors.ErrorKind.GONE);
+    }
+
     // A deleted photo must not be taken for a server without PATCH, and then changed.
     function test_deletedPhotoFavorite() {
         let failed;

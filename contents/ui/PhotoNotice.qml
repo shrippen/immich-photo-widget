@@ -17,6 +17,8 @@ Rectangle {
         switch (_notice) {
         case PhotoActions.Notice.NOT_ALLOWED:
             return i18n("The API key may not change photos.");
+        case PhotoActions.Notice.NOT_OWN:
+            return i18n("Only your own photos can be favorites.");
         case PhotoActions.Notice.FAILED:
             return i18n("That did not work. Please try again later.");
         default:

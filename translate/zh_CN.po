@@ -250,3 +250,6 @@ msgstr "添加到收藏"
 
 msgid "Remove from favorites"
 msgstr "取消收藏"
+
+msgid "Only your own photos can be favorites."
+msgstr "只有你自己的照片可以收藏。"

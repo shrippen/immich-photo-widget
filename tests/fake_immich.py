@@ -235,7 +235,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer({"message": "Missing required permission: asset.update"}, 403)
 
         name = path.split("/")[1]
-        if name.startswith("missing"):
+        others = [a["id"] for a in ASSETS if a["ownerId"] != OWN]
+        if name.startswith("missing") or name in others:
             return self.answer({"message": "Not found or no asset.update access"}, 400)
         MARKED[name] = body["isFavorite"]
         return self.answer(dict(asset(name), isFavorite=MARKED[name]))

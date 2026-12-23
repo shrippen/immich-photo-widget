@@ -250,3 +250,6 @@ msgstr "お気に入りに追加"
 
 msgid "Remove from favorites"
 msgstr "お気に入りから削除"
+
+msgid "Only your own photos can be favorites."
+msgstr "お気に入りにできるのは自分の写真だけです。"

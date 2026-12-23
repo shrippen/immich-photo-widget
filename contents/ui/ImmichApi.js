@@ -253,12 +253,26 @@ function setFavorite(server, key, assetId, mark, callback) {
         accept: "application/json"
     };
     const read = function(xhr) { return JSON.parse(xhr.responseText); };
+    const answer = function(err) { _explainRefusal(server, key, assetId, err, callback); };
     _sendOnce(request, read, function(err) {
         if (!err || !HTTP_METHOD_UNKNOWN.includes(err.status)) {
-            callback(err, null);
+            answer(err);
             return;
         }
-        _sendOnce(Object.assign({}, request, { method: "PUT" }), read, callback);
+        _sendOnce(Object.assign({}, request, { method: "PUT" }), read, answer);
+    });
+}
+
+// Immich says 400 for a photo of somebody else and for a deleted one. Only the first can
+// still be read, e.g. in a shared album.
+function _explainRefusal(server, key, assetId, err, callback) {
+    if (!err || err.status !== HTTP_BAD_REQUEST) {
+        callback(err, null);
+        return;
+    }
+    readFavorite(server, key, assetId, function(unreadable) {
+        const notOwn = { kind: Errors.ErrorKind.NOT_OWN, detail: err.detail };
+        callback(unreadable ? err : notOwn, null);
     });
 }
 

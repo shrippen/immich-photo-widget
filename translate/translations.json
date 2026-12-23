@@ -79,7 +79,8 @@
     "This photo is no longer shown.": "Dieses Foto wird nicht mehr gezeigt.",
     "Undo": "Rückgängig",
     "Add to favorites": "Als Lieblingsfoto merken",
-    "Remove from favorites": "Nicht mehr als Lieblingsfoto"
+    "Remove from favorites": "Nicht mehr als Lieblingsfoto",
+    "Only your own photos can be favorites.": "Nur eigene Fotos können Lieblingsfotos sein."
   },
   "es": {
     "Connection": "Conexión",
@@ -161,7 +162,8 @@
     "This photo is no longer shown.": "Esta foto ya no se muestra.",
     "Undo": "Deshacer",
     "Add to favorites": "Añadir a favoritas",
-    "Remove from favorites": "Quitar de favoritas"
+    "Remove from favorites": "Quitar de favoritas",
+    "Only your own photos can be favorites.": "Solo tus propias fotos pueden ser favoritas."
   },
   "fi": {
     "Connection": "Yhteys",
@@ -243,7 +245,8 @@
     "This photo is no longer shown.": "Tätä kuvaa ei enää näytetä.",
     "Undo": "Kumoa",
     "Add to favorites": "Lisää suosikkeihin",
-    "Remove from favorites": "Poista suosikeista"
+    "Remove from favorites": "Poista suosikeista",
+    "Only your own photos can be favorites.": "Vain omat kuvasi voivat olla suosikkeja."
   },
   "fr": {
     "Connection": "Connexion",
@@ -325,7 +328,8 @@
     "This photo is no longer shown.": "Cette photo n’est plus affichée.",
     "Undo": "Annuler",
     "Add to favorites": "Ajouter aux favoris",
-    "Remove from favorites": "Retirer des favoris"
+    "Remove from favorites": "Retirer des favoris",
+    "Only your own photos can be favorites.": "Seules vos propres photos peuvent être des favorites."
   },
   "it": {
     "Connection": "Connessione",
@@ -407,7 +411,8 @@
     "This photo is no longer shown.": "Questa foto non viene più mostrata.",
     "Undo": "Annulla",
     "Add to favorites": "Aggiungi ai preferiti",
-    "Remove from favorites": "Rimuovi dai preferiti"
+    "Remove from favorites": "Rimuovi dai preferiti",
+    "Only your own photos can be favorites.": "Solo le tue foto possono essere preferite."
   },
   "ja": {
     "Connection": "接結",
@@ -489,7 +494,8 @@
     "This photo is no longer shown.": "この写真は今後表示されません。",
     "Undo": "元に戻す",
     "Add to favorites": "お気に入りに追加",
-    "Remove from favorites": "お気に入りから削除"
+    "Remove from favorites": "お気に入りから削除",
+    "Only your own photos can be favorites.": "お気に入りにできるのは自分の写真だけです。"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -571,7 +577,8 @@
     "This photo is no longer shown.": "Dette bildet vises ikke lenger.",
     "Undo": "Angre",
     "Add to favorites": "Legg til i favoritter",
-    "Remove from favorites": "Fjern fra favoritter"
+    "Remove from favorites": "Fjern fra favoritter",
+    "Only your own photos can be favorites.": "Bare dine egne bilder kan være favoritter."
   },
   "sv": {
     "Connection": "Anslutning",
@@ -653,7 +660,8 @@
     "This photo is no longer shown.": "Det här fotot visas inte längre.",
     "Undo": "Ångra",
     "Add to favorites": "Lägg till som favorit",
-    "Remove from favorites": "Ta bort från favoriter"
+    "Remove from favorites": "Ta bort från favoriter",
+    "Only your own photos can be favorites.": "Bara dina egna foton kan vara favoriter."
   },
   "zh_CN": {
     "Connection": "连接",
@@ -735,6 +743,7 @@
     "This photo is no longer shown.": "这张照片将不再显示。",
     "Undo": "撤销",
     "Add to favorites": "添加到收藏",
-    "Remove from favorites": "取消收藏"
+    "Remove from favorites": "取消收藏",
+    "Only your own photos can be favorites.": "只有你自己的照片可以收藏。"
   }
 }

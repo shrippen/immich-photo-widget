@@ -18,7 +18,7 @@ QtObject {
     // SlideshowView or DailyPhotoView
     property var view: null
 
-    enum Notice { HIDDEN, NOT_ALLOWED, FAILED }
+    enum Notice { HIDDEN, NOT_ALLOWED, NOT_OWN, FAILED }
 
     // Something to tell for a moment.
     signal noticed(int notice)
@@ -48,12 +48,21 @@ QtObject {
 
     function toggleFavorite() {
         feed.toggleFavorite(photoId, function(err) {
-            if (!err) {
-                return;
+            if (err) {
+                actions.noticed(actions._refusal(err.kind));
             }
-            actions.noticed(err.kind === Errors.ErrorKind.PERMISSION
-                            ? PhotoActions.Notice.NOT_ALLOWED : PhotoActions.Notice.FAILED);
         });
+    }
+
+    function _refusal(kind) {
+        switch (kind) {
+        case Errors.ErrorKind.PERMISSION:
+            return PhotoActions.Notice.NOT_ALLOWED;
+        case Errors.ErrorKind.NOT_OWN:
+            return PhotoActions.Notice.NOT_OWN;
+        default:
+            return PhotoActions.Notice.FAILED;
+        }
     }
 
     function hide() {

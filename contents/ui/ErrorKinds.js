@@ -7,6 +7,7 @@ var ErrorKind = {
     UNREACHABLE: "unreachable",
     KEY: "key",
     PERMISSION: "permission",
+    NOT_OWN: "notOwn",
     GONE: "gone",
     SERVER: "server",
     NOT_CONNECTED: "notConnected",

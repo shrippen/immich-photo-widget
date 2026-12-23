@@ -252,3 +252,6 @@ msgstr "Lisää suosikkeihin"
 
 msgid "Remove from favorites"
 msgstr "Poista suosikeista"
+
+msgid "Only your own photos can be favorites."
+msgstr "Vain omat kuvasi voivat olla suosikkeja."
