@@ -1,7 +1,6 @@
 {
   "de": {
     "Connection": "Verbindung",
-    "Display": "Anzeige",
     "Server URL:": "Server-URL:",
     "API Key:": "API-Schlüssel:",
     "Paste your Immich API key here": "Immich-API-Schlüssel hier einfügen",
@@ -31,7 +30,6 @@
     "No people selected": "Keine Personen ausgewählt",
     "1 person": {"plural": "%1 people selected", "forms": ["1 Person", "%1 Personen ausgewählt"]},
     "Border:": "Rahmen:",
-    "Remove widget border and background": "Widget-Rahmen und Hintergrund entfernen",
     "Opacity:": "Deckkraft:",
     "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).": "Stunde des Tages (0–23), zu der sich das Tagesfoto ändert. Standard ist 0 (Mitternacht).",
     "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.": "Wie oft die Fotoliste vom Immich-Server neu abgerufen wird. Beeinflusst nicht die Geschwindigkeit der Diashow.",
@@ -64,11 +62,14 @@
     "The KDE wallet with the API key is locked. Please unlock it and try again.": "Der KDE-Passwortspeicher mit dem API-Schlüssel ist gesperrt. Bitte entsperren und nochmal versuchen.",
     "There is no working Immich server at this address. Please check it.": "Unter dieser Adresse läuft kein Immich-Server. Bitte die Adresse prüfen.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Der Fotoserver antwortet nicht. Bitte die Adresse prüfen. Im Heimnetz beginnt sie oft mit „http://“.",
-    "The photo server has a problem. Please try again later.": "Der Fotoserver hat gerade ein Problem. Bitte später noch einmal versuchen."
+    "The photo server has a problem. Please try again later.": "Der Fotoserver hat gerade ein Problem. Bitte später noch einmal versuchen.",
+    "Photos": "Fotos",
+    "Look": "Aussehen",
+    "Preview": "Vorschau",
+    "Show border": "Rahmen anzeigen"
   },
   "es": {
     "Connection": "Conexión",
-    "Display": "Pantalla",
     "Server URL:": "URL del servidor:",
     "API Key:": "Clave API:",
     "Paste your Immich API key here": "Pegue su clave API de Immich aquí",
@@ -98,7 +99,6 @@
     "No people selected": "No se seleccionaron personas",
     "1 person": {"plural": "%1 people selected", "forms": ["1 persona", "%1 personas seleccionadas"]},
     "Border:": "Borde:",
-    "Remove widget border and background": "Eliminar borde y fondo del widget",
     "Opacity:": "Opacidad:",
     "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).": "Hora del día (0–23) en que cambia la foto del día. Predeterminado es 0 (medianoche).",
     "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.": "Con qué frecuencia se vuelve a obtener la lista de fotos del servidor Immich. No afecta la velocidad de la presentación.",
@@ -131,11 +131,14 @@
     "The KDE wallet with the API key is locked. Please unlock it and try again.": "La cartera de KDE con la clave API está bloqueada. Desbloquéala e inténtalo de nuevo.",
     "There is no working Immich server at this address. Please check it.": "No hay ningún servidor Immich en funcionamiento en esta dirección. Compruébala.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "El servidor de fotos no responde. Comprueba la dirección. En casa suele empezar por «http://».",
-    "The photo server has a problem. Please try again later.": "El servidor de fotos tiene un problema. Inténtalo más tarde."
+    "The photo server has a problem. Please try again later.": "El servidor de fotos tiene un problema. Inténtalo más tarde.",
+    "Photos": "Fotos",
+    "Look": "Aspecto",
+    "Preview": "Vista previa",
+    "Show border": "Mostrar borde"
   },
   "fi": {
     "Connection": "Yhteys",
-    "Display": "Näyttö",
     "Server URL:": "Palvelimen URL:",
     "API Key:": "API-avain:",
     "Paste your Immich API key here": "Liitä Immich API-avain tähän",
@@ -165,7 +168,6 @@
     "No people selected": "Henkilöitä ei valittu",
     "1 person": {"plural": "%1 people selected", "forms": ["1 henkilö", "%1 henkilöä valittu"]},
     "Border:": "Reunus:",
-    "Remove widget border and background": "Poista widgetin reunus ja tausta",
     "Opacity:": "Peittävyys:",
     "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).": "Päivän tunti (0–23), jolloin päivän valokuva vaihtuu. Oletus on 0 (keskiyö).",
     "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.": "Kuinka usein valokuvatiedosto haetaan uudelleen Immich-palvelimelta. Ei vaikuta diaesityksen nopeuteen.",
@@ -198,11 +200,14 @@
     "The KDE wallet with the API key is locked. Please unlock it and try again.": "KDE-lompakko, jossa API-avain on, on lukittu. Avaa se ja yritä uudelleen.",
     "There is no working Immich server at this address. Please check it.": "Tässä osoitteessa ei ole toimivaa Immich-palvelinta. Tarkista osoite.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Kuvapalvelin ei vastaa. Tarkista osoite. Kotiverkossa se alkaa usein ”http://”.",
-    "The photo server has a problem. Please try again later.": "Kuvapalvelimessa on ongelma. Yritä myöhemmin uudelleen."
+    "The photo server has a problem. Please try again later.": "Kuvapalvelimessa on ongelma. Yritä myöhemmin uudelleen.",
+    "Photos": "Kuvat",
+    "Look": "Ulkoasu",
+    "Preview": "Esikatselu",
+    "Show border": "Näytä kehys"
   },
   "fr": {
     "Connection": "Connexion",
-    "Display": "Affichage",
     "Server URL:": "URL du serveur :",
     "API Key:": "Clé API :",
     "Paste your Immich API key here": "Collez votre clé API Immich ici",
@@ -232,7 +237,6 @@
     "No people selected": "Aucune personne sélectionnée",
     "1 person": {"plural": "%1 people selected", "forms": ["1 personne", "%1 personnes sélectionnées"]},
     "Border:": "Bordure :",
-    "Remove widget border and background": "Supprimer la bordure et l'arrière-plan du widget",
     "Opacity:": "Opacité :",
     "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).": "Heure du jour (0–23) à laquelle la photo du jour change. Par défaut, 0 (minuit).",
     "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.": "Fréquence de récupération de la liste de photos depuis le serveur Immich. N'affecte pas la vitesse du diaporama.",
@@ -265,11 +269,14 @@
     "The KDE wallet with the API key is locked. Please unlock it and try again.": "Le portefeuille KDE contenant la clé API est verrouillé. Déverrouillez-le et réessayez.",
     "There is no working Immich server at this address. Please check it.": "Aucun serveur Immich ne fonctionne à cette adresse. Vérifiez-la.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Le serveur photo ne répond pas. Vérifiez l’adresse. À la maison, elle commence souvent par « http:// ».",
-    "The photo server has a problem. Please try again later.": "Le serveur photo a un problème. Réessayez plus tard."
+    "The photo server has a problem. Please try again later.": "Le serveur photo a un problème. Réessayez plus tard.",
+    "Photos": "Photos",
+    "Look": "Apparence",
+    "Preview": "Aperçu",
+    "Show border": "Afficher la bordure"
   },
   "it": {
     "Connection": "Connessione",
-    "Display": "Visualizzazione",
     "Server URL:": "URL del server:",
     "API Key:": "Chiave API:",
     "Paste your Immich API key here": "Incolla la tua chiave API Immich qui",
@@ -299,7 +306,6 @@
     "No people selected": "Nessuna persona selezionata",
     "1 person": {"plural": "%1 people selected", "forms": ["1 persona", "%1 persone selezionate"]},
     "Border:": "Bordo:",
-    "Remove widget border and background": "Rimuovi bordo e sfondo del widget",
     "Opacity:": "Opacità:",
     "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).": "Ora del giorno (0–23) in cui cambia la foto del giorno. Predefinito è 0 (mezzanotte).",
     "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.": "Quanto spesso recuperare l'elenco delle foto dal server Immich. Non influenza la velocità della presentazione.",
@@ -332,11 +338,14 @@
     "The KDE wallet with the API key is locked. Please unlock it and try again.": "Il portafoglio di KDE con la chiave API è bloccato. Sbloccalo e riprova.",
     "There is no working Immich server at this address. Please check it.": "A questo indirizzo non c’è un server Immich funzionante. Controllalo.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Il server delle foto non risponde. Controlla l’indirizzo. In casa inizia spesso con «http://».",
-    "The photo server has a problem. Please try again later.": "Il server delle foto ha un problema. Riprova più tardi."
+    "The photo server has a problem. Please try again later.": "Il server delle foto ha un problema. Riprova più tardi.",
+    "Photos": "Foto",
+    "Look": "Aspetto",
+    "Preview": "Anteprima",
+    "Show border": "Mostra bordo"
   },
   "ja": {
     "Connection": "接結",
-    "Display": "表示",
     "Server URL:": "サーバー URL：",
     "API Key:": "API キー：",
     "Paste your Immich API key here": "Immich API キーをここに貼り付けてください",
@@ -366,7 +375,6 @@
     "No people selected": "人物が選択されていません",
     "1 person": {"plural": "%1 people selected", "forms": ["%1 人選択中"]},
     "Border:": "ボーダー：",
-    "Remove widget border and background": "ウィジェットのボーダーと背景を削除",
     "Opacity:": "不透明度：",
     "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).": "今日の写真が変わる時刻（0–23）。デフォルトは 0（深夜）。",
     "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.": "Immich サーバーから写真リストを再取得する頻度。スライドショーの速度には影響しません。",
@@ -399,11 +407,14 @@
     "The KDE wallet with the API key is locked. Please unlock it and try again.": "API キーが入った KDE ウォレットがロックされています。ロックを解除してもう一度お試しください。",
     "There is no working Immich server at this address. Please check it.": "このアドレスには動作中の Immich サーバーがありません。アドレスを確認してください。",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "写真サーバーが応答しません。アドレスを確認してください。家庭内では「http://」で始まることがよくあります。",
-    "The photo server has a problem. Please try again later.": "写真サーバーに問題があります。しばらくしてからもう一度お試しください。"
+    "The photo server has a problem. Please try again later.": "写真サーバーに問題があります。しばらくしてからもう一度お試しください。",
+    "Photos": "写真",
+    "Look": "外観",
+    "Preview": "プレビュー",
+    "Show border": "枠を表示"
   },
   "nb": {
     "Connection": "Tilkobling",
-    "Display": "Visning",
     "Server URL:": "Server-URL:",
     "API Key:": "API-nøkkel:",
     "Paste your Immich API key here": "Lim inn Immich API-nøkkelen her",
@@ -433,7 +444,6 @@
     "No people selected": "Ingen personer valgt",
     "1 person": {"plural": "%1 people selected", "forms": ["1 person", "%1 personer valgt"]},
     "Border:": "Kant:",
-    "Remove widget border and background": "Fjern widget-kant og bakgrunn",
     "Opacity:": "Gjennomsiktighet:",
     "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).": "Time på dagen (0–23) da dagens bilde endres. Standard er 0 (midnatt).",
     "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.": "Hvor ofte bildelisten hentes på nytt fra Immich-serveren. Påvirker ikke hastigheten på lysbildefremvisningen.",
@@ -466,11 +476,14 @@
     "The KDE wallet with the API key is locked. Please unlock it and try again.": "KDE-lommeboken med API-nøkkelen er låst. Lås den opp og prøv igjen.",
     "There is no working Immich server at this address. Please check it.": "Det er ingen fungerende Immich-server på denne adressen. Sjekk den.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Bildeserveren svarer ikke. Sjekk adressen. Hjemme begynner den ofte med «http://».",
-    "The photo server has a problem. Please try again later.": "Bildeserveren har et problem. Prøv igjen senere."
+    "The photo server has a problem. Please try again later.": "Bildeserveren har et problem. Prøv igjen senere.",
+    "Photos": "Bilder",
+    "Look": "Utseende",
+    "Preview": "Forhåndsvisning",
+    "Show border": "Vis ramme"
   },
   "sv": {
     "Connection": "Anslutning",
-    "Display": "Visning",
     "Server URL:": "Server-URL:",
     "API Key:": "API-nyckel:",
     "Paste your Immich API key here": "Klistra in din Immich API-nyckel här",
@@ -500,7 +513,6 @@
     "No people selected": "Inga personer valda",
     "1 person": {"plural": "%1 people selected", "forms": ["1 person", "%1 personer valda"]},
     "Border:": "Ram:",
-    "Remove widget border and background": "Ta bort widget-ram och bakgrund",
     "Opacity:": "Opacitet:",
     "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).": "Timme på dygnet (0–23) när dagens bild ändras. Standard är 0 (midnatt).",
     "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.": "Hur ofta bildlistan hämtas om från Immich-servern. Påverkar inte bildspelets hastighet.",
@@ -533,11 +545,14 @@
     "The KDE wallet with the API key is locked. Please unlock it and try again.": "KDE-plånboken med API-nyckeln är låst. Lås upp den och försök igen.",
     "There is no working Immich server at this address. Please check it.": "Det finns ingen fungerande Immich-server på den här adressen. Kontrollera den.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Fotoservern svarar inte. Kontrollera adressen. Hemma börjar den ofta med ”http://”.",
-    "The photo server has a problem. Please try again later.": "Fotoservern har ett problem. Försök igen senare."
+    "The photo server has a problem. Please try again later.": "Fotoservern har ett problem. Försök igen senare.",
+    "Photos": "Foton",
+    "Look": "Utseende",
+    "Preview": "Förhandsvisning",
+    "Show border": "Visa ram"
   },
   "zh_CN": {
     "Connection": "连接",
-    "Display": "显示",
     "Server URL:": "服务器 URL：",
     "API Key:": "API 密钥：",
     "Paste your Immich API key here": "在此粘贴您的 Immich API 密钥",
@@ -567,7 +582,6 @@
     "No people selected": "未选择人物",
     "1 person": {"plural": "%1 people selected", "forms": ["已选择 %1 人"]},
     "Border:": "边框：",
-    "Remove widget border and background": "移除小部件边框和背景",
     "Opacity:": "不透明度：",
     "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).": "每日照片更换的小时（0–23）。默认为 0（午夜）。",
     "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.": "从 Immich 服务器重新获取照片列表的频率。不影响幻灯片速度。",
@@ -600,6 +614,10 @@
     "The KDE wallet with the API key is locked. Please unlock it and try again.": "存有 API 密钥的 KDE 密码库已锁定。请解锁后重试。",
     "There is no working Immich server at this address. Please check it.": "此地址没有正常运行的 Immich 服务器。请检查地址。",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "照片服务器没有响应。请检查地址。在家庭网络中，地址通常以“http://”开头。",
-    "The photo server has a problem. Please try again later.": "照片服务器出现问题。请稍后再试。"
+    "The photo server has a problem. Please try again later.": "照片服务器出现问题。请稍后再试。",
+    "Photos": "照片",
+    "Look": "外观",
+    "Preview": "预览",
+    "Show border": "显示边框"
   }
 }

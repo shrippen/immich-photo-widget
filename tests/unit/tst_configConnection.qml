@@ -5,7 +5,7 @@ import org.kde.plasma.workspace.dbus as DBus
 
 TestCase {
     id: test
-    name: "ConfigGeneral"
+    name: "ConfigConnection"
     when: windowShown
     width: 400
     height: 800
@@ -26,7 +26,7 @@ TestCase {
     // The page as shipped, without the row labels: only Kirigami itself can attach those.
     function openPage() {
         const request = new XMLHttpRequest();
-        request.open("GET", "http://127.0.0.1:18283/v4/api/source?file=configGeneral.qml");
+        request.open("GET", "http://127.0.0.1:18283/v4/api/source?file=configConnection.qml");
         request.send();
         tryCompare(request, "readyState", XMLHttpRequest.DONE);
 

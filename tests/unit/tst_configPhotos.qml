@@ -8,7 +8,7 @@ import "../../contents/ui/PhotoSource.js" as Source
 
 TestCase {
     id: test
-    name: "ConfigDisplay"
+    name: "ConfigPhotos"
     when: windowShown
     width: 400
     height: 800
@@ -33,7 +33,7 @@ TestCase {
     // The page as shipped, without the row labels: only Kirigami itself can attach those.
     function openPage(props) {
         const request = new XMLHttpRequest();
-        request.open("GET", "http://127.0.0.1:18283/v4/api/source?file=configDisplay.qml");
+        request.open("GET", "http://127.0.0.1:18283/v4/api/source?file=configPhotos.qml");
         request.send();
         tryCompare(request, "readyState", XMLHttpRequest.DONE);
 

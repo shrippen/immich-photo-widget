@@ -12,9 +12,6 @@ msgstr ""
 msgid "Connection"
 msgstr "Yhteys"
 
-msgid "Display"
-msgstr "Näyttö"
-
 msgid "Server URL:"
 msgstr "Palvelimen URL:"
 
@@ -105,9 +102,6 @@ msgstr[1] "%1 henkilöä valittu"
 
 msgid "Border:"
 msgstr "Reunus:"
-
-msgid "Remove widget border and background"
-msgstr "Poista widgetin reunus ja tausta"
 
 msgid "Opacity:"
 msgstr "Peittävyys:"
@@ -207,3 +201,15 @@ msgstr "Kuvapalvelin ei vastaa. Tarkista osoite. Kotiverkossa se alkaa usein ”
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "Kuvapalvelimessa on ongelma. Yritä myöhemmin uudelleen."
+
+msgid "Photos"
+msgstr "Kuvat"
+
+msgid "Look"
+msgstr "Ulkoasu"
+
+msgid "Preview"
+msgstr "Esikatselu"
+
+msgid "Show border"
+msgstr "Näytä kehys"

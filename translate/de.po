@@ -12,9 +12,6 @@ msgstr ""
 msgid "Connection"
 msgstr "Verbindung"
 
-msgid "Display"
-msgstr "Anzeige"
-
 msgid "Server URL:"
 msgstr "Server-URL:"
 
@@ -105,9 +102,6 @@ msgstr[1] "%1 Personen ausgewählt"
 
 msgid "Border:"
 msgstr "Rahmen:"
-
-msgid "Remove widget border and background"
-msgstr "Widget-Rahmen und Hintergrund entfernen"
 
 msgid "Opacity:"
 msgstr "Deckkraft:"
@@ -207,3 +201,15 @@ msgstr "Der Fotoserver antwortet nicht. Bitte die Adresse prüfen. Im Heimnetz b
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "Der Fotoserver hat gerade ein Problem. Bitte später noch einmal versuchen."
+
+msgid "Photos"
+msgstr "Fotos"
+
+msgid "Look"
+msgstr "Aussehen"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Show border"
+msgstr "Rahmen anzeigen"

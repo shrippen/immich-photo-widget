@@ -12,9 +12,6 @@ msgstr ""
 msgid "Connection"
 msgstr "Connexion"
 
-msgid "Display"
-msgstr "Affichage"
-
 msgid "Server URL:"
 msgstr "URL du serveur :"
 
@@ -105,9 +102,6 @@ msgstr[1] "%1 personnes sélectionnées"
 
 msgid "Border:"
 msgstr "Bordure :"
-
-msgid "Remove widget border and background"
-msgstr "Supprimer la bordure et l'arrière-plan du widget"
 
 msgid "Opacity:"
 msgstr "Opacité :"
@@ -207,3 +201,15 @@ msgstr "Le serveur photo ne répond pas. Vérifiez l’adresse. À la maison, el
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "Le serveur photo a un problème. Réessayez plus tard."
+
+msgid "Photos"
+msgstr "Photos"
+
+msgid "Look"
+msgstr "Apparence"
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Show border"
+msgstr "Afficher la bordure"

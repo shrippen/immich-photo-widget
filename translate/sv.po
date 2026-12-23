@@ -12,9 +12,6 @@ msgstr ""
 msgid "Connection"
 msgstr "Anslutning"
 
-msgid "Display"
-msgstr "Visning"
-
 msgid "Server URL:"
 msgstr "Server-URL:"
 
@@ -105,9 +102,6 @@ msgstr[1] "%1 personer valda"
 
 msgid "Border:"
 msgstr "Ram:"
-
-msgid "Remove widget border and background"
-msgstr "Ta bort widget-ram och bakgrund"
 
 msgid "Opacity:"
 msgstr "Opacitet:"
@@ -207,3 +201,15 @@ msgstr "Fotoservern svarar inte. Kontrollera adressen. Hemma börjar den ofta me
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "Fotoservern har ett problem. Försök igen senare."
+
+msgid "Photos"
+msgstr "Foton"
+
+msgid "Look"
+msgstr "Utseende"
+
+msgid "Preview"
+msgstr "Förhandsvisning"
+
+msgid "Show border"
+msgstr "Visa ram"

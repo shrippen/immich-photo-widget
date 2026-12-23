@@ -4,7 +4,7 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
 SettingsPage {
-    id: generalPage
+    id: connectionPage
 
     // The address field and its setting follow each other: Plasma writes the one, typing the other.
     onCfg_serverUrlChanged: serverUrlField.text = cfg_serverUrl
@@ -52,7 +52,7 @@ SettingsPage {
 
         QQC2.TextField {
             id: serverUrlField
-            onTextChanged: generalPage.cfg_serverUrl = text
+            onTextChanged: connectionPage.cfg_serverUrl = text
             Kirigami.FormData.label: i18n("Server URL:")
             placeholderText: "https://photos.example.com"
             inputMethodHints: Qt.ImhUrlCharactersOnly
@@ -73,8 +73,8 @@ SettingsPage {
             QQC2.Button {
                 text: i18n("Connect")
                 icon.name: "network-connect"
-                enabled: serverUrlField.text !== "" && apiKeyField.text !== "" && !generalPage._isConnecting
-                onClicked: generalPage._connect()
+                enabled: serverUrlField.text !== "" && apiKeyField.text !== "" && !connectionPage._isConnecting
+                onClicked: connectionPage._connect()
             }
         }
 

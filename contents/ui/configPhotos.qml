@@ -8,7 +8,7 @@ import "PhotoSource.js" as Source
 import "ViewModes.js" as Views
 
 SettingsPage {
-    id: displayPage
+    id: photosPage
 
     // ------------------------------------------------------------------
     // Sync ComboBoxes when framework writes cfg_ (happens after onCompleted)
@@ -85,7 +85,7 @@ SettingsPage {
             id: viewModeCombo
             Kirigami.FormData.label: i18n("View mode:")
             property var viewValues: [Views.View.SLIDESHOW, Views.View.DAILY]
-            model: viewValues.map(function(view) { return displayPage.viewNames[view]; })
+            model: viewValues.map(function(view) { return photosPage.viewNames[view]; })
             onActivated: cfg_viewMode = viewValues[currentIndex]
         }
 
@@ -153,7 +153,7 @@ SettingsPage {
             id: sourceCombo
             Kirigami.FormData.label: i18n("Content source:")
             property var sourceValues: Source.SOURCES.map(function(source) { return source.kind; })
-            model: sourceValues.map(function(kind) { return displayPage.sourceNames[kind]; })
+            model: sourceValues.map(function(kind) { return photosPage.sourceNames[kind]; })
             onActivated: cfg_contentSource = sourceValues[currentIndex]
         }
 
@@ -169,7 +169,7 @@ SettingsPage {
                 cfg_albumId = idText;
                 cfg_albumName = names;
             }
-            onLoadRequested: displayPage._loadList(serverLink.fetchAlbums, entries, function(album) {
+            onLoadRequested: photosPage._loadList(serverLink.fetchAlbums, entries, function(album) {
                 entries.append({ entryId: album.id, entryName: album.albumName || i18n("Unnamed Album") });
             })
         }
@@ -186,7 +186,7 @@ SettingsPage {
                 cfg_personId = idText;
                 cfg_personName = names;
             }
-            onLoadRequested: displayPage._loadList(serverLink.fetchPeople, entries, function(person) {
+            onLoadRequested: photosPage._loadList(serverLink.fetchPeople, entries, function(person) {
                 entries.append({ entryId: person.id, entryName: person.name });
             })
         }
@@ -194,38 +194,11 @@ SettingsPage {
         QQC2.Label {
             Layout.fillWidth: true
             Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-            visible: displayPage._loadError !== Errors.ErrorKind.NONE
-            text: errorTexts.listText(displayPage._loadError)
+            visible: photosPage._loadError !== Errors.ErrorKind.NONE
+            text: errorTexts.listText(photosPage._loadError)
             wrapMode: Text.Wrap
             color: Kirigami.Theme.negativeTextColor
         }
 
-        Kirigami.Separator { Kirigami.FormData.isSection: true }
-
-        // ── Display options ────────────────────────────────────────────
-        QQC2.CheckBox {
-            Kirigami.FormData.label: i18n("Border:")
-            text: i18n("Remove widget border and background")
-            checked: cfg_noBorder
-            onToggled: cfg_noBorder = checked
-        }
-
-        RowLayout {
-            Kirigami.FormData.label: i18n("Opacity:")
-            spacing: Kirigami.Units.smallSpacing
-
-            QQC2.Slider {
-                id: opacitySlider
-                from: 0.1; to: 1.0; stepSize: 0.05
-                value: cfg_widgetOpacity
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 10
-                onMoved: cfg_widgetOpacity = value
-            }
-
-            QQC2.Label {
-                text: Math.round(opacitySlider.value * 100) + "%"
-                Layout.minimumWidth: Kirigami.Units.gridUnit * 2
-            }
-        }
     }
 }

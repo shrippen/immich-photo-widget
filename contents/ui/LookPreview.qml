@@ -1,0 +1,79 @@
+import QtQuick
+import org.kde.kirigami as Kirigami
+
+/**
+ * The widget in small on a stretch of desktop, with a drawn photo, so frame and opacity are
+ * seen at once. Colours come from the theme; no picture is loaded.
+ */
+Rectangle {
+    id: preview
+
+    property bool isFramed: true
+    property double photoOpacity: 1.0
+
+    implicitHeight: Kirigami.Units.gridUnit * 10
+    radius: Kirigami.Units.cornerRadius
+
+    // The desktop behind the widget, which shows through a faint photo.
+    gradient: Gradient {
+        GradientStop { position: 0; color: Kirigami.Theme.highlightColor }
+        GradientStop { position: 1; color: Kirigami.Theme.alternateBackgroundColor }
+    }
+
+    Accessible.role: Accessible.Graphic
+    Accessible.name: i18n("Preview")
+
+    Item {
+        anchors.centerIn: parent
+        width: Kirigami.Units.gridUnit * 11
+        height: Kirigami.Units.gridUnit * 8
+
+        // The Plasma frame around the photo
+        Rectangle {
+            objectName: "frame"
+            anchors.fill: parent
+            visible: preview.isFramed
+            radius: Kirigami.Units.cornerRadius
+            color: Kirigami.Theme.backgroundColor
+        }
+
+        // Sky, sun and two hills
+        Rectangle {
+            objectName: "photo"
+            anchors.fill: parent
+            anchors.margins: preview.isFramed ? Kirigami.Units.largeSpacing : 0
+            opacity: preview.photoOpacity
+            color: Kirigami.Theme.backgroundColor
+            clip: true
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.alpha(Kirigami.Theme.highlightColor, 0.3)
+            }
+
+            Rectangle {
+                x: parent.width * 0.7
+                y: parent.height * 0.15
+                width: parent.height * 0.25
+                height: width
+                radius: width / 2
+                color: Kirigami.Theme.neutralTextColor
+            }
+
+            Repeater {
+                model: [-0.3, 0.45]
+
+                Rectangle {
+                    required property double modelData
+
+                    x: parent.width * modelData
+                    y: parent.height * 0.6
+                    width: parent.width
+                    height: width
+                    radius: width / 2
+                    color: Kirigami.Theme.positiveTextColor
+                }
+            }
+        }
+    }
+}

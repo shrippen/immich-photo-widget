@@ -12,9 +12,6 @@ msgstr ""
 msgid "Connection"
 msgstr "接結"
 
-msgid "Display"
-msgstr "表示"
-
 msgid "Server URL:"
 msgstr "サーバー URL："
 
@@ -103,9 +100,6 @@ msgstr[0] "%1 人選択中"
 
 msgid "Border:"
 msgstr "ボーダー："
-
-msgid "Remove widget border and background"
-msgstr "ウィジェットのボーダーと背景を削除"
 
 msgid "Opacity:"
 msgstr "不透明度："
@@ -205,3 +199,15 @@ msgstr "写真サーバーが応答しません。アドレスを確認してく
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "写真サーバーに問題があります。しばらくしてからもう一度お試しください。"
+
+msgid "Photos"
+msgstr "写真"
+
+msgid "Look"
+msgstr "外観"
+
+msgid "Preview"
+msgstr "プレビュー"
+
+msgid "Show border"
+msgstr "枠を表示"

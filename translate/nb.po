@@ -12,9 +12,6 @@ msgstr ""
 msgid "Connection"
 msgstr "Tilkobling"
 
-msgid "Display"
-msgstr "Visning"
-
 msgid "Server URL:"
 msgstr "Server-URL:"
 
@@ -105,9 +102,6 @@ msgstr[1] "%1 personer valgt"
 
 msgid "Border:"
 msgstr "Kant:"
-
-msgid "Remove widget border and background"
-msgstr "Fjern widget-kant og bakgrunn"
 
 msgid "Opacity:"
 msgstr "Gjennomsiktighet:"
@@ -207,3 +201,15 @@ msgstr "Bildeserveren svarer ikke. Sjekk adressen. Hjemme begynner den ofte med 
 
 msgid "The photo server has a problem. Please try again later."
 msgstr "Bildeserveren har et problem. Prøv igjen senere."
+
+msgid "Photos"
+msgstr "Bilder"
+
+msgid "Look"
+msgstr "Utseende"
+
+msgid "Preview"
+msgstr "Forhåndsvisning"
+
+msgid "Show border"
+msgstr "Vis ramme"
