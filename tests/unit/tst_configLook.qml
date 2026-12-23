@@ -116,6 +116,20 @@ TestCase {
         compare(page.cfg_frameStyle, "plasma");
     }
 
+    // Enter or Space on the chosen frame must not take the choice away.
+    function test_chosenFrameStays_data() {
+        return [{ tag: "return", key: Qt.Key_Return }, { tag: "enter", key: Qt.Key_Enter },
+                { tag: "space", key: Qt.Key_Space }];
+    }
+
+    function test_chosenFrameStays(data) {
+        const page = openPage();
+        button(page, "rounded").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(data.key);
+        compare(button(page, "rounded").checked, true);
+        compare(page.cfg_frameStyle, "rounded");
+    }
+
     // The preview shows what the two boxes switch on.
     function test_caption() {
         const page = openPage();
