@@ -172,7 +172,7 @@ TestCase {
     function test_comesBackAfterMissing() {
         change("fail=404");
         const feed = start({});
-        tryCompare(feed, "error", API.ErrorKind.GONE);
+        tryCompare(feed, "error", API.ErrorKind.SERVER);
         change("");
         tryVerify(function() { return feed.photos.length === 2; }, 3000);
         compare(feed.error, API.ErrorKind.NONE);

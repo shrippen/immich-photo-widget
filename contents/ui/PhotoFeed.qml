@@ -5,7 +5,7 @@ import "PhotoSource.js" as Source
 
 /**
  * The photos to show: loads them in batches, keeps the list fresh and tries again after an error.
- * Photos already loaded stay when the server is away.
+ * Photos already loaded stay when the server is away, but not when their album was deleted.
  */
 QtObject {
     id: feed
@@ -161,6 +161,9 @@ QtObject {
             if (err) {
                 Source.cancel(source);
                 error = err.kind;
+                if (error === API.ErrorKind.GONE) {
+                    photos = [];
+                }
                 _again = function() { _load(source, accept); };
                 _retry.start();
                 return;

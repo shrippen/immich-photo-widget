@@ -25,6 +25,7 @@ const HTTP_BAD_REQUEST = 400;
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
+const PONG = "pong";
 
 // What every source shows: photos, no videos, nothing archived. Without `visibility` Immich v3
 // and later also return the archive.
@@ -62,8 +63,37 @@ function _httpError(status) {
     }
 }
 
-// Sends one request; read(xhr) turns the answer into the result.
+// Sends a request. "Gone" is only told when it is sure: a proxy says the same about everything
+// while Immich starts.
+//
+//   request ─► 404 ─► ping ─┬► no answer: SERVER
+//                           └► pong: request again ─► 404: GONE
 function _send(request, read, callback) {
+    _sendOnce(request, read, function(err, result) {
+        if (!err || err.kind !== ErrorKind.GONE) {
+            callback(err, result);
+            return;
+        }
+        _ping(request.server, function(isUp) {
+            if (!isUp) {
+                callback({ kind: ErrorKind.SERVER, detail: err.detail }, null);
+                return;
+            }
+            _sendOnce(request, read, callback);
+        });
+    });
+}
+
+// callback(isUp): whether Immich itself answers; it needs no key for that.
+function _ping(server, callback) {
+    const request = { server: server, key: "", path: "server/ping", accept: "application/json" };
+    _sendOnce(request, function(xhr) { return JSON.parse(xhr.responseText).res; }, function(err, answer) {
+        callback(!err && answer === PONG);
+    });
+}
+
+// read(xhr) turns the answer into the result.
+function _sendOnce(request, read, callback) {
     const xhr = new XMLHttpRequest();
     xhr.open(request.body ? "POST" : "GET", request.server + "/api/" + request.path, true);
     xhr.setRequestHeader("x-api-key", request.key);

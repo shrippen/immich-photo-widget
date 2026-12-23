@@ -26,13 +26,16 @@ KEY_WITHOUT_RIGHTS = "key-without-rights"
 SLOW_SECONDS = 0.6
 SILENT_SECONDS = 3
 LATE = "late"
+# Without `only` nobody answers behind the proxy, not even the ping.
+AWAY = ("404", "503")
 LATE_SECONDS = 0.2
 
 # Servers that are none: a web page for every address, nothing at all, an answer that never comes.
 WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
 
 # What a test changes while the widget runs, e.g. GET /v4/api/change?archived=own&fail=503
-# `only=second` fails for that album or person alone, `fail=late` answers rightly, but too late.
+# `only=second` fails for that album or person alone: with 404 it is deleted. `once` ends with the
+# first failure, `fail=late` answers rightly, but too late.
 CHANGES = {}
 
 # Every path that was asked for, for the tests to look at: GET /v4/api/requests
@@ -126,18 +129,25 @@ class Handler(BaseHTTPRequestHandler):
         only = CHANGES.get("only")
         if "fail" not in CHANGES or (only and only not in path.split("/") + chosen):
             return False
+        if path == "server/ping" and CHANGES["fail"] not in AWAY:
+            return False
         if CHANGES["fail"] == LATE:
             time.sleep(LATE_SECONDS)
             return False
-        self.answer({"message": "On purpose"}, int(CHANGES["fail"]))
+        status = int(CHANGES["fail"])
+        if "once" in CHANGES:
+            CHANGES.clear()
+        self.answer({"message": "On purpose"}, status)
         return True
 
     def is_allowed(self, path, chosen=()):
         """Answers 401 or 403 itself. The ping and the key's own record need no permission."""
-        if path in ("server/ping", "requests", "change"):
+        if path in ("requests", "change"):
             return True
         if self.fails(path, list(chosen)):
             return False
+        if path == "server/ping":
+            return True
 
         key = self.headers.get("x-api-key")
         if key not in (KEY, KEY_WITHOUT_RIGHTS):

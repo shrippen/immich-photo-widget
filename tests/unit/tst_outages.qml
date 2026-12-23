@@ -4,7 +4,7 @@ import "../../contents/ui"
 import "../../contents/ui/ImmichApi.js" as API
 
 // A server that fails in one way and then in another, e.g. while Immich starts again. Whatever
-// the order: the list is never called empty, and it is complete once the server is back.
+// the order: no photo is lost while the server is away, and the list is complete once it is back.
 TestCase {
     id: test
     name: "Outages"
@@ -14,11 +14,16 @@ TestCase {
     readonly property int maxTurns: 10
     readonly property int never: 3600000
 
-    // `only` hits one album or person, the others still answer.
+    // `only` hits one album or person, the others still answer; with 404 it is deleted.
     readonly property var outages: [
         "fail=401", "fail=404", "fail=503", "fail=late",
         "fail=404&only=second", "fail=503&only=second", "fail=404&only=shared", "fail=503&only=shared"
     ]
+
+    // What is left without "shared" is empty: rightly called so.
+    function canEmpty(source, outage) {
+        return source.tag === "album and an empty one" && outage === "fail=404&only=shared";
+    }
 
     // The test itself decides when to try again.
     Component { id: feeds; PhotoFeed { firstRetry: test.never; patience: 100 } }
@@ -104,11 +109,21 @@ TestCase {
         for (const first of outages) {
             for (const second of outages) {
                 for (const outage of [first, second]) {
+                    const at = first + " then " + second;
+                    const before = idsOf(feed);
+                    const wasEmpty = feed.photos.length === 0;
                     change(outage);
                     turn(feed);
-                    const at = first + " then " + second;
-                    verify(feed.photos.length > 0, at + ": no photos left");
+                    if (canEmpty(data, outage)) {
+                        compare(feed.error, API.ErrorKind.EMPTY, at);
+                        continue;
+                    }
+                    verify(wasEmpty || feed.photos.length > 0, at + ": no photos left");
                     verify(feed.error !== API.ErrorKind.EMPTY, at + ": called empty");
+                    verify(feed.error !== API.ErrorKind.GONE, at + ": called gone");
+                    if (!outage.includes("only")) {
+                        compare(idsOf(feed), before, at);
+                    }
                 }
                 change("");
                 complete(feed, all);
@@ -125,12 +140,55 @@ TestCase {
                 const feed = start(data.changes);
                 change(second);
                 turn(feed);
-                verify(feed.error !== API.ErrorKind.EMPTY, first + " then " + second + ": called empty");
+                const isEmpty = feed.error === API.ErrorKind.EMPTY;
+                verify(!isEmpty || canEmpty(data, first) || canEmpty(data, second),
+                       first + " then " + second + ": called empty");
                 change("");
                 complete(feed, all);
                 feed.destroy();
             }
         }
+    }
+
+    // Nothing of a deleted album stays on screen.
+    function test_deletedAlbum() {
+        const feed = start({ kind: "album", ids: ["shared"] });
+        compare(feed.photos.length, 2);
+        change("fail=404&only=shared");
+        turn(feed);
+        compare(feed.error, API.ErrorKind.GONE);
+        compare(feed.photos.length, 0);
+    }
+
+    function test_deletedAndArchived() {
+        const feed = start({ kind: "album", ids: ["shared", "deleted"] });
+        compare(feed.photos.length, 2);
+        change("archived=own,daughters");
+        turn(feed);
+        compare(feed.error, API.ErrorKind.EMPTY);
+        compare(feed.photos.length, 0);
+    }
+
+    // The server is back just after it called the album gone.
+    function test_backInTheMeantime() {
+        const feed = start({ kind: "album", ids: ["shared", "second"] });
+        const all = idsOf(feed);
+        change("fail=404&only=shared&once=1");
+        turn(feed);
+        compare(feed.error, API.ErrorKind.NONE);
+        compare(idsOf(feed), all);
+    }
+
+    // Otherwise the photo of the day would change.
+    function test_photoIsNotGone() {
+        const feed = start({});
+        change("fail=404");
+        const got = {};
+        feed.checkPhoto("own", function(err) { got.check = err.kind; });
+        feed.loadPhoto("own", function(err) { got.load = err.kind; });
+        until(function() { return got.check !== undefined && got.load !== undefined; });
+        compare(got.check, API.ErrorKind.SERVER);
+        compare(got.load, API.ErrorKind.SERVER);
     }
 
     // Two requests at once would mix an old list into the new one.

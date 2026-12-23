@@ -100,7 +100,7 @@ TestCase {
             { tag: "right", key: "key", kind: undefined },
             { tag: "wrong", key: "typo", kind: API.ErrorKind.KEY },
             { tag: "web page", server: "/web", key: "key", kind: API.ErrorKind.SERVER },
-            { tag: "nothing there", server: "/nothing", key: "key", kind: API.ErrorKind.GONE }
+            { tag: "nothing there", server: "/nothing", key: "key", kind: API.ErrorKind.SERVER }
         ];
     }
     function test_checkKey(data) {

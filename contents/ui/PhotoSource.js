@@ -131,8 +131,13 @@ function _unique(photos) {
     });
 }
 
-// callback(error, photos). One album that is gone does not stop the others, but without
-// any photo it is an error: a server that starts calls everything gone. After an error the same batch can be asked for again.
+// Only an album or a person can be gone; the other sources are always there.
+function _canBeGone(source) {
+    return [Kind.ALBUM, Kind.PEOPLE].includes(source.settings.kind);
+}
+
+// callback(error, photos). One album that is gone does not stop the others; GONE means that
+// nothing of the choice is left. After an error the same batch can be asked for again.
 function nextBatch(source, callback) {
     const open = source.streams.filter(function(s) { return !s.done; });
     const turn = ++source.turn;
@@ -143,9 +148,7 @@ function nextBatch(source, callback) {
     let gone = null;
 
     function finish() {
-        const photos = steps.reduce(function(all, step) { return all.concat(step.photos); }, []);
-        const batch = _unique(photos);
-        const failed = error || (batch.length > 0 || _hasStarted(source) ? null : gone);
+        const failed = error || (steps.length > 0 || _hasStarted(source) ? null : gone);
         if (failed) {
             callback(failed, null);
             return;
@@ -153,6 +156,8 @@ function nextBatch(source, callback) {
 
         goneStreams.forEach(function(stream) { stream.done = true; });
         steps.forEach(function(step) { step.move(); });
+        const photos = steps.reduce(function(all, step) { return all.concat(step.photos); }, []);
+        const batch = _unique(photos);
         callback(null, source.settings.shuffle ? shuffled(batch) : batch);
     }
 
@@ -161,9 +166,11 @@ function nextBatch(source, callback) {
             if (turn !== source.turn) {
                 return;
             }
-            if (err && err.kind === API.ErrorKind.GONE) {
+            if (err && err.kind === API.ErrorKind.GONE && _canBeGone(source)) {
                 gone = err;
                 goneStreams.push(stream);
+            } else if (err && err.kind === API.ErrorKind.GONE) {
+                error = { kind: API.ErrorKind.SERVER, detail: err.detail };
             } else if (err) {
                 error = err;
             } else {
