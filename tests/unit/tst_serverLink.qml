@@ -126,15 +126,26 @@ TestCase {
         return [
             { tag: "none", asked: "https://nas", got: "https://nas" + ping, use: "https://nas" },
             { tag: "nothing", asked: "https://nas", got: "", use: "https://nas" },
+            { tag: "to https", asked: "http://nas/photos", got: "https://nas/photos" + ping,
+              use: "https://nas/photos" },
+            { tag: "to https port", asked: "http://nas:2283", got: "https://nas" + ping, use: "https://nas" },
             { tag: "to http", asked: "https://nas", got: "http://nas" + ping, use: "" },
             { tag: "to http login", asked: "https://nas", got: "http://nas/login", use: "" },
-            { tag: "other computer", asked: "https://nas", got: "https://other" + ping, use: "" }
+            { tag: "other computer", asked: "https://nas", got: "https://other" + ping, use: "" },
+            { tag: "to https elsewise", asked: "http://nas", got: "https://nas/login", use: "" }
         ];
     }
 
     function test_redirect(data) {
         const target = API.redirectTarget(data.asked, data.got);
         compare(target.error ? "" : target.server, data.use);
+    }
+
+    function test_usedAddress() {
+        const link = createTemporaryObject(links, test);
+        const got = { used: "" };
+        link.connectTo(server, "key", function(err, lacking, used) { got.used = used; });
+        tryCompare(got, "used", server);
     }
 
     // Scheme and host are written small, or a redirect to the same computer looked like another.

@@ -83,17 +83,17 @@ Rectangle {
         }
     }
 
-    // Marks a question as on its way. done(error, result) is only called for the latest one.
+    // Marks a question as on its way. done(error, result, more) is only called for the latest one.
     function _ask(done) {
         const turn = ++_turn;
         _isBusy = true;
         _problem = "";
-        return function(err, result) {
+        return function(err, result, more) {
             if (turn !== _turn) {
                 return;
             }
             _isBusy = false;
-            done(err, result);
+            done(err, result, more);
         };
     }
 
@@ -118,8 +118,9 @@ Rectangle {
             _link.checkStored(_server, _ask(_keyTaken));
             return;
         }
-        _link.connectTo(_server, key, _ask(function(err, lacking) {
+        _link.connectTo(_server, key, _ask(function(err, lacking, used) {
             if (!err) {
+                _server = used;
                 // First of all, so the photos do not show in between.
                 settings.setupOpen = true;
                 settings.serverUrl = _server;

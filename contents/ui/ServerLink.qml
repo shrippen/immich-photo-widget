@@ -45,7 +45,8 @@ QtObject {
         const urls = API.serverUrls(text);
         const done = _log.watch(callback);
         _tryUrls(urls, null, function(err, server) {
-            if (!err && server !== urls[0] && !API.isHomeAddress(server)) {
+            const isPlain = !err && server !== urls[0] && server.startsWith("http:");
+            if (isPlain && !API.isHomeAddress(server)) {
                 done({ kind: Errors.ErrorKind.PLAIN_ONLY, detail: Errors.LogDetail.NO_HTTPS }, null);
                 return;
             }
@@ -60,13 +61,13 @@ QtObject {
 
     // refused: the error that tells more than a later "no answer"
     function _tryUrls(urls, refused, callback) {
-        API.ping(urls[0], _connecting.guard(function(err) {
+        API.ping(urls[0], _connecting.guard(function(err, server) {
             const told = err && err.kind === Errors.ErrorKind.PLAIN_ONLY ? err : refused;
             if (err && urls.length > 1) {
                 _tryUrls(urls.slice(1), told, callback);
                 return;
             }
-            callback(err ? told || err : null, err ? null : urls[0]);
+            callback(err ? told || err : null, err ? null : server);
         }));
     }
 
@@ -80,19 +81,20 @@ QtObject {
     }
 
     // Checks the key and keeps it in the wallet. `server` is a cleaned address.
-    // callback(error, lacking): the optional rights the key does not have
+    // callback(error, lacking, used): the optional rights the key does not have, and the address
+    // the key is stored for, e.g. https where `server` redirects there
     function connectTo(server, key, callback) {
         _turnTo(server);
         const done = _log.watch(callback);
         const attempt = _attempt;
         const isWanted = function() { return attempt === link._attempt; };
         // First without the key: a redirect would take it along, and only Immich may get it.
-        API.ping(server, _connecting.guard(function(pingError) {
+        API.ping(server, _connecting.guard(function(pingError, used) {
             if (pingError) {
                 done(pingError, null);
                 return;
             }
-            _checkAndSave(server, key, done, isWanted);
+            _checkAndSave(used, key, function(err, lacking) { done(err, lacking, used); }, isWanted);
         }));
     }
 

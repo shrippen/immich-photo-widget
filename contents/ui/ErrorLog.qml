@@ -35,13 +35,13 @@ QtObject {
 
     readonly property Lifetime _life: Lifetime {}
 
-    // callback(error, result) that reports on the way
+    // callback(error, result, more) that reports on the way
     function watch(callback) {
-        return _life.bind(function(error, result) {
+        return _life.bind(function(error, result, more) {
             if (error) {
                 log.report(error);
             }
-            callback(error, result);
+            callback(error, result, more);
         });
     }
 }

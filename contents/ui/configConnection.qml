@@ -130,7 +130,7 @@ SettingsPage {
 
     // The new revision tells the widget to fetch the key.
     function _connectTo(server, key, turn) {
-        serverLink.connectTo(server, key, function(err, lacking) {
+        serverLink.connectTo(server, key, function(err, lacking, used) {
             if (turn !== _turn) {
                 return;
             }
@@ -141,7 +141,8 @@ SettingsPage {
             apiKeyField.clear();
             _lacking = lacking;
             _check = ConnectionCard.Check.CONNECTED;
-            cfg_serverUrl = server;
+            serverUrlField.text = used;
+            cfg_serverUrl = used;
             cfg_keyRevision++;
             _isEditing = false;
             _finish(i18n("Connected. Press “OK” to see your photos."), Kirigami.Theme.positiveTextColor);

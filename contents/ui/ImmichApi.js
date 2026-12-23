@@ -96,7 +96,8 @@ function _hostOf(url) {
     return match ? match[1].toLowerCase() : "";
 }
 
-// Where the ping of `asked` ended: {server: the address for the key}, or {error} when the key
+// Where the ping of `asked` ended: {server: the address for the key}, e.g. https where http was
+// asked and the server redirects there, so the key never goes unencrypted; or {error} when the key
 // must not follow. Qt sends it along with every redirect, also to http and to other computers.
 // `answered` is the last URL, "" without one.
 function redirectTarget(asked, answered) {
@@ -109,11 +110,20 @@ function redirectTarget(asked, answered) {
     if (_hostOf(answered) !== _hostOf(asked)) {
         return { error: { kind: Errors.ErrorKind.UNREACHABLE, detail: "redirected elsewhere" } };
     }
-    return { server: asked };
+    if (!asked.startsWith("http:") || !answered.startsWith("https:")) {
+        return { server: asked };
+    }
+
+    const path = "/api/" + PING_PATH;
+    if (!answered.endsWith(path)) {
+        return { error: { kind: Errors.ErrorKind.SERVER, detail: "redirected" } };
+    }
+    return { server: answered.slice(0, -path.length) };
 }
 
-// callback(error): whether Immich answers at this address. It needs no key for that. A redirect
-// that the key must not follow is an error, whatever answers there.
+// callback(error, server): whether Immich answers at this address, and the address to use for it.
+// It needs no key for that. A redirect that the key must not follow is an error, whatever answers
+// there.
 function ping(server, callback) {
     let answered = "";
     const request = { server: server, key: "", path: PING_PATH, accept: "application/json",
@@ -126,7 +136,8 @@ function ping(server, callback) {
             return;
         }
         const isPong = !err && word === PONG;
-        callback(isPong ? null : { kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" });
+        callback(isPong ? null : { kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" },
+                 isPong ? target.server : null);
     });
 }
 
