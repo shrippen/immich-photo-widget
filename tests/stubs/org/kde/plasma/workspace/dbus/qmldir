@@ -1,0 +1,2 @@
+module org.kde.plasma.workspace.dbus
+singleton SessionBus 1.0 SessionBus.qml

@@ -107,23 +107,31 @@ KCM.SimpleKCM {
     // What went wrong while loading albums or people
     property string _loadError: API.ErrorKind.NONE
 
+    Deadline {
+        id: deadline
+    }
+
     // fetch: API.fetchAlbums or API.fetchPeople; accept(entry) adds one row
     function _loadList(fetch, model, accept) {
         const server = API.cleanUrl(cfg_serverUrl);
         model.clear();
         _loadError = API.ErrorKind.NONE;
-        keyStore.load(server, function(key) {
+        keyStore.load(server, function(ok, key) {
+            if (!ok) {
+                _loadError = API.ErrorKind.LOCKED;
+                return;
+            }
             if (key === "") {
                 _loadError = API.ErrorKind.NOT_CONNECTED;
                 return;
             }
-            fetch(server, key, function(err, entries) {
+            fetch(server, key, deadline.guard(function(err, entries) {
                 if (err) {
                     _loadError = err.kind;
                     return;
                 }
                 entries.forEach(accept);
-            });
+            }));
         });
     }
 
@@ -338,6 +346,7 @@ KCM.SimpleKCM {
 
         QQC2.Label {
             Layout.fillWidth: true
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
             visible: displayPage._loadError !== API.ErrorKind.NONE
             text: errorTexts.text(displayPage._loadError)
             wrapMode: Text.Wrap

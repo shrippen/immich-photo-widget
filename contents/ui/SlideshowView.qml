@@ -76,11 +76,11 @@ Item {
             slideshowTimer.restart();
         }
 
-        // Without a connection the next photo would fail, too: wait for the next turn.
+        // Without a connection or key the next photo would fail, too: wait for the next turn.
         onFailed: function(id, kind) {
             slideshowTimer.restart();
             slideshowView._skips++;
-            if (kind === API.ErrorKind.UNREACHABLE || slideshowView._skips > slideshowView.maxSkips) {
+            if (API.stopsAll(kind) || slideshowView._skips > slideshowView.maxSkips) {
                 return;
             }
             slideshowView._go(slideshowView._step);

@@ -19,12 +19,34 @@ Item {
 
     property string _day: ""
     property int _skips: 0
+    property double _checkedAt: 0
 
-    function _pick() {
-        const photos = feed.photos;
+    // Takes a photo for today, but not the unusable one.
+    function _pick(unusable) {
+        const others = feed.photos.filter(function(p) { return p.id !== unusable; });
+        const photos = others.length > 0 ? others : feed.photos;
         const photo = photos[Math.floor(Math.random() * photos.length)].id;
         Store.save(widgetId, sourceId, _day, photo);
         fader.show(photo);
+        // Tomorrow's choice comes from a fresh list.
+        feed.reachedEnd();
+    }
+
+    // Archived or deleted during the day: take another one. That it left the list says nothing:
+    // "recent" moves on with every new photo.
+    function _check(id) {
+        const now = Date.now();
+        if (now - _checkedAt < feed.refreshSeconds * 1000) {
+            return;
+        }
+
+        _checkedAt = now;
+        feed.checkPhoto(id, function(err) {
+            const isToday = Store.load(widgetId, sourceId, _day) === id;
+            if (err && err.kind === API.ErrorKind.GONE && isToday && feed.photos.length > 0) {
+                _pick(id);
+            }
+        });
     }
 
     // Shows the photo of today; the list may have changed since it was picked.
@@ -38,9 +60,10 @@ Item {
         const stored = Store.load(widgetId, sourceId, _day);
         if (stored !== "") {
             fader.show(stored);
+            _check(stored);
             return;
         }
-        _pick();
+        _pick("");
     }
 
     Component.onCompleted: update()
@@ -68,14 +91,14 @@ Item {
         anchors.fill: parent
         feed: dailyView.feed
 
-        // Deleted meanwhile: take another one.
+        // Deleted or damaged: take another one.
         onFailed: function(id, kind) {
             dailyView._skips++;
-            if (kind !== API.ErrorKind.GONE || dailyView._skips > dailyView.maxSkips
+            if (API.stopsAll(kind) || dailyView._skips > dailyView.maxSkips
                     || dailyView.feed.photos.length === 0) {
                 return;
             }
-            dailyView._pick();
+            dailyView._pick(id);
         }
     }
 }

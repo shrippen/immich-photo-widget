@@ -12,6 +12,21 @@ TestCase {
     Component { id: feeds; PhotoFeed { firstRetry: 200 } }
     Component { id: spies; SignalSpy {} }
 
+    // Changes the server while the widget runs; "" sets it back.
+    function change(query) {
+        const got = { done: false };
+        API._json(server, "", "change?" + query, null, function() { got.done = true; });
+        tryVerify(function() { return got.done; });
+    }
+
+    function cleanup() {
+        change("");
+    }
+
+    function has(feed, id) {
+        return feed.photos.some(function(p) { return p.id === id; });
+    }
+
     function start(changes) {
         return createTemporaryObject(feeds, test, Object.assign({ serverUrl: server, apiKey: "key" }, changes));
     }
@@ -39,7 +54,9 @@ TestCase {
         feed.reachedEnd();
         tryVerify(function() { return feed.photos[399].id === "favorite-0599"; });
         feed.reachedEnd();
-        tryVerify(function() { return feed.photos[0].id === "favorite-0000"; });
+        // From the top again, behind the photo that is on screen.
+        tryVerify(function() { return feed.photos[1].id === "favorite-0000"; });
+        compare(feed.photos[0].id, "favorite-0599");
     }
 
     function test_photosStayWhenOffline() {
@@ -84,5 +101,81 @@ TestCase {
         tryVerify(function() { return log.paths !== null; });
         verify(log.paths.some(function(p) { return p.includes("/assets/own/"); }));
         compare(log.paths.filter(function(p) { return p.toLowerCase().includes("apikey"); }), []);
+    }
+
+    // Archived photos leave and new ones come, whatever the source. A slideshow goes round meanwhile.
+    function test_listFollowsServer_data() {
+        return [
+            { tag: "album v2", server: "v2", changes: {} },
+            { tag: "shuffled album v2", server: "v2", changes: { shuffle: true } },
+            { tag: "shuffled album v3", server: "v3", changes: { shuffle: true } },
+            { tag: "album v4", server: "v4", changes: {} }
+        ];
+    }
+    function test_listFollowsServer(data) {
+        const feed = start(Object.assign({
+            serverUrl: server.replace("v4", data.server), kind: "album", ids: ["shared"]
+        }, data.changes));
+        tryVerify(function() { return feed.photos.length === 2; });
+
+        change("archived=own&added=1");
+        for (let i = 0; i < 4; i++) {
+            feed.refresh();
+            tryCompare(feed, "loading", false);
+            feed.reachedEnd();
+            tryCompare(feed, "loading", false);
+        }
+        verify(has(feed, "late"));
+        verify(!has(feed, "own"));
+    }
+
+    function test_largeLibraryFollowsServer() {
+        const feed = start({ kind: "favorites", useAll: true });
+        tryVerify(function() { return feed.photos.length === 250; });
+        feed.reachedEnd();
+        tryVerify(function() { return feed.photos.length === 500; });
+        change("archived=favorite-0001");
+        for (let i = 0; i < 4; i++) {
+            feed.refresh();
+            feed.reachedEnd();
+            tryCompare(feed, "loading", false);
+        }
+        verify(!has(feed, "favorite-0001"));
+    }
+
+    // A short failure in the middle does not start the library over.
+    function test_goesOnAfterFailure() {
+        const feed = start({ kind: "favorites", useAll: true });
+        tryVerify(function() { return feed.photos.length === 250; });
+        change("fail=503");
+        feed.reachedEnd();
+        tryCompare(feed, "error", API.ErrorKind.SERVER);
+        change("");
+        tryVerify(function() { return feed.photos.length === 500; });
+    }
+
+    // The connection hangs, e.g. after sleep.
+    function test_silentServer() {
+        const feed = start({ serverUrl: server.replace("v4", "silent"), patience: 300 });
+        tryCompare(feed, "error", API.ErrorKind.UNREACHABLE, 1000);
+    }
+
+    // Nothing is dropped before it was shown.
+    function test_trimKeepsNewPhotos() {
+        const feed = start({ kind: "favorites", useAll: true, maxPhotos: 100 });
+        tryVerify(function() { return feed.photos.length === 250; });
+        feed.reachedEnd();
+        tryVerify(function() { return has(feed, "favorite-0250") && has(feed, "favorite-0499"); });
+    }
+
+    function test_photoTellsWrongKey() {
+        const feed = start({});
+        tryVerify(function() { return feed.photos.length === 2; });
+        change("fail=401");
+        feed.loadPhoto("own", function() {});
+        tryCompare(feed, "photoError", API.ErrorKind.KEY);
+        change("");
+        feed.loadPhoto("own", function() {});
+        tryCompare(feed, "photoError", API.ErrorKind.NONE);
     }
 }

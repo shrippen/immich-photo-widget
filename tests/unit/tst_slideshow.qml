@@ -83,6 +83,15 @@ TestCase {
         compare(coverage(s.view), 1);
     }
 
+    function test_wrongKeyWaits() {
+        const s = start(["one", "two", "three"]);
+        tryCompare(s.view, "shownId", "one");
+        s.feed.key = "typo";
+        s.view.advance();
+        wait(300);
+        compare(s.feed.asked, ["one", "two"]);
+    }
+
     function test_newListKeepsPlace() {
         const s = start(["one", "two", "three"]);
         tryCompare(s.view, "shownId", "one");

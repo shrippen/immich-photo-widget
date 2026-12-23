@@ -24,15 +24,21 @@ QtObject {
     property var photos: []
     property bool loading: false
     property string error: API.ErrorKind.NONE
+    // What went wrong with the last single photo.
+    property string photoError: API.ErrorKind.NONE
 
-    // The list never grows beyond this; the oldest entries leave first.
+    // From here on the oldest entries leave when new ones come.
     property int maxPhotos: 1000
+    property int patience: 60000
     property int firstRetry: 7000
     readonly property int longestRetry: 300000
 
     property var _source: null
     property int _batches: 0
     property bool _trimmed: false
+    // Due for a refresh, which waits for the end of the list.
+    property bool _stale: false
+    property var _again: null
     // Answers of an earlier configuration are dropped.
     property int _run: 0
 
@@ -44,8 +50,12 @@ QtObject {
         interval: feed.firstRetry
         onTriggered: {
             interval = Math.min(interval * 2, feed.longestRetry);
-            feed._restart();
+            feed._again();
         }
+    }
+
+    readonly property Deadline _deadline: Deadline {
+        limit: feed.patience
     }
 
     readonly property Timer _refresh: Timer {
@@ -75,19 +85,24 @@ QtObject {
         _retry.interval = firstRetry;
         loading = false;
         photos = [];
+        photoError = API.ErrorKind.NONE;
         error = _missing();
         if (error === API.ErrorKind.NONE) {
-            _restart();
+            _restart(null);
         }
     }
 
-    // Looks for new photos. Not in the middle of a large library, nor among random photos: there
-    // the next batch brings something new anyway.
+    // Looks for new and archived photos. In the middle of a large library or of random photos
+    // that would lose the place: there it waits for the end of the list.
     function refresh() {
-        if (loading || !_source || _source.random || _batches > 1) {
+        if (loading || !_source) {
             return;
         }
-        _restart();
+        if (_source.random || _batches > 1) {
+            _stale = true;
+            return;
+        }
+        _restart(null);
     }
 
     // The slideshow has reached the last photo.
@@ -95,20 +110,30 @@ QtObject {
         if (loading || !_source) {
             return;
         }
-        if (Source.hasMore(_source)) {
+        // Random photos never end by themselves.
+        if (Source.hasMore(_source) && !(_source.random && _stale)) {
             _load(_source, _append);
             return;
         }
-        if (_trimmed) {
-            _restart();
+        if (_trimmed || _stale) {
+            _restart(photos[photos.length - 1]);
         }
     }
 
     function loadPhoto(assetId, callback) {
-        API.loadPhoto(serverUrl, apiKey, assetId, callback);
+        API.loadPhoto(serverUrl, apiKey, assetId, function(err, dataUri) {
+            photoError = err ? err.kind : API.ErrorKind.NONE;
+            callback(err, dataUri);
+        });
     }
 
-    function _restart() {
+    // callback(error): GONE when the photo was deleted or archived.
+    function checkPhoto(assetId, callback) {
+        API.checkPhoto(serverUrl, apiKey, assetId, callback);
+    }
+
+    // From the top. The photo on screen, if given, stays in front, so it is not cut short.
+    function _restart(current) {
         const source = Source.open({
             server: serverUrl,
             key: apiKey,
@@ -121,20 +146,23 @@ QtObject {
             _source = source;
             _batches = 1;
             _trimmed = false;
-            _replace(batch);
+            _stale = false;
+            _replace(batch, current);
         });
     }
 
     function _load(source, accept) {
         const run = _run;
         loading = true;
-        Source.nextBatch(source, function(err, batch) {
+        Source.nextBatch(source, _deadline.guard(function(err, batch) {
             if (run !== _run) {
                 return;
             }
             loading = false;
             if (err) {
+                Source.cancel(source);
                 error = err.kind;
+                _again = function() { _load(source, accept); };
                 _retry.start();
                 return;
             }
@@ -142,25 +170,31 @@ QtObject {
             _retry.stop();
             _retry.interval = firstRetry;
             accept(batch);
-        });
+        }));
     }
 
     function _idList(list) {
         return list.map(function(p) { return p.id; }).sort().join();
     }
 
-    function _replace(batch) {
+    function _replace(batch, current) {
         if (batch.length === 0) {
             photos = [];
             error = API.ErrorKind.EMPTY;
+            _again = function() { _restart(null); };
             _retry.interval = longestRetry;
             _retry.start();
             return;
         }
         // Unchanged: keep the list, a shuffled one would only change its order.
-        if (_idList(batch) !== _idList(photos)) {
-            photos = batch;
+        if (_idList(batch) === _idList(photos)) {
+            return;
         }
+        if (!current) {
+            photos = batch;
+            return;
+        }
+        photos = [current].concat(batch.filter(function(p) { return p.id !== current.id; }));
     }
 
     function _append(batch) {
@@ -171,7 +205,9 @@ QtObject {
         }
         _batches++;
         const all = photos.concat(added);
-        _trimmed = _trimmed || all.length > maxPhotos;
-        photos = all.slice(-maxPhotos);
+        // The new ones stay, however many: they were not shown yet. So does the one on screen.
+        const kept = Math.max(maxPhotos, added.length + 1);
+        _trimmed = _trimmed || all.length > kept;
+        photos = all.slice(-kept);
     }
 }

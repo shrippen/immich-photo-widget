@@ -68,6 +68,20 @@ TestCase {
         verify(start("deleted", names("a")).view.shownId.startsWith("a"));
     }
 
+    // One photo the server cannot deliver must not leave the widget empty all day.
+    function test_failingPhoto() {
+        Store.save(run + "failing", "recent", Store.dayOf(new Date(), 0), "failing-photo");
+        verify(start("failing", ["failing-photo", "a1", "a2"]).view.shownId.startsWith("a"));
+    }
+
+    function test_archivedPhoto() {
+        const s = start("archived", names("a"));
+        const first = s.view.shownId;
+        s.feed.archived = [first];
+        s.view.update();
+        tryVerify(function() { return s.view.shownId !== first; });
+    }
+
     function test_dayOf_data() {
         return [
             { tag: "midnight", hour: 0, at: "2026-03-01T00:00:00", day: "2026-03-01" },

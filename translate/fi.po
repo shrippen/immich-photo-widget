@@ -189,11 +189,20 @@ msgstr "Valitse henkilö asetuksissa."
 msgid "There are no photos here yet."
 msgstr "Täällä ei ole vielä kuvia."
 
-msgid "The API key could not be saved. Please unlock the wallet and check that “secret-tool” is installed."
-msgstr "API-avainta ei voitu tallentaa. Avaa lompakko ja tarkista, että ”secret-tool” on asennettu."
-
 msgid "The photo server has a problem. The widget tries again by itself."
 msgstr "Kuvapalvelimessa on ongelma. Widget yrittää itse uudelleen."
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "Kuvapalvelin ei tunne tätä API-avainta. Kopioi se uudelleen."
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "API-avainta ei voitu tallentaa. Avaa KDE-lompakko ja paina ”Yhdistä” uudelleen."
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "KDE-lompakko, jossa API-avain on, on lukittu. Avaa se ja yritä uudelleen."
+
+msgid "The photo server does not answer. Please check the address."
+msgstr "Kuvapalvelin ei vastaa. Tarkista osoite."
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "Tässä osoitteessa ei ole toimivaa Immich-palvelinta. Tarkista osoite."

@@ -157,7 +157,7 @@ msgid "Connected. Press “OK” to see your photos."
 msgstr "Verbunden. „OK“ drücken, dann erscheinen die Fotos."
 
 msgid "Saved in the wallet"
-msgstr "In der Brieftasche gespeichert"
+msgstr "Im Passwortspeicher abgelegt"
 
 msgid "Open settings"
 msgstr "Einstellungen öffnen"
@@ -189,11 +189,20 @@ msgstr "Bitte in den Einstellungen eine Person auswählen."
 msgid "There are no photos here yet."
 msgstr "Hier gibt es noch keine Fotos."
 
-msgid "The API key could not be saved. Please unlock the wallet and check that “secret-tool” is installed."
-msgstr "Der API-Schlüssel ließ sich nicht speichern. Bitte die Brieftasche entsperren und prüfen, ob „secret-tool“ installiert ist."
-
 msgid "The photo server has a problem. The widget tries again by itself."
 msgstr "Der Fotoserver hat ein Problem. Das Widget versucht es von selbst wieder."
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "Der Fotoserver kennt diesen API-Schlüssel nicht. Bitte noch einmal kopieren."
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "Der API-Schlüssel ließ sich nicht speichern. Bitte den KDE-Passwortspeicher entsperren und noch einmal „Verbinden“ drücken."
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "Der KDE-Passwortspeicher mit dem API-Schlüssel ist gesperrt. Bitte entsperren und nochmal versuchen."
+
+msgid "The photo server does not answer. Please check the address."
+msgstr "Der Fotoserver antwortet nicht. Bitte die Adresse prüfen."
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "Unter dieser Adresse läuft kein Immich-Server. Bitte die Adresse prüfen."

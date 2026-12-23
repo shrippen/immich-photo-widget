@@ -12,10 +12,9 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 
 ## Requirements
 
-- KDE Plasma 6
+- KDE Plasma 6.2 or later
 - A running [Immich](https://immich.app) instance (v2 to v4) with an API key
-- `secret-tool`, which keeps the API key in the wallet: package `libsecret` (Arch, Fedora),
-  `libsecret-tools` (Debian, Ubuntu) or `secret-tool` (openSUSE)
+- KWallet, which keeps the API key (part of KDE)
 
 ## Installation
 
@@ -35,7 +34,7 @@ Open the widget settings and provide:
 - **Server URL** — e.g. `https://immich.example.com`
 - **API Key** — generate one in Immich under Account Settings → API Keys
 
-Press **Connect**. The key goes to the wallet (KWallet or another Secret Service), never into a file.
+Press **Connect**. The key goes to KWallet, never into a file.
 
 Then choose your view mode, photo source, and display preferences.
 
@@ -47,3 +46,5 @@ NotDonnovan. GPL-2.0-or-later, see `LICENSE`. Not affiliated with Immich.
 What comes next: `ROADMAP.md`.
 
 The plugin id changed: remove the old widget (`com.notd.immich-gallery`) and set up the new one.
+The old widget kept the API key readable in a file and sent it in addresses. Delete that key in Immich
+(Account Settings → API Keys) and create a new one.

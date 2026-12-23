@@ -47,8 +47,9 @@ KCM.SimpleKCM {
     property bool   cfg_noBorderDefault:         false
     property int    cfg_dailyResetHourDefault:   0
 
-    property string _testStatus: ""
-    property bool   _testOk:     false
+    property string _status: ""
+    property color  _statusColor: Kirigami.Theme.textColor
+    property bool   _isConnecting: false
 
     KeyStore {
         id: keyStore
@@ -58,35 +59,41 @@ KCM.SimpleKCM {
         id: errorTexts
     }
 
-    function _showStatus(text, ok) {
-        _testStatus = text;
-        _testOk = ok;
+    Deadline {
+        id: deadline
+        limit: 20000
+    }
+
+    // The end of an attempt to connect.
+    function _finish(text, color) {
+        _isConnecting = false;
+        _status = text;
+        _statusColor = color;
     }
 
     // Checks the key and keeps it in the wallet. The new revision tells the widget to fetch it.
     function _connect() {
         const server = API.cleanUrl(serverUrlField.text);
         const key = apiKeyField.text.trim();
-        _showStatus(i18n("Connecting…"), false);
-        API.checkKey(server, key, function(err) {
-            if (err && err.kind === API.ErrorKind.KEY) {
-                _showStatus(i18n("The photo server does not know this API key. Please copy it again."), false);
-                return;
-            }
+        serverUrlField.text = server;
+        _isConnecting = true;
+        _status = i18n("Connecting…");
+        _statusColor = Kirigami.Theme.textColor;
+        API.checkKey(server, key, deadline.guard(function(err) {
             if (err) {
-                _showStatus(errorTexts.text(err.kind), false);
+                _finish(errorTexts.connectText(err.kind), Kirigami.Theme.negativeTextColor);
                 return;
             }
             keyStore.save(server, key, function(ok) {
                 if (!ok) {
-                    _showStatus(errorTexts.text(API.ErrorKind.NOT_STORED), false);
+                    _finish(errorTexts.connectText(API.ErrorKind.NOT_STORED), Kirigami.Theme.negativeTextColor);
                     return;
                 }
                 apiKeyField.clear();
                 cfg_keyRevision++;
-                _showStatus(i18n("Connected. Press “OK” to see your photos."), true);
+                _finish(i18n("Connected. Press “OK” to see your photos."), Kirigami.Theme.positiveTextColor);
             });
-        });
+        }));
     }
 
     Kirigami.FormLayout {
@@ -114,18 +121,20 @@ KCM.SimpleKCM {
             QQC2.Button {
                 text: i18n("Connect")
                 icon.name: "network-connect"
-                enabled: serverUrlField.text !== "" && apiKeyField.text !== ""
+                enabled: serverUrlField.text !== "" && apiKeyField.text !== "" && !generalPage._isConnecting
                 onClicked: generalPage._connect()
             }
         }
 
         QQC2.Label {
             Kirigami.FormData.label: ""
-            visible: _testStatus !== ""
-            text: _testStatus
+            visible: _status !== ""
+            text: _status
             wrapMode: Text.Wrap
             Layout.fillWidth: true
-            color: _testOk ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
+            // A long sentence wraps instead of widening the page beyond the window.
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+            color: _statusColor
         }
 
         Kirigami.Separator {

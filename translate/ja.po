@@ -189,11 +189,20 @@ msgstr "設定で人物を選んでください。"
 msgid "There are no photos here yet."
 msgstr "ここにはまだ写真がありません。"
 
-msgid "The API key could not be saved. Please unlock the wallet and check that “secret-tool” is installed."
-msgstr "API キーを保存できませんでした。ウォレットのロックを解除し、「secret-tool」がインストールされているか確認してください。"
-
 msgid "The photo server has a problem. The widget tries again by itself."
 msgstr "写真サーバーに問題があります。ウィジェットが自動的に再試行します。"
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "写真サーバーはこの API キーを認識できません。もう一度コピーしてください。"
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "API キーを保存できませんでした。KDE ウォレットのロックを解除し、もう一度「接続」を押してください。"
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "API キーが入った KDE ウォレットがロックされています。ロックを解除してもう一度お試しください。"
+
+msgid "The photo server does not answer. Please check the address."
+msgstr "写真サーバーが応答しません。アドレスを確認してください。"
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "このアドレスには動作中の Immich サーバーがありません。アドレスを確認してください。"

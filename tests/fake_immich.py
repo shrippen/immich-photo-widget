@@ -23,6 +23,13 @@ PEOPLE_PAGE = 2
 KEY = "key"
 KEY_WITHOUT_RIGHTS = "key-without-rights"
 SLOW_SECONDS = 0.6
+SILENT_SECONDS = 3
+
+# Servers that are none: a web page for every address, nothing at all, an answer that never comes.
+WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
+
+# What a test changes while the widget runs, e.g. GET /v4/api/change?archived=own&fail=503
+CHANGES = {}
 
 # Every path that was asked for, for the tests to look at: GET /v4/api/requests
 REQUESTS = []
@@ -40,6 +47,8 @@ ASSETS = [
     asset("video", kind="VIDEO", albums=["shared"]),
     asset("other-album", albums=["second"]),
 ]
+# Joins the shared album when a test sets `added`.
+LATE_ASSET = asset("late", albums=["shared"])
 FAVORITE_ASSETS = [asset(f"favorite-{n:04}", favorite=True) for n in range(FAVORITES)]
 
 
@@ -73,6 +82,13 @@ def matches(item, query, version):
     return query.get("type") in (None, item["type"])
 
 
+def with_changes(assets):
+    """The assets as they are after /change."""
+    archived = CHANGES.get("archived", "").split(",")
+    late = [LATE_ASSET] if "added" in CHANGES else []
+    return [dict(a, visibility="archive") if a["id"] in archived else a for a in assets + late]
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -86,16 +102,28 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def route(self):
-        """'/v3/api/people?page=2' -> (3, 'people', {'page': '2'})"""
+        """'/v3/api/people?page=2' -> (3, 'people', {'page': '2'}); no version: answered already"""
         REQUESTS.append(self.path)
         url = urlsplit(self.path)
-        version, _, path = url.path.lstrip("/").partition("/api/")
-        return int(version[1:]), path, {k: v[0] for k, v in parse_qs(url.query).items()}
+        server, _, path = url.path.lstrip("/").partition("/api/")
+        query = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if server == WEB_PAGE:
+            self.answer(b"<html>Welcome</html>", mime="text/html")
+        elif server == NOTHING:
+            self.answer(b"", 404)
+        elif server == SILENT:
+            time.sleep(SILENT_SECONDS)
+        else:
+            return int(server[1:]), path, query
+        return None, path, query
 
     def is_allowed(self, path):
         """Answers 401 or 403 itself. The ping and the key's own record need no permission."""
-        if path in ("server/ping", "requests"):
+        if path in ("server/ping", "requests", "change"):
             return True
+        if "fail" in CHANGES:
+            self.answer({"message": "On purpose"}, int(CHANGES["fail"]))
+            return False
 
         key = self.headers.get("x-api-key")
         if key not in (KEY, KEY_WITHOUT_RIGHTS):
@@ -107,23 +135,29 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def photo(self, name):
-        """The id says what goes wrong: slow-…, missing-…, damaged-…"""
+        """The id says what goes wrong: slow-…, missing-…, damaged-…, failing-…"""
         if name.startswith("slow"):
             time.sleep(SLOW_SECONDS)
         if name.startswith("missing"):
             return self.answer({"message": "Not found"}, 404)
+        if name.startswith("failing"):
+            return self.answer({"message": "Internal server error"}, 500)
         if name.startswith("damaged"):
             return self.answer(b"no picture", mime="image/jpeg")
         return self.answer(png(name), mime="image/png")
 
     def do_GET(self):
         version, path, query = self.route()
-        if not self.is_allowed(path):
+        if version is None or not self.is_allowed(path):
             return None
 
         parts = path.split("/")
         if path == "requests":
             return self.answer(REQUESTS)
+        if path == "change":
+            CHANGES.clear()
+            CHANGES.update(query)
+            return self.answer({})
         if path == "server/ping":
             return self.answer({"res": "pong"})
         if path == "api-keys/me":
@@ -134,12 +168,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.album(parts[1], version)
         if path == "people":
             return self.people(int(query.get("page", 1)))
+        if parts[0] == "assets" and len(parts) == 2:
+            return self.record(parts[1])
         if parts[0] == "assets":
             return self.photo(parts[1])
         return self.answer({"message": "Not found"}, 404)
 
+    def record(self, name):
+        if name.startswith("missing"):
+            return self.answer({"message": "Not found"}, 400)
+        return self.answer(dict(with_changes([asset(name)])[0], isTrashed=False))
+
     def album(self, name, version):
-        inside = [a for a in ASSETS if name in a["albums"]]
+        inside = [a for a in with_changes(ASSETS) if name in a["albums"]]
         if not inside:
             return self.answer({"message": "Not found or no album.read access"}, 400)
 
@@ -157,10 +198,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         version, path, _ = self.route()
         query = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        if not self.is_allowed(path):
+        if version is None or not self.is_allowed(path):
             return None
 
-        pool = FAVORITE_ASSETS if query.get("isFavorite") else ASSETS
+        pool = with_changes(FAVORITE_ASSETS if query.get("isFavorite") else ASSETS)
         found = [a for a in pool if matches(a, query, version)]
         size = query.get("size", PAGE_SIZE)
         if path == "search/metadata":

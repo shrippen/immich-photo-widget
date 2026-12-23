@@ -14,6 +14,7 @@ var ErrorKind = {
     NO_ALBUM: "noAlbum",
     NO_PERSON: "noPerson",
     EMPTY: "empty",
+    LOCKED: "locked",
     NOT_STORED: "notStored"
 };
 
@@ -33,9 +34,15 @@ const PHOTO_FILTER = { type: "IMAGE", visibility: "timeline" };
 // Requests
 // ---------------------------------------------------------------------------
 
-// "https://photos.example.org/ " -> "https://photos.example.org"
+// " photos.example.org/" -> "https://photos.example.org"; without a scheme Qt looks for a file.
 function cleanUrl(url) {
-    return url.trim().replace(/\/+$/, "");
+    const text = url.trim().replace(/\/+$/, "");
+    return text === "" || text.includes("://") ? text : "https://" + text;
+}
+
+// True when every other request would fail the same way.
+function stopsAll(kind) {
+    return [ErrorKind.UNREACHABLE, ErrorKind.KEY, ErrorKind.PERMISSION].includes(kind);
 }
 
 function _httpError(status) {
@@ -97,7 +104,10 @@ function _json(server, key, path, body, callback) {
 
 // Asks for the key's own record: the server's ping would answer without a key, too.
 function checkKey(server, key, callback) {
-    _json(server, key, "api-keys/me", null, callback);
+    _json(server, key, "api-keys/me", null, function(err, record) {
+        const isImmich = !err && record && record.id;
+        callback(err || isImmich ? err : { kind: ErrorKind.SERVER, detail: "no key record" }, record);
+    });
 }
 
 // ---------------------------------------------------------------------------
@@ -106,6 +116,16 @@ function checkKey(server, key, callback) {
 
 function _photoQuery(filter, size) {
     return Object.assign({ size: size }, PHOTO_FILTER, filter);
+}
+
+// Whether a photo is still shown: error GONE when it was deleted or archived.
+function checkPhoto(server, key, assetId, callback) {
+    _json(server, key, "assets/" + assetId, null, function(err, asset) {
+        if (!err && (asset.isTrashed || !_isShown(asset))) {
+            err = { kind: ErrorKind.GONE, detail: asset.visibility };
+        }
+        callback(err, null);
+    });
 }
 
 function _isShown(asset) {

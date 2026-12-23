@@ -22,10 +22,26 @@ QtObject {
             return i18n("Please choose a person in the settings.");
         case API.ErrorKind.EMPTY:
             return i18n("There are no photos here yet.");
+        case API.ErrorKind.LOCKED:
+            return i18n("The KDE wallet with the API key is locked. Please unlock it and try again.");
         case API.ErrorKind.NOT_STORED:
-            return i18n("The API key could not be saved. Please unlock the wallet and check that “secret-tool” is installed.");
+            return i18n("The API key could not be saved. Please unlock the KDE wallet and press “Connect” again.");
         default:
             return i18n("The photo server has a problem. The widget tries again by itself.");
+        }
+    }
+
+    // The same while somebody types address and key in the settings.
+    function connectText(kind) {
+        switch (kind) {
+        case API.ErrorKind.KEY:
+            return i18n("The photo server does not know this API key. Please copy it again.");
+        case API.ErrorKind.UNREACHABLE:
+            return i18n("The photo server does not answer. Please check the address.");
+        case API.ErrorKind.NOT_STORED:
+            return text(kind);
+        default:
+            return i18n("There is no working Immich server at this address. Please check it.");
         }
     }
 

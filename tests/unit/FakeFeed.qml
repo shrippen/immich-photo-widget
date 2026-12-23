@@ -5,8 +5,11 @@ import "../../contents/ui/ImmichApi.js" as API
 QtObject {
     property var photos: []
     property string server: "http://127.0.0.1:18283/v4"
+    property string key: "key"
     property var asked: []
     property int ends: 0
+    property int refreshSeconds: 0
+    property var archived: []
 
     function list(ids) {
         photos = ids.map(function(id) { return { id: id }; });
@@ -14,7 +17,11 @@ QtObject {
 
     function loadPhoto(id, callback) {
         asked = asked.concat([id]);
-        API.loadPhoto(server, "key", id, callback);
+        API.loadPhoto(server, key, id, callback);
+    }
+
+    function checkPhoto(id, callback) {
+        callback(archived.includes(id) ? { kind: API.ErrorKind.GONE } : null);
     }
 
     function reachedEnd() {

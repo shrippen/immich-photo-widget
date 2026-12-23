@@ -189,11 +189,20 @@ msgstr "Scegli una persona nelle impostazioni."
 msgid "There are no photos here yet."
 msgstr "Qui non ci sono ancora foto."
 
-msgid "The API key could not be saved. Please unlock the wallet and check that “secret-tool” is installed."
-msgstr "Impossibile salvare la chiave API. Sblocca il portafoglio e verifica che «secret-tool» sia installato."
-
 msgid "The photo server has a problem. The widget tries again by itself."
 msgstr "Il server delle foto ha un problema. Il widget riprova da solo."
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "Il server delle foto non conosce questa chiave API. Copiala di nuovo."
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "Impossibile salvare la chiave API. Sblocca il portafoglio di KDE e premi di nuovo «Connetti»."
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "Il portafoglio di KDE con la chiave API è bloccato. Sbloccalo e riprova."
+
+msgid "The photo server does not answer. Please check the address."
+msgstr "Il server delle foto non risponde. Controlla l’indirizzo."
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "A questo indirizzo non c’è un server Immich funzionante. Controllalo."

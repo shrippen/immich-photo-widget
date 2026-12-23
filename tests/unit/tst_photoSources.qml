@@ -98,12 +98,27 @@ TestCase {
     function test_checkKey_data() {
         return [
             { tag: "right", key: "key", kind: undefined },
-            { tag: "wrong", key: "typo", kind: API.ErrorKind.KEY }
+            { tag: "wrong", key: "typo", kind: API.ErrorKind.KEY },
+            { tag: "web page", server: "/web", key: "key", kind: API.ErrorKind.SERVER },
+            { tag: "nothing there", server: "/nothing", key: "key", kind: API.ErrorKind.GONE }
         ];
     }
     function test_checkKey(data) {
-        const got = answer(function(done) { API.checkKey(server + "/v4", data.key, done); });
+        const got = answer(function(done) { API.checkKey(server + (data.server || "/v4"), data.key, done); });
         compare(got.error?.kind, data.kind);
+    }
+
+    function test_cleanUrl_data() {
+        return [
+            { tag: "slash", typed: " https://photos.example.org/ ", url: "https://photos.example.org" },
+            { tag: "no scheme", typed: "photos.example.org", url: "https://photos.example.org" },
+            { tag: "port", typed: "nas:2283", url: "https://nas:2283" },
+            { tag: "http", typed: "http://nas:2283", url: "http://nas:2283" },
+            { tag: "empty", typed: " ", url: "" }
+        ];
+    }
+    function test_cleanUrl(data) {
+        compare(API.cleanUrl(data.typed), data.url);
     }
 
     function test_errorKinds_data() {

@@ -41,11 +41,18 @@ function open(settings) {
         random: isRandom,
         // One page of `count` photos, or pages until the end.
         single: !wantsAll && !isRandom,
+        // Counts the batches asked for; the answer to an earlier one is dropped.
+        turn: 0,
         size: settings.count === null || isAlbum ? BATCH_SIZE : settings.count,
         streams: _filters(settings).map(function(filter) {
             return { filter: filter, next: null, done: false, tried: false };
         })
     };
+}
+
+// Forgets the batch on its way, after waiting too long for it.
+function cancel(source) {
+    source.turn++;
 }
 
 function hasMore(source) {
@@ -61,12 +68,16 @@ function shuffled(list) {
     return out;
 }
 
+// What reading one stream brought; the stream moves on only when the whole batch arrived.
+function _step(stream, photos, changes) {
+    return { photos: photos, move: function() { Object.assign(stream, changes); } };
+}
+
 function _search(source, stream, callback) {
     const s = source.settings;
     if (source.random) {
         API.searchRandom(s.server, s.key, stream.filter, source.size, function(err, photos) {
-            stream.done = !err && photos.length === 0;
-            callback(err, photos);
+            callback(err, err ? null : _step(stream, photos, { tried: true, done: photos.length === 0 }));
         });
         return;
     }
@@ -76,9 +87,11 @@ function _search(source, stream, callback) {
             callback(err, null);
             return;
         }
-        stream.next = page.next;
-        stream.done = source.single || page.next === null;
-        callback(null, page.photos);
+        callback(null, _step(stream, page.photos, {
+            tried: true,
+            next: page.next,
+            done: source.single || page.next === null
+        }));
     });
 }
 
@@ -94,13 +107,11 @@ function _readStream(source, stream, callback) {
             callback(err, null);
             return;
         }
-        stream.tried = true;
         if (photos === null) {
             _search(source, stream, callback);
             return;
         }
-        stream.done = true;
-        callback(null, photos);
+        callback(null, _step(stream, photos, { done: true }));
     });
 }
 
@@ -115,33 +126,41 @@ function _unique(photos) {
     });
 }
 
-// callback(error, photos). One album that is gone does not stop the others.
+// callback(error, photos). One album that is gone does not stop the others. After an error the
+// same batch can be asked for again.
 function nextBatch(source, callback) {
     const open = source.streams.filter(function(s) { return !s.done; });
+    const turn = ++source.turn;
+    const steps = [];
     let waiting = open.length;
     let error = null;
     let gone = null;
-    let photos = [];
 
     function finish() {
-        const failed = error || (gone && photos.length === 0 && !hasMore(source) ? gone : null);
+        const failed = error || (steps.length === 0 && !hasMore(source) ? gone : null);
         if (failed) {
             callback(failed, null);
             return;
         }
+
+        steps.forEach(function(step) { step.move(); });
+        const photos = steps.reduce(function(all, step) { return all.concat(step.photos); }, []);
         const batch = _unique(photos);
         callback(null, source.settings.shuffle ? shuffled(batch) : batch);
     }
 
     open.forEach(function(stream) {
-        _readStream(source, stream, function(err, found) {
+        _readStream(source, stream, function(err, step) {
+            if (turn !== source.turn) {
+                return;
+            }
             if (err && err.kind === API.ErrorKind.GONE) {
                 gone = err;
                 stream.done = true;
             } else if (err) {
                 error = err;
             } else {
-                photos = photos.concat(found);
+                steps.push(step);
             }
 
             waiting--;
