@@ -20,6 +20,9 @@ Rectangle {
     // Has the properties of Plasmoid.configuration.
     required property var settings
 
+    // The widget's list of photos, which tries again by itself while the server is away.
+    property var feed: null
+
     enum Step { ADDRESS, KEY, PHOTOS }
 
     property int step: SetupView.Step.ADDRESS
@@ -41,6 +44,8 @@ Rectangle {
     readonly property var _shown: Object.assign({}, _stored, _choice)
     property string _problem: ""
     property bool _isBusy: false
+    // Step 3 could not ask for the key's rights, the server is not there.
+    property bool _isAway: false
     // The optional rights the key does not have
     property var _lacking: []
     // Counts the questions; the answer to an earlier one is dropped.
@@ -73,6 +78,7 @@ Rectangle {
         _turn++;
         _isBusy = false;
         _problem = "";
+        _isAway = false;
         step--;
     }
 
@@ -174,13 +180,38 @@ Rectangle {
         }
 
         step = SetupView.Step.PHOTOS;
+        _askStored();
+    }
+
+    // For step 3 after a restart: the address is right and there is no field, so while the server
+    // is away there is nothing to do but wait.
+    function _askStored() {
         _link.checkStored(_server, _ask(function(err, lacking) {
+            _isAway = err !== null && Errors.isOutage(err.kind);
             if (err) {
-                _problem = errorTexts.refusal(err);
+                _problem = _isAway ? errorTexts.sentence(Errors.ErrorKind.UNREACHABLE)
+                                   : errorTexts.refusal(err);
                 return;
             }
             _lacking = lacking;
         }));
+    }
+
+    // The list has tried again, and no longer says that the server is away.
+    function _askAgain() {
+        if (!_isAway || Errors.isOutage(feed.error)) {
+            return;
+        }
+        _isAway = false;
+        _askStored();
+    }
+
+    // Later: the list sets its error after it says that loading ended.
+    Connections {
+        target: setup.feed
+        function onLoadingChanged() {
+            Qt.callLater(setup._askAgain);
+        }
     }
 
     // The popup of a panel widget keeps the setup while it is closed.

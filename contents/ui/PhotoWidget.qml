@@ -74,6 +74,7 @@ Item {
         active: widget.settingUp
         sourceComponent: SetupEntry {
             settings: widget.settings
+            feed: widget.widgetState.feed
         }
     }
 

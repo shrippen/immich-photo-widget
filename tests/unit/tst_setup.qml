@@ -495,6 +495,34 @@ TestCase {
         compare(s.settings.contentSource, "album");
     }
 
+    // After a restart without a network the address is right and there is no field: nothing to
+    // check, and the step asks again as soon as the photos come.
+    function test_resumeWhileAway_data() {
+        return [{ tag: "no answer", fail: "503" }, { tag: "server error", fail: "500" }];
+    }
+
+    function test_resumeWhileAway(data) {
+        store("key");
+        change("fail=" + data.fail);
+        const settings = createTemporaryObject(configs, test,
+                                               { serverUrl: server, keyRevision: 1, setupOpen: true });
+        const widgetState = createTemporaryObject(states, test, { settings: settings });
+        widgetState.feed.firstRetry = 100;
+        const entry = createTemporaryObject(entries, test,
+                                            { settings: settings, feed: widgetState.feed,
+                                              width: 360, height: 300 });
+        tryVerify(function() { return findChild(entry, "problem") !== null; });
+        const s = { view: entry, settings: settings };
+        tryCompare(item(s, "problem"), "visible", true);
+        compare(problem(s), "The photo server does not answer. The photos come back by themselves.");
+
+        change("rights=asset.read,asset.view");
+        tryCompare(item(s, "problem"), "visible", false);
+        tryVerify(function() { return item(s, "heartNote").visible; });
+        // Before its settings, which the test drops first.
+        entry.destroy();
+    }
+
     // Started again in the middle: step 3 is the first open one.
     function test_resume() {
         store("key");

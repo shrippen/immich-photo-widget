@@ -13,6 +13,8 @@ Item {
     id: entry
 
     required property var settings
+    // See SetupView.feed
+    property var feed: null
 
     readonly property bool _fits: Sizes.fitsSetup(width, height, Kirigami.Units.gridUnit)
 
@@ -21,6 +23,7 @@ Item {
         active: entry._fits
         sourceComponent: SetupView {
             settings: entry.settings
+            feed: entry.feed
         }
     }
 
@@ -100,6 +103,7 @@ Item {
             active: popup.visible
             sourceComponent: SetupView {
                 settings: entry.settings
+                feed: entry.feed
             }
         }
     }
