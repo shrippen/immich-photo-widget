@@ -321,7 +321,6 @@ TestCase {
         });
     }
 
-    // Without a scheme https fails here, so http is taken.
     function test_movedServer() {
         change("redirect=http://localhost:18283");
         const s = open();
@@ -333,6 +332,7 @@ TestCase {
         compare(s.view.step, SetupView.Step.ADDRESS);
     }
 
+    // Without a scheme https fails here, so http is taken.
     function test_bareAddress() {
         const s = open();
         toKey(s, host);
