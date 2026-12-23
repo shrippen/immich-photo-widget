@@ -646,6 +646,28 @@ TestCase {
         wait(0);
     }
 
+    // An outage nothing else noticed, e.g. in a pause with every large photo there already.
+    function test_stripTriesByItself() {
+        const feed = createTemporaryObject(awayFeeds, test,
+            { photos: numbered(3).map(function(id) { return { id: id }; }) });
+        const strip = createTemporaryObject(strips, test, { feed: feed });
+        compare(strip.askEvery, 30000);
+        strip.askEvery = 100;
+        tryVerify(function() { return feed.asks >= 3; });
+
+        feed.isAway = false;
+        tryVerify(function() {
+            return tiles(strip).length === 3 && tiles(strip).every(function(t) { return t.uri !== ""; });
+        });
+
+        // All are there: nothing is asked for any more.
+        const asked = feed.asks;
+        wait(300);
+        compare(feed.asks, asked);
+        strip.destroy();
+        wait(0);
+    }
+
     // A server that takes the request and never answers must not hold the strip.
     function test_smallPictureDeadline() {
         const feed = createTemporaryObject(feeds, test, {

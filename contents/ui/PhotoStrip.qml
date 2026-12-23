@@ -19,6 +19,9 @@ Item {
     // Tiles without a picture ask for it once more.
     signal askAgain()
 
+    // How long a tile stays without before it asks by itself.
+    property int askEvery: 30000
+
     readonly property int most: 9
     readonly property real tileWidth: Kirigami.Units.gridUnit * 5
     readonly property real tileHeight: Kirigami.Units.gridUnit * 7 / 2
@@ -53,10 +56,18 @@ Item {
         function onPhotosChanged() {
             strip._locate();
         }
-        // The server is back after an outage.
+        // A large photo that an outage kept away is worth a try now, so are the small ones.
         function onPhotoDue() {
             strip.askAgain();
         }
+    }
+
+    // The feed does not notice every outage, e.g. in a pause.
+    Timer {
+        interval: strip.askEvery
+        repeat: true
+        running: strip.shown > 0
+        onTriggered: strip.askAgain()
     }
 
     ThumbnailQueue {
