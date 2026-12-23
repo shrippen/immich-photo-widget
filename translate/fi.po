@@ -226,6 +226,9 @@ msgstr "Jatka"
 msgid "Favorite"
 msgstr "Suosikkikuva"
 
+msgid "Choose photos…"
+msgstr "Valitse kuvat…"
+
 msgid "The API key may not change photos."
 msgstr "API-avaimella ei saa muuttaa kuvia."
 

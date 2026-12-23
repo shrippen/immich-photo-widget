@@ -3,9 +3,9 @@ import QtQuick
 import "ErrorKinds.js" as Errors
 
 /**
- * What can be done with the photo on screen, for the bar.
+ * What can be done with the photo on screen, for the bar and the context menu alike.
  *
- *   PhotoBar ─►            PhotoActions ─┬► view (next, pause)
+ *   PhotoBar, PhotoMenu ─► PhotoActions ─┬► view (next, pause)
  *                                        └► PhotoFeed (favorite)
  */
 QtObject {

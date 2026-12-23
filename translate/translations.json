@@ -71,6 +71,7 @@
     "Pause": "Pause",
     "Resume": "Weiter",
     "Favorite": "Lieblingsfoto",
+    "Choose photos…": "Fotos auswählen…",
     "The API key may not change photos.": "Der Schlüssel darf keine Fotos ändern.",
     "That did not work. Please try again later.": "Das hat nicht geklappt. Bitte versuche es später noch einmal."
   },
@@ -146,6 +147,7 @@
     "Pause": "Pausar",
     "Resume": "Continuar",
     "Favorite": "Foto favorita",
+    "Choose photos…": "Elegir fotos…",
     "The API key may not change photos.": "La clave API no puede cambiar fotos.",
     "That did not work. Please try again later.": "No ha funcionado. Inténtalo de nuevo más tarde."
   },
@@ -221,6 +223,7 @@
     "Pause": "Tauko",
     "Resume": "Jatka",
     "Favorite": "Suosikkikuva",
+    "Choose photos…": "Valitse kuvat…",
     "The API key may not change photos.": "API-avaimella ei saa muuttaa kuvia.",
     "That did not work. Please try again later.": "Se ei onnistunut. Yritä myöhemmin uudelleen."
   },
@@ -296,6 +299,7 @@
     "Pause": "Pause",
     "Resume": "Reprendre",
     "Favorite": "Photo favorite",
+    "Choose photos…": "Choisir des photos…",
     "The API key may not change photos.": "La clé API n’a pas le droit de modifier les photos.",
     "That did not work. Please try again later.": "Cela n’a pas fonctionné. Veuillez réessayer plus tard."
   },
@@ -371,6 +375,7 @@
     "Pause": "Pausa",
     "Resume": "Riprendi",
     "Favorite": "Foto preferita",
+    "Choose photos…": "Scegli foto…",
     "The API key may not change photos.": "La chiave API non può modificare le foto.",
     "That did not work. Please try again later.": "Non ha funzionato. Riprova più tardi."
   },
@@ -446,6 +451,7 @@
     "Pause": "一時停止",
     "Resume": "再開",
     "Favorite": "お気に入り",
+    "Choose photos…": "写真を選ぶ…",
     "The API key may not change photos.": "このAPIキーでは写真を変更できません。",
     "That did not work. Please try again later.": "うまくいきませんでした。後でもう一度お試しください。"
   },
@@ -521,6 +527,7 @@
     "Pause": "Pause",
     "Resume": "Fortsett",
     "Favorite": "Favorittbilde",
+    "Choose photos…": "Velg bilder…",
     "The API key may not change photos.": "API-nøkkelen har ikke lov til å endre bilder.",
     "That did not work. Please try again later.": "Det gikk ikke. Prøv igjen senere."
   },
@@ -596,6 +603,7 @@
     "Pause": "Pausa",
     "Resume": "Fortsätt",
     "Favorite": "Favoritfoto",
+    "Choose photos…": "Välj foton…",
     "The API key may not change photos.": "API-nyckeln får inte ändra foton.",
     "That did not work. Please try again later.": "Det gick inte. Försök igen senare."
   },
@@ -671,6 +679,7 @@
     "Pause": "暂停",
     "Resume": "继续",
     "Favorite": "收藏",
+    "Choose photos…": "选择照片…",
     "The API key may not change photos.": "此 API 密钥无权修改照片。",
     "That did not work. Please try again later.": "操作没有成功，请稍后再试。"
   }

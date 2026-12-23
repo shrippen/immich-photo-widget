@@ -224,6 +224,9 @@ msgstr "再開"
 msgid "Favorite"
 msgstr "お気に入り"
 
+msgid "Choose photos…"
+msgstr "写真を選ぶ…"
+
 msgid "The API key may not change photos."
 msgstr "このAPIキーでは写真を変更できません。"
 

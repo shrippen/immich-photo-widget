@@ -27,12 +27,20 @@ PlasmoidItem {
         id: errorTexts
     }
 
-    // What the bar does with the photo on screen.
+    // What the bar and the context menu do with the photo on screen.
     PhotoActions {
         id: photoActions
         feed: widgetState.feed
         settings: root.config
     }
+
+    PhotoMenu {
+        id: photoMenu
+        actions: photoActions
+        onChooseRequested: Plasmoid.internalAction("configure").trigger()
+    }
+
+    Plasmoid.contextualActions: photoMenu.entries
 
     // ---- The visible widget ----
 

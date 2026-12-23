@@ -4,7 +4,7 @@ import "../../contents/ui"
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 
-// Pause, the bar and favorites.
+// Pause, the bar, the menu and favorites.
 TestCase {
     id: test
     name: "PhotoActions"
@@ -25,6 +25,7 @@ TestCase {
     Component { id: slideshows; SlideshowView { anchors.fill: parent; intervalSeconds: 3600 } }
     Component { id: dailies; DailyPhotoView { anchors.fill: parent } }
     Component { id: actionSets; PhotoActions {} }
+    Component { id: menus; PhotoMenu {} }
     Component { id: overlays; PhotoControls { anchors.fill: parent } }
     Component { id: spies; SignalSpy {} }
 
@@ -154,6 +155,33 @@ TestCase {
                         function(err) { failed = err; });
         tryVerify(function() { return failed !== undefined; });
         compare(failed.status, 400);
+    }
+
+    function entries(menu) {
+        const out = [];
+        for (let i = 0; i < menu.entries.length; i++) {
+            const entry = menu.entries[i];
+            if (entry.visible && !entry.isSeparator) {
+                out.push(entry.text);
+            }
+        }
+        return out;
+    }
+
+    function test_menu() {
+        const s = connectTo("v4");
+        const menu = createTemporaryObject(menus, test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        compare(entries(menu), ["Next photo", "Pause", "Favorite", "Choose photos…"]);
+        s.actions.togglePause();
+        compare(entries(menu)[1], "Resume");
+    }
+
+    function test_menuDaily() {
+        const s = connectTo("v4", {}, dailies);
+        const menu = createTemporaryObject(menus, test, { actions: s.actions });
+        tryVerify(function() { return s.view.shownId !== ""; });
+        compare(entries(menu), ["Favorite", "Choose photos…"]);
     }
 
     function shownButtons(overlay) {

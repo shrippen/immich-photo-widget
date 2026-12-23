@@ -1,0 +1,42 @@
+import QtQuick
+import org.kde.plasma.core as PlasmaCore
+
+/** The entries of the context menu; Plasma adds its own, e.g. the settings. */
+QtObject {
+    id: menu
+
+    required property var actions
+
+    signal chooseRequested()
+
+    readonly property list<PlasmaCore.Action> entries: [
+        PlasmaCore.Action {
+            text: i18n("Next photo")
+            icon.name: "media-skip-forward"
+            visible: menu.actions.canBrowse
+            onTriggered: menu.actions.next()
+        },
+        PlasmaCore.Action {
+            text: menu.actions.paused ? i18n("Resume") : i18n("Pause")
+            icon.name: menu.actions.paused ? "media-playback-start" : "media-playback-pause"
+            visible: menu.actions.canBrowse
+            onTriggered: menu.actions.togglePause()
+        },
+        PlasmaCore.Action {
+            text: i18n("Favorite")
+            icon.name: "love"
+            checkable: true
+            checked: menu.actions.isFavorite
+            visible: menu.actions.hasPhoto
+            onTriggered: menu.actions.toggleFavorite()
+        },
+        PlasmaCore.Action {
+            isSeparator: true
+        },
+        PlasmaCore.Action {
+            text: i18n("Choose photos…")
+            icon.name: "view-preview"
+            onTriggered: menu.chooseRequested()
+        }
+    ]
+}

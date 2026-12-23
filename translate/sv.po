@@ -226,6 +226,9 @@ msgstr "Fortsätt"
 msgid "Favorite"
 msgstr "Favoritfoto"
 
+msgid "Choose photos…"
+msgstr "Välj foton…"
+
 msgid "The API key may not change photos."
 msgstr "API-nyckeln får inte ändra foton."
 
