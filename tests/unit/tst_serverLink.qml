@@ -1,0 +1,150 @@
+import QtQuick
+import QtTest
+import org.kde.plasma.workspace.dbus as DBus
+import "../../contents/ui"
+import "../../contents/ui/ImmichApi.js" as API
+
+TestCase {
+    id: test
+    name: "ServerLink"
+
+    readonly property string server: "http://127.0.0.1:18283/v4"
+
+    Component { id: links; ServerLink {} }
+    Component { id: stores; KeyStore {} }
+
+    function init() {
+        DBus.SessionBus.reset();
+        change("");
+    }
+
+    function cleanupTestCase() {
+        change("");
+    }
+
+    function change(query) {
+        const got = { done: false };
+        API._json(server, "", "change?" + query, null, function() { got.done = true; });
+        tryVerify(function() { return got.done; });
+    }
+
+    // Calls ask(callback) and waits for what comes back.
+    function answerOf(ask) {
+        const got = { count: 0, err: null, result: null };
+        ask(function(err, result) {
+            got.count++;
+            got.err = err;
+            got.result = result;
+        });
+        tryCompare(got, "count", 1);
+        return got;
+    }
+
+    function connectTo(link, key) {
+        return answerOf(function(done) { link.connectTo(server, key, done); });
+    }
+
+    function store(key) {
+        const got = { ok: null };
+        createTemporaryObject(stores, test).save(server, key, function(ok) { got.ok = ok; });
+        tryVerify(function() { return got.ok; });
+    }
+
+    function stored() {
+        const got = { key: null };
+        createTemporaryObject(stores, test).load(server, function(ok, key) { got.key = key; });
+        tryVerify(function() { return got.key !== null; });
+        return got.key;
+    }
+
+    function test_cleanUrl() {
+        const link = createTemporaryObject(links, test);
+        compare(link.cleanUrl(" photos.example.org/ "), "https://photos.example.org");
+    }
+
+    function test_limits() {
+        const link = createTemporaryObject(links, test);
+        compare(link._connecting.limit, 20000);
+        compare(link._listing.limit, 60000);
+    }
+
+    function test_connect() {
+        const got = connectTo(createTemporaryObject(links, test), "key");
+        compare(got.err, null);
+        compare(stored(), "key");
+    }
+
+    function test_connectFails_data() {
+        return [
+            { tag: "key", key: "nope", query: "", kind: API.ErrorKind.KEY },
+            { tag: "server", key: "key", query: "fail=500", kind: API.ErrorKind.SERVER },
+        ];
+    }
+
+    function test_connectFails(data) {
+        change(data.query);
+        const got = connectTo(createTemporaryObject(links, test), data.key);
+        compare(got.err.kind, data.kind);
+        compare(stored(), "");
+    }
+
+    function test_notStored() {
+        DBus.SessionBus.isLocked = true;
+        const got = connectTo(createTemporaryObject(links, test), "key");
+        compare(got.err.kind, API.ErrorKind.NOT_STORED);
+    }
+
+    function test_connectTooLate() {
+        const link = createTemporaryObject(links, test);
+        link._connecting.limit = 50;
+        change("fail=late");
+        compare(connectTo(link, "key").err.kind, API.ErrorKind.UNREACHABLE);
+
+        // The late answer of the server stores nothing.
+        wait(500);
+        compare(stored(), "");
+    }
+
+    function test_lists_data() {
+        return [
+            { tag: "albums", method: "fetchAlbums", names: ["shared", "second"], field: "albumName" },
+            // The first person has no name, the others come in pages.
+            { tag: "people", method: "fetchPeople", field: "name",
+              names: ["Person 1", "Person 2", "Person 3", "Person 4"] },
+        ];
+    }
+
+    function test_lists(data) {
+        store("key");
+        const link = createTemporaryObject(links, test);
+        const got = answerOf(function(done) { link[data.method](" " + server + "/ ", done); });
+        compare(got.err, null);
+        compare(got.result.map(function(e) { return e[data.field]; }), data.names);
+    }
+
+    function test_listFails_data() {
+        const rows = [
+            { tag: "none", key: "", locked: false, query: "", kind: API.ErrorKind.NOT_CONNECTED },
+            { tag: "locked", key: "key", locked: true, query: "", kind: API.ErrorKind.LOCKED },
+            { tag: "key", key: "nope", locked: false, query: "", kind: API.ErrorKind.KEY },
+            { tag: "server", key: "key", locked: false, query: "fail=500", kind: API.ErrorKind.SERVER },
+        ];
+        return [].concat(...["fetchAlbums", "fetchPeople"].map(function(method) {
+            return rows.map(function(row) {
+                return Object.assign({}, row, { tag: method + " " + row.tag, method: method });
+            });
+        }));
+    }
+
+    function test_listFails(data) {
+        if (data.key !== "") {
+            store(data.key);
+        }
+        DBus.SessionBus.isLocked = data.locked;
+        change(data.query);
+
+        const link = createTemporaryObject(links, test);
+        const got = answerOf(function(done) { link[data.method](server, done); });
+        compare(got.err.kind, data.kind);
+    }
+}

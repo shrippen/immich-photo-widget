@@ -1,0 +1,67 @@
+import QtQuick
+
+import "ImmichApi.js" as API
+
+/**
+ * What the settings pages ask of the server: connect, list albums, list people. The key goes
+ * from the wallet to the server and nowhere else. Every callback is callback(error, result).
+ *
+ *   settings page ─► ServerLink ─┬► KeyStore
+ *                                └► ImmichApi, guarded by a Deadline
+ */
+QtObject {
+    id: link
+
+    readonly property KeyStore _keys: KeyStore {}
+
+    // Somebody waits in front of the "Connect" button, so this gives up sooner than the lists.
+    readonly property Deadline _connecting: Deadline {
+        limit: 20000
+    }
+
+    readonly property Deadline _listing: Deadline {}
+
+    // The address as it is used, for the page to show: "photos.example.org/" -> "https://photos.example.org"
+    function cleanUrl(url) {
+        return API.cleanUrl(url);
+    }
+
+    // Checks the key and keeps it in the wallet. `server` is a cleaned address.
+    function connectTo(server, key, callback) {
+        API.checkKey(server, key, _connecting.guard(function(err) {
+            if (err) {
+                callback(err, null);
+                return;
+            }
+            _keys.save(server, key, function(ok) {
+                callback(ok ? null : { kind: API.ErrorKind.NOT_STORED }, null);
+            });
+        }));
+    }
+
+    // callback(error, albums)
+    function fetchAlbums(url, callback) {
+        _list(API.fetchAlbums, url, callback);
+    }
+
+    // callback(error, people): the named ones
+    function fetchPeople(url, callback) {
+        _list(API.fetchPeople, url, callback);
+    }
+
+    // fetch: API.fetchAlbums or API.fetchPeople, with the key stored for this address
+    function _list(fetch, url, callback) {
+        const server = API.cleanUrl(url);
+        _keys.load(server, function(ok, key) {
+            if (!ok) {
+                callback({ kind: API.ErrorKind.LOCKED }, null);
+                return;
+            }
+            if (key === "") {
+                callback({ kind: API.ErrorKind.NOT_CONNECTED }, null);
+                return;
+            }
+            fetch(server, key, _listing.guard(callback));
+        });
+    }
+}
