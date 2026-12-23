@@ -190,23 +190,58 @@ TestCase {
         compare(got.err, null);
     }
 
-    // Only a plain computer name is shown to the user.
+    // The new address as it can be typed, and only one that looks like an address. `got` is where
+    // the ping of https://example.org ended, without its path.
     function test_newAddress_data() {
-        return [
-            { tag: "name", got: "https://www.example.org", host: "www.example.org" },
-            { tag: "umlaut", got: "https://www.müller.de:8443", host: "www.müller.de" },
-            { tag: "IPv6", got: "https://[2001:db8::1]", host: "[2001:db8::1]" },
-            { tag: "markup", got: "https://<b>click</b>", host: "" },
-            { tag: "sentence", got: "https://call%20us", host: "" },
-            { tag: "too long", got: "https://" + "a".repeat(300), host: "" },
-            { tag: "none", got: "https://", host: "" }
+        const rows = [
+            ["name", "https://www.example.org", "www.example.org"],
+            ["umlaut and port", "https://www.müller.de:8443", "www.müller.de:8443"],
+            ["IPv6", "https://[2001:db8::1]:8443", "[2001:db8::1]:8443"],
+            ["subfolder", "https://cloud.example.org/Fotos/immich", "cloud.example.org/Fotos/immich"],
+            ["default port", "https://www.example.org:443", "www.example.org"],
+            ["dot and slash", "https://www.example.org./", "www.example.org"],
+            ["user", "https://me:pw@www.example.org", "www.example.org"],
+            ["markup", "https://<b>click</b>", ""],
+            ["sentence", "https://call%20us", ""],
+            ["sentence in the path", "https://a.example/please%20call", ""],
+            ["markup in the path", "https://a.example/<b>", ""],
+            ["too long", "https://" + "a".repeat(300), ""],
+            ["long path", "https://a.example/" + "b".repeat(100), ""],
+            ["none", "https://", ""]
         ];
+        return rows.map(function(row) {
+            return { tag: row[0], got: row[1] + "/api/server/ping", address: row[2] };
+        });
     }
 
     function test_newAddress(data) {
-        const error = API.redirectTarget("https://example.org", data.got + "/api/server/ping").error;
-        compare(error.kind, data.host ? Errors.ErrorKind.MOVED : Errors.ErrorKind.UNREACHABLE);
-        compare(error.host || "", data.host);
+        const error = API.redirectTarget("https://example.org", data.got).error;
+        compare(error.kind, data.address ? Errors.ErrorKind.MOVED : Errors.ErrorKind.UNREACHABLE);
+        compare(error.address || "", data.address);
+    }
+
+    // Query and fragment are no part of it; http is named, as typing without it means https.
+    function test_newHttpAddress() {
+        const got = "http://other:80/immich/api/server/ping?from=a#b";
+        compare(API.redirectTarget("http://nas", got).error.address, "http://other/immich");
+    }
+
+    // An answer from somewhere else than the ping's own path tells no address.
+    function test_newPathUnknown() {
+        const error = API.redirectTarget("https://example.org", "https://other/login").error;
+        compare(error.kind, Errors.ErrorKind.UNREACHABLE);
+    }
+
+    // What the message names, typed in, connects.
+    function test_typedNewAddress() {
+        change("redirect=http://localhost:18283");
+        const link = createTemporaryObject(links, test);
+        const moved = connectTo(link, "key").err;
+        compare(moved.address, "http://localhost:18283/v4");
+
+        const found = answerOf(function(done) { link.findServer(moved.address, done); });
+        compare(found.err, null);
+        compare(answerOf(function(done) { link.connectTo(found.result, "key", done); }).err, null);
     }
 
     // Said when connecting and when looking for the server, and written into no log.
@@ -226,7 +261,7 @@ TestCase {
             link.findServer(server, done);
         });
         compare(got.err.kind, Errors.ErrorKind.MOVED);
-        compare(got.err.host, "localhost");
+        compare(got.err.address, "http://localhost:18283/v4");
     }
 
     // A login page at another computer is not the server's new address.

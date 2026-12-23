@@ -96,16 +96,40 @@ function _hostOf(url) {
     return match ? match[1].toLowerCase().replace(/\.$/, "") : "";
 }
 
-// What may be shown as the name of a computer: "www.example.org" or "[2001:db8::1]", no markup,
-// no sentence that a server made up.
+// What may be shown of a new address: a computer and its folders, no markup, no sentence that a
+// server made up.
 const HOST_NAME = /^(\[[0-9a-f:.]+\]|[a-z0-9_\u00c0-\u024f-]+(\.[a-z0-9_\u00c0-\u024f-]+)*)$/;
-const HOST_LENGTH = 253;
+const FOLDERS = /^(\/[a-z0-9_.~\u00c0-\u024f-]+)*$/i;
+const ADDRESS_LENGTH = 100;
+const DEFAULT_PORTS = { http: "80", https: "443" };
 
-// The redirect leads to another computer; `host` is told when it can be shown.
-function _elsewhere(host) {
-    const isName = host.length <= HOST_LENGTH && HOST_NAME.test(host);
-    const kind = isName ? Errors.ErrorKind.MOVED : Errors.ErrorKind.UNREACHABLE;
-    return { kind: kind, detail: "redirected elsewhere", host: isName ? host : "" };
+// Where the ping ended, as one can type it, "" when it cannot be shown. Without a scheme https is
+// meant: "https://me@Nas.lan:443/immich/api/server/ping?a" -> "nas.lan/immich"
+function _typedAddress(url) {
+    const parts = url.replace(/[?#].*$/, "")
+                     .match(/^(https?):\/\/(?:[^\/]*@)?(\[[^\]]*\]|[^\/:]*)(?::(\d+))?(\/.*)$/i);
+    const ping = "/api/" + PING_PATH;
+    if (!parts || !parts[4].endsWith(ping)) {
+        return "";
+    }
+
+    const scheme = parts[1].toLowerCase();
+    const host = parts[2].toLowerCase().replace(/\.$/, "");
+    const folders = parts[4].slice(0, -ping.length).replace(/\/+$/, "");
+    if (!HOST_NAME.test(host) || !FOLDERS.test(folders)) {
+        return "";
+    }
+
+    const port = parts[3] && parts[3] !== DEFAULT_PORTS[scheme] ? ":" + parts[3] : "";
+    const address = (scheme === "http" ? "http://" : "") + host + port + folders;
+    return address.length <= ADDRESS_LENGTH ? address : "";
+}
+
+// The redirect leads to another computer; its `address` is told when it can be shown.
+function _elsewhere(answered) {
+    const address = _typedAddress(answered);
+    const kind = address ? Errors.ErrorKind.MOVED : Errors.ErrorKind.UNREACHABLE;
+    return { kind: kind, detail: "redirected elsewhere", address: address };
 }
 
 // Where the ping of `asked` ended: {server: the address for the key}, e.g. https where http was
@@ -121,9 +145,8 @@ function redirectTarget(asked, answered) {
     }
     // `answered` is written by Qt: "127.1" comes back as "127.0.0.1", "xn--mller-kva.de" as
     // "müller.de". So Qt writes the asked address the same way before they are compared.
-    const host = _hostOf(answered);
-    if (host !== _hostOf(String(Qt.resolvedUrl(asked)))) {
-        return { error: _elsewhere(host) };
+    if (_hostOf(answered) !== _hostOf(String(Qt.resolvedUrl(asked)))) {
+        return { error: _elsewhere(answered) };
     }
     if (!asked.startsWith("http:") || !answered.startsWith("https:")) {
         return { server: asked };

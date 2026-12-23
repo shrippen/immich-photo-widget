@@ -317,7 +317,7 @@ TestCase {
         item(s, "address").text = server;
         next(s);
         tryVerify(function() {
-            return problem(s) === "The photo server has a new address: localhost. Type it in above.";
+            return problem(s) === "The photo server has a new address: http://localhost:18283/v4. Type it in above.";
         });
         compare(s.view.step, SetupView.Step.ADDRESS);
     }

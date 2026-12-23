@@ -108,10 +108,10 @@ QtObject {
     }
 
     // Why a key or address was refused: missing rights or the new address by name.
-    // error: { kind, missing, host }
+    // error: { kind, missing, address }
     function refusal(error) {
         if (error.kind === Errors.ErrorKind.MOVED) {
-            return i18n("The photo server has a new address: %1. Type it in above.", error.host);
+            return i18n("The photo server has a new address: %1. Type it in above.", error.address);
         }
         return error.missing ? _rights.missing(error.missing) : settingsText(error.kind);
     }
