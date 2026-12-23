@@ -218,7 +218,11 @@ class Handler(BaseHTTPRequestHandler):
     def record(self, name):
         if name.startswith("missing"):
             return self.answer({"message": "Not found"}, 400)
-        return self.answer(dict(with_changes([asset(name)])[0], isTrashed=False))
+        found = dict(with_changes([asset(name)])[0], isTrashed=False)
+        # Read before a change, answered after it.
+        if "slow_record" in CHANGES:
+            time.sleep(LATE_SECONDS)
+        return self.answer(found)
 
     def do_PUT(self):
         self.mark(lambda version: version < 4)

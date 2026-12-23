@@ -483,4 +483,17 @@ TestCase {
         wait(1300);
         compare(s.view.shownId, shown);
     }
+
+    // The answer to the question asked first is older than the change made since.
+    function test_lookUpKeepsChange() {
+        change("slow_record=1");
+        const s = connectTo("v4");
+        tryCompare(s.view, "shownId", "own");
+        let done;
+        s.feed.lookUpFavorite("unlisted");
+        s.feed.toggleFavorite("unlisted", function(err) { done = err; });
+        tryVerify(function() { return done !== undefined; });
+        wait(500);
+        compare(s.feed.isFavorite("unlisted"), true);
+    }
 }

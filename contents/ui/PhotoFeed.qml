@@ -200,7 +200,8 @@ QtObject {
         }
         const run = _run;
         API.readFavorite(serverUrl, apiKey, assetId, _log.watch(function(err, isMarked) {
-            if (!err && run === feed._run) {
+            // Changed meanwhile, running or done: this answer is older.
+            if (!err && run === feed._run && !feed._changing[assetId] && !(assetId in feed._favorites)) {
                 feed._know([{ id: assetId, isFavorite: isMarked }]);
             }
         }));
