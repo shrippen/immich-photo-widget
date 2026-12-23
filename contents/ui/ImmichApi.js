@@ -143,10 +143,12 @@ function _photoQuery(filter, size) {
     return Object.assign({ size: size }, PHOTO_FILTER, filter);
 }
 
-// Whether a photo is still shown: error GONE when it was deleted or archived.
+// Whether a photo is still shown: error GONE when it was deleted, trashed, archived or locked.
+// The record may then be refused (403) instead of saying so.
 function checkPhoto(server, key, assetId, callback) {
     _json(server, key, "assets/" + assetId, null, function(err, asset) {
-        if (!err && (asset.isTrashed || !_isShown(asset))) {
+        const isRefused = err && err.status === HTTP_FORBIDDEN;
+        if (isRefused || (!err && (asset.isTrashed || !_isShown(asset)))) {
             err = { kind: Errors.ErrorKind.GONE, detail: "photo not shown" };
         }
         callback(err, null);

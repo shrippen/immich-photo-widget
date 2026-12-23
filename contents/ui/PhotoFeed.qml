@@ -42,6 +42,9 @@ QtObject {
     // A photo that failed in an outage is worth another try.
     signal photoDue()
 
+    // Time to look at the server again: what is on screen may be gone there.
+    signal refreshed()
+
     // From here on the oldest entries leave when new ones come.
     property int maxPhotos: 1000
     property int patience: 60000
@@ -170,6 +173,7 @@ QtObject {
         if (loading || !_source) {
             return;
         }
+        refreshed();
         // With nothing to show there is no place to lose.
         if (keepsPlace && photos.length > 0 && (_source.random || _batches > 1)) {
             _stale = true;
@@ -205,6 +209,18 @@ QtObject {
     // only leaves its tile without.
     function loadSmall(assetId, callback) {
         API.loadCover(serverUrl, apiKey, assetId, _deadline.guard(callback));
+    }
+
+    // Takes a photo the server no longer shows out of a list that was not asked for anew.
+    function drop(assetId) {
+        const left = _all.filter(function(p) { return p.id !== assetId; });
+        // Nothing left: said and tried again as for an empty list.
+        if (left.length === 0) {
+            _replace(left, null);
+            return;
+        }
+        _all = left;
+        _fillUp();
     }
 
     // callback(error): GONE when the photo was deleted or archived.

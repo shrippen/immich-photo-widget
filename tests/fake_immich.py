@@ -50,6 +50,10 @@ CHANGES = {}
 
 # GET /v4/api/change?albums=300 puts so many in place of the two albums.
 
+# `archived`, `locked`, `trashed`, `deleted`, `forbidden` and `removed` name photos, e.g.
+# ?trashed=own,late: `removed` only leaves the lists, as one taken out of an album or no longer
+# among the newest, `forbidden` is a record the key may not read any more.
+#
 # The favorite marks written by the widget, until the next /change: { "own": True }
 MARKED = {}
 
@@ -169,12 +173,26 @@ def matches(item, query, version):
     return query.get("type") in (None, item["type"])
 
 
+def changed(name):
+    """The photos a change names."""
+    return CHANGES.get(name, "").split(",")
+
+
 def with_changes(assets):
     """The assets as they are after /change."""
-    archived = CHANGES.get("archived", "").split(",")
     late = [LATE_ASSET] if "added" in CHANGES else []
     current = [dict(a, isFavorite=MARKED.get(a["id"], a["isFavorite"])) for a in assets + late]
-    return [dict(a, visibility="archive") if a["id"] in archived else a for a in current]
+    for field, value, ids in (("visibility", "archive", changed("archived")),
+                              ("visibility", "locked", changed("locked")),
+                              ("isTrashed", True, changed("trashed"))):
+        current = [dict(a, **{field: value}) if a["id"] in ids else a for a in current]
+    return current
+
+
+def listed(assets):
+    """What lists and searches still name."""
+    out = changed("trashed") + changed("deleted") + changed("removed")
+    return [a for a in with_changes(assets) if a["id"] not in out]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -295,12 +313,14 @@ class Handler(BaseHTTPRequestHandler):
         return self.answer({"message": "Not found"}, 404)
 
     def record(self, name):
-        if name.startswith("missing"):
+        if name.startswith("missing") or name in changed("deleted"):
             return self.answer({"message": "Not found"}, 400)
+        if name in changed("forbidden"):
+            return self.answer({"message": "Missing required permission"}, 403)
         if name.startswith(LATE_RECORD):
             time.sleep(SLOW_SECONDS)
 
-        body = dict(with_changes([asset(name)])[0], isTrashed=False)
+        body = dict({"isTrashed": False}, **with_changes([asset(name)])[0])
         taken, exif, people = DETAILS.get(name.split("-")[0], PLAIN)
         for field, value in (("localDateTime", taken), ("exifInfo", exif), ("people", people)):
             if value is not None:
@@ -337,8 +357,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.answer(dict(asset(name), isFavorite=MARKED[name]))
 
     def album(self, name, version):
-        inside = [a for a in with_changes(ASSETS) if name in a["albums"]]
-        if not inside and name != EMPTY_ALBUM:
+        inside = [a for a in listed(ASSETS) if name in a["albums"]]
+        if not any(name in a["albums"] for a in ASSETS) and name != EMPTY_ALBUM:
             return self.answer({"message": "Not found or no album.read access"}, 400)
 
         body = {"id": name, "albumName": name}
@@ -359,7 +379,7 @@ class Handler(BaseHTTPRequestHandler):
         if version is None or not self.is_allowed(path, chosen):
             return None
 
-        pool = with_changes(FAVORITE_ASSETS if query.get("isFavorite") else ASSETS)
+        pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else ASSETS)
         found = [a for a in pool if matches(a, query, version)]
         size = query.get("size", PAGE_SIZE)
         if path == "search/metadata":

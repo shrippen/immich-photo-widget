@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
 
 // A pause can always be ended and there is always a way on, whatever happens to the list: in every
 // mix of pause, the shown photo still listed or not, how many others are left and how it came to
@@ -66,6 +67,15 @@ TestCase {
         change("");
     }
 
+    // As tryVerify, which looks every 50 ms only: too slow for tables this long.
+    function until(isDone, message) {
+        const end = Date.now() + 5000;
+        while (!isDone() && Date.now() < end) {
+            wait(1);
+        }
+        verify(isDone(), message);
+    }
+
     function photos(ids) {
         return ids.map(function(id) { return { id: id }; });
     }
@@ -94,7 +104,7 @@ TestCase {
 
         const view = make(slideshows, { feed: feed });
         const actions = make(actionSets, { feed: feed, settings: settings, view: view });
-        tryCompare(view, "shownId", "a");
+        until(function() { return view.shownId === "a"; });
         const seen = where === "widget" ? make(widgets, { actions: actions })
             : make(larges, { actions: actions, feed: feed, widgetState: make(states, { feed: feed }) });
         return { feed: feed, view: view, settings: settings, actions: actions, seen: seen, list: list };
@@ -103,7 +113,7 @@ TestCase {
     function press(s, name) {
         const button = findChild(s.seen, name);
         mouseMove(s.seen, s.seen.width / 2, s.seen.height / 2);
-        tryVerify(function() { return button.visible && button.width > 0; }, 5000, name + " is missing");
+        until(function() { return button.visible && button.width > 0; }, name + " is missing");
         wait(20);
         mouseClick(button);
     }
@@ -129,7 +139,7 @@ TestCase {
             break;
         case "undo":
             s.actions.hide();
-            tryCompare(s.view, "shownId", "b");
+            until(function() { return s.view.shownId === "b"; });
             // Meanwhile the server changed the list.
             s.list(ids);
             s.actions.undo();
@@ -145,7 +155,7 @@ TestCase {
     function settle(s) {
         wait(30);
         if (s.feed.photos.length > 0) {
-            tryVerify(function() { return s.view.shownId !== ""; });
+            until(function() { return s.view.shownId !== ""; });
             wait(30);
         }
     }
@@ -157,8 +167,7 @@ TestCase {
         compare(s.view.paused, false);
         const before = s.view.shownId;
         press(s, "next");
-        tryVerify(function() { return s.view.shownId !== before && isListed(s, s.view.shownId); },
-                  5000, "stuck on " + before);
+        until(function() { return s.view.shownId !== before && isListed(s, s.view.shownId); }, "stuck on " + before);
     }
 
     // Every row with every value of one more column.
@@ -167,7 +176,7 @@ TestCase {
             return values.map(function(value) {
                 const next = Object.assign({}, row);
                 next[column] = value;
-                next.tag = (row.tag ? row.tag + ", " : "") + column + " " + value;
+                next.tag = (row.tag ? row.tag + ", " : "") + column + " " + (value.name || value);
                 return next;
             });
         }));
@@ -211,35 +220,155 @@ TestCase {
         goOn(s, data);
     }
 
-    // The same with the real list: the shown photo is archived, one other stays.
-    Component { id: realFeeds; PhotoFeed {} }
+    // ---- With the real list: does the photo on screen stay? ----
 
-    function test_archivedInPause_data() {
-        return [{ tag: "in order", shuffle: false }, { tag: "random", shuffle: true }];
+    Component { id: realFeeds; PhotoFeed {} }
+    Component {
+        id: realStates
+        QtObject {
+            property var feed
+            property string error: feed.error || feed.photoError
+            property int status: WidgetState.Status.READY
+        }
     }
 
-    function test_archivedInPause(data) {
-        const server = "http://127.0.0.1:18283/v4";
-        const feed = make(realFeeds, { serverUrl: server, apiKey: "key", kind: "album",
-                                       ids: ["shared"], shuffle: data.shuffle,
-                                       // Else a shuffled list waits for its end to change.
-                                       keepsPlace: false });
+    // What the server does to "own", and whether it may still be shown then.
+    readonly property var fates: [
+        { name: "archived", param: "archived", isGone: true, kind: "album" },
+        { name: "locked", param: "locked", isGone: true, kind: "album" },
+        { name: "in the trash", param: "trashed", isGone: true, kind: "album" },
+        { name: "deleted", param: "deleted", isGone: true, kind: "album" },
+        { name: "forbidden", param: "forbidden", more: "removed", isGone: true, kind: "album" },
+        { name: "out of the album", param: "removed", isGone: false, kind: "album" },
+        { name: "no longer among the newest", param: "removed", isGone: false, kind: "recent" }
+    ]
+
+    // "own" on screen in a list with so many others. A list that does not reload is a shuffled
+    // one in the middle: it waits for its end.
+    function connected(data) {
+        const all = data.fate.kind === "album" ? ["daughters", "late"] : ["other-album", "late"];
+        const unwanted = all.slice(data.others);
+        const kept = "added=1&removed=" + unwanted.join();
+        change(kept);
+
         const settings = make(configs);
+        const feed = make(realFeeds, {
+            serverUrl: "http://127.0.0.1:18283/" + data.version, apiKey: "key",
+            kind: data.fate.kind, ids: data.fate.kind === "album" ? ["shared"] : [],
+            useAll: data.reloads === false, shuffle: data.reloads === false
+        });
+        feed.hidden = Qt.binding(function() { return settings.hiddenPhotos; });
+        until(function() { return feed.photos.length === 1 + data.others; });
         const view = make(slideshows, { feed: feed });
         const actions = make(actionSets, { feed: feed, settings: settings, view: view });
-        tryVerify(function() { return view.shownId !== "" && feed.photos.length === 2; });
-        const shown = view.shownId;
-        actions.togglePause();
+        until(function() { return view.shownId !== ""; });
+        if (view.shownId !== "own") {
+            view.showPhoto("own");
+        }
+        until(function() { return view.shownId === "own"; });
+        // A jump to the end asks for more; a refresh during that would be passed over.
+        until(function() { return !feed.loading; });
+        const state = make(realStates, { feed: feed });
+        const seen = data.where === "widget" ? make(widgets, { actions: actions })
+            : make(larges, { actions: actions, feed: feed, widgetState: state });
+        return { feed: feed, view: view, actions: actions, state: state, seen: seen,
+                 unwanted: unwanted };
+    }
 
-        change("archived=" + shown);
-        feed.refresh();
-        tryVerify(function() { return feed.photos.length === 1; });
-        compare(view.shownId, shown);
-        compare(actions.canBrowse, true);
-        compare(actions.paused, true);
-        actions.togglePause();
-        actions.next();
-        tryVerify(function() { return view.shownId !== shown; });
+    function changeOwn(s, fate) {
+        const removed = s.unwanted.concat(fate.param === "removed" || fate.more ? ["own"] : []);
+        const other = fate.param === "removed" ? "" : "&" + fate.param + "=own";
+        change("added=1&removed=" + removed.join() + other);
+    }
+
+    function has(feed, id) {
+        return feed.photos.some(function(p) { return p.id === id; });
+    }
+
+    function test_fate_data() {
+        let rows = [{ tag: "" }];
+        rows = crossed(rows, "fate", fates);
+        rows = crossed(rows, "version", ["v2", "v3", "v4"]);
+        rows = crossed(rows, "where", ["widget", "large"]);
+        rows = crossed(rows, "others", [0, 1, 2]);
+        rows = crossed(rows, "reloads", [true, false]);
+        rows = crossed(rows, "isPaused", [true, false]);
+        // A running slideshow with other photos leaves at its next turn anyway.
+        return rows.filter(function(r) { return r.isPaused || r.others === 0; });
+    }
+
+    function test_fate(data) {
+        const s = connected(data);
+        if (data.isPaused) {
+            s.actions.togglePause();
+        }
+        changeOwn(s, data.fate);
+        s.feed.refresh();
+
+        // Nothing left at all: the list says so, whatever became of the photo.
+        const isEmptied = data.others === 0 && (data.fate.isGone || data.reloads);
+        if (isEmptied) {
+            until(function() { return s.view.shownId === ""; });
+            until(function() { return s.feed.error === Errors.ErrorKind.EMPTY; });
+            return;
+        }
+        if (!data.fate.isGone) {
+            // Long enough for the answer about the photo.
+            wait(150);
+            compare(s.view.shownId, "own");
+            compare(s.view.paused, data.isPaused);
+            return;
+        }
+        until(function() { return s.view.shownId !== "own" && s.view.shownId !== ""; });
+        until(function() { return !has(s.feed, "own"); });
+        compare(s.view.paused, data.isPaused);
+    }
+
+    // No answer about the photo: it stays, and the next refresh asks again.
+    function test_fateUnknown() {
+        const data = { fate: fates[0], version: "v4", where: "widget", others: 1, reloads: true };
+        const s = connected(data);
+        s.actions.togglePause();
+
+        change("archived=own&fail=503&only=own");
+        s.feed.refresh();
+        until(function() { return !has(s.feed, "own"); });
+        wait(200);
+        compare(s.view.shownId, "own");
+
+        change("archived=own");
+        s.feed.refresh();
+        until(function() { return s.view.shownId === "daughters"; });
+        compare(s.view.paused, true);
+    }
+
+    // The answer about a photo the user has left changes nothing.
+    function test_fateLate() {
+        const data = { fate: fates[0], version: "v4", where: "widget", others: 2, reloads: false };
+        const s = connected(data);
+        s.actions.togglePause();
+        // Not the last one: that would ask for a new list.
+        const next = s.feed.photos.slice(0, -1).find(function(p) { return p.id !== "own"; }).id;
+
+        change("added=1&archived=own&slow_record=1");
+        s.feed.refresh();
+        s.actions.show(next);
+        until(function() { return s.view.shownId === next; });
+        wait(500);
+        compare(s.view.shownId, next);
+        verify(has(s.feed, "own"));
+    }
+
+    // The tile of an archived photo leaves the strip, too.
+    function test_fateOfTile() {
+        const data = { fate: fates[0], version: "v4", where: "large", others: 2, reloads: false };
+        const s = connected(data);
+        s.actions.togglePause();
+
+        change("added=1&archived=late");
+        s.feed.refresh();
+        until(function() { return !has(s.feed, "late"); });
+        compare(s.view.shownId, "own");
     }
 
     function change(query) {

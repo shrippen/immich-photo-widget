@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 
+import "ErrorKinds.js" as Errors
+
 /**
  * The photos before and after the one on screen, small; a click jumps there. Only the tiles seen
  * exist, so only their pictures are asked for.
@@ -60,6 +62,9 @@ Item {
         function onPhotoDue() {
             strip.askAgain();
         }
+        function onRefreshed() {
+            strip._checkTiles();
+        }
     }
 
     // The feed does not notice every outage, e.g. in a pause.
@@ -68,6 +73,21 @@ Item {
         repeat: true
         running: strip.shown > 0
         onTriggered: strip.askAgain()
+    }
+
+    readonly property Lifetime _life: Lifetime {}
+
+    // A list that waits for its end keeps archived photos: their tiles go. The photo on screen is
+    // the view's to ask about.
+    function _checkTiles() {
+        const ids = feed.photos.slice(_first, _first + shown).map(function(p) { return p.id; });
+        ids.filter(function(id) { return id !== strip.currentId; }).forEach(function(id) {
+            strip.feed.checkPhoto(id, strip._life.bind(function(err) {
+                if (err && err.kind === Errors.ErrorKind.GONE) {
+                    strip.feed.drop(id);
+                }
+            }));
+        });
     }
 
     ThumbnailQueue {

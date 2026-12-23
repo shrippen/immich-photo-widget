@@ -1,5 +1,7 @@
 import QtQuick
 
+import "ErrorKinds.js" as Errors
+
 /** One photo after the other; it can be paused. */
 Item {
     id: slideshowView
@@ -22,6 +24,10 @@ Item {
     property var _before: []
     // A pause holds a photo the list has lost; _index is then the one that follows it.
     property bool _isLost: false
+    // The photo on screen that the server no longer shows.
+    property string _goneId: ""
+
+    readonly property Lifetime _life: Lifetime {}
 
     function togglePause() {
         paused = !paused;
@@ -96,6 +102,24 @@ Item {
         fader.show(feed.photos[_index].id);
     }
 
+    // Asks whether the photo on screen may still be shown. If not, the next one comes, also in
+    // a pause. Without a clear answer it stays until asked again.
+    function _checkShown() {
+        const id = fader.shownId;
+        if (id === "") {
+            return;
+        }
+        feed.checkPhoto(id, _life.bind(function(err) {
+            // Too late: the user has gone on.
+            const isStale = id !== fader.shownId || fader.busy;
+            if (!err || err.kind !== Errors.ErrorKind.GONE || isStale) {
+                return;
+            }
+            slideshowView._goneId = id;
+            slideshowView.feed.drop(id);
+        }));
+    }
+
     // A new list goes on from the photo on screen, or starts at the top when it is not in there.
     function _onPhotos() {
         const photos = feed.photos;
@@ -105,7 +129,8 @@ Item {
             fader.clear();
             return;
         }
-        if (feed.hidden.includes(fader.shownId)) {
+        if (fader.shownId === _goneId || feed.hidden.includes(fader.shownId)) {
+            _goneId = "";
             _leaveHidden(before);
             return;
         }
@@ -115,6 +140,8 @@ Item {
         _isLost = current < 0 && paused && fader.shownId !== "";
         if (_isLost) {
             _index = _following(before);
+            // Left the newest or the choice, or gone for good? Only the server knows.
+            _checkShown();
             return;
         }
         _index = Math.max(current, 0);
@@ -135,7 +162,7 @@ Item {
         return next ? ids.indexOf(next.id) : 0;
     }
 
-    // The hidden photo goes at once, and the one that followed it comes.
+    // A hidden or gone photo goes at once, and the one that followed it comes.
     function _leaveHidden(before) {
         const ids = feed.photos.map(function(p) { return p.id; });
         _index = _following(before);
@@ -157,6 +184,12 @@ Item {
         }
         function onPhotoDue() {
             slideshowView._retryFailed();
+        }
+        // Where the photo would stand for long: in a pause, or with no other to turn to.
+        function onRefreshed() {
+            if (slideshowView.paused || !slideshowView.canBrowse) {
+                slideshowView._checkShown();
+            }
         }
     }
 
