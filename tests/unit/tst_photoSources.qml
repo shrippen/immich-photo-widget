@@ -151,7 +151,7 @@ TestCase {
 
     function test_peopleOfAllPages() {
         const got = answer(function(done) { API.fetchPeople(server + "/v4", "key", done); });
-        compare(got.result.map(function(p) { return p.id; }), ["p1", "p2", "p3", "p4"]);
+        compare(got.result.map(function(p) { return p.id; }), ["p0", "p1", "p2", "p3", "p4"]);
     }
 
     function test_base64Fallback() {

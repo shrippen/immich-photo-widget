@@ -33,7 +33,8 @@ ColumnLayout {
 
     // fetch(url, callback(error, entries))
     property var fetch
-    // An entry of the server -> { entryId, entryName, count (-1: unknown), pictureId }
+    // An entry of the server -> { entryId, entryName, count (-1: unknown), pictureId, isUnlisted }
+    // An unlisted one, e.g. a person without a name, is only offered when it is chosen already.
     property var entryOf
     // loadPicture(url, pictureId, callback(error, dataUri))
     property var loadPicture
@@ -60,6 +61,8 @@ ColumnLayout {
     property string _error: Errors.ErrorKind.NONE
 
     property var _rows: []
+    // The unlisted ones of this load, by id
+    property var _unlisted: new Map()
     // Chosen, but not in the list any more; they stay until the next load, also once unchosen.
     property var _gone: []
     readonly property var _all: _gone.concat(_rows)
@@ -117,6 +120,7 @@ ColumnLayout {
         _progress = TilePicker.Progress.Loading;
         _rows = [];
         _gone = [];
+        _unlisted = new Map();
         thumbnails.reset();
 
         fetch(serverUrl, _life.bind(function(err, entries) {
@@ -129,28 +133,45 @@ ColumnLayout {
                 _progress = TilePicker.Progress.Failed;
                 return;
             }
-            _rows = entries.map(entryOf).sort(function(a, b) {
-                return a.entryName.localeCompare(b.entryName);
-            });
+            const all = entries.map(entryOf);
+            _unlisted = new Map(all.filter(function(entry) { return entry.isUnlisted; })
+                                   .map(function(entry) { return [entry.entryId, entry]; }));
+            _rows = _sorted(all.filter(function(entry) { return !entry.isUnlisted; }));
             _progress = TilePicker.Progress.Ready;
-            _findGone();
+            _findChosen();
         }));
     }
 
-    function _findGone() {
+    function _sorted(entries) {
+        return entries.sort(function(a, b) { return a.entryName.localeCompare(b.entryName); });
+    }
+
+    // What is chosen but not listed: an unlisted one gets a tile under its stored name, what the
+    // server does not have stands in front as gone.
+    function _findChosen() {
         if (_progress !== TilePicker.Progress.Ready) {
             return;
         }
         const known = new Set(_all.map(function(entry) { return entry.entryId; }));
-        const added = [];
+        const listed = [];
+        const gone = [];
         _choice.ids.forEach(function(id, at) {
-            if (!known.has(id)) {
-                added.push({ entryId: id, entryName: _choice.names[at] || "", count: -1,
-                             pictureId: "", isGone: true });
+            if (known.has(id)) {
+                return;
+            }
+            const name = _choice.names[at] || "";
+            const unlisted = _unlisted.get(id);
+            if (unlisted) {
+                listed.push(Object.assign({}, unlisted, { entryName: name }));
+            } else {
+                gone.push({ entryId: id, entryName: name, count: -1, pictureId: "", isGone: true });
             }
         });
-        if (added.length > 0) {
-            _gone = _gone.concat(added);
+        if (listed.length > 0) {
+            _rows = _sorted(_rows.concat(listed));
+        }
+        if (gone.length > 0) {
+            _gone = _gone.concat(gone);
         }
     }
 
@@ -164,7 +185,7 @@ ColumnLayout {
     // Later: address and revision, or ids and names, are set one after the other.
     onWantedChanged: Qt.callLater(_update)
     on_ConnectionChanged: Qt.callLater(_update)
-    on_ChoiceChanged: Qt.callLater(_findGone)
+    on_ChoiceChanged: Qt.callLater(_findChosen)
     Component.onCompleted: Qt.callLater(_update)
 
     visible: wanted

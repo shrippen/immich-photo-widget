@@ -100,7 +100,9 @@ SettingsPage {
             fetch: serverLink.fetchPeople
             loadPicture: serverLink.loadFace
             entryOf: function(person) {
-                return { entryId: person.id, entryName: person.name, count: -1, pictureId: person.id };
+                const name = (person.name || "").trim();
+                return { entryId: person.id, entryName: name, count: -1, pictureId: person.id,
+                         isUnlisted: name === "" };
             }
             onFocused: function(tile) {
                 photosPage._reveal(tile);

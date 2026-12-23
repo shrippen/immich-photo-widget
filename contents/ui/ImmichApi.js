@@ -347,7 +347,7 @@ function loadFace(server, key, personId, callback) {
     _loadSmall(server, key, "people/" + personId + "/thumbnail", callback);
 }
 
-// All named people; the server sends them in pages.
+// All people, also those without a name; the server sends them in pages.
 function fetchPeople(server, key, callback) {
     const people = [];
 
@@ -358,7 +358,7 @@ function fetchPeople(server, key, callback) {
                 return;
             }
 
-            people.push(...data.people.filter(function(p) { return (p.name || "").trim() !== ""; }));
+            people.push(...data.people);
             if (data.hasNextPage) {
                 load(page + 1);
                 return;

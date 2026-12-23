@@ -331,6 +331,24 @@ PhotosCase {
         compare(view.contentY, view.originY);
     }
 
+    // Whose name was removed in Immich is still there: a normal tile, with the stored name.
+    function test_personWithoutName() {
+        const stored = { cfg_personId: "p0,p9", cfg_personName: ["Oma", "Opa"] };
+        const page = connected("people", stored);
+        tryVerify(function() { return grid(page).count === 6; });
+
+        // Also those further down, which have no tile yet
+        compare(picker(page)._all.map(function(e) { return e.entryName; }),
+                ["Opa", "Oma", "Person 1", "Person 2", "Person 3", "Person 4"]);
+        compare(tile(page, "Opa").subtitle, "No longer there");
+        const item = tile(page, "Oma");
+        compare(item.subtitle, "");
+        compare(item.iconName, "user-identity");
+        verify(item.isChosen);
+        tryVerify(function() { return item._uri.startsWith("data:image/"); });
+        compare(page.cfg_personName, stored.cfg_personName);
+    }
+
     // A name is never read as markup, wherever it stands.
     function test_namesArePlainText() {
         const name = "<h1>Rome</h1> & <img src='x'>";
