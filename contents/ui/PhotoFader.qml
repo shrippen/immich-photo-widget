@@ -6,7 +6,10 @@ import "ImmichApi.js" as API
  * Shows one photo and fades to the next one, but only once that is loaded and decoded.
  *
  *   show(id) ─► feed ─► back image ─► ready: fades in above the old one, shown(id)
- *                                 └─► broken: failed(id, kind), the old photo stays
+ *                                 └─► broken: the old photo stays
+ *
+ * A broken photo is skipped: skipped(id) asks for another one. gaveUp() sets feed.photoError and
+ * waits, when the next one would fail, too (no connection, wrong key) or too many failed in a row.
  */
 Item {
     id: fader
@@ -18,12 +21,17 @@ Item {
     property int timeout: 30000
     property int fadeDuration: 800
 
+    // Broken photos in a row before the view waits for its next turn.
+    readonly property int maxSkips: 10
+
     signal shown(string id)
-    signal failed(string id, string kind)
+    signal skipped(string id)
+    signal gaveUp()
 
     property string _pendingId: ""
     property int _request: 0
     property bool _frontIsA: true
+    property int _skips: 0
     readonly property Image _back: _frontIsA ? imageB : imageA
 
     function show(id) {
@@ -51,6 +59,11 @@ Item {
         });
     }
 
+    // The view decides when broken photos count anew.
+    function resetSkips() {
+        _skips = 0;
+    }
+
     // Takes the photo away, e.g. when it was archived and nothing follows.
     function clear() {
         _request++;
@@ -67,7 +80,19 @@ Item {
         _request++;
         _pendingId = "";
         watchdog.stop();
-        failed(id, kind);
+        _skips++;
+
+        if (API.stopsAll(kind)) {
+            feed.photoError = kind;
+            gaveUp();
+            return;
+        }
+        if (_skips > maxSkips || feed.photos.length === 0) {
+            feed.photoError = API.ErrorKind.SERVER;
+            gaveUp();
+            return;
+        }
+        skipped(id);
     }
 
     function _onStatus(image) {
@@ -88,6 +113,7 @@ Item {
         fade.restart();
         shownId = _pendingId;
         _pendingId = "";
+        feed.photoError = API.ErrorKind.NONE;
         shown(shownId);
     }
 

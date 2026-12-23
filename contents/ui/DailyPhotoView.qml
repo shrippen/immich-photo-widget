@@ -15,10 +15,8 @@ Item {
     readonly property string shownId: fader.shownId
 
     readonly property int checkInterval: 60000
-    readonly property int maxSkips: 10
 
     property string _day: ""
-    property int _skips: 0
     property double _checkedAt: 0
 
     // Takes a photo for today, but not the unusable one.
@@ -55,7 +53,7 @@ Item {
             return;
         }
 
-        _skips = 0;
+        fader.resetSkips();
         _day = Store.dayOf(new Date(), resetHour);
         const stored = Store.load(widgetId, sourceId, _day);
         if (stored !== "") {
@@ -100,16 +98,8 @@ Item {
         anchors.fill: parent
         feed: dailyView.feed
 
-        onShown: dailyView.feed.photoError = API.ErrorKind.NONE
-
         // Deleted or damaged: take another one.
-        onFailed: function(id, kind) {
-            dailyView._skips++;
-            if (API.stopsAll(kind) || dailyView._skips > dailyView.maxSkips
-                    || dailyView.feed.photos.length === 0) {
-                dailyView.feed.photoError = API.stopsAll(kind) ? kind : API.ErrorKind.SERVER;
-                return;
-            }
+        onSkipped: function(id) {
             dailyView._pick(id);
         }
     }

@@ -2,8 +2,6 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-import "ImmichApi.js" as API
-
 /** One photo after the other, with arrows on hover. */
 Item {
     id: slideshowView
@@ -12,20 +10,16 @@ Item {
     property int intervalSeconds: 5
     readonly property string shownId: fader.shownId
 
-    // Broken photos in a row before the slideshow waits for its next turn.
-    readonly property int maxSkips: 10
-
     property int _index: 0
     property int _step: 1
-    property int _skips: 0
 
     function advance() {
-        _skips = 0;
+        fader.resetSkips();
         _go(1);
     }
 
     function goBack() {
-        _skips = 0;
+        fader.resetSkips();
         _go(-1);
     }
 
@@ -53,7 +47,7 @@ Item {
         const current = photos.findIndex(function(p) { return p.id === fader.shownId; });
         _index = Math.max(current, 0);
         if (current < 0) {
-            _skips = 0;
+            fader.resetSkips();
             fader.show(photos[0].id);
         }
     }
@@ -73,21 +67,17 @@ Item {
         feed: slideshowView.feed
 
         onShown: {
-            slideshowView._skips = 0;
-            slideshowView.feed.photoError = API.ErrorKind.NONE;
+            fader.resetSkips();
             slideshowTimer.restart();
         }
 
-        // Without a connection or key the next photo would fail, too: wait for the next turn.
-        onFailed: function(id, kind) {
+        // A failure starts the turn anew, too.
+        onSkipped: {
             slideshowTimer.restart();
-            slideshowView._skips++;
-            if (API.stopsAll(kind) || slideshowView._skips > slideshowView.maxSkips) {
-                slideshowView.feed.photoError = API.stopsAll(kind) ? kind : API.ErrorKind.SERVER;
-                return;
-            }
             slideshowView._go(slideshowView._step);
         }
+
+        onGaveUp: slideshowTimer.restart()
     }
 
     Timer {

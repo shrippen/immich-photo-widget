@@ -76,6 +76,17 @@ TestCase {
         compare(s.feed.asked.length, 11);
     }
 
+    // Each turn tries as many again.
+    function test_nextTurnTriesAgain() {
+        const s = start(["missing-one", "missing-two"]);
+        tryVerify(function() { return s.feed.asked.length === 11; });
+        wait(200);
+        s.view.advance();
+        tryVerify(function() { return s.feed.asked.length === 22; });
+        wait(200);
+        compare(s.feed.asked.length, 22);
+    }
+
     // The server went away: ask once, not for every photo.
     function test_offlineWaits() {
         const s = start(["one", "two", "three"]);
