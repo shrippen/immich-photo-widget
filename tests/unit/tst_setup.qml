@@ -357,7 +357,10 @@ TestCase {
         item(s, "address").text = data.address;
         next(s);
         // Typed with https://, the sentence also says that at home it is often http://.
-        const says = data.tag === "https typed" ? "starts with “http://”" : "No photo server answers";
+        let says = data.tag === "https typed" ? "starts with “http://”" : "No photo server answers";
+        if (data.address.startsWith("http://")) {
+            says = "Please check it or leave out http://.";
+        }
         tryVerify(function() { return problem(s).includes(says); });
         compare(s.view.step, SetupView.Step.ADDRESS);
         compare(item(s, "address").text, data.address);

@@ -407,6 +407,9 @@ msgstr "Per esempio: %1"
 msgid "No photo server answers at this address. Please check it."
 msgstr "Nessun server di foto risponde a questo indirizzo. Controllalo."
 
+msgid "No photo server answers at this address. Please check it or leave out http://."
+msgstr "Nessun server di foto risponde a questo indirizzo. Controllalo o togli http://."
+
 msgid "Make a key in Immich and paste it here."
 msgstr "Crea una chiave in Immich e incollala qui."
 

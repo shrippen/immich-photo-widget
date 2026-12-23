@@ -403,6 +403,9 @@ msgstr "例: %1"
 msgid "No photo server answers at this address. Please check it."
 msgstr "このアドレスでは写真サーバーが応答しません。確認してください。"
 
+msgid "No photo server answers at this address. Please check it or leave out http://."
+msgstr "このアドレスでは写真サーバーが応答しません。アドレスを確認するか、http:// を省いてください。"
+
 msgid "Make a key in Immich and paste it here."
 msgstr "Immich でキーを作成して、ここに貼り付けてください。"
 

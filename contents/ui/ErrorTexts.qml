@@ -115,7 +115,11 @@ QtObject {
         if (error.kind === Errors.ErrorKind.PLAIN_ONLY && isHttps) {
             return i18n("The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.");
         }
-        // Without a scheme http was tried already, with http:// it is there.
+        // Without a scheme https is tried first, so leaving out http:// leads on.
+        if (error.kind === Errors.ErrorKind.UNREACHABLE && typed.toLowerCase().startsWith("http://")) {
+            return i18n("No photo server answers at this address. Please check it or leave out http://.");
+        }
+        // Without a scheme http was tried already.
         if (error.kind === Errors.ErrorKind.UNREACHABLE && !isHttps) {
             return i18n("No photo server answers at this address. Please check it.");
         }

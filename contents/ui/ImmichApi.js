@@ -175,17 +175,15 @@ function _askPing(server, callback) {
     _sendOnce(request, read, function(err, word) { callback(!err && word === PONG, answered); });
 }
 
-// What the ping of `asked` means for connecting: {server: the address to use}, or {error}. A
-// redirect that the key must not follow is an error, whatever answers there.
+// What the ping of `asked` means for connecting: {server: the address to use}, or {error}.
+// Where no Immich answers, a redirect says nothing to the user: "only unencrypted" or a new
+// address would lead in circles. Either way the key stays here.
 function pingResult(asked, answered, isPong) {
-    const target = redirectTarget(asked, answered);
-    // What another computer is named for counts only when Immich is there, not a login page.
-    const isElsewhere = target.error && target.error.address !== undefined;
-    if (target.error && (isPong || !isElsewhere)) {
-        return { error: target.error };
+    if (!isPong) {
+        return { error: { kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" } };
     }
-    return isPong ? { server: target.server }
-                  : { error: { kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" } };
+    const target = redirectTarget(asked, answered);
+    return target.error ? { error: target.error } : { server: target.server };
 }
 
 // For connecting. callback(error, server): whether Immich answers at this address, and the

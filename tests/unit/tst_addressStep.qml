@@ -74,31 +74,40 @@ TestCase {
         if (error.address) {
             return error.address;
         }
+        if (sentence.includes("leave out http://")) {
+            return bare(typed);
+        }
         return httpHints.some(function(hint) { return sentence.includes(hint); }) ? "http://" + bare(typed) : "";
     }
 
-    function test_addressStep_data() {
-        const rows = [];
+    // The servers: typed computer, the one the server is at, its scheme, whether the other scheme
+    // is sent on, and whether Immich is there.
+    function worlds() {
         const places = [["nas", "nas"], ["nas", "cloud"], ["nas", "cloud.example.org"],
                         ["photos.example.org", "photos.example.org"], ["photos.example.org", "nas"],
                         ["photos.example.org", "www.example.org:8443/immich"], ["nas", "m\u00fcller.lan"]];
-        for (const place of places) {
-            for (const scheme of ["http", "https"]) {
-                for (const isRedirecting of [true, false]) {
-                    for (const isPong of [true, false]) {
-                        for (const typed of ["", "http://", "https://"]) {
-                            const world = { home: place[0], to: place[1], scheme: scheme,
-                                            isRedirecting: isRedirecting, isPong: isPong };
-                            rows.push({ tag: [typed + place[0], "->", scheme, place[1],
-                                              isRedirecting ? "sends" : "silent",
-                                              isPong ? "pong" : "none"].join(" "),
-                                        world: world, typed: typed + place[0] });
-                        }
-                    }
-                }
-            }
+        let all = places.map(function(place) { return { home: place[0], to: place[1] }; });
+        const choices = { scheme: ["http", "https"], isRedirecting: [true, false], isPong: [true, false] };
+        for (const name in choices) {
+            all = [].concat(...all.map(function(world) {
+                return choices[name].map(function(value) {
+                    return Object.assign({}, world, { [name]: value });
+                });
+            }));
         }
-        return rows;
+        return all;
+    }
+
+    function row(world, typed) {
+        return { tag: [typed + world.home, "->", world.scheme, world.to,
+                       world.isRedirecting ? "sends" : "silent", world.isPong ? "pong" : "none"].join(" "),
+                 world: world, typed: typed + world.home };
+    }
+
+    function test_addressStep_data() {
+        return [].concat(...worlds().map(function(world) {
+            return ["", "http://", "https://"].map(function(typed) { return row(world, typed); });
+        }));
     }
 
     function test_addressStep(data) {
@@ -125,12 +134,14 @@ TestCase {
                 verify(!sentence.includes("write http:// before it"), "before https://: " + sentence);
             }
 
+            if (!typed.startsWith("http://")) {
+                verify(!sentence.includes("leave out http://"), "nothing to leave out: " + sentence);
+            }
+
             const next = proposed(sentence, found.err, typed);
             if (next === "") {
-                // Without a proposal: nothing is there, or only https while http:// was typed.
-                const isMissed = data.world.scheme === "https" && data.typed.startsWith("http://");
-                verify(!data.world.isPong || isMissed && seen.length === 1,
-                       "dead end at " + typed + ": " + sentence);
+                // Without a proposal only where nothing is there.
+                verify(!data.world.isPong, "dead end at " + typed + ": " + sentence);
                 return;
             }
             verify(next !== typed, "proposes what was typed: " + sentence);

@@ -403,6 +403,9 @@ msgstr "例如：%1"
 msgid "No photo server answers at this address. Please check it."
 msgstr "此地址没有照片服务器响应。请检查地址。"
 
+msgid "No photo server answers at this address. Please check it or leave out http://."
+msgstr "此地址没有照片服务器响应。请检查地址，或去掉 http://。"
+
 msgid "Make a key in Immich and paste it here."
 msgstr "在 Immich 中创建密钥并粘贴到这里。"
 

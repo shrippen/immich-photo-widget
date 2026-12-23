@@ -151,6 +151,16 @@ TestCase {
         return { page: page, secret: secret, button: button };
     }
 
+    function test_nobodyAtHttp() {
+        const page = openPage();
+        urlField(page).text = "http://127.0.0.1:1";
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryVerify(function() {
+            return says(page, "No photo server answers at this address. Please check it or leave out http://.");
+        });
+    }
+
     function test_movedPlainAway() {
         change("redirect=http://0.0.0.0:18283");
         const got = connectWith("key");
