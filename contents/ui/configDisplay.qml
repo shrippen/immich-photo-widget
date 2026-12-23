@@ -27,13 +27,13 @@ KCM.SimpleKCM {
     property bool   cfg_noBorder:          false
     property int    cfg_dailyResetHour:    0
 
-    // Read-only mirrors — needed for album/person API calls in pickers
+    // Read-only mirror, needed for album/person API calls in pickers
     property string cfg_serverUrl: ""
-    property string cfg_apiKey:    ""
+    property int    cfg_keyRevision: 0
 
     // cfg_*Default stubs — Plasma injects these alongside cfg_* properties
     property string cfg_serverUrlDefault:        ""
-    property string cfg_apiKeyDefault:           ""
+    property int    cfg_keyRevisionDefault:      0
     property string cfg_viewModeDefault:         "slideshow"
     property int    cfg_slideshowIntervalDefault: 5
     property int    cfg_refreshIntervalDefault:   300
@@ -96,6 +96,37 @@ KCM.SimpleKCM {
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+    KeyStore {
+        id: keyStore
+    }
+
+    ErrorTexts {
+        id: errorTexts
+    }
+
+    // What went wrong while loading albums or people
+    property string _loadError: API.ErrorKind.NONE
+
+    // fetch: API.fetchAlbums or API.fetchPeople; accept(entry) adds one row
+    function _loadList(fetch, model, accept) {
+        const server = API.cleanUrl(cfg_serverUrl);
+        model.clear();
+        _loadError = API.ErrorKind.NONE;
+        keyStore.load(server, function(key) {
+            if (key === "") {
+                _loadError = API.ErrorKind.NOT_CONNECTED;
+                return;
+            }
+            fetch(server, key, function(err, entries) {
+                if (err) {
+                    _loadError = err.kind;
+                    return;
+                }
+                entries.forEach(accept);
+            });
+        });
+    }
+
     function _toggleAlbum(aId, aName) {
         var idx   = _albumIds.indexOf(aId);
         var ids   = _albumIds.slice();
@@ -227,18 +258,9 @@ KCM.SimpleKCM {
                 QQC2.Button {
                     text: i18n("Load")
                     icon.name: "view-refresh"
-                    onClicked: {
-                        albumModel.clear();
-                        API.fetchAlbums(cfg_serverUrl, cfg_apiKey, function(err, albums) {
-                            if (err || !albums) return;
-                            for (var i = 0; i < albums.length; i++) {
-                                albumModel.append({
-                                    aId:   albums[i].id,
-                                    aName: albums[i].albumName || i18n("Unnamed Album")
-                                });
-                            }
-                        });
-                    }
+                    onClicked: displayPage._loadList(API.fetchAlbums, albumModel, function(album) {
+                        albumModel.append({ aId: album.id, aName: album.albumName || i18n("Unnamed Album") });
+                    })
                 }
             }
 
@@ -288,21 +310,9 @@ KCM.SimpleKCM {
                 QQC2.Button {
                     text: i18n("Load")
                     icon.name: "view-refresh"
-                    onClicked: {
-                        personModel.clear();
-                        API.fetchPeople(cfg_serverUrl, cfg_apiKey, function(err, people) {
-                            if (err || !people) return;
-                            for (var i = 0; i < people.length; i++) {
-                                var p = people[i];
-                                if (!p.id) continue;
-                                if (!p.name || p.name.trim() === "") continue;
-                                personModel.append({
-                                    pId:   p.id,
-                                    pName: p.name
-                                });
-                            }
-                        });
-                    }
+                    onClicked: displayPage._loadList(API.fetchPeople, personModel, function(person) {
+                        personModel.append({ pId: person.id, pName: person.name });
+                    })
                 }
             }
 
@@ -324,6 +334,14 @@ KCM.SimpleKCM {
                     }
                 }
             }
+        }
+
+        QQC2.Label {
+            Layout.fillWidth: true
+            visible: displayPage._loadError !== API.ErrorKind.NONE
+            text: errorTexts.text(displayPage._loadError)
+            wrapMode: Text.Wrap
+            color: Kirigami.Theme.negativeTextColor
         }
 
         Kirigami.Separator { Kirigami.FormData.isSection: true }

@@ -1,0 +1,116 @@
+import QtQuick
+import QtTest
+import "../../contents/ui"
+
+TestCase {
+    id: test
+    name: "Slideshow"
+    when: windowShown
+    width: 200
+    height: 150
+    visible: true
+
+    readonly property int slowPhoto: 600
+
+    Component { id: feeds; FakeFeed {} }
+    Component { id: views; SlideshowView { anchors.fill: parent; intervalSeconds: 3600 } }
+
+    function start(ids) {
+        const feed = createTemporaryObject(feeds, test);
+        feed.list(ids);
+        const view = createTemporaryObject(views, test, { feed: feed });
+        return { feed: feed, view: view };
+    }
+
+    // How opaque the photos are together; below 1 the desktop shines through.
+    function coverage(view) {
+        const images = [];
+        function collect(item) {
+            if (item instanceof Image && item.fillMode === Image.PreserveAspectCrop) {
+                images.push(item);
+            }
+            for (const child of item.children) {
+                collect(child);
+            }
+        }
+        collect(view);
+        return images.reduce(function(sum, i) {
+            return Math.max(sum, i.status === Image.Ready ? i.opacity : 0);
+        }, 0);
+    }
+
+    function test_fadeWaitsForPhoto() {
+        const s = start(["one", "slow-two"]);
+        tryCompare(s.view, "shownId", "one");
+        tryVerify(function() { return coverage(s.view) === 1; });
+
+        s.view.advance();
+        wait(slowPhoto / 2);
+        compare(coverage(s.view), 1);
+        compare(s.view.shownId, "one");
+        tryCompare(s.view, "shownId", "slow-two");
+
+        // Half way through the fade the desktop must not shine through either.
+        wait(slowPhoto / 2);
+        compare(coverage(s.view), 1);
+    }
+
+    function test_skipsBrokenPhotos() {
+        const s = start(["one", "missing-two", "damaged-three", "four"]);
+        tryCompare(s.view, "shownId", "one");
+        s.view.advance();
+        tryCompare(s.view, "shownId", "four");
+        s.view.goBack();
+        tryCompare(s.view, "shownId", "one");
+    }
+
+    function test_onlyBrokenPhotosEnd() {
+        const s = start(["missing-one", "missing-two"]);
+        tryVerify(function() { return s.feed.asked.length === 11; });
+        wait(200);
+        compare(s.feed.asked.length, 11);
+    }
+
+    // The server went away: ask once, not for every photo.
+    function test_offlineWaits() {
+        const s = start(["one", "two", "three"]);
+        tryCompare(s.view, "shownId", "one");
+        tryVerify(function() { return coverage(s.view) === 1; });
+        s.feed.server = "http://127.0.0.1:9";
+        s.view.advance();
+        wait(300);
+        compare(s.feed.asked, ["one", "two"]);
+        compare(coverage(s.view), 1);
+    }
+
+    function test_newListKeepsPlace() {
+        const s = start(["one", "two", "three"]);
+        tryCompare(s.view, "shownId", "one");
+        s.view.advance();
+        tryCompare(s.view, "shownId", "two");
+
+        s.feed.list(["zero", "one", "two", "three"]);
+        wait(100);
+        compare(s.view.shownId, "two");
+        s.view.advance();
+        tryCompare(s.view, "shownId", "three");
+        compare(s.feed.ends, 1);
+    }
+
+    function test_newSourceStartsOver() {
+        const s = start(["one", "two"]);
+        tryCompare(s.view, "shownId", "one");
+        s.feed.list([]);
+        s.feed.list(["three", "four"]);
+        tryCompare(s.view, "shownId", "three");
+    }
+
+    function test_backAndForth() {
+        const s = start(["one", "two"]);
+        tryCompare(s.view, "shownId", "one");
+        for (const id of ["two", "one", "two"]) {
+            s.view.advance();
+            tryCompare(s.view, "shownId", id);
+        }
+    }
+}

@@ -2,129 +2,97 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-/**
- * Double-buffered crossfade slideshow.
- *
- * imageA and imageB alternate as the "front" buffer.
- * showingA == true  → imageA is visible, imageB is the staging buffer.
- * showingA == false → imageB is visible, imageA is the staging buffer.
- *
- * Sequence for an advance():
- *   1. loadImage() fetches next photo as data URI (async).
- *   2. On success, set the staging Image.source to the data URI.
- *   3. Toggle showingA → Behavior animations handle the crossfade.
- */
+import "ImmichApi.js" as API
+
+/** One photo after the other, with arrows on hover. */
 Item {
     id: slideshowView
 
-    property var  rootWidget:    null
-    property int  localIndex:    0
-    property bool showingA:      true  // which buffer is currently "front"
-    property bool busy:          false // prevents overlapping loads
-    property int  _errorStreak:  0    // consecutive load failures; reset on success
+    required property var feed
+    property int intervalSeconds: 5
+    readonly property string shownId: fader.shownId
 
-    // ------------------------------------------------------------------
-    // Wiring to parent widget
-    // ------------------------------------------------------------------
-    onRootWidgetChanged: {
-        if (!rootWidget) return;
-        rootWidget.photoListChanged.connect(_onPhotoListChanged);
-        if (rootWidget.photoList.length > 0) {
-            _onPhotoListChanged();
-        }
-    }
+    // Broken photos in a row before the slideshow waits for its next turn.
+    readonly property int maxSkips: 10
 
-    function _onPhotoListChanged() {
-        if (!rootWidget || rootWidget.photoList.length === 0) return;
-        localIndex = 0;
-        _errorStreak = 0;
-        _loadAndShow(localIndex);
-    }
+    property int _index: 0
+    property int _step: 1
+    property int _skips: 0
 
-    // ------------------------------------------------------------------
-    // Navigation
-    // ------------------------------------------------------------------
     function advance() {
-        if (!rootWidget || rootWidget.photoList.length === 0 || busy) return;
-        localIndex = (localIndex + 1) % rootWidget.photoList.length;
-        _loadAndShow(localIndex);
+        _skips = 0;
+        _go(1);
     }
 
     function goBack() {
-        if (!rootWidget || rootWidget.photoList.length === 0 || busy) return;
-        localIndex = (localIndex - 1 + rootWidget.photoList.length)
-                     % rootWidget.photoList.length;
-        _loadAndShow(localIndex);
+        _skips = 0;
+        _go(-1);
     }
 
-    // Load asset at the given list position and crossfade it in.
-    function _loadAndShow(index) {
-        if (!rootWidget) return;
-        var asset = rootWidget.photoList[index];
-        if (!asset) return;
+    function _go(step) {
+        const count = feed.photos.length;
+        if (count === 0 || fader.busy) {
+            return;
+        }
+        _step = step;
+        _index = (_index + step + count) % count;
+        fader.show(feed.photos[_index].id);
+        if (_index === count - 1) {
+            feed.reachedEnd();
+        }
+    }
 
-        busy = true;
-        rootWidget.loadImage(asset.id, function(err, dataUri) {
-            busy = false;
-            if (err) {
-                _errorStreak++;
-                if (_errorStreak >= rootWidget.photoList.length) {
-                    _errorStreak = 0;
-                    return;
-                }
-                localIndex = (localIndex + 1) % rootWidget.photoList.length;
-                _loadAndShow(localIndex);
+    // A new list goes on from the photo on screen, or starts at the top when it is not in there.
+    function _onPhotos() {
+        const photos = feed.photos;
+        if (photos.length === 0) {
+            return;
+        }
+
+        const current = photos.findIndex(function(p) { return p.id === fader.shownId; });
+        _index = Math.max(current, 0);
+        if (current < 0) {
+            _skips = 0;
+            fader.show(photos[0].id);
+        }
+    }
+
+    Component.onCompleted: _onPhotos()
+
+    Connections {
+        target: slideshowView.feed
+        function onPhotosChanged() {
+            slideshowView._onPhotos();
+        }
+    }
+
+    PhotoFader {
+        id: fader
+        anchors.fill: parent
+        feed: slideshowView.feed
+
+        onShown: {
+            slideshowView._skips = 0;
+            slideshowTimer.restart();
+        }
+
+        // Without a connection the next photo would fail, too: wait for the next turn.
+        onFailed: function(id, kind) {
+            slideshowTimer.restart();
+            slideshowView._skips++;
+            if (kind === API.ErrorKind.UNREACHABLE || slideshowView._skips > slideshowView.maxSkips) {
                 return;
             }
-            _errorStreak = 0;
-
-            // Write into the background buffer, then swap
-            if (showingA) {
-                imageB.source = dataUri;
-                showingA = false;
-            } else {
-                imageA.source = dataUri;
-                showingA = true;
-            }
-        });
-    }
-
-    // ------------------------------------------------------------------
-    // Image buffers
-    // ------------------------------------------------------------------
-    Image {
-        id: imageA
-        anchors.fill: parent
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
-        opacity: showingA ? 1.0 : 0.0
-        Behavior on opacity {
-            NumberAnimation { duration: 800; easing.type: Easing.InOutQuad }
+            slideshowView._go(slideshowView._step);
         }
     }
 
-    Image {
-        id: imageB
-        anchors.fill: parent
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
-        opacity: showingA ? 0.0 : 1.0
-        Behavior on opacity {
-            NumberAnimation { duration: 800; easing.type: Easing.InOutQuad }
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Auto-advance timer
-    // ------------------------------------------------------------------
     Timer {
         id: slideshowTimer
-        interval: (rootWidget ? rootWidget.slideshowInterval : 5) * 1000
-        repeat:   true
-        running:  rootWidget !== null && rootWidget.photoList.length > 0
-        onTriggered: advance()
+        interval: slideshowView.intervalSeconds * 1000
+        repeat: true
+        running: slideshowView.feed.photos.length > 0
+        onTriggered: slideshowView.advance()
     }
 
     // ------------------------------------------------------------------
@@ -144,12 +112,12 @@ Item {
                 leftMargin:     Kirigami.Units.largeSpacing
                 verticalCenter: parent.verticalCenter
             }
-            visible: hoverArea.containsMouse
+            visible: hoverArea.containsMouse && slideshowView.feed.photos.length > 1
             icon.name: "arrow-left"
             background: null
             onClicked: {
                 slideshowTimer.restart();
-                goBack();
+                slideshowView.goBack();
             }
         }
 
@@ -160,12 +128,12 @@ Item {
                 rightMargin:    Kirigami.Units.largeSpacing
                 verticalCenter: parent.verticalCenter
             }
-            visible: hoverArea.containsMouse
+            visible: hoverArea.containsMouse && slideshowView.feed.photos.length > 1
             icon.name: "arrow-right"
             background: null
             onClicked: {
                 slideshowTimer.restart();
-                advance();
+                slideshowView.advance();
             }
         }
     }

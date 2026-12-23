@@ -24,18 +24,6 @@ msgstr "Chiave API:"
 msgid "Paste your Immich API key here"
 msgstr "Incolla la tua chiave API Immich qui"
 
-msgid "Test Connection"
-msgstr "Testa connessione"
-
-msgid "Testing…"
-msgstr "Test in corso…"
-
-msgid "Connection failed: %1"
-msgstr "Connessione fallita: %1"
-
-msgid "Connected successfully!"
-msgstr "Connessione riuscita!"
-
 msgid "Note:"
 msgstr "Nota:"
 
@@ -126,18 +114,6 @@ msgstr "Rimuovi bordo e sfondo del widget"
 msgid "Opacity:"
 msgstr "Opacità:"
 
-msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
-msgstr "Widget foto Immich\n\nClic destro → Configura per iniziare."
-
-msgid "No photos found for this source."
-msgstr "Nessuna foto trovata per questa fonte."
-
-msgid "No album selected. Go to Configure → Display."
-msgstr "Nessun album selezionato. Vai a Configura → Visualizzazione."
-
-msgid "No person selected. Go to Configure → Display."
-msgstr "Nessuna persona selezionata. Vai a Configura → Visualizzazione."
-
 msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
 msgstr "Ora del giorno (0–23) in cui cambia la foto del giorno. Predefinito è 0 (mezzanotte)."
 
@@ -170,3 +146,54 @@ msgstr "• Persona — Lettura  (%1)"
 
 msgid "People source"
 msgstr "Fonte persone"
+
+msgid "Connect"
+msgstr "Connetti"
+
+msgid "Connecting…"
+msgstr "Connessione…"
+
+msgid "Connected. Press “OK” to see your photos."
+msgstr "Connesso. Premi «OK» per vedere le tue foto."
+
+msgid "Saved in the wallet"
+msgstr "Salvata nel portafoglio"
+
+msgid "Open settings"
+msgstr "Apri le impostazioni"
+
+msgid "Try again"
+msgstr "Riprova"
+
+msgid "The photo server does not answer. Is this computer online?"
+msgstr "Il server delle foto non risponde. Questo computer è connesso a Internet?"
+
+msgid "The photo server does not accept the API key. Please connect again in the settings."
+msgstr "Il server delle foto non accetta la chiave API. Connettiti di nuovo nelle impostazioni."
+
+msgid "The API key may not show these photos. The settings list the permissions it needs."
+msgstr "La chiave API non può mostrare queste foto. Le impostazioni elencano i permessi necessari."
+
+msgid "What you chose no longer exists. Please choose something else in the settings."
+msgstr "La tua scelta non esiste più. Scegli qualcos’altro nelle impostazioni."
+
+msgid "Connect to your photo server in the settings to see your photos here."
+msgstr "Connettiti al tuo server delle foto nelle impostazioni per vedere qui le tue foto."
+
+msgid "Please choose an album in the settings."
+msgstr "Scegli un album nelle impostazioni."
+
+msgid "Please choose a person in the settings."
+msgstr "Scegli una persona nelle impostazioni."
+
+msgid "There are no photos here yet."
+msgstr "Qui non ci sono ancora foto."
+
+msgid "The API key could not be saved. Please unlock the wallet and check that “secret-tool” is installed."
+msgstr "Impossibile salvare la chiave API. Sblocca il portafoglio e verifica che «secret-tool» sia installato."
+
+msgid "The photo server has a problem. The widget tries again by itself."
+msgstr "Il server delle foto ha un problema. Il widget riprova da solo."
+
+msgid "The photo server does not know this API key. Please copy it again."
+msgstr "Il server delle foto non conosce questa chiave API. Copiala di nuovo."

@@ -1,355 +1,222 @@
 .pragma library
-.import QtQuick.LocalStorage 2.0 as LS
 
-// ---------------------------------------------------------------------------
-// HTTP helpers
-// ---------------------------------------------------------------------------
+// Requests to an Immich server, v2 to v4. Every callback is callback(error, result); an error
+// is { kind: ErrorKind, detail: "HTTP 500" }.
 
-function apiGet(url, apiKey, callback) {
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", url, true);
-    xhr.setRequestHeader("x-api-key", apiKey);
-    xhr.setRequestHeader("Accept", "application/json");
-    xhr.onreadystatechange = function() {
-        if (xhr.readyState !== XMLHttpRequest.DONE) return;
-        if (xhr.status === 200) {
-            try {
-                callback(null, JSON.parse(xhr.responseText));
-            } catch (e) {
-                callback("JSON parse error: " + e.message, null);
-            }
-        } else {
-            callback("HTTP " + xhr.status + " — " + url, null);
-        }
-    };
-    xhr.send();
-}
+var ErrorKind = {
+    NONE: "",
+    UNREACHABLE: "unreachable",
+    KEY: "key",
+    PERMISSION: "permission",
+    GONE: "gone",
+    SERVER: "server",
+    NOT_CONNECTED: "notConnected",
+    NO_ALBUM: "noAlbum",
+    NO_PERSON: "noPerson",
+    EMPTY: "empty",
+    NOT_STORED: "notStored"
+};
 
-function apiPost(url, apiKey, body, callback) {
-    var xhr = new XMLHttpRequest();
-    xhr.open("POST", url, true);
-    xhr.setRequestHeader("x-api-key", apiKey);
-    xhr.setRequestHeader("Content-Type", "application/json");
-    xhr.setRequestHeader("Accept", "application/json");
-    xhr.onreadystatechange = function() {
-        if (xhr.readyState !== XMLHttpRequest.DONE) return;
-        if (xhr.status === 200) {
-            try {
-                callback(null, JSON.parse(xhr.responseText));
-            } catch (e) {
-                callback("JSON parse error: " + e.message, null);
-            }
-        } else {
-            callback("HTTP " + xhr.status + " — " + url, null);
-        }
-    };
-    xhr.send(JSON.stringify(body));
-}
-
-// Load an image URL as a base64 data URI so we can set it on QML Image.source
-// (QML Image cannot send custom HTTP headers, so we use XHR + arraybuffer).
-function loadImageAsDataUri(url, apiKey, callback) {
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", url, true);
-    xhr.setRequestHeader("x-api-key", apiKey);
-    xhr.responseType = "arraybuffer";
-    xhr.onreadystatechange = function() {
-        if (xhr.readyState !== XMLHttpRequest.DONE) return;
-        if (xhr.status === 200) {
-            // Use the actual Content-Type so WebP/PNG thumbnails work too.
-            var mime = (xhr.getResponseHeader("Content-Type") || "image/jpeg")
-                           .split(";")[0].trim();
-
-            // Build binary string in 8 KB chunks to avoid call-stack overflow
-            // on large preview images (String.fromCharCode.apply has a limit).
-            var arr = new Uint8Array(xhr.response);
-            var binary = "";
-            var chunkSize = 8192;
-            for (var i = 0; i < arr.byteLength; i += chunkSize) {
-                binary += String.fromCharCode.apply(
-                    null, arr.subarray(i, Math.min(i + chunkSize, arr.byteLength))
-                );
-            }
-            // btoa() is the standard JS global; Qt.btoa() is the QML alias.
-            // Use whichever is available — .pragma library may not expose Qt.*
-            var b64 = (typeof btoa === "function") ? btoa(binary)
-                    : (Qt && Qt.btoa)               ? Qt.btoa(binary)
-                    : _btoa(binary);
-            callback(null, "data:" + mime + ";base64," + b64);
-        } else {
-            callback("HTTP " + xhr.status + " — " + url, null);
-        }
-    };
-    xhr.send();
-}
-
-// ---------------------------------------------------------------------------
-// Asset fetchers
-// ---------------------------------------------------------------------------
-
-// Extract asset items from a POST /api/search/metadata response.
-// Response shape: { assets: { items: [...], count, nextPage } }
-function _searchAssets(data) {
-    if (Array.isArray(data)) return data;
-    if (data && data.assets) {
-        if (Array.isArray(data.assets.items)) return data.assets.items;
-        if (Array.isArray(data.assets))       return data.assets;
-    }
-    return [];
-}
+const HTTP_NONE = 0;
+const HTTP_OK_FIRST = 200;
+const HTTP_OK_LAST = 299;
+const HTTP_BAD_REQUEST = 400;
+const HTTP_UNAUTHORIZED = 401;
+const HTTP_FORBIDDEN = 403;
+const HTTP_NOT_FOUND = 404;
 
 // What every source shows: photos, no videos, nothing archived. Without `visibility` Immich v3
 // and later also return the archive.
 const PHOTO_FILTER = { type: "IMAGE", visibility: "timeline" };
 
-function _photoQuery(extra) {
-    return Object.assign({}, PHOTO_FILTER, extra);
+// ---------------------------------------------------------------------------
+// Requests
+// ---------------------------------------------------------------------------
+
+// "https://photos.example.org/ " -> "https://photos.example.org"
+function cleanUrl(url) {
+    return url.trim().replace(/\/+$/, "");
+}
+
+function _httpError(status) {
+    const detail = "HTTP " + status;
+    switch (status) {
+    case HTTP_NONE:
+        return { kind: ErrorKind.UNREACHABLE, detail: detail };
+    case HTTP_UNAUTHORIZED:
+        return { kind: ErrorKind.KEY, detail: detail };
+    case HTTP_FORBIDDEN:
+        return { kind: ErrorKind.PERMISSION, detail: detail };
+    case HTTP_BAD_REQUEST: // Immich answers so for an album that is gone or no longer shared
+    case HTTP_NOT_FOUND:
+        return { kind: ErrorKind.GONE, detail: detail };
+    default:
+        return { kind: ErrorKind.SERVER, detail: detail };
+    }
+}
+
+// Sends one request; read(xhr) turns the answer into the result.
+function _send(request, read, callback) {
+    const xhr = new XMLHttpRequest();
+    xhr.open(request.body ? "POST" : "GET", request.server + "/api/" + request.path, true);
+    xhr.setRequestHeader("x-api-key", request.key);
+    xhr.setRequestHeader("Accept", request.accept);
+    if (request.body) {
+        xhr.setRequestHeader("Content-Type", "application/json");
+    }
+    if (request.binary) {
+        xhr.responseType = "arraybuffer";
+    }
+
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState !== XMLHttpRequest.DONE) {
+            return;
+        }
+        if (xhr.status < HTTP_OK_FIRST || xhr.status > HTTP_OK_LAST) {
+            callback(_httpError(xhr.status), null);
+            return;
+        }
+
+        let result = null;
+        try {
+            result = read(xhr);
+        } catch (e) {
+            // E.g. the login page of a proxy instead of JSON.
+            callback({ kind: ErrorKind.SERVER, detail: e.message }, null);
+            return;
+        }
+        callback(null, result);
+    };
+    xhr.send(request.body ? JSON.stringify(request.body) : undefined);
+}
+
+function _json(server, key, path, body, callback) {
+    const request = { server: server, key: key, path: path, body: body, accept: "application/json" };
+    _send(request, function(xhr) { return JSON.parse(xhr.responseText); }, callback);
+}
+
+// Asks for the key's own record: the server's ping would answer without a key, too.
+function checkKey(server, key, callback) {
+    _json(server, key, "api-keys/me", null, callback);
+}
+
+// ---------------------------------------------------------------------------
+// Photo lists
+// ---------------------------------------------------------------------------
+
+function _photoQuery(filter, size) {
+    return Object.assign({ size: size }, PHOTO_FILTER, filter);
 }
 
 function _isShown(asset) {
     return asset.type === PHOTO_FILTER.type && asset.visibility === PHOTO_FILTER.visibility;
 }
 
-// Paginate through every page of a /api/search/metadata query.
-// Pass count=null to fetch all; otherwise stops after the first page of `count`.
-// Safety cap: 100 pages (100 000 photos at size=1000).
-function _metadataSearch(serverUrl, apiKey, baseBody, count, accumulated, page, callback) {
-    var body = JSON.parse(JSON.stringify(baseBody));
-    body.page = page;
-    body.size = count ? count : 1000;
-
-    apiPost(serverUrl + "/api/search/metadata", apiKey, body, function(err, data) {
-        if (err) { callback(err, null); return; }
-        var items = _searchAssets(data);
-        var all   = accumulated.concat(items);
-
-        // Stop if: single-page request, no more pages, or safety cap reached
-        var nextPage = data && data.assets && data.assets.nextPage;
-        if (!count && nextPage && items.length > 0 && page < 100) {
-            _metadataSearch(serverUrl, apiKey, baseBody, null, all, page + 1, callback);
-        } else {
-            callback(null, all);
-        }
-    });
-}
-
-// count=null → fetch all pages
-function fetchRecent(serverUrl, apiKey, count, callback) {
-    _metadataSearch(serverUrl, apiKey, _photoQuery({}), count, [], 1, callback);
-}
-
-function fetchFavorites(serverUrl, apiKey, count, callback) {
-    _metadataSearch(serverUrl, apiKey, _photoQuery({ isFavorite: true }), count, [], 1, callback);
-}
-
-function fetchRandom(serverUrl, apiKey, count, callback) {
-    apiPost(serverUrl + "/api/search/random", apiKey,
-            _photoQuery({ size: count }),
-            function(err, data) {
-                if (err) { callback(err, null); return; }
-                var assets = Array.isArray(data) ? data : _searchAssets(data);
-                callback(null, assets);
-            });
-}
-
-// The photos of one album, everyone's in a shared album.
-//   up to v2: the album answer holds them; the search would leave out photos of others
-//   from v3:  the album answer has no `assets`; the search finds photos of all members
-function _fetchOneAlbum(serverUrl, apiKey, albumId, callback) {
-    apiGet(serverUrl + "/api/albums/" + albumId, apiKey, function(err, album) {
-        if (err) { callback(err, null); return; }
-
-        if (Array.isArray(album.assets)) {
-            callback(null, album.assets.filter(_isShown));
+// One page of a search, newest first. `next` is null or goes into the following call:
+//   from v3.2: { cursor: "..." }     before: { page: 2 }
+// callback(error, { photos, next })
+function searchPage(server, key, filter, size, next, callback) {
+    const query = Object.assign(_photoQuery(filter, size), next);
+    _json(server, key, "search/metadata", query, function(err, data) {
+        if (err) {
+            callback(err, null);
             return;
         }
 
-        _metadataSearch(serverUrl, apiKey, _photoQuery({ albumIds: [albumId] }), null, [], 1, callback);
-    });
-}
-
-function fetchAlbum(serverUrl, apiKey, albumId, callback) {
-    // albumId may be a single ID or comma-separated list of IDs
-    var ids = albumId.split(",").map(function(s) { return s.trim(); })
-                     .filter(function(s) { return s !== ""; });
-    if (ids.length === 0) { callback("No album selected", null); return; }
-
-    var merged = {};
-    var pending = ids.length;
-    var done = false;
-
-    ids.forEach(function(id) {
-        _fetchOneAlbum(serverUrl, apiKey, id,
-            function(err, assets) {
-                if (done) return;
-                if (err) { done = true; callback(err, null); return; }
-                for (var i = 0; i < assets.length; i++) {
-                    merged[assets[i].id] = assets[i];
-                }
-                if (--pending === 0) {
-                    done = true;
-                    var result = [];
-                    for (var key in merged) result.push(merged[key]);
-                    callback(null, result);
-                }
-            });
-    });
-
-}
-
-// count=null → fetch all pages
-function fetchPerson(serverUrl, apiKey, personId, count, callback) {
-    var ids = personId.split(",").map(function(s) { return s.trim(); })
-                      .filter(function(s) { return s !== ""; });
-    if (ids.length === 0) { callback("No person selected", null); return; }
-
-    if (ids.length === 1) {
-        // Single person — straightforward
-        _metadataSearch(serverUrl, apiKey, _photoQuery({ personIds: [ids[0]] }),
-                        count, [], 1, callback);
-        return;
-    }
-
-    // Multiple people with OR logic: fetch each person separately then merge.
-    // Passing all IDs to personIds[] gives AND (photos with every person); we
-    // want OR (photos with any person), so we fan out and deduplicate.
-    var merged = {};   // keyed by asset id for dedup
-    var pending = ids.length;
-    var done    = false;
-
-    ids.forEach(function(id) {
-        _metadataSearch(serverUrl, apiKey, _photoQuery({ personIds: [id] }),
-                        count, [], 1, function(err, assets) {
-            if (done) return;
-            if (err) { done = true; callback(err, null); return; }
-            assets.forEach(function(a) { merged[a.id] = a; });
-            if (--pending === 0) {
-                done = true;
-                callback(null, Object.keys(merged).map(function(k) { return merged[k]; }));
-            }
-        });
-    });
-}
-
-// ---------------------------------------------------------------------------
-// Picker helpers (used in config pages)
-// ---------------------------------------------------------------------------
-
-function fetchAlbums(serverUrl, apiKey, callback) {
-    apiGet(serverUrl + "/api/albums", apiKey, callback);
-}
-
-function fetchPeople(serverUrl, apiKey, callback) {
-    apiGet(serverUrl + "/api/people", apiKey, function(err, data) {
-        if (err) { callback(err, null); return; }
-        var people = Array.isArray(data) ? data : (data.people || []);
-        callback(null, people);
-    });
-}
-
-// ---------------------------------------------------------------------------
-// Utilities
-// ---------------------------------------------------------------------------
-
-function fisherYates(arr) {
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
-    }
-    return a;
-}
-
-function formatDate(dateStr) {
-    if (!dateStr) return "";
-    var d = new Date(dateStr);
-    if (isNaN(d.getTime())) return "";
-    return d.toLocaleDateString(Qt.locale(), Locale.ShortFormat);
-}
-
-function formatCaption(asset) {
-    if (!asset) return "";
-    var parts = [];
-    var exif = asset.exifInfo;
-    if (exif) {
-        if (exif.dateTimeOriginal) {
-            parts.push(formatDate(exif.dateTimeOriginal));
+        const found = data.assets;
+        let following = null;
+        if (found.nextCursor) {
+            following = { cursor: found.nextCursor };
+        } else if (found.nextPage) {
+            following = { page: Number(found.nextPage) };
         }
-        if (exif.city) {
-            parts.push(exif.city);
-        } else if (exif.state) {
-            parts.push(exif.state);
-        } else if (exif.country) {
-            parts.push(exif.country);
-        }
-    } else if (asset.localDateTime) {
-        parts.push(formatDate(asset.localDateTime));
-    }
-    return parts.join(" · ");
-}
-
-function todayString(resetHour) {
-    var d = new Date();
-    // If we haven't yet reached the reset hour, we're still in the previous "day"
-    if (resetHour && d.getHours() < resetHour) {
-        d.setDate(d.getDate() - 1);
-    }
-    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-}
-
-// ---------------------------------------------------------------------------
-// LocalStorage persistence for Daily Photo
-// ---------------------------------------------------------------------------
-
-function _getDb() {
-    return LS.LocalStorage.openDatabaseSync(
-        "ImmichPhotoWidget", "1.0", "Immich Photo Widget Daily Photo", 65536
-    );
-}
-
-function saveDailyPhoto(assetId, date) {
-    var db = _getDb();
-    db.transaction(function(tx) {
-        tx.executeSql(
-            "CREATE TABLE IF NOT EXISTS daily (id TEXT NOT NULL, date TEXT NOT NULL)"
-        );
-        tx.executeSql("DELETE FROM daily");
-        tx.executeSql("INSERT INTO daily VALUES (?, ?)", [assetId, date]);
+        callback(null, { photos: found.items, next: following });
     });
 }
 
-function loadDailyPhoto() {
-    var db = _getDb();
-    var result = null;
-    // Use a regular (read-write) transaction so CREATE TABLE IF NOT EXISTS works
-    // even on first run when the table does not yet exist.
-    db.transaction(function(tx) {
-        tx.executeSql(
-            "CREATE TABLE IF NOT EXISTS daily (id TEXT NOT NULL, date TEXT NOT NULL)"
-        );
-        var rs = tx.executeSql("SELECT id, date FROM daily LIMIT 1");
-        if (rs.rows.length > 0) {
-            result = { id: rs.rows.item(0).id, date: rs.rows.item(0).date };
+function searchRandom(server, key, filter, size, callback) {
+    _json(server, key, "search/random", _photoQuery(filter, size), callback);
+}
+
+// The photos of an album as the server lists them, or null from v3 on, where the search has them.
+// Up to v2 the search leaves out other people's photos in a shared album.
+function albumPhotos(server, key, albumId, callback) {
+    _json(server, key, "albums/" + albumId, null, function(err, album) {
+        if (err) {
+            callback(err, null);
+            return;
         }
+        callback(null, Array.isArray(album.assets) ? album.assets.filter(_isShown) : null);
     });
-    return result;
 }
 
 // ---------------------------------------------------------------------------
-// Pure-JS base64 encoder — fallback when neither btoa() nor Qt.btoa() is
-// available (can happen in .pragma library context on some Qt 6 builds).
+// One photo
 // ---------------------------------------------------------------------------
-var _b64chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-function _btoa(str) {
-    var out = "", len = str.length;
-    for (var i = 0; i < len; i += 3) {
-        var c0 = str.charCodeAt(i);
-        var c1 = (i + 1 < len) ? str.charCodeAt(i + 1) : 0;
-        var c2 = (i + 2 < len) ? str.charCodeAt(i + 2) : 0;
-        out += _b64chars[c0 >> 2];
-        out += _b64chars[((c0 & 3) << 4) | (c1 >> 4)];
-        out += (i + 1 < len) ? _b64chars[((c1 & 15) << 2) | (c2 >> 6)] : "=";
-        out += (i + 2 < len) ? _b64chars[c2 & 63] : "=";
+
+const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+// Slower than Qt.btoa, for Qt versions whose btoa takes only text.
+function encodeBase64(bytes) {
+    let out = "";
+    for (let i = 0; i < bytes.length; i += 3) {
+        const chunk = (bytes[i] << 16) | ((bytes[i + 1] || 0) << 8) | (bytes[i + 2] || 0);
+        out += BASE64[chunk >> 18] + BASE64[(chunk >> 12) & 63];
+        out += i + 1 < bytes.length ? BASE64[(chunk >> 6) & 63] : "=";
+        out += i + 2 < bytes.length ? BASE64[chunk & 63] : "=";
     }
     return out;
+}
+
+function _toBase64(buffer) {
+    const text = String(Qt.btoa(buffer));
+    const expected = Math.ceil(buffer.byteLength / 3) * 4;
+    return text.length === expected ? text : encodeBase64(new Uint8Array(buffer));
+}
+
+// The photo as a data URI: a QML Image sends no headers, and the key has no place in a URL,
+// where logs keep it.
+function loadPhoto(server, key, assetId, callback) {
+    const request = {
+        server: server,
+        key: key,
+        path: "assets/" + assetId + "/thumbnail?size=preview",
+        accept: "image/*",
+        binary: true
+    };
+    _send(request, function(xhr) {
+        const mime = (xhr.getResponseHeader("Content-Type") || "image/jpeg").split(";")[0].trim();
+        return "data:" + mime + ";base64," + _toBase64(xhr.response);
+    }, callback);
+}
+
+// ---------------------------------------------------------------------------
+// Pickers in the settings
+// ---------------------------------------------------------------------------
+
+function fetchAlbums(server, key, callback) {
+    _json(server, key, "albums", null, callback);
+}
+
+// All named people; the server sends them in pages.
+function fetchPeople(server, key, callback) {
+    const people = [];
+
+    function load(page) {
+        _json(server, key, "people?page=" + page, null, function(err, data) {
+            if (err) {
+                callback(err, null);
+                return;
+            }
+
+            people.push(...data.people.filter(function(p) { return (p.name || "").trim() !== ""; }));
+            if (data.hasNextPage) {
+                load(page + 1);
+                return;
+            }
+            callback(null, people);
+        });
+    }
+
+    load(1);
 }

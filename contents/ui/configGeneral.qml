@@ -13,7 +13,7 @@ KCM.SimpleKCM {
     // Plasma injects ALL cfg_ keys into EVERY config page — declare them all here
     // so the framework doesn't log "Setting initial properties failed" warnings.
     property alias cfg_serverUrl: serverUrlField.text
-    property alias cfg_apiKey:    apiKeyField.text
+    property int    cfg_keyRevision:       0
     property string cfg_viewMode:          "slideshow"
     property int    cfg_slideshowInterval: 5
     property int    cfg_refreshInterval:   300
@@ -27,10 +27,11 @@ KCM.SimpleKCM {
     property bool   cfg_useAllPhotos:      false
     property double cfg_widgetOpacity:     1.0
     property bool   cfg_noBorder:          false
+    property int    cfg_dailyResetHour:    0
 
     // cfg_*Default stubs — Plasma injects these alongside cfg_* properties
     property string cfg_serverUrlDefault:        ""
-    property string cfg_apiKeyDefault:           ""
+    property int    cfg_keyRevisionDefault:      0
     property string cfg_viewModeDefault:         "slideshow"
     property int    cfg_slideshowIntervalDefault: 5
     property int    cfg_refreshIntervalDefault:   300
@@ -44,9 +45,49 @@ KCM.SimpleKCM {
     property bool   cfg_useAllPhotosDefault:     false
     property double cfg_widgetOpacityDefault:    1.0
     property bool   cfg_noBorderDefault:         false
+    property int    cfg_dailyResetHourDefault:   0
 
     property string _testStatus: ""
     property bool   _testOk:     false
+
+    KeyStore {
+        id: keyStore
+    }
+
+    ErrorTexts {
+        id: errorTexts
+    }
+
+    function _showStatus(text, ok) {
+        _testStatus = text;
+        _testOk = ok;
+    }
+
+    // Checks the key and keeps it in the wallet. The new revision tells the widget to fetch it.
+    function _connect() {
+        const server = API.cleanUrl(serverUrlField.text);
+        const key = apiKeyField.text.trim();
+        _showStatus(i18n("Connecting…"), false);
+        API.checkKey(server, key, function(err) {
+            if (err && err.kind === API.ErrorKind.KEY) {
+                _showStatus(i18n("The photo server does not know this API key. Please copy it again."), false);
+                return;
+            }
+            if (err) {
+                _showStatus(errorTexts.text(err.kind), false);
+                return;
+            }
+            keyStore.save(server, key, function(ok) {
+                if (!ok) {
+                    _showStatus(errorTexts.text(API.ErrorKind.NOT_STORED), false);
+                    return;
+                }
+                apiKeyField.clear();
+                cfg_keyRevision++;
+                _showStatus(i18n("Connected. Press “OK” to see your photos."), true);
+            });
+        });
+    }
 
     Kirigami.FormLayout {
         anchors.fill: parent
@@ -62,7 +103,7 @@ KCM.SimpleKCM {
         QQC2.TextField {
             id: apiKeyField
             Kirigami.FormData.label: i18n("API Key:")
-            placeholderText: i18n("Paste your Immich API key here")
+            placeholderText: cfg_keyRevision > 0 ? i18n("Saved in the wallet") : i18n("Paste your Immich API key here")
             echoMode: TextInput.Password
             Layout.fillWidth: true
         }
@@ -71,27 +112,10 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: ""
 
             QQC2.Button {
-                text: i18n("Test Connection")
+                text: i18n("Connect")
                 icon.name: "network-connect"
                 enabled: serverUrlField.text !== "" && apiKeyField.text !== ""
-                onClicked: {
-                    _testStatus = i18n("Testing…");
-                    _testOk = false;
-                    // Immich ping endpoint
-                    API.apiGet(
-                        serverUrlField.text.replace(/\/$/, "") + "/api/server/ping",
-                        apiKeyField.text,
-                        function(err, data) {
-                            if (err) {
-                                _testStatus = i18n("Connection failed: %1", err);
-                                _testOk = false;
-                            } else {
-                                _testStatus = i18n("Connected successfully!");
-                                _testOk = true;
-                            }
-                        }
-                    );
-                }
+                onClicked: generalPage._connect()
             }
         }
 
