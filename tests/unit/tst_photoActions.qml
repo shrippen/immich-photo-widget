@@ -563,14 +563,18 @@ TestCase {
         // "Undo" first: the message waits.
         const note = findChild(overlay, "noticeButton");
         verify(note.visible);
-        compare(textIn(overlay, "All photos hidden"), null);
+        const button = findChild(overlay, "button");
+        compare(button.visible, false);
         note.parent.parent.duration = 100;
         s.actions.noticed(PhotoActions.Notice.HIDDEN);
 
-        tryVerify(function() { return textIn(overlay, "All photos hidden") !== null; });
-        const button = textIn(overlay, "Show hidden photos again");
-        verify(button !== null && liesIn(button, overlay));
-        compare(textIn(overlay, "Try again"), null);
+        // Which of heading and sentence has room depends on the font: one of them does.
+        tryCompare(button, "visible", true);
+        compare(button.text, "Show hidden photos again");
+        tryVerify(function() { return liesIn(button, overlay); });
+        compare(button.parent.Accessible.name,
+                "All photos hidden. You hid every photo here. The button shows them again.");
+        verify(findChild(overlay, "heading").visible || findChild(overlay, "sentence").visible);
         mouseClick(button);
         tryVerify(function() { return s.view.shownId !== ""; });
         compare(s.settings.hiddenPhotos.length, 0);
