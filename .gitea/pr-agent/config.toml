@@ -1,0 +1,32 @@
+# PR-Agent settings for the Immich Photo Widget (.gitea/workflows/pr-agent.yml);
+# the rest are PR-Agent's defaults.
+[config]
+git_provider = "gitea"
+response_language = "de-DE"
+max_model_tokens = 128000
+fallback_models = []
+publish_output_progress = false
+enable_claude_adaptive_thinking = true
+reasoning_effort = "high"
+repo_context_files = ["agent.md", "RULES.md", "REVIEW.md"]
+
+[pr_reviewer]
+num_max_findings = 5
+require_can_be_split_review = true
+enable_review_labels_effort = false
+enable_review_labels_security = false
+extra_instructions = """
+You review pull requests of the Immich Photo Widget, a KDE Plasma 6 desktop
+widget (QML, JavaScript) that shows photos from an Immich server.
+The PRs are written by an AI agent; review them as a careful second
+reader, not as their author.
+
+Report only findings that matter, as REVIEW.md lists them: a concrete input
+or state and the wrong result it gives, with file and line.
+
+Label each finding **Wichtig**, **Kleinigkeit** or **Bestand** as REVIEW.md
+defines them, at the start of its title.
+
+Skip style, naming, formatting, praise, and guesses you cannot back with the
+diff. When you find nothing that matters, say so in one line.
+"""

@@ -1,0 +1,31 @@
+# Working rules for this repository
+
+The rules for all shrippen repositories are in `RULES.md` (synced copy, do not edit here).
+This file holds only what is particular to this repository.
+
+## Project
+
+- KDE Plasma 6 desktop widget (QML, JavaScript, no compiled code) that shows photos from an
+  Immich server. Continues `NotDonnovan/Plasma-Immich-Gallery` (GPL-2.0-or-later); keep the
+  original author in `metadata.json` and `README.md`.
+- Made for people without technical knowledge: every text is plain and translated, no error
+  shows codes, URLs or setting names first.
+- German is complete at all times; a new text comes with all languages.
+- The look follows the Plasma theme; Kante only for accents or as a style to choose.
+
+## Translations
+
+- Texts: `translate/translations.json`. Then `python3 translate/gen.py && translate/build.sh`
+  writes `translate/*.po` and `contents/locale/` (needs `gettext`).
+- The catalog name holds the plugin id (`plasma_applet_<Id>.mo`).
+
+## Tests
+
+- `tests/run.sh` runs everything (needs `qt6-declarative`). `tests/fake_immich.py` plays
+  Immich v2, v3 and v4; a new API call gets its answer there.
+
+## Repository (this project)
+
+- CI runs on Gitea (`.gitea/workflows/ci.yml`). The merge waits for its job `test`.
+- `ARCHITECTURE.md` is still missing (skill `architektur`).
+- Not covered by CI: the widget in a running Plasma session.
