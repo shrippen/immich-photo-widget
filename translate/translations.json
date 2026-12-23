@@ -675,7 +675,7 @@
     "Photo": "Foto"
   },
   "ja": {
-    "Connection": "接結",
+    "Connection": "接続",
     "Paste your Immich API key here": "Immich API キーをここに貼り付けてください",
     "Order:": "順序：",
     "Shuffle": "シャッフル",
