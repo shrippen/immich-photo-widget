@@ -1,5 +1,6 @@
 .pragma library
 .import "ErrorKinds.js" as Errors
+.import "PictureFormat.js" as Pictures
 
 // Requests to an Immich server, v2 to v4. Every callback is callback(error, result); an error
 // is { kind: ErrorKind, detail: "HTTP 500" }. The detail goes to the system log: only fixed words
@@ -112,8 +113,8 @@ function _sendOnce(request, read, callback) {
         try {
             result = read(xhr);
         } catch (e) {
-            // E.g. the login page of a proxy instead of JSON.
-            callback({ kind: Errors.ErrorKind.SERVER, detail: "unreadable answer" }, null);
+            // E.g. the login page of a proxy instead of JSON. A reader may say more.
+            callback({ kind: Errors.ErrorKind.SERVER, detail: e.detail || "unreadable answer" }, null);
             return;
         }
         callback(null, result);
@@ -228,10 +229,40 @@ function loadPhoto(server, key, assetId, callback) {
         accept: "image/*",
         binary: true
     };
-    _send(request, function(xhr) {
-        const mime = (xhr.getResponseHeader("Content-Type") || "image/jpeg").split(";")[0].trim();
-        return "data:" + mime + ";base64," + _toBase64(xhr.response);
-    }, callback);
+    _send(request, _picture, _readable(callback));
+}
+
+// { format, uri }; what is no whole picture is an error.
+function _picture(xhr) {
+    const format = Pictures.detect(new Uint8Array(xhr.response));
+    if (format === Pictures.Format.NONE) {
+        throw { detail: Errors.LogDetail.UNREADABLE_PICTURE };
+    }
+    return { format: format, uri: "data:image/" + format + ";base64," + _toBase64(xhr.response) };
+}
+
+// callback(error, dataUri), only with pictures Qt can show: see PictureFormat.js.
+function _readable(callback) {
+    return function(err, picture) {
+        if (err) {
+            callback(err, null);
+            return;
+        }
+        Pictures.whenKnown(picture.format, function(isReadable) {
+            if (isReadable) {
+                callback(null, picture.uri);
+                return;
+            }
+            callback({ kind: Errors.ErrorKind.SERVER, detail: Errors.LogDetail.NO_WEBP,
+                       isUnsupported: true }, null);
+        });
+    };
+}
+
+// A small picture for the settings. Sent once: a missing one only leaves its tile without.
+function _loadSmall(server, key, path, callback) {
+    const request = { server: server, key: key, path: path, accept: "image/*", binary: true };
+    _sendOnce(request, _picture, _readable(callback));
 }
 
 // callback(error, isFavorite)
@@ -280,11 +311,43 @@ function _explainRefusal(server, key, assetId, err, callback) {
 // Pickers in the settings
 // ---------------------------------------------------------------------------
 
+// Every album the user sees, each once. Up to v2 the plain list has only own albums, and the
+// shared ones, also other people's, come with shared=true. As with the photos of an album, only
+// v2 lists `assets`; an empty list does not tell, so it is asked then, too.
 function fetchAlbums(server, key, callback) {
-    _json(server, key, "albums", null, callback);
+    _json(server, key, "albums", null, function(err, own) {
+        if (err || (own.length > 0 && !Array.isArray(own[0].assets))) {
+            callback(err, own);
+            return;
+        }
+        _json(server, key, "albums?shared=true", null, function(sharedErr, shared) {
+            if (sharedErr) {
+                callback(sharedErr, null);
+                return;
+            }
+            const ids = new Set(own.map(function(album) { return album.id; }));
+            callback(null, own.concat(shared.filter(function(album) { return !ids.has(album.id); })));
+        });
+    });
 }
 
-// All named people; the server sends them in pages.
+// The smallest size is WebP unless the server is set otherwise; the preview is mostly JPEG.
+function loadCover(server, key, assetId, callback) {
+    const path = "assets/" + assetId + "/thumbnail?size=";
+    _loadSmall(server, key, path + "thumbnail", function(err, uri) {
+        if (!err || !err.isUnsupported) {
+            callback(err, uri);
+            return;
+        }
+        _loadSmall(server, key, path + "preview", callback);
+    });
+}
+
+function loadFace(server, key, personId, callback) {
+    _loadSmall(server, key, "people/" + personId + "/thumbnail", callback);
+}
+
+// All people, also those without a name; the server sends them in pages.
 function fetchPeople(server, key, callback) {
     const people = [];
 
@@ -295,7 +358,7 @@ function fetchPeople(server, key, callback) {
                 return;
             }
 
-            people.push(...data.people.filter(function(p) { return (p.name || "").trim() !== ""; }));
+            people.push(...data.people);
             if (data.hasNextPage) {
                 load(page + 1);
                 return;

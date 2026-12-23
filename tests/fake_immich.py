@@ -6,6 +6,7 @@ The path prefix picks the server version, so one process plays them all:
 Usage: fake_immich.py    (runs until it is killed)
 """
 
+import base64
 import json
 import struct
 import time
@@ -45,6 +46,8 @@ WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
 # first failure, `fail=late` answers rightly, but too late, `fail=drop` not at all.
 CHANGES = {}
 
+# GET /v4/api/change?albums=300 puts so many in place of the two albums.
+
 # The favorite marks written by the widget, until the next /change: { "own": True }
 MARKED = {}
 
@@ -69,6 +72,10 @@ LATE_ASSET = asset("late", albums=["shared"])
 FAVORITE_ASSETS = [asset(f"favorite-{n:04}", favorite=True) for n in range(FAVORITES)]
 
 
+# Immich sends thumbnails as WebP unless set otherwise: one gray pixel.
+WEBP = base64.b64decode("UklGRjIAAABXRUJQVlA4ICYAAACQAQCdASoBAAEAAsBMJaACdLoAA5gA/uns/61MjHyx+RSLF4AAAA==")
+
+
 def png(name, size=8):
     """A small picture in a color of its own."""
     red, green, blue = zlib.crc32(name.encode()).to_bytes(4, "big")[:3]
@@ -79,6 +86,40 @@ def png(name, size=8):
 
     header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+# GET /v4/api/change?theirs=1 adds an album somebody else shared with me.
+THEIRS = "theirs"
+
+
+def own_albums():
+    """(album, is shared); the two real ones, or as many as `albums` asks for."""
+    if "albums" in CHANGES:
+        return [({"id": f"album-{n:03}", "albumName": f"Album {n:03}", "assetCount": n,
+                  "albumThumbnailAssetId": f"cover-{n:03}"}, False) for n in range(int(CHANGES["albums"]))]
+    return [({"id": "shared", "albumName": "shared", "assetCount": 2, "albumThumbnailAssetId": "own"}, True),
+            ({"id": "second", "albumName": "second", "assetCount": 1, "albumThumbnailAssetId": None}, False)]
+
+
+def album_list(version, query):
+    """GET /albums. Up to v2 it has only own albums, and with shared=true every shared one, also
+    other people's. From v3 it has all, and `shared` means nothing."""
+    theirs = []
+    if THEIRS in CHANGES:
+        theirs = [({"id": THEIRS, "albumName": THEIRS, "assetCount": 1, "albumThumbnailAssetId": "daughters"}, True)]
+    if version >= 3:
+        return [album for album, _ in own_albums() + theirs]
+
+    if query.get("shared") == "true":
+        found = [album for album, is_shared in own_albums() + theirs if is_shared]
+    else:
+        found = [album for album, _ in own_albums()]
+    return [dict(album, assets=[]) for album in found]
+
+
+def pairs(query):
+    """{"shared": "true"} -> ["shared=true"]"""
+    return [f"{k}={v}" for k, v in query.items()]
 
 
 def matches(item, query, version):
@@ -172,8 +213,9 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def photo(self, name):
-        """The id says what goes wrong: slow-…, missing-…, damaged-…, failing-…"""
+    def photo(self, name, size=None):
+        """The id says what goes wrong: slow-…, missing-…, damaged-…, truncated-…, failing-…;
+        webp-… is WebP in every size."""
         if name.startswith("slow"):
             time.sleep(SLOW_SECONDS)
         if name.startswith("missing"):
@@ -182,11 +224,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer({"message": "Internal server error"}, 500)
         if name.startswith("damaged"):
             return self.answer(b"no picture", mime="image/jpeg")
+        if name.startswith("truncated"):
+            return self.answer(png(name)[:40], mime="image/png")
+        # cover-…, the many albums, stay PNG: a picture for every Qt.
+        if name.startswith("webp") or size == "thumbnail" and not name.startswith("cover-"):
+            return self.answer(WEBP, mime="image/webp")
         return self.answer(png(name), mime="image/png")
 
     def do_GET(self):
         version, path, query = self.route()
-        if version is None or not self.is_allowed(path):
+        # `only=shared=true` fails for the request with this query alone.
+        if version is None or not self.is_allowed(path, pairs(query)):
             return None
 
         parts = path.split("/")
@@ -204,15 +252,17 @@ class Handler(BaseHTTPRequestHandler):
         if path == "api-keys/me":
             return self.answer({"id": "1", "name": "widget"})
         if path == "albums":
-            return self.answer([{"id": a, "albumName": a} for a in ("shared", "second")])
+            return self.answer(album_list(version, query))
         if parts[0] == "albums":
             return self.album(parts[1], version)
         if path == "people":
             return self.people(int(query.get("page", 1)))
+        if parts[0] == "people":
+            return self.photo(parts[1])
         if parts[0] == "assets" and len(parts) == 2:
             return self.record(parts[1])
         if parts[0] == "assets":
-            return self.photo(parts[1])
+            return self.photo(parts[1], query.get("size"))
         return self.answer({"message": "Not found"}, 404)
 
     def record(self, name):

@@ -5,3 +5,6 @@ FormLayout 1.0 FormLayout.qml
 Separator 1.0 Separator.qml
 Icon 1.0 Icon.qml
 Heading 1.0 Heading.qml
+SearchField 1.0 SearchField.qml
+ShadowedImage 1.0 ShadowedImage.qml
+InlineMessage 1.0 InlineMessage.qml

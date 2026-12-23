@@ -41,11 +41,28 @@ msgid_plural "%1 albums selected"
 msgstr[0] "1 album"
 msgstr[1] "%1 album valda"
 
-msgid "Load"
-msgstr "Ladda"
-
 msgid "Unnamed Album"
 msgstr "Album utan namn"
+
+msgid "No longer there"
+msgstr "Finns inte längre"
+
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] "1 objekt"
+msgstr[1] "%1 objekt"
+
+msgid "Connect to your photo server first: choose “%1” on the left."
+msgstr "Anslut först till din fotoserver: välj ”%1” till vänster."
+
+msgid "There are no albums here yet."
+msgstr "Här finns inga album än."
+
+msgid "People appear here once you have given them a name in Immich."
+msgstr "Personer visas här när du har gett dem ett namn i Immich."
+
+msgid "Nothing found."
+msgstr "Inget hittades."
 
 msgid "No people selected"
 msgstr "Inga personer valda"
