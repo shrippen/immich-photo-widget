@@ -23,7 +23,7 @@ SettingsPage {
 
         KanteSectionLabel {
             Layout.fillWidth: true
-            text: i18n("Frame:")
+            text: i18n("Frame")
         }
 
         // Each tile shows its frame small; the preview above shows the chosen one in full.
@@ -65,7 +65,7 @@ SettingsPage {
 
         KanteSettingGroup {
             Layout.fillWidth: true
-            title: i18n("On the photo:")
+            title: i18n("On the photo")
 
             KanteSettingRow {
                 Layout.fillWidth: true
@@ -98,7 +98,7 @@ SettingsPage {
 
         KanteSettingRow {
             Layout.fillWidth: true
-            title: i18n("Opacity:")
+            title: i18n("Opacity")
 
             RowLayout {
                 spacing: Kirigami.Units.smallSpacing
@@ -109,7 +109,7 @@ SettingsPage {
                     value: cfg_widgetOpacity
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 10
                     onMoved: cfg_widgetOpacity = value
-                    Accessible.name: i18n("Opacity:")
+                    Accessible.name: i18n("Opacity")
                 }
 
                 QQC2.Label {

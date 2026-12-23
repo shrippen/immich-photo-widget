@@ -72,8 +72,8 @@ msgid_plural "%1 people selected"
 msgstr[0] "1 persona"
 msgstr[1] "%1 persone selezionate"
 
-msgid "Opacity:"
-msgstr "Opacità:"
+msgid "Opacity"
+msgstr "Opacità"
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Genera una chiave API nell’interfaccia web di Immich:"
@@ -345,8 +345,8 @@ msgstr "Rimuovi dai preferiti"
 msgid "Only your own photos can be favorites."
 msgstr "Solo le tue foto possono essere preferite."
 
-msgid "Frame:"
-msgstr "Cornice:"
+msgid "Frame"
+msgstr "Cornice"
 
 msgid "Rounded corners, no frame"
 msgstr "Angoli arrotondati, senza cornice"
@@ -357,8 +357,8 @@ msgstr "Cornice di Plasma"
 msgid "Passepartout"
 msgstr "Passe-partout"
 
-msgid "On the photo:"
-msgstr "Sulla foto:"
+msgid "On the photo"
+msgstr "Sulla foto"
 
 msgid "Date and place"
 msgstr "Data e luogo"

@@ -72,8 +72,8 @@ msgid_plural "%1 people selected"
 msgstr[0] "1 person"
 msgstr[1] "%1 personer valgt"
 
-msgid "Opacity:"
-msgstr "Gjennomsiktighet:"
+msgid "Opacity"
+msgstr "Gjennomsiktighet"
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Generer en API-nøkkel i Immich-nettgrensesnittet:"
@@ -345,8 +345,8 @@ msgstr "Fjern fra favoritter"
 msgid "Only your own photos can be favorites."
 msgstr "Bare dine egne bilder kan være favoritter."
 
-msgid "Frame:"
-msgstr "Ramme:"
+msgid "Frame"
+msgstr "Ramme"
 
 msgid "Rounded corners, no frame"
 msgstr "Avrundede hjørner, uten ramme"
@@ -357,8 +357,8 @@ msgstr "Plasma-ramme"
 msgid "Passepartout"
 msgstr "Passepartout"
 
-msgid "On the photo:"
-msgstr "På bildet:"
+msgid "On the photo"
+msgstr "På bildet"
 
 msgid "Date and place"
 msgstr "Dato og sted"
