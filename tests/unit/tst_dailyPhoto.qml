@@ -134,4 +134,18 @@ TestCase {
         tryCompare(s.view, "shownId", "a2");
         compare(s.feed.photoError, API.ErrorKind.NONE);
     }
+
+    // Its album was away for a moment, and it was archived meanwhile.
+    function test_archivedWhileAway() {
+        const s = start("away", ["a1"]);
+        // Asked just now, so the next question is minutes away.
+        s.view.update();
+        s.feed.refreshSeconds = 300;
+        s.feed.error = API.ErrorKind.GONE;
+        s.feed.list([]);
+        s.feed.archived = ["a1"];
+        s.feed.error = API.ErrorKind.NONE;
+        s.feed.list(["a2"]);
+        tryCompare(s.view, "shownId", "a2");
+    }
 }
