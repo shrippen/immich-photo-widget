@@ -22,6 +22,7 @@ QtObject {
 
     // Something to tell for a moment.
     signal noticed(int notice)
+    signal settingsRequested()
 
     readonly property string photoId: view ? view.shownId : ""
     readonly property bool hasPhoto: photoId !== ""
@@ -63,6 +64,10 @@ QtObject {
         default:
             return PhotoActions.Notice.FAILED;
         }
+    }
+
+    function openSettings() {
+        settingsRequested();
     }
 
     function hide() {

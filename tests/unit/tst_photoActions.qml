@@ -384,7 +384,7 @@ TestCase {
         const s = connectTo("v4");
         overlay = overlays.createObject(test, { actions: s.actions });
         tryCompare(s.view, "shownId", "own");
-        const undo = findChild(overlay, "undo");
+        const undo = findChild(overlay, "noticeButton");
         const text = findChild(overlay, "noticeText");
         compare(undo.parent.parent.visible, false);
 
@@ -398,8 +398,8 @@ TestCase {
 
         const note = undo.parent.parent;
         note.duration = 100;
-        s.actions.noticed(PhotoActions.Notice.NOT_ALLOWED);
-        compare(text.text, "The API key may not change photos.");
+        s.actions.noticed(PhotoActions.Notice.FAILED);
+        compare(text.text, "That did not work. Please try again later.");
         verify(!undo.visible);
         mouseMove(test, 1, test.height - 1);
         tryCompare(note, "visible", false);
@@ -432,7 +432,7 @@ TestCase {
         tryCompare(s.view, "shownId", "own");
 
         s.actions.noticed(data.notice);
-        const undo = findChild(overlay, "undo");
+        const undo = findChild(overlay, "noticeButton");
         const text = findChild(overlay, "noticeText");
         const note = undo.parent.parent;
         const bar = findChild(overlay, "back").parent.parent;
@@ -445,7 +445,9 @@ TestCase {
 
         const isUndo = data.notice === PhotoActions.Notice.HIDDEN;
         compare(undo.visible, isUndo);
-        compare(undo.Accessible.name, "Undo");
+        if (isUndo) {
+            compare(undo.Accessible.name, "Undo");
+        }
         verify(isUndo || text.visible);
         if (isUndo && text.visible) {
             const apart = undo.x >= text.x + text.width || undo.y >= text.y + text.height;
@@ -535,7 +537,7 @@ TestCase {
         tryCompare(s.feed, "allHidden", true);
 
         // "Undo" first: the message waits.
-        const note = findChild(overlay, "undo") || findChild(overlay, "noticeButton");
+        const note = findChild(overlay, "noticeButton");
         verify(note.visible);
         compare(textIn(overlay, "All photos hidden"), null);
         note.parent.parent.duration = 100;
@@ -547,6 +549,36 @@ TestCase {
         compare(textIn(overlay, "Try again"), null);
         mouseClick(button);
         tryVerify(function() { return s.view.shownId !== ""; });
+        compare(s.settings.hiddenPhotos.length, 0);
+    }
+
+    function test_permissionNotice_data() {
+        return [{ tag: "80x80", size: [80, 80], takesThere: false },
+                { tag: "150x110", size: [150, 110], takesThere: false },
+                { tag: "480x320", size: [480, 320], takesThere: true }];
+    }
+
+    // It says where to look, and takes there where both fit; else the sentence is worth more.
+    function test_permissionNotice(data) {
+        const s = layered(data.size);
+        const asked = createTemporaryObject(spies, test, { target: overlay, signalName: "settingsRequested" });
+        s.actions.noticed(PhotoActions.Notice.NOT_ALLOWED);
+        const button = findChild(overlay, "noticeButton");
+        const text = findChild(overlay, "noticeText");
+        compare(text.Accessible.name,
+                "Your key may not change photos. The settings show which permission is missing.");
+        verify(text.visible);
+        verify(liesIn(button.parent.parent, overlay));
+        compare(button.visible, data.takesThere);
+        if (!data.takesThere) {
+            return;
+        }
+        verify(!text.truncated);
+        compare(button.Accessible.name, "Open settings");
+
+        mouseClick(button);
+        compare(asked.count, 1);
+        compare(button.parent.parent.visible, false);
         compare(s.settings.hiddenPhotos.length, 0);
     }
 }

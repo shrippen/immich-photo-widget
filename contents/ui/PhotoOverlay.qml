@@ -12,6 +12,13 @@ Item {
     signal settingsRequested()
     signal retryRequested()
 
+    Connections {
+        target: overlay.actions
+        function onSettingsRequested() {
+            overlay.settingsRequested();
+        }
+    }
+
     PhotoControls {
         id: controls
         anchors.fill: parent
