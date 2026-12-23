@@ -47,17 +47,15 @@ QtObject {
     function findServer(text, callback) {
         const urls = API.serverUrls(text);
         const done = _log.watch(callback);
-        _tryUrls(urls, null, function(err, server, answered) {
+        _tryUrls(urls, null, function(err, server) {
             const isPlain = !err && server !== urls[0] && server.startsWith("http:");
             if (!isPlain || API.isHomeAddress(server)) {
                 done(err, server);
                 return;
             }
-            const unasked = API.consentError(answered, Errors.LogDetail.NO_HTTPS);
-            if (unasked.address !== "") {
-                unasked.kind = Errors.ErrorKind.PLAIN_ONLY;
-            }
-            done(unasked, null);
+            // Nothing has moved, and the address is the user's own: named as typed, unchecked.
+            done({ kind: Errors.ErrorKind.PLAIN_ONLY, detail: Errors.LogDetail.NO_HTTPS,
+                   address: "http://" + text.trim() }, null);
         });
     }
 
@@ -71,7 +69,7 @@ QtObject {
     // ends the search, unless it only names the same one over http, which is tried next: at home
     // that connects.
     function _tryUrls(urls, refused, callback) {
-        _ping(urls[0], _connecting.guard(function(err, server, answered) {
+        _ping(urls[0], _connecting.guard(function(err, server) {
             const address = err && err.address || "";
             const isAnswered = err !== null && err.kind !== Errors.ErrorKind.UNREACHABLE;
             const told = isAnswered && (!refused || !refused.address && address !== "") ? err : refused;
@@ -80,7 +78,7 @@ QtObject {
                 _tryUrls(urls.slice(1), told, callback);
                 return;
             }
-            callback(err ? told || err : null, err ? null : server, answered);
+            callback(err ? told || err : null, err ? null : server);
         }));
     }
 

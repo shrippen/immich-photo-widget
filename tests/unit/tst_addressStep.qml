@@ -68,7 +68,7 @@ TestCase {
             const got = answer(world, url + path);
             const result = API.pingResult(url, got.answered, got.isPong);
             found.isPong = found.isPong || got.isPong;
-            callback(result.error || null, result.server || null, got.answered);
+            callback(result.error || null, result.server || null);
         };
         link.findServer(typed, function(err, server) {
             found.isDone = true;
@@ -206,6 +206,33 @@ TestCase {
         if (data.shown) {
             compare(written("https://" + address + path), answered);
         }
+    }
+
+    // https shut, http pong, no redirect: nothing has moved, and the sentence names what was typed.
+    function test_typedPlain_data() {
+        return ["a b", "a%20b", "a%2Fb", "a?b", "b".repeat(120)].map(function(folder) {
+            return { tag: folder.slice(0, 10), typed: "cloud.example.org/" + folder };
+        });
+    }
+
+    function test_typedPlain(data) {
+        const link = createTemporaryObject(links, test);
+        link._ping = function(url, callback) {
+            const isPong = url.startsWith("http:");
+            const answered = isPong ? written(url + path) : "";
+            const result = API.pingResult(url, answered, isPong);
+            callback(result.error || null, result.server || null);
+        };
+        let got = null;
+        const take = function(err, server) { got = { err: err, server: server }; };
+
+        link.findServer(" " + data.typed + " ", take);
+        const sentence = createTemporaryObject(texts, test).refusal(got.err, data.typed);
+        compare(got.err.address, "http://" + data.typed);
+        verify(sentence.startsWith("The photo server can only be reached unencrypted."), sentence);
+
+        link.findServer(got.err.address, take);
+        compare(got.err, null);
     }
 
     function test_addressStep_data() {

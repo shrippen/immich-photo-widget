@@ -98,7 +98,8 @@ function _hostOf(url) {
 
 // What may be shown of a new address: a computer and its folders, named in any script. Not what
 // reads as something else: space, control and invisible or direction changing characters (\udb40
-// starts the invisible "tags"), and the marks of markup and URLs.
+// starts the invisible "tags"), and the marks of markup and URLs. Letters of other scripts that
+// look alike pass: whoever redirects could as well name any other address.
 const UNSEEN = "\\s\\x00-\\x1f\\x7f-\\x9f\\u00ad\\u034f\\u061c\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f"
              + "\\u200b-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u3000\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0"
              + "\\ufff0-\\uffff\\udb40";
@@ -189,12 +190,12 @@ function pingResult(asked, answered, isPong) {
     return target.error ? { error: target.error } : { server: target.server };
 }
 
-// For connecting. callback(error, server, answered): whether Immich answers at this address, the
-// address to use for it, and the last URL of its ping. It needs no key for that.
+// For connecting. callback(error, server): whether Immich answers at this address, and the
+// address to use for it. It needs no key for that.
 function ping(server, callback) {
     _askPing(server, function(isPong, answered) {
         const result = pingResult(server, answered, isPong);
-        callback(result.error || null, result.server || null, answered);
+        callback(result.error || null, result.server || null);
     });
 }
 

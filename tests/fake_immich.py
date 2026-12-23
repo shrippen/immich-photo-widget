@@ -198,7 +198,9 @@ class Handler(BaseHTTPRequestHandler):
         """'/v3/api/people?page=2' -> (3, 'people', {'page': '2'}); no version: answered already"""
         REQUESTS.append(self.path)
         url = urlsplit(self.path)
-        server, _, path = url.path.lstrip("/").partition("/api/")
+        folders, _, path = url.path.lstrip("/").partition("/api/")
+        # Immich may live in a folder, e.g. "/photos/v4/api/…"
+        server = folders.rpartition("/")[2]
         query = {k: v[0] for k, v in parse_qs(url.query).items()}
         if server == WEB_PAGE:
             self.answer(b"<html>Welcome</html>", mime="text/html")

@@ -243,6 +243,24 @@ TestCase {
         compare(answerOf(function(done) { link.connectTo(got.err.address, "key", done); }).err, null);
     }
 
+    // https is shut and http answers, with no redirect: the address is what was typed, so it is
+    // named as typed, also with folders that would not be shown for a redirect.
+    function test_plainTypedFolder_data() {
+        return ["a b", "a%20b", "a%2Fb"].map(function(folder) { return { tag: folder, folder: folder }; });
+    }
+
+    function test_plainTypedFolder(data) {
+        const typed = "0.0.0.0:18283/" + data.folder + "/v4";
+        const link = createTemporaryObject(links, test);
+        const got = answerOf(function(done) { link.findServer("  " + typed + " ", done); });
+        compare(got.err.kind, Errors.ErrorKind.PLAIN_ONLY);
+        compare(got.err.address, "http://" + typed);
+
+        const found = answerOf(function(done) { link.findServer(got.err.address, done); });
+        compare(found.err, null);
+        compare(answerOf(function(done) { link.connectTo(found.result, "key", done); }).err, null);
+    }
+
     // A name with an umlaut counts as away: in doubt the warning.
     function test_plainMoveUmlaut() {
         const got = "http://m\u00fcller.lan/api/server/ping";

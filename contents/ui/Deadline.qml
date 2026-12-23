@@ -16,19 +16,19 @@ QtObject {
 
     readonly property Lifetime _life: Lifetime {}
 
-    // Wraps callback(error, result, more): it is called once, at the latest with "unreachable",
+    // Wraps callback(error, result): it is called once, at the latest with "unreachable",
     // or never when the deadline is gone before the answer.
     function guard(callback) {
         const clock = _clock.createObject(deadline, { interval: limit });
         let isOpen = true;
 
-        function answer(err, result, more) {
+        function answer(err, result) {
             if (!isOpen) {
                 return;
             }
             isOpen = false;
             clock.destroy();
-            callback(err, result, more);
+            callback(err, result);
         }
 
         clock.triggered.connect(function() {
