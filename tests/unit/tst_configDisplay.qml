@@ -81,6 +81,63 @@ TestCase {
         };
     }
 
+    // The view list, then the source list.
+    function combo(page, which) {
+        return findAll(page, function(i) { return i instanceof QQC2.ComboBox; })[which];
+    }
+
+    // As a click on the row.
+    function choose(list, name) {
+        list.currentIndex = list.find(name);
+        verify(list.currentIndex >= 0, name);
+        list.activated(list.currentIndex);
+    }
+
+    // The empty-choice text of each picker on screen.
+    function pickers(page) {
+        return findAll(page, function(i) { return i.noneText !== undefined; }).filter(function(p) {
+            return p.visible;
+        }).map(function(p) { return p.noneText; }).join();
+    }
+
+    function test_source_data() {
+        return [
+            { tag: "recent", name: "Recent", pickers: "" },
+            { tag: "favorites", name: "Favorites", pickers: "" },
+            { tag: "random", name: "Random", pickers: "" },
+            { tag: "album", name: "Album", pickers: "No albums selected" },
+            { tag: "people", name: "People", pickers: "No people selected" }
+        ];
+    }
+
+    function test_source(data) {
+        const page = openPage({ cfg_contentSource: "none yet" });
+        choose(combo(page, 1), data.name);
+        compare(page.cfg_contentSource, data.tag);
+        compare(pickers(page), data.pickers);
+
+        // The stored value comes back as the same row.
+        const again = openPage({ cfg_contentSource: data.tag });
+        compare(combo(again, 1).currentText, data.name);
+    }
+
+    function test_view_data() {
+        return [
+            { tag: "slideshow", name: "Slideshow", other: "daily" },
+            { tag: "daily", name: "Daily Photo", other: "slideshow" }
+        ];
+    }
+
+    function test_view(data) {
+        const page = openPage({ cfg_viewMode: data.other });
+        choose(combo(page, 0), data.name);
+        compare(page.cfg_viewMode, data.tag);
+
+        const again = openPage({ cfg_viewMode: data.other });
+        again.cfg_viewMode = data.tag;
+        compare(combo(again, 0).currentText, data.name);
+    }
+
     function test_commaInName_data() {
         return [
             { tag: "album", source: "album", list: 0, cfg: "cfg_albumName" },
