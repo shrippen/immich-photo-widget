@@ -7,14 +7,14 @@ import "ErrorKinds.js" as Errors
 
 /**
  * Says over the widget what is wrong. Photos on screen stay: only what the settings solve covers
- * them.
+ * them, a lost connection is just noted in the corner.
  *
- *   +----------------+
- *   |     (icon)     |
- *   |    Heading     |
- *   |  One sentence. |
- *   |    [Button]    |
- *   +----------------+
+ *   +----------------+      +----------------+
+ *   |     (icon)     |      |                |
+ *   |    Heading     |      |     photo      |
+ *   |  One sentence. |      |                |
+ *   |    [Button]    |      |  [x No conn.]  |
+ *   +----------------+      +----------------+
  */
 Item {
     id: view
@@ -26,11 +26,18 @@ Item {
     signal settingsRequested()
     signal retryRequested()
 
+    // Dark ground and light text read on every photo, whatever the theme.
+    readonly property color noteBackground: "#b0000000"
+    readonly property color noteForeground: "white"
     readonly property int narrowWidth: Kirigami.Units.gridUnit * 12
 
     readonly property bool _needsSettings: texts.needsSettings(problem)
     readonly property bool _covers: problem !== Errors.ErrorKind.NONE
                                     && (_needsSettings || (!hasPhoto && !loading))
+    // Told by the state of the list or after the view gave up, never for a single broken photo.
+    readonly property bool _offline: hasPhoto && (problem === Errors.ErrorKind.UNREACHABLE
+                                                  || problem === Errors.ErrorKind.SERVER)
+
     // Too small for everything: first the icon goes, then the sentence.
     readonly property real _room: height - 2 * Kirigami.Units.smallSpacing
     readonly property real _core: heading.implicitHeight + button.implicitHeight + content.spacing
@@ -106,6 +113,44 @@ Item {
                     return;
                 }
                 view.retryRequested();
+            }
+        }
+    }
+
+    Rectangle {
+        id: note
+        anchors {
+            right: parent.right
+            bottom: parent.bottom
+            margins: Kirigami.Units.smallSpacing
+        }
+        width: noteRow.width + 2 * Kirigami.Units.smallSpacing
+        height: noteRow.height + 2 * Kirigami.Units.smallSpacing
+        visible: view._offline
+        radius: Kirigami.Units.cornerRadius
+        color: view.noteBackground
+
+        Accessible.role: Accessible.StaticText
+        Accessible.name: noteText.text
+
+        Row {
+            id: noteRow
+            anchors.centerIn: parent
+            spacing: Kirigami.Units.smallSpacing
+
+            Kirigami.Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Kirigami.Units.iconSizes.small
+                height: width
+                source: texts.icon(Errors.ErrorKind.UNREACHABLE)
+                isMask: true
+                color: view.noteForeground
+            }
+
+            PlasmaComponents3.Label {
+                id: noteText
+                text: texts.title(Errors.ErrorKind.UNREACHABLE)
+                color: view.noteForeground
             }
         }
     }

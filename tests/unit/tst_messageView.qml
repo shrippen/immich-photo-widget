@@ -93,6 +93,7 @@ TestCase {
     function test_noProblemShowsNothing() {
         const view = show({});
         verify(!label(view, "Try again").visible);
+        verify(!label(view, "No connection").visible);
     }
 
     function test_keys_data() {
@@ -129,10 +130,35 @@ TestCase {
         }
     }
 
+    function test_noteWithPhotos_data() {
+        return [
+            { tag: "unreachable", kind: Errors.ErrorKind.UNREACHABLE },
+            { tag: "server", kind: Errors.ErrorKind.SERVER }
+        ];
+    }
+
+    function test_noteWithPhotos(data) {
+        const view = show({ hasPhoto: true });
+        // The heading has the same words: look in the corner.
+        const corner = find(view, function(i) { return i.color === view.noteBackground; });
+        verify(!corner.visible);
+
+        view.problem = data.kind;
+        verify(corner.visible);
+        verify(label(corner, "No connection").visible);
+        verify(!label(view, "Try again").visible);
+        compare(corner.x + corner.width, view.width - 4);
+        compare(corner.y + corner.height, view.height - 4);
+
+        view.problem = Errors.ErrorKind.NONE;
+        verify(!corner.visible);
+    }
+
     function test_settingsProblemCoversPhoto() {
         const view = show({ hasPhoto: true, problem: Errors.ErrorKind.KEY });
         verify(label(view, "Access refused").visible);
         verify(label(view, "Open settings").visible);
+        verify(!find(view, function(i) { return i.color === view.noteBackground; }).visible);
     }
 
     function test_nothingWhileLoading() {
