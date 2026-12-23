@@ -17,6 +17,11 @@ QtObject {
     // How many calls still run into the time limit.
     property int timeouts: 0
     property var entries: ({})
+    // True: calls wait for release(), as while a password dialog is open.
+    property bool isHeld: false
+    property var held: []
+    // How often a key was asked for.
+    property int reads: 0
 
     function reset() {
         wallet = "kdewallet";
@@ -24,9 +29,26 @@ QtObject {
         isCancelled = false;
         timeouts = 0;
         entries = {};
+        isHeld = false;
+        held = [];
+        reads = 0;
+    }
+
+    function release() {
+        isHeld = false;
+        const calls = held;
+        held = [];
+        calls.forEach(function(call) { asyncCall(call.message, call.resolve, call.reject); });
     }
 
     function asyncCall(message, resolve, reject) {
+        if (isHeld) {
+            held.push({ message: message, resolve: resolve, reject: reject });
+            return;
+        }
+        if (message.member === "readPassword") {
+            reads++;
+        }
         const isAnswered = message.member !== "networkWallet" || wallet !== "";
         if (!isAnswered || (message.member !== "networkWallet" && timeouts > 0)) {
             timeouts = Math.max(0, timeouts - 1);

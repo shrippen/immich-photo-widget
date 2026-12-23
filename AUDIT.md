@@ -46,6 +46,7 @@ Vorschlag: Die Regel zieht in den gemeinsamen Baustein, der ein Foto einblendet;
 Beleg: `contents/ui/SlideshowView.qml:16`, `:20`, `:75-90`; `contents/ui/DailyPhotoView.qml:18`, `:21`, `:103-114`; `contents/ui/PhotoFeed.qml:30`, `:89`.
 
 ### 4. Die Hauptdatei zeigt das Widget an und regelt zugleich Schlüssel und Fotoliste
+Behoben: #16
 In der Datei für die sichtbare Oberfläche steht auch, wann der Schlüssel aus der Passwortverwaltung geholt wird, was bei einem Wechsel der Serveradresse gilt und wie aus den Einstellungen eine Fotoliste wird. Dieser Teil lässt sich nur zusammen mit Plasma starten und hat darum keinen Test.
 
 Teurer wird: „Auch als Hintergrundbild“ (Issue 5), denn ein Hintergrundbild ist in Plasma ein eigenes Paket mit eigener Hauptdatei und müsste all das kopieren. Auch „Fotos auch ohne Internet“ (Issue 3) ändert diesen Ablauf.
