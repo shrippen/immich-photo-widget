@@ -242,6 +242,8 @@ TestCase {
 
         state.settings.serverUrl = otherServer;
         tryVerify(function() { return DBus.SessionBus.held.length === 2; });
+        // The new server is answered first, the old one comes late.
+        DBus.SessionBus.held.reverse();
         DBus.SessionBus.release();
         tryCompare(state.feed, "apiKey", "other");
     }
