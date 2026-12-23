@@ -65,6 +65,7 @@ Vorschlag: eine Tabelle mit einer Zeile je Quelle, aus der alle Stellen lesen, u
 Beleg: `contents/ui/PhotoSource.js:10-16`, `:20-31`, `:35-37`, `:105`, `:135-137`; `contents/ui/PhotoFeed.qml:74-79`; `contents/ui/main.qml:74-83`, `:87`, `:89`, `:117`; `contents/ui/configDisplay.qml:81`, `:88-90`, `:171`, `:237-242`.
 
 ### 6. Die Übersetzung kennt nur „eins“ und „viele“
+Behoben: #18
 „1 Album“ und „%1 Alben“ sind zwei unabhängige Texte, zwischen denen der Code selbst wählt. Polnisch, Russisch und Ukrainisch brauchen mehr Formen, je nach Zahl. Das Übersetzungswerkzeug kann solche Formen nicht schreiben und nimmt für unbekannte Sprachen stillschweigend die deutsche Regel an. Auch die Prüfung auf vollständige Übersetzung erkennt nur die einfache Art von Texten.
 
 Teurer wird: „Weitere Sprachen“ und „Datum und Zahlen je Sprache“ (Issue 6), ebenso „Heute vor … Jahren“ (Issue 5), das eine Zahl im Satz hat.
