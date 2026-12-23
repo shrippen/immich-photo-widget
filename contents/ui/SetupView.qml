@@ -302,6 +302,13 @@ Rectangle {
         _scrollTo(top, bottom);
     }
 
+    // A timer goes with the step; a queued call would outlive a setup that closes.
+    Timer {
+        id: resized
+        interval: 0
+        onTriggered: setup._reveal()
+    }
+
     // A new message has its place only after the layout: wait until the step rests.
     Timer {
         id: settle
@@ -358,7 +365,7 @@ Rectangle {
             }
             boundsBehavior: Flickable.StopAtBounds
             // The first layout, or a resized window
-            onHeightChanged: Qt.callLater(setup._reveal)
+            onHeightChanged: resized.restart()
 
             PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
                 id: scrollBar
