@@ -163,6 +163,57 @@ msgstr "Öppna inställningar"
 msgid "Try again"
 msgstr "Försök igen"
 
+msgid "No connection"
+msgstr "Ingen anslutning"
+
+msgid "Access refused"
+msgstr "Åtkomst nekad"
+
+msgid "Not allowed"
+msgstr "Ingen behörighet"
+
+msgid "Selection is gone"
+msgstr "Urvalet finns inte kvar"
+
+msgid "Server problem"
+msgstr "Problem med servern"
+
+msgid "Not connected yet"
+msgstr "Inte ansluten än"
+
+msgid "No album chosen"
+msgstr "Inget album valt"
+
+msgid "No person chosen"
+msgstr "Ingen person vald"
+
+msgid "No photos yet"
+msgstr "Inga foton än"
+
+msgid "Wallet locked"
+msgstr "Plånboken är låst"
+
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Fotoservern svarar inte. Fotona kommer tillbaka av sig själva."
+
+msgid "Please connect again in the settings."
+msgstr "Anslut igen i inställningarna."
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "Inställningarna visar vad API-nyckeln måste få göra."
+
+msgid "Please choose something else in the settings."
+msgstr "Välj något annat i inställningarna."
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "Lås upp KDE-plånboken och försök igen."
+
+msgid "New photos appear here by themselves."
+msgstr "Nya foton visas här av sig själva."
+
+msgid "The widget tries again by itself."
+msgstr "Widgeten försöker igen av sig själv."
+
 msgid "The photo server does not answer. Is this computer online?"
 msgstr "Fotoservern svarar inte. Är den här datorn ansluten till internet?"
 
@@ -172,9 +223,6 @@ msgstr "Fotoservern godtar inte API-nyckeln. Anslut igen i inställningarna."
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "API-nyckeln får inte visa de här fotona. Inställningarna listar behörigheterna som krävs."
 
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "Det du valde finns inte längre. Välj något annat i inställningarna."
-
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "Anslut till din fotoserver i inställningarna för att se dina foton här."
 
@@ -183,12 +231,6 @@ msgstr "Välj ett album i inställningarna."
 
 msgid "Please choose a person in the settings."
 msgstr "Välj en person i inställningarna."
-
-msgid "There are no photos here yet."
-msgstr "Det finns inga foton här än."
-
-msgid "The photo server has a problem. The widget tries again by itself."
-msgstr "Fotoservern har ett problem. Widgeten försöker igen av sig själv."
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "Fotoservern känner inte till den här API-nyckeln. Kopiera den igen."

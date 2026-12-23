@@ -22,6 +22,11 @@ function stopsAll(kind) {
     return [ErrorKind.UNREACHABLE, ErrorKind.KEY, ErrorKind.PERMISSION].includes(kind);
 }
 
+// True when the connection or the server failed, which passes by itself.
+function isOutage(kind) {
+    return [ErrorKind.UNREACHABLE, ErrorKind.SERVER].includes(kind);
+}
+
 // Words for the system log where no server answer gives them.
 var LogDetail = {
     TIMEOUT: "timeout",

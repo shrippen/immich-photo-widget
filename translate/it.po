@@ -163,6 +163,57 @@ msgstr "Apri le impostazioni"
 msgid "Try again"
 msgstr "Riprova"
 
+msgid "No connection"
+msgstr "Nessuna connessione"
+
+msgid "Access refused"
+msgstr "Accesso rifiutato"
+
+msgid "Not allowed"
+msgstr "Accesso non consentito"
+
+msgid "Selection is gone"
+msgstr "La selezione non c’è più"
+
+msgid "Server problem"
+msgstr "Problema del server"
+
+msgid "Not connected yet"
+msgstr "Non ancora connesso"
+
+msgid "No album chosen"
+msgstr "Nessun album scelto"
+
+msgid "No person chosen"
+msgstr "Nessuna persona scelta"
+
+msgid "No photos yet"
+msgstr "Ancora nessuna foto"
+
+msgid "Wallet locked"
+msgstr "Portafoglio bloccato"
+
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Il server delle foto non risponde. Le foto torneranno da sole."
+
+msgid "Please connect again in the settings."
+msgstr "Connettiti di nuovo nelle impostazioni."
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "Le impostazioni indicano cosa deve poter fare la chiave API."
+
+msgid "Please choose something else in the settings."
+msgstr "Scegli qualcos’altro nelle impostazioni."
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "Sblocca il portafoglio di KDE e riprova."
+
+msgid "New photos appear here by themselves."
+msgstr "Le nuove foto compariranno qui da sole."
+
+msgid "The widget tries again by itself."
+msgstr "Il widget riprova da solo."
+
 msgid "The photo server does not answer. Is this computer online?"
 msgstr "Il server delle foto non risponde. Questo computer è connesso a Internet?"
 
@@ -172,9 +223,6 @@ msgstr "Il server delle foto non accetta la chiave API. Connettiti di nuovo nell
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "La chiave API non può mostrare queste foto. Le impostazioni elencano i permessi necessari."
 
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "La tua scelta non esiste più. Scegli qualcos’altro nelle impostazioni."
-
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "Connettiti al tuo server delle foto nelle impostazioni per vedere qui le tue foto."
 
@@ -183,12 +231,6 @@ msgstr "Scegli un album nelle impostazioni."
 
 msgid "Please choose a person in the settings."
 msgstr "Scegli una persona nelle impostazioni."
-
-msgid "There are no photos here yet."
-msgstr "Qui non ci sono ancora foto."
-
-msgid "The photo server has a problem. The widget tries again by itself."
-msgstr "Il server delle foto ha un problema. Il widget riprova da solo."
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "Il server delle foto non conosce questa chiave API. Copiala di nuovo."

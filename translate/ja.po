@@ -161,6 +161,57 @@ msgstr "設定を開く"
 msgid "Try again"
 msgstr "再試行"
 
+msgid "No connection"
+msgstr "接続できません"
+
+msgid "Access refused"
+msgstr "アクセスが拒否されました"
+
+msgid "Not allowed"
+msgstr "権限がありません"
+
+msgid "Selection is gone"
+msgstr "選択した項目がありません"
+
+msgid "Server problem"
+msgstr "サーバーの問題"
+
+msgid "Not connected yet"
+msgstr "まだ接続していません"
+
+msgid "No album chosen"
+msgstr "アルバム未選択"
+
+msgid "No person chosen"
+msgstr "人物未選択"
+
+msgid "No photos yet"
+msgstr "写真はまだありません"
+
+msgid "Wallet locked"
+msgstr "ウォレットがロック中"
+
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "写真サーバーが応答しません。写真は自動で戻ります。"
+
+msgid "Please connect again in the settings."
+msgstr "設定でもう一度接続してください。"
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "APIキーに必要な権限は設定に書かれています。"
+
+msgid "Please choose something else in the settings."
+msgstr "設定で別の項目を選んでください。"
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "KDEウォレットのロックを解除して、もう一度試してください。"
+
+msgid "New photos appear here by themselves."
+msgstr "新しい写真はここに自動で表示されます。"
+
+msgid "The widget tries again by itself."
+msgstr "ウィジェットが自動で再試行します。"
+
 msgid "The photo server does not answer. Is this computer online?"
 msgstr "写真サーバーが応答しません。このコンピューターはインターネットに接続されていますか?"
 
@@ -170,9 +221,6 @@ msgstr "写真サーバーが API キーを受け付けません。設定でも�
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "この API キーにはこれらの写真を表示する権限がありません。必要な権限は設定に記載されています。"
 
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "選択した項目はもう存在しません。設定で別のものを選んでください。"
-
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "設定で写真サーバーに接続すると、ここに写真が表示されます。"
 
@@ -181,12 +229,6 @@ msgstr "設定でアルバムを選んでください。"
 
 msgid "Please choose a person in the settings."
 msgstr "設定で人物を選んでください。"
-
-msgid "There are no photos here yet."
-msgstr "ここにはまだ写真がありません。"
-
-msgid "The photo server has a problem. The widget tries again by itself."
-msgstr "写真サーバーに問題があります。ウィジェットが自動的に再試行します。"
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "写真サーバーはこの API キーを認識できません。もう一度コピーしてください。"

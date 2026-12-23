@@ -29,8 +29,10 @@ KEY_WITHOUT_RIGHTS = "key-without-rights"
 SLOW_SECONDS = 0.6
 SILENT_SECONDS = 3
 LATE = "late"
+# No answer at all, as without a network.
+DROP = "drop"
 # Without `only` nobody answers behind the proxy, not even the ping.
-AWAY = ("404", "503")
+AWAY = ("404", "503", DROP)
 LATE_SECONDS = 0.2
 
 # Servers that are none: a web page for every address, nothing at all, an answer that never comes.
@@ -38,7 +40,7 @@ WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
 
 # What a test changes while the widget runs, e.g. GET /v4/api/change?archived=own&fail=503
 # `only=second` fails for that album or person alone: with 404 it is deleted. `once` ends with the
-# first failure, `fail=late` answers rightly, but too late.
+# first failure, `fail=late` answers rightly, but too late, `fail=drop` not at all.
 CHANGES = {}
 
 # Every path that was asked for, for the tests to look at: GET /v4/api/requests
@@ -137,6 +139,9 @@ class Handler(BaseHTTPRequestHandler):
         if CHANGES["fail"] == LATE:
             time.sleep(LATE_SECONDS)
             return False
+        if CHANGES["fail"] == DROP:
+            self.close_connection = True
+            return True
         status = int(CHANGES["fail"])
         if "once" in CHANGES:
             CHANGES.clear()

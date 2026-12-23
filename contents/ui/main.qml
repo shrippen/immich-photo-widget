@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
@@ -21,10 +20,6 @@ PlasmoidItem {
     WidgetState {
         id: widgetState
         settings: root.config
-    }
-
-    ErrorTexts {
-        id: errorTexts
     }
 
     // ---- The visible widget ----
@@ -69,46 +64,13 @@ PlasmoidItem {
             visible: widget.isBusy && widgetState.feed.photos.length === 0
         }
 
-        // Keeps the message readable on a photo.
-        Rectangle {
-            anchors.fill: message
-            anchors.margins: -Kirigami.Units.largeSpacing
-            visible: message.visible && !widget.isEmpty
-            radius: Kirigami.Units.cornerRadius
-            color: Kirigami.Theme.backgroundColor
-        }
-
-        ColumnLayout {
-            id: message
-            anchors.centerIn: parent
-            width: parent.width - Kirigami.Units.gridUnit * 2
-            spacing: Kirigami.Units.largeSpacing
-            // Photos stay on screen without a connection; what only the settings solve is told anyway.
-            visible: widget.problem !== Errors.ErrorKind.NONE
-                     && (errorTexts.needsSettings(widget.problem) || (widget.isEmpty && !widget.isBusy))
-
-            PlasmaComponents3.Label {
-                Layout.fillWidth: true
-                text: errorTexts.text(widget.problem)
-                wrapMode: Text.Wrap
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            PlasmaComponents3.Button {
-                Layout.alignment: Qt.AlignHCenter
-                visible: errorTexts.needsSettings(widget.problem)
-                icon.name: "configure"
-                text: i18n("Open settings")
-                onClicked: Plasmoid.internalAction("configure").trigger()
-            }
-
-            PlasmaComponents3.Button {
-                Layout.alignment: Qt.AlignHCenter
-                visible: !errorTexts.needsSettings(widget.problem)
-                icon.name: "view-refresh"
-                text: i18n("Try again")
-                onClicked: widgetState.retry()
-            }
+        MessageView {
+            anchors.fill: parent
+            problem: widget.problem
+            hasPhoto: !widget.isEmpty
+            loading: widget.isBusy
+            onSettingsRequested: Plasmoid.internalAction("configure").trigger()
+            onRetryRequested: widgetState.retry()
         }
     }
 }

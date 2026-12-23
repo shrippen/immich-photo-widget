@@ -47,6 +47,11 @@ TestCase {
         return feed._retry.running;
     }
 
+    // How long it waits before the next try.
+    function pause(feed) {
+        return feed._retry.interval;
+    }
+
     // Instead of waiting for the next try.
     function retryNow(feed) {
         feed._retry.triggered();

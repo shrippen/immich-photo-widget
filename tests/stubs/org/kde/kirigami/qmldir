@@ -3,3 +3,5 @@ singleton Units 1.0 Units.qml
 singleton Theme 1.0 Theme.qml
 FormLayout 1.0 FormLayout.qml
 Separator 1.0 Separator.qml
+Icon 1.0 Icon.qml
+Heading 1.0 Heading.qml

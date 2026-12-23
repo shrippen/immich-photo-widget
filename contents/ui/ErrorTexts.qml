@@ -2,7 +2,7 @@ import QtQuick
 
 import "ErrorKinds.js" as Errors
 
-/** What went wrong and what to do, in one or two plain sentences. */
+/** What went wrong and what to do, in plain words. */
 QtObject {
     function text(kind) {
         switch (kind) {
@@ -12,8 +12,6 @@ QtObject {
             return i18n("The photo server does not accept the API key. Please connect again in the settings.");
         case Errors.ErrorKind.PERMISSION:
             return i18n("The API key may not show these photos. The settings list the permissions it needs.");
-        case Errors.ErrorKind.GONE:
-            return i18n("What you chose no longer exists. Please choose something else in the settings.");
         case Errors.ErrorKind.NOT_CONNECTED:
             return i18n("Connect to your photo server in the settings to see your photos here.");
         case Errors.ErrorKind.NO_ALBUM:
@@ -21,13 +19,83 @@ QtObject {
         case Errors.ErrorKind.NO_PERSON:
             return i18n("Please choose a person in the settings.");
         case Errors.ErrorKind.EMPTY:
-            return i18n("There are no photos here yet.");
+            return i18n("New photos appear here by themselves.");
         case Errors.ErrorKind.LOCKED:
             return i18n("The KDE wallet with the API key is locked. Please unlock it and try again.");
         case Errors.ErrorKind.NOT_STORED:
             return i18n("The API key could not be saved. Please unlock the KDE wallet and press “Connect” again.");
         default:
-            return i18n("The photo server has a problem. The widget tries again by itself.");
+            return i18n("The widget tries again by itself.");
+        }
+    }
+
+    // Heading of the widget's message.
+    function title(kind) {
+        switch (kind) {
+        case Errors.ErrorKind.UNREACHABLE:
+            return i18n("No connection");
+        case Errors.ErrorKind.KEY:
+            return i18n("Access refused");
+        case Errors.ErrorKind.PERMISSION:
+            return i18n("Not allowed");
+        case Errors.ErrorKind.GONE:
+            return i18n("Selection is gone");
+        case Errors.ErrorKind.NOT_CONNECTED:
+            return i18n("Not connected yet");
+        case Errors.ErrorKind.NO_ALBUM:
+            return i18n("No album chosen");
+        case Errors.ErrorKind.NO_PERSON:
+            return i18n("No person chosen");
+        case Errors.ErrorKind.EMPTY:
+            return i18n("No photos yet");
+        case Errors.ErrorKind.LOCKED:
+            return i18n("Wallet locked");
+        default:
+            return i18n("Server problem");
+        }
+    }
+
+    // Breeze icon of the widget's message.
+    function icon(kind) {
+        switch (kind) {
+        case Errors.ErrorKind.UNREACHABLE:
+            return "network-disconnect";
+        case Errors.ErrorKind.KEY:
+            return "dialog-password";
+        case Errors.ErrorKind.PERMISSION:
+            return "object-locked";
+        case Errors.ErrorKind.GONE:
+            return "dialog-warning";
+        case Errors.ErrorKind.NOT_CONNECTED:
+            return "network-connect";
+        case Errors.ErrorKind.NO_ALBUM:
+            return "folder-pictures";
+        case Errors.ErrorKind.NO_PERSON:
+            return "user-identity";
+        case Errors.ErrorKind.EMPTY:
+            return "image-x-generic";
+        case Errors.ErrorKind.LOCKED:
+            return "wallet-closed";
+        default:
+            return "network-server-database";
+        }
+    }
+
+    // The one sentence below the heading: there is little room in the widget.
+    function sentence(kind) {
+        switch (kind) {
+        case Errors.ErrorKind.UNREACHABLE:
+            return i18n("The photo server does not answer. The photos come back by themselves.");
+        case Errors.ErrorKind.KEY:
+            return i18n("Please connect again in the settings.");
+        case Errors.ErrorKind.PERMISSION:
+            return i18n("The settings list what the API key must be allowed to do.");
+        case Errors.ErrorKind.GONE:
+            return i18n("Please choose something else in the settings.");
+        case Errors.ErrorKind.LOCKED:
+            return i18n("Please unlock the KDE wallet and try again.");
+        default:
+            return text(kind);
         }
     }
 
