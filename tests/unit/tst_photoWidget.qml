@@ -261,6 +261,25 @@ TestCase {
         tryCompare(thumbnail, "visible", false);
     }
 
+    // Plasma closes the popup as the press takes its focus, before the click arrives: that click
+    // must not open it again. The handler is the one of main.qml.
+    function test_compactCloses_data() {
+        return [{ tag: "open", open: true }, { tag: "closed", open: false }];
+    }
+
+    function test_compactCloses(data) {
+        const compact = createTemporaryObject(compacts, test);
+        let expanded = data.open;
+        compact.expanded = Qt.binding(function() { return data.open; });
+        compact.clicked.connect(function() { expanded = !compact.wasExpanded; });
+
+        mousePress(compact);
+        expanded = false;
+        compact.expanded = false;
+        mouseRelease(compact);
+        compare(expanded, !data.open);
+    }
+
     function test_compactOpens() {
         const compact = createTemporaryObject(compacts, test);
         const clicks = createTemporaryObject(spies, test, { target: compact, signalName: "clicked" });

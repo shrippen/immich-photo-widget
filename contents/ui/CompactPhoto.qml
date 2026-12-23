@@ -10,6 +10,14 @@ T.AbstractButton {
     // The photo on screen as a data URI, "" while there is none.
     property string photo: ""
     property int orientation: Qt.Horizontal
+    // Whether the full view is open, and whether it was when the press began: Plasma closes it as
+    // soon as it loses the focus, and the click that follows would open it again.
+    property bool expanded: false
+    property bool wasExpanded: false
+
+    function _remember() {
+        wasExpanded = expanded;
+    }
 
     // Square: as wide as the panel is high, or the other way round.
     Layout.minimumWidth: orientation === Qt.Horizontal ? height : Kirigami.Units.iconSizes.small
@@ -19,12 +27,23 @@ T.AbstractButton {
     padding: Kirigami.Units.smallSpacing / 2
     Accessible.role: Accessible.Button
     Accessible.name: i18n("Show photo")
-    Accessible.onPressAction: clicked()
-    Keys.onReturnPressed: clicked()
-    Keys.onEnterPressed: clicked()
+    Accessible.onPressAction: {
+        _remember();
+        clicked();
+    }
+    onPressed: _remember()
+    Keys.onReturnPressed: {
+        _remember();
+        clicked();
+    }
+    Keys.onEnterPressed: {
+        _remember();
+        clicked();
+    }
 
     MouseArea {
         anchors.fill: parent
+        onPressed: compact._remember()
         onClicked: compact.clicked()
     }
 
