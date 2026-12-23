@@ -349,3 +349,25 @@ msgstr "Plasma 边框"
 
 msgid "Passepartout"
 msgstr "卡纸衬边"
+
+msgid "On the photo:"
+msgstr "照片上："
+
+msgid "Date and place"
+msgstr "日期和地点"
+
+msgid "%1, %2"
+msgstr "%1，%2"
+
+msgid "MMMM yyyy"
+msgstr "yyyy年M月"
+
+msgid "%1 and %2"
+msgstr "%1和%2"
+
+msgid "%1, %2 and %3"
+msgstr "%1、%2和%3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2等另外%1人"

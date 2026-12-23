@@ -351,3 +351,26 @@ msgstr "Plasma-ramme"
 
 msgid "Passepartout"
 msgstr "Passepartout"
+
+msgid "On the photo:"
+msgstr "På bildet:"
+
+msgid "Date and place"
+msgstr "Dato og sted"
+
+msgid "%1, %2"
+msgstr "%1, %2"
+
+msgid "MMMM yyyy"
+msgstr "MMMM yyyy"
+
+msgid "%1 and %2"
+msgstr "%1 og %2"
+
+msgid "%1, %2 and %3"
+msgstr "%1, %2 og %3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2 og %1 annen"
+msgstr[1] "%2 og %1 andre"

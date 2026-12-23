@@ -18,6 +18,8 @@ KCM.SimpleKCM {
     property var    cfg_personName:        []
     property bool   cfg_shufflePhotos:     false
     property bool   cfg_useAllPhotos:      false
+    property bool   cfg_showDateAndPlace:  true
+    property bool   cfg_showPeople:        true
     property double cfg_widgetOpacity:     1.0
     property var    cfg_hiddenPhotos:      []
     property string cfg_frameStyle:        "rounded"
@@ -37,6 +39,8 @@ KCM.SimpleKCM {
     property var    cfg_personNameDefault:       []
     property bool   cfg_shufflePhotosDefault:    false
     property bool   cfg_useAllPhotosDefault:     false
+    property bool   cfg_showDateAndPlaceDefault: true
+    property bool   cfg_showPeopleDefault:       true
     property double cfg_widgetOpacityDefault:    1.0
     property var    cfg_hiddenPhotosDefault:     []
     property string cfg_frameStyleDefault:       "rounded"

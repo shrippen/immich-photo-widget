@@ -64,6 +64,27 @@ ASSETS = [
 ]
 # Joins the shared album when a test sets `added`.
 LATE_ASSET = asset("late", albums=["shared"])
+def person(name, hidden=False):
+    return {"id": "p-" + str(name), "name": name, "isHidden": hidden}
+
+
+# What GET /assets/{id} tells beyond the lists: (localDateTime, exifInfo, people), by the start of
+# the id. localDateTime is the time at the place, written as UTC.
+TAKEN = "2019-06-15T14:00:00.000Z"
+DETAILS = {
+    "noplace": (TAKEN, {"city": None, "country": None}, [person("Lina")]),
+    "country": (TAKEN, {"city": None, "country": "Italy"}, []),
+    "eve": ("2019-12-31T23:30:00.000Z", {"city": "Hamburg", "country": "Germany"}, []),
+    "four": (TAKEN, {"city": "Hamburg"}, [person(n) for n in ("Lina", "Ruth", "Ben", "Ole", "Mia")]),
+    "unnamed": (TAKEN, {"city": "Hamburg"},
+                [person(""), person("Secret", hidden=True), person(None), person("Lina")]),
+    # A key without the rights gets no more than this.
+    "bare": (None, None, None),
+}
+PLAIN = (TAKEN, {"city": "Hamburg", "country": "Germany"}, [person("Lina"), person("Ruth")])
+# Answers for the record of such a photo come late.
+LATE_RECORD = "tardy"
+
 FAVORITE_ASSETS = [asset(f"favorite-{n:04}", favorite=True) for n in range(FAVORITES)]
 
 
@@ -213,7 +234,15 @@ class Handler(BaseHTTPRequestHandler):
     def record(self, name):
         if name.startswith("missing"):
             return self.answer({"message": "Not found"}, 400)
-        return self.answer(dict(with_changes([asset(name)])[0], isTrashed=False))
+        if name.startswith(LATE_RECORD):
+            time.sleep(SLOW_SECONDS)
+
+        body = dict(with_changes([asset(name)])[0], isTrashed=False)
+        taken, exif, people = DETAILS.get(name.split("-")[0], PLAIN)
+        for field, value in (("localDateTime", taken), ("exifInfo", exif), ("people", people)):
+            if value is not None:
+                body[field] = value
+        return self.answer(body)
 
     def do_PUT(self):
         self.mark(lambda version: version < 4)

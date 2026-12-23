@@ -51,6 +51,13 @@
         <entry name="frameStyle" type="String">
             <default>rounded</default>
         </entry>
+        <!-- What is written on the photo -->
+        <entry name="showDateAndPlace" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="showPeople" type="Bool">
+            <default>true</default>
+        </entry>
         <entry name="widgetOpacity" type="Double">
             <default>1.0</default>
         </entry>

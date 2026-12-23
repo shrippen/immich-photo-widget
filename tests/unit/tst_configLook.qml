@@ -13,8 +13,9 @@ TestCase {
     SignalSpy { id: frameChanges; signalName: "cfg_frameStyleChanged" }
     SignalSpy { id: opacityChanges; signalName: "cfg_widgetOpacityChanged" }
 
-    function i18n(text, value) {
-        return text.replace("%1", value);
+    function i18n(text) {
+        const args = Array.from(arguments).slice(1);
+        return text.replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     // The page as shipped, without the row labels: only Kirigami itself can attach those.
@@ -107,6 +108,22 @@ TestCase {
         button(page, "plasma").forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Return);
         compare(page.cfg_frameStyle, "plasma");
+    }
+
+    // The preview shows what the two boxes switch on.
+    function test_caption() {
+        const page = openPage();
+        const text = part(page, "caption");
+        verify(text.text.includes("Hamburg") && text.text.includes("Ruth"));
+
+        mouseClick(part(page, "dateAndPlace"));
+        compare(page.cfg_showDateAndPlace, false);
+        verify(!text.text.includes("Hamburg"));
+
+        part(page, "people").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        compare(page.cfg_showPeople, false);
+        compare(text.text, "");
     }
 
     function test_opacity() {

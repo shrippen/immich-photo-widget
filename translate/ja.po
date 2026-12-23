@@ -349,3 +349,25 @@ msgstr "Plasma のフレーム"
 
 msgid "Passepartout"
 msgstr "マット"
+
+msgid "On the photo:"
+msgstr "写真上:"
+
+msgid "Date and place"
+msgstr "日付と場所"
+
+msgid "%1, %2"
+msgstr "%1、%2"
+
+msgid "MMMM yyyy"
+msgstr "yyyy年M月"
+
+msgid "%1 and %2"
+msgstr "%1、%2"
+
+msgid "%1, %2 and %3"
+msgstr "%1、%2、%3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2 ほか%1人"

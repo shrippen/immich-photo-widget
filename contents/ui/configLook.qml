@@ -15,6 +15,8 @@ SettingsPage {
         LookPreview {
             Layout.fillWidth: true
             frameStyle: lookPage.cfg_frameStyle
+            showDateAndPlace: lookPage.cfg_showDateAndPlace
+            showPeople: lookPage.cfg_showPeople
             photoOpacity: lookPage.cfg_widgetOpacity
         }
 
@@ -47,6 +49,25 @@ SettingsPage {
                         Keys.onEnterPressed: { toggle(); toggled(); }
                     }
                 }
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18n("On the photo:")
+                objectName: "dateAndPlace"
+                text: i18n("Date and place")
+                checked: cfg_showDateAndPlace
+                onToggled: cfg_showDateAndPlace = checked
+                Keys.onReturnPressed: { toggle(); toggled(); }
+                Keys.onEnterPressed: { toggle(); toggled(); }
+            }
+
+            QQC2.CheckBox {
+                objectName: "people"
+                text: i18n("People")
+                checked: cfg_showPeople
+                onToggled: cfg_showPeople = checked
+                Keys.onReturnPressed: { toggle(); toggled(); }
+                Keys.onEnterPressed: { toggle(); toggled(); }
             }
 
             RowLayout {

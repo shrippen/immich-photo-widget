@@ -49,6 +49,9 @@ QtObject {
     // Which photos are favorites, e.g. { "1a2b": true }, and which are being changed.
     property var _favorites: ({})
     property var _changing: ({})
+    // What is told about photos, e.g. { "1a2b": { place: "Hamburg", … } }, and what is on its way.
+    property var _infos: ({})
+    property var _asked: ({})
     property var _source: null
     property int _batches: 0
     property bool _trimmed: false
@@ -120,6 +123,8 @@ QtObject {
         listSource = chosenSource;
         _favorites = {};
         _changing = {};
+        _infos = {};
+        _asked = {};
         _all = [];
         if (error === Errors.ErrorKind.NONE) {
             _restart(null);
@@ -173,15 +178,33 @@ QtObject {
         return _favorites[assetId] === true;
     }
 
-    // Asks for a photo no list has told about, e.g. the photo of the day from an older list.
-    function lookUpFavorite(assetId) {
-        if (assetId === "" || assetId in _favorites) {
+    // Date, place and people of a photo, or null while unknown.
+    function info(assetId) {
+        return _infos[assetId] || null;
+    }
+
+    // Asks once per photo for what the lists do not tell, and for the heart of a photo no list
+    // has told about, e.g. the photo of the day from an older list.
+    function lookUp(assetId) {
+        if (assetId === "" || assetId in _infos || _asked[assetId]) {
             return;
         }
         const run = _run;
-        API.readFavorite(serverUrl, apiKey, assetId, _log.watch(function(err, isMarked) {
-            if (!err && run === feed._run) {
-                feed._know([{ id: assetId, isFavorite: isMarked }]);
+        _asked[assetId] = true;
+        API.readPhoto(serverUrl, apiKey, assetId, _log.watch(function(err, photo) {
+            if (run !== feed._run) {
+                return;
+            }
+            delete feed._asked[assetId];
+            if (err) {
+                return;
+            }
+            const infos = Object.assign({}, feed._infos);
+            infos[assetId] = photo.info;
+            feed._infos = infos;
+            // A list or a click that came meanwhile knows better.
+            if (!(assetId in feed._favorites)) {
+                feed._know([{ id: assetId, isFavorite: photo.isFavorite }]);
             }
         }));
     }

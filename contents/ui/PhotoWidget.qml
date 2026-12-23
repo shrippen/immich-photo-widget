@@ -23,6 +23,7 @@ Item {
     implicitHeight: Kirigami.Units.gridUnit * 15
 
     PhotoFrame {
+        id: photoFrame
         anchors.fill: parent
         style: widget.settings.frameStyle
 
@@ -41,8 +42,11 @@ Item {
             PhotoControls {
                 anchors.fill: parent
                 actions: widget.actions
+                cornerRadius: photoFrame.photoRadius
+                bottomTaken: messages.noteRoom
             },
             MessageView {
+                id: messages
                 anchors.fill: parent
                 problem: widget.problem
                 hasPhoto: !widget.isEmpty

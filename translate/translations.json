@@ -112,7 +112,14 @@
     "Frame:": "Rahmen:",
     "Rounded corners, no frame": "Randlos mit runden Ecken",
     "Plasma frame": "Plasma-Rahmen",
-    "Passepartout": "Passepartout"
+    "Passepartout": "Passepartout",
+    "On the photo:": "Auf dem Foto:",
+    "Date and place": "Datum und Ort",
+    "%1, %2": "%1, %2",
+    "MMMM yyyy": "MMMM yyyy",
+    "%1 and %2": "%1 und %2",
+    "%1, %2 and %3": "%1, %2 und %3",
+    "%2 and %1 other": {"plural": "%2 and %1 others", "forms": ["%2 und %1 weitere", "%2 und %1 weitere"]}
   },
   "es": {
     "Connection": "Conexión",
@@ -227,7 +234,14 @@
     "Frame:": "Marco:",
     "Rounded corners, no frame": "Esquinas redondeadas, sin marco",
     "Plasma frame": "Marco de Plasma",
-    "Passepartout": "Paspartú"
+    "Passepartout": "Paspartú",
+    "On the photo:": "En la foto:",
+    "Date and place": "Fecha y lugar",
+    "%1, %2": "%1, %2",
+    "MMMM yyyy": "MMMM 'de' yyyy",
+    "%1 and %2": "%1 y %2",
+    "%1, %2 and %3": "%1, %2 y %3",
+    "%2 and %1 other": {"plural": "%2 and %1 others", "forms": ["%2 y %1 más", "%2 y %1 más"]}
   },
   "fi": {
     "Connection": "Yhteys",
@@ -342,7 +356,14 @@
     "Frame:": "Kehys:",
     "Rounded corners, no frame": "Pyöristetyt kulmat, ei kehystä",
     "Plasma frame": "Plasma-kehys",
-    "Passepartout": "Paspartuuri"
+    "Passepartout": "Paspartuuri",
+    "On the photo:": "Kuvan päällä:",
+    "Date and place": "Päivämäärä ja paikka",
+    "%1, %2": "%1, %2",
+    "MMMM yyyy": "MMMM yyyy",
+    "%1 and %2": "%1 ja %2",
+    "%1, %2 and %3": "%1, %2 ja %3",
+    "%2 and %1 other": {"plural": "%2 and %1 others", "forms": ["%2 ja %1 muu", "%2 ja %1 muuta"]}
   },
   "fr": {
     "Connection": "Connexion",
@@ -457,7 +478,14 @@
     "Frame:": "Cadre :",
     "Rounded corners, no frame": "Coins arrondis, sans cadre",
     "Plasma frame": "Cadre Plasma",
-    "Passepartout": "Passe-partout"
+    "Passepartout": "Passe-partout",
+    "On the photo:": "Sur la photo :",
+    "Date and place": "Date et lieu",
+    "%1, %2": "%1, %2",
+    "MMMM yyyy": "MMMM yyyy",
+    "%1 and %2": "%1 et %2",
+    "%1, %2 and %3": "%1, %2 et %3",
+    "%2 and %1 other": {"plural": "%2 and %1 others", "forms": ["%2 et %1 autre", "%2 et %1 autres"]}
   },
   "it": {
     "Connection": "Connessione",
@@ -572,7 +600,14 @@
     "Frame:": "Cornice:",
     "Rounded corners, no frame": "Angoli arrotondati, senza cornice",
     "Plasma frame": "Cornice di Plasma",
-    "Passepartout": "Passe-partout"
+    "Passepartout": "Passe-partout",
+    "On the photo:": "Sulla foto:",
+    "Date and place": "Data e luogo",
+    "%1, %2": "%1, %2",
+    "MMMM yyyy": "MMMM yyyy",
+    "%1 and %2": "%1 e %2",
+    "%1, %2 and %3": "%1, %2 e %3",
+    "%2 and %1 other": {"plural": "%2 and %1 others", "forms": ["%2 e %1 altra persona", "%2 e altre %1 persone"]}
   },
   "ja": {
     "Connection": "接結",
@@ -687,7 +722,14 @@
     "Frame:": "フレーム:",
     "Rounded corners, no frame": "角丸、フレームなし",
     "Plasma frame": "Plasma のフレーム",
-    "Passepartout": "マット"
+    "Passepartout": "マット",
+    "On the photo:": "写真上:",
+    "Date and place": "日付と場所",
+    "%1, %2": "%1、%2",
+    "MMMM yyyy": "yyyy年M月",
+    "%1 and %2": "%1、%2",
+    "%1, %2 and %3": "%1、%2、%3",
+    "%2 and %1 other": {"plural": "%2 and %1 others", "forms": ["%2 ほか%1人"]}
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -802,7 +844,14 @@
     "Frame:": "Ramme:",
     "Rounded corners, no frame": "Avrundede hjørner, uten ramme",
     "Plasma frame": "Plasma-ramme",
-    "Passepartout": "Passepartout"
+    "Passepartout": "Passepartout",
+    "On the photo:": "På bildet:",
+    "Date and place": "Dato og sted",
+    "%1, %2": "%1, %2",
+    "MMMM yyyy": "MMMM yyyy",
+    "%1 and %2": "%1 og %2",
+    "%1, %2 and %3": "%1, %2 og %3",
+    "%2 and %1 other": {"plural": "%2 and %1 others", "forms": ["%2 og %1 annen", "%2 og %1 andre"]}
   },
   "sv": {
     "Connection": "Anslutning",
@@ -917,7 +966,14 @@
     "Frame:": "Ram:",
     "Rounded corners, no frame": "Rundade hörn, ingen ram",
     "Plasma frame": "Plasmaram",
-    "Passepartout": "Passepartout"
+    "Passepartout": "Passepartout",
+    "On the photo:": "På fotot:",
+    "Date and place": "Datum och plats",
+    "%1, %2": "%1, %2",
+    "MMMM yyyy": "MMMM yyyy",
+    "%1 and %2": "%1 och %2",
+    "%1, %2 and %3": "%1, %2 och %3",
+    "%2 and %1 other": {"plural": "%2 and %1 others", "forms": ["%2 och %1 till", "%2 och %1 till"]}
   },
   "zh_CN": {
     "Connection": "连接",
@@ -1032,6 +1088,13 @@
     "Frame:": "边框：",
     "Rounded corners, no frame": "圆角，无边框",
     "Plasma frame": "Plasma 边框",
-    "Passepartout": "卡纸衬边"
+    "Passepartout": "卡纸衬边",
+    "On the photo:": "照片上：",
+    "Date and place": "日期和地点",
+    "%1, %2": "%1，%2",
+    "MMMM yyyy": "yyyy年M月",
+    "%1 and %2": "%1和%2",
+    "%1, %2 and %3": "%1、%2和%3",
+    "%2 and %1 other": {"plural": "%2 and %1 others", "forms": ["%2等另外%1人"]}
   }
 }

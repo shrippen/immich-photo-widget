@@ -34,6 +34,9 @@ Item {
     readonly property color noteForeground: "white"
     readonly property int narrowWidth: Kirigami.Units.gridUnit * 12
 
+    // The height the note in the corner takes from the photo's caption.
+    readonly property real noteRoom: _offline ? note.height + Kirigami.Units.smallSpacing : 0
+
     readonly property bool _needsSettings: texts.needsSettings(problem)
     // Trying again would not help then.
     readonly property bool _unhides: allHidden && problem === Errors.ErrorKind.EMPTY

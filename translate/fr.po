@@ -351,3 +351,26 @@ msgstr "Cadre Plasma"
 
 msgid "Passepartout"
 msgstr "Passe-partout"
+
+msgid "On the photo:"
+msgstr "Sur la photo :"
+
+msgid "Date and place"
+msgstr "Date et lieu"
+
+msgid "%1, %2"
+msgstr "%1, %2"
+
+msgid "MMMM yyyy"
+msgstr "MMMM yyyy"
+
+msgid "%1 and %2"
+msgstr "%1 et %2"
+
+msgid "%1, %2 and %3"
+msgstr "%1, %2 et %3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2 et %1 autre"
+msgstr[1] "%2 et %1 autres"

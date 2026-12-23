@@ -28,11 +28,13 @@ QtObject {
     readonly property bool canBrowse: hasPhoto && view.canBrowse
     readonly property bool paused: canBrowse && view.paused
     readonly property bool isFavorite: feed.isFavorite(photoId)
+    // Date, place and people of the photo on screen, or null.
+    readonly property var info: feed.info(photoId)
     readonly property bool hasHidden: settings.hiddenPhotos.length > 0
 
     property string _lastHidden: ""
 
-    onPhotoIdChanged: feed.lookUpFavorite(photoId)
+    onPhotoIdChanged: feed.lookUp(photoId)
 
     function next() {
         view.advance();

@@ -1,0 +1,105 @@
+import QtQuick
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.components 3.0 as PlasmaComponents3
+
+/**
+ * Says at the bottom of the photo when and where it was taken and who is on it, e.g.
+ * Hamburg, June 2019 · Lina and Ruth. What is unknown is left out.
+ */
+Item {
+    id: caption
+
+    // { taken, place, people } of ImmichApi, or null while unknown
+    property var info: null
+    property bool showDateAndPlace: true
+    property bool showPeople: true
+    property real cornerRadius: 0
+    // Kept free below the text, e.g. for the bar.
+    property real bottomRoom: 0
+
+    readonly property string text: info ? [_when(), _who()].filter(Boolean).join(" · ") : ""
+    readonly property int namesShown: 3
+    // Dark ground and light text read on every photo, whatever the theme.
+    readonly property color ground: "#b0000000"
+    readonly property color foreground: "white"
+
+    function _when() {
+        if (!showDateAndPlace) {
+            return "";
+        }
+        const date = _month(info.taken);
+        return info.place && date ? i18n("%1, %2", info.place, date) : info.place || date;
+    }
+
+    // "2019-06-15T…" -> "June 2019". Read from the text: a Date would shift it into the time zone
+    // of this computer, and New Year's Eve into January.
+    function _month(taken) {
+        const match = /^(\d{4})-(\d{2})/.exec(taken);
+        if (!match) {
+            return "";
+        }
+        const month = Number(match[2]) - 1;
+        const locale = Qt.locale();
+        // The month as it stands alone, e.g. Finnish "kesäkuu", not "kesäkuuta".
+        const format = i18n("MMMM yyyy").replace("MMMM", "'" + locale.standaloneMonthName(month) + "'");
+        return new Date(Number(match[1]), month, 1).toLocaleDateString(locale, format);
+    }
+
+    function _who() {
+        if (!showPeople) {
+            return "";
+        }
+        const names = info.people;
+        const rest = names.length - namesShown;
+        if (rest > 0) {
+            return i18np("%2 and %1 other", "%2 and %1 others", rest, names.slice(0, namesShown).join(", "));
+        }
+        switch (names.length) {
+        case 3:
+            return i18n("%1, %2 and %3", names[0], names[1], names[2]);
+        case 2:
+            return i18n("%1 and %2", names[0], names[1]);
+        default:
+            return names.join("");
+        }
+    }
+
+    visible: text !== ""
+    implicitHeight: label.implicitHeight + bottomRoom + Kirigami.Units.largeSpacing * 3
+
+    Behavior on bottomRoom {
+        NumberAnimation {
+            duration: Kirigami.Units.longDuration
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: caption.cornerRadius
+        gradient: Gradient {
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: 1; color: caption.ground }
+        }
+    }
+
+    PlasmaComponents3.Label {
+        id: label
+        objectName: "caption"
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+            leftMargin: Kirigami.Units.largeSpacing
+            rightMargin: Kirigami.Units.largeSpacing
+            bottomMargin: caption.bottomRoom + Kirigami.Units.largeSpacing
+        }
+        text: caption.text
+        color: caption.foreground
+        textFormat: Text.PlainText
+        wrapMode: Text.Wrap
+        maximumLineCount: 2
+        elide: Text.ElideRight
+        Accessible.role: Accessible.StaticText
+        Accessible.name: text
+    }
+}

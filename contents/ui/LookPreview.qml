@@ -12,8 +12,15 @@ Rectangle {
 
     property string frameStyle: Frames.Frame.ROUNDED
     property double photoOpacity: 1.0
+    property bool showDateAndPlace: true
+    property bool showPeople: true
 
-    implicitHeight: Kirigami.Units.gridUnit * 10
+    // What the caption looks like, with a made-up photo.
+    readonly property var _sample: ({
+        taken: "2019-06-15T12:00:00.000Z", place: "Hamburg", people: ["Lina", "Ruth"]
+    })
+
+    implicitHeight: Kirigami.Units.gridUnit * 12
     radius: Kirigami.Units.cornerRadius
 
     // The desktop behind the widget, which shows through a faint photo.
@@ -27,8 +34,8 @@ Rectangle {
 
     Item {
         anchors.centerIn: parent
-        width: Kirigami.Units.gridUnit * 11
-        height: Kirigami.Units.gridUnit * 8
+        width: Kirigami.Units.gridUnit * 16
+        height: Kirigami.Units.gridUnit * 10
 
         // Plasma draws this around the widget.
         Rectangle {
@@ -43,7 +50,16 @@ Rectangle {
         PhotoFrame {
             anchors.fill: parent
             anchors.margins: plasmaFrame.visible ? Kirigami.Units.largeSpacing : 0
+            id: photoFrame
             style: preview.frameStyle
+
+            overlay: PhotoCaption {
+                info: preview._sample
+                showDateAndPlace: preview.showDateAndPlace
+                showPeople: preview.showPeople
+                cornerRadius: photoFrame.photoRadius
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            }
 
             // Sky, sun and two hills
             Rectangle {

@@ -351,3 +351,26 @@ msgstr "Plasma-kehys"
 
 msgid "Passepartout"
 msgstr "Paspartuuri"
+
+msgid "On the photo:"
+msgstr "Kuvan päällä:"
+
+msgid "Date and place"
+msgstr "Päivämäärä ja paikka"
+
+msgid "%1, %2"
+msgstr "%1, %2"
+
+msgid "MMMM yyyy"
+msgstr "MMMM yyyy"
+
+msgid "%1 and %2"
+msgstr "%1 ja %2"
+
+msgid "%1, %2 and %3"
+msgstr "%1, %2 ja %3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2 ja %1 muu"
+msgstr[1] "%2 ja %1 muuta"

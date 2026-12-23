@@ -21,6 +21,8 @@ TestCase {
         id: configs
         QtObject {
             property var hiddenPhotos: []
+            property bool showDateAndPlace: false
+            property bool showPeople: false
         }
     }
     Component { id: feeds; PhotoFeed {} }
@@ -34,6 +36,10 @@ TestCase {
 
     function i18n(text, value) {
         return text.replace("%1", value);
+    }
+
+    function i18np(one, many, count) {
+        return (count === 1 ? one : many).replace("%1", count);
     }
 
     // Goes first: what it looks at must still be there.
@@ -230,6 +236,22 @@ TestCase {
         s.feed.reload();
         tryCompare(s.view, "shownId", "other-album");
         compare(ids(s.feed), ["other-album"]);
+    }
+
+    // The text on the photo is the one of the photo on screen, and stays above the bar.
+    function test_caption() {
+        const s = connectTo("v4");
+        s.settings.showDateAndPlace = true;
+        overlay = createTemporaryObject(overlays, test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        const label = findChild(overlay, "caption");
+        tryVerify(function() { return label.text !== ""; });
+        const favorite = findChild(overlay, "favorite");
+
+        mouseMove(overlay, overlay.width / 2, 5);
+        tryVerify(function() {
+            return label.mapToItem(overlay, 0, label.height).y <= favorite.mapToItem(overlay, 0, 0).y;
+        });
     }
 
     function test_allHidden() {
