@@ -5,11 +5,10 @@ import "../../contents/ui/ImmichApi.js" as API
 
 // A server that fails in one way and then in another, e.g. while Immich starts again. Whatever
 // the order: no photo is lost while the server is away, and the list is complete once it is back.
-TestCase {
+FeedCase {
     id: test
     name: "Outages"
 
-    readonly property string server: "http://127.0.0.1:18283/v4"
     // Enough turns for all batches of the largest source.
     readonly property int maxTurns: 10
     readonly property int never: 3600000
@@ -28,27 +27,8 @@ TestCase {
     // The test itself decides when to try again.
     Component { id: feeds; PhotoFeed { firstRetry: test.never; patience: 100 } }
 
-    // tryVerify looks every 50 ms only, too slow for this many turns.
-    function until(isDone) {
-        const end = Date.now() + 5000;
-        while (!isDone() && Date.now() < end) {
-            wait(1);
-        }
-        verify(isDone());
-    }
-
     function settle(feed) {
         until(function() { return !feed.loading; });
-    }
-
-    function change(query) {
-        const got = { done: false };
-        API._json(server, "", "change?" + query, null, function() { got.done = true; });
-        until(function() { return got.done; });
-    }
-
-    function cleanup() {
-        change("");
     }
 
     function idsOf(feed) {
@@ -57,15 +37,15 @@ TestCase {
 
     function start(changes) {
         const feed = createTemporaryObject(feeds, test, Object.assign({ serverUrl: server, apiKey: "key" }, changes));
-        until(function() { return feed._source !== null || feed.error !== API.ErrorKind.NONE; });
+        until(function() { return hasLoaded(feed) || feed.error !== API.ErrorKind.NONE; });
         settle(feed);
         return feed;
     }
 
     // What the timers and the slideshow do in the long run.
     function turn(feed) {
-        if (feed._retry.running) {
-            feed._retry.triggered();
+        if (isWaiting(feed)) {
+            retryNow(feed);
         } else {
             feed.refresh();
             settle(feed);
@@ -221,12 +201,12 @@ TestCase {
     function test_oneRequestAtATime() {
         change("fail=503");
         const feed = start({});
-        verify(feed._retry.running);
+        verify(isWaiting(feed));
         change("");
-        feed._source = { streams: [] };
+        allowRefresh(feed);
         feed.refresh();
         verify(feed.loading);
-        verify(!feed._retry.running);
+        verify(!isWaiting(feed));
         settle(feed);
     }
 }
