@@ -51,6 +51,17 @@ Item {
         });
     }
 
+    // Takes the photo away, e.g. when it was archived and nothing follows.
+    function clear() {
+        _request++;
+        _pendingId = "";
+        shownId = "";
+        watchdog.stop();
+        fade.stop();
+        imageA.source = "";
+        imageB.source = "";
+    }
+
     function _fail(kind) {
         const id = _pendingId;
         _request++;

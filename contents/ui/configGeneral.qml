@@ -81,12 +81,12 @@ KCM.SimpleKCM {
         _statusColor = Kirigami.Theme.textColor;
         API.checkKey(server, key, deadline.guard(function(err) {
             if (err) {
-                _finish(errorTexts.connectText(err.kind), Kirigami.Theme.negativeTextColor);
+                _finish(errorTexts.settingsText(err.kind), Kirigami.Theme.negativeTextColor);
                 return;
             }
             keyStore.save(server, key, function(ok) {
                 if (!ok) {
-                    _finish(errorTexts.connectText(API.ErrorKind.NOT_STORED), Kirigami.Theme.negativeTextColor);
+                    _finish(errorTexts.settingsText(API.ErrorKind.NOT_STORED), Kirigami.Theme.negativeTextColor);
                     return;
                 }
                 apiKeyField.clear();

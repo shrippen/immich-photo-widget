@@ -201,8 +201,8 @@ msgstr "API キーを保存できませんでした。KDE ウォレットのロ�
 msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
 msgstr "API キーが入った KDE ウォレットがロックされています。ロックを解除してもう一度お試しください。"
 
-msgid "The photo server does not answer. Please check the address."
-msgstr "写真サーバーが応答しません。アドレスを確認してください。"
-
 msgid "There is no working Immich server at this address. Please check it."
 msgstr "このアドレスには動作中の Immich サーバーがありません。アドレスを確認してください。"
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "写真サーバーが応答しません。アドレスを確認してください。家庭内では「http://」で始まることがよくあります。"

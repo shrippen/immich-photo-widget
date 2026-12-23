@@ -201,8 +201,8 @@ msgstr "La clé API n’a pas pu être enregistrée. Déverrouillez le portefeui
 msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
 msgstr "Le portefeuille KDE contenant la clé API est verrouillé. Déverrouillez-le et réessayez."
 
-msgid "The photo server does not answer. Please check the address."
-msgstr "Le serveur photo ne répond pas. Vérifiez l’adresse."
-
 msgid "There is no working Immich server at this address. Please check it."
 msgstr "Aucun serveur Immich ne fonctionne à cette adresse. Vérifiez-la."
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "Le serveur photo ne répond pas. Vérifiez l’adresse. À la maison, elle commence souvent par « http:// »."

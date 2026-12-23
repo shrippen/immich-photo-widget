@@ -201,8 +201,8 @@ msgstr "无法保存 API 密钥。请解锁 KDE 密码库，然后再次按“�
 msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
 msgstr "存有 API 密钥的 KDE 密码库已锁定。请解锁后重试。"
 
-msgid "The photo server does not answer. Please check the address."
-msgstr "照片服务器没有响应。请检查地址。"
-
 msgid "There is no working Immich server at this address. Please check it."
 msgstr "此地址没有正常运行的 Immich 服务器。请检查地址。"
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "照片服务器没有响应。请检查地址。在家庭网络中，地址通常以“http://”开头。"

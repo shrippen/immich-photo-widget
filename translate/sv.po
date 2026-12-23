@@ -201,8 +201,8 @@ msgstr "API-nyckeln kunde inte sparas. Lås upp KDE-plånboken och tryck på ”
 msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
 msgstr "KDE-plånboken med API-nyckeln är låst. Lås upp den och försök igen."
 
-msgid "The photo server does not answer. Please check the address."
-msgstr "Fotoservern svarar inte. Kontrollera adressen."
-
 msgid "There is no working Immich server at this address. Please check it."
 msgstr "Det finns ingen fungerande Immich-server på den här adressen. Kontrollera den."
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "Fotoservern svarar inte. Kontrollera adressen. Hemma börjar den ofta med ”http://”."

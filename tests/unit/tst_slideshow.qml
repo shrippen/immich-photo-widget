@@ -122,4 +122,19 @@ TestCase {
             tryCompare(s.view, "shownId", id);
         }
     }
+
+    // An archived or no longer chosen photo must not stay below the message.
+    function test_emptyListClears() {
+        const s = start(["one", "two"]);
+        tryCompare(s.view, "shownId", "one");
+        s.feed.list([]);
+        compare(s.view.shownId, "");
+        compare(coverage(s.view), 0);
+    }
+
+    function test_tellsWhenNothingWorks() {
+        const s = start(["damaged-one"]);
+        tryCompare(s.feed, "photoError", "server");
+        compare(s.view.shownId, "");
+    }
 }

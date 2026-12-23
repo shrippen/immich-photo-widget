@@ -24,7 +24,7 @@ QtObject {
     property var photos: []
     property bool loading: false
     property string error: API.ErrorKind.NONE
-    // What went wrong with the last single photo.
+    // Why no photo can be shown although the list is there. The views set it, too.
     property string photoError: API.ErrorKind.NONE
 
     // From here on the oldest entries leave when new ones come.
@@ -122,7 +122,8 @@ QtObject {
 
     function loadPhoto(assetId, callback) {
         API.loadPhoto(serverUrl, apiKey, assetId, function(err, dataUri) {
-            photoError = err ? err.kind : API.ErrorKind.NONE;
+            // One missing photo is skipped, that needs no message.
+            photoError = err && err.kind !== API.ErrorKind.GONE ? err.kind : API.ErrorKind.NONE;
             callback(err, dataUri);
         });
     }

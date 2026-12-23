@@ -178,4 +178,32 @@ TestCase {
         feed.loadPhoto("own", function() {});
         tryCompare(feed, "photoError", API.ErrorKind.NONE);
     }
+
+    // A proxy answers 404 while Immich starts.
+    function test_comesBackAfterMissing() {
+        change("fail=404");
+        const feed = start({});
+        tryCompare(feed, "error", API.ErrorKind.GONE);
+        change("");
+        tryVerify(function() { return feed.photos.length === 2; }, 3000);
+        compare(feed.error, API.ErrorKind.NONE);
+    }
+
+    function test_goneAlbumStaysGone() {
+        const feed = start({ kind: "album", ids: ["gone"], patience: 300 });
+        tryCompare(feed, "error", API.ErrorKind.GONE);
+        // Long enough for the next tries to run into the time limit.
+        wait(1500);
+        compare(feed.error, API.ErrorKind.GONE);
+    }
+
+    // "Choose something else" is no advice for one missing photo.
+    function test_missingPhotoIsNoError() {
+        const feed = start({});
+        tryVerify(function() { return feed.photos.length === 2; });
+        const got = { err: null };
+        feed.loadPhoto("missing-one", function(err) { got.err = err; });
+        tryVerify(function() { return got.err !== null; });
+        compare(feed.photoError, API.ErrorKind.NONE);
+    }
 }

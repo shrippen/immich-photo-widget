@@ -92,4 +92,10 @@ TestCase {
     function test_dayOf(data) {
         compare(Store.dayOf(new Date(data.at), data.hour), data.day);
     }
+
+    function test_emptyListClears() {
+        const s = start("empty", ["a1"]);
+        s.feed.list([]);
+        compare(s.view.shownId, "");
+    }
 }

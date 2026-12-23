@@ -31,17 +31,18 @@ QtObject {
         }
     }
 
-    // The same while somebody types address and key in the settings.
-    function connectText(kind) {
+    // The same for somebody in the settings, who can correct address and key right there.
+    function settingsText(kind) {
         switch (kind) {
         case API.ErrorKind.KEY:
             return i18n("The photo server does not know this API key. Please copy it again.");
         case API.ErrorKind.UNREACHABLE:
-            return i18n("The photo server does not answer. Please check the address.");
-        case API.ErrorKind.NOT_STORED:
-            return text(kind);
-        default:
+            return i18n("The photo server does not answer. Please check the address. At home it often starts with “http://”.");
+        case API.ErrorKind.GONE:
+        case API.ErrorKind.SERVER:
             return i18n("There is no working Immich server at this address. Please check it.");
+        default:
+            return text(kind);
         }
     }
 

@@ -201,8 +201,8 @@ msgstr "API-avainta ei voitu tallentaa. Avaa KDE-lompakko ja paina ”Yhdistä�
 msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
 msgstr "KDE-lompakko, jossa API-avain on, on lukittu. Avaa se ja yritä uudelleen."
 
-msgid "The photo server does not answer. Please check the address."
-msgstr "Kuvapalvelin ei vastaa. Tarkista osoite."
-
 msgid "There is no working Immich server at this address. Please check it."
 msgstr "Tässä osoitteessa ei ole toimivaa Immich-palvelinta. Tarkista osoite."
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "Kuvapalvelin ei vastaa. Tarkista osoite. Kotiverkossa se alkaa usein ”http://”."

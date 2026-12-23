@@ -46,6 +46,7 @@ Item {
     function _onPhotos() {
         const photos = feed.photos;
         if (photos.length === 0) {
+            fader.clear();
             return;
         }
 
@@ -81,6 +82,7 @@ Item {
             slideshowTimer.restart();
             slideshowView._skips++;
             if (API.stopsAll(kind) || slideshowView._skips > slideshowView.maxSkips) {
+                slideshowView.feed.photoError = API.stopsAll(kind) ? kind : API.ErrorKind.SERVER;
                 return;
             }
             slideshowView._go(slideshowView._step);

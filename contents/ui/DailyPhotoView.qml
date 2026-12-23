@@ -73,6 +73,9 @@ Item {
     Connections {
         target: dailyView.feed
         function onPhotosChanged() {
+            if (dailyView.feed.photos.length === 0) {
+                fader.clear();
+            }
             dailyView.update();
         }
     }
@@ -96,6 +99,7 @@ Item {
             dailyView._skips++;
             if (API.stopsAll(kind) || dailyView._skips > dailyView.maxSkips
                     || dailyView.feed.photos.length === 0) {
+                dailyView.feed.photoError = API.stopsAll(kind) ? kind : API.ErrorKind.SERVER;
                 return;
             }
             dailyView._pick(id);
