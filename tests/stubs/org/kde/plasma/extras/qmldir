@@ -1,0 +1,2 @@
+module org.kde.plasma.extras
+PasswordField 2.0 PasswordField.qml

@@ -22,7 +22,8 @@ TestCase {
         id: configs
         QtObject {
             property string serverUrl: ""
-            property int keyRevision: 0
+            property int keyRevision: 1
+            property bool setupOpen: false
             property string viewMode: "slideshow"
             property int refreshInterval: 300
             property int photoCount: 30
@@ -134,7 +135,6 @@ TestCase {
     function test_message_data() {
         return [
             { tag: "locked", locked: true, changes: {}, error: Errors.ErrorKind.LOCKED },
-            { tag: "not connected", changes: { serverUrl: "" }, error: Errors.ErrorKind.NOT_CONNECTED },
             { tag: "refused", key: "wrong", changes: {}, error: Errors.ErrorKind.KEY },
             { tag: "empty list", changes: { contentSource: "album", albumId: "bare" },
               error: Errors.ErrorKind.EMPTY },
@@ -152,6 +152,13 @@ TestCase {
         tryCompare(s.state, "error", data.error);
         tryCompare(s.state, "status", WidgetState.Status.FAILED);
         check(s);
+    }
+
+    // Not connected yet: the setup takes the widget, see tst_main for the large view.
+    function test_notConnected() {
+        const s = start({ serverUrl: "" });
+        tryVerify(function() { return findChild(s.widget, "steps") !== null
+                                      || findChild(s.widget, "setupButton") !== null; });
     }
 
     function test_loading() {

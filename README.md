@@ -36,10 +36,12 @@ kpackagetool6 --install ./ --type Plasma/Applet
 
 ## Configuration
 
-Open the widget settings and provide:
+A new widget leads through it in three steps: address, key, photos. Later, the settings page
+**Connection** asks for:
 
 - **Address** — e.g. `https://immich.example.com`
-- **Key** — an API key; generate one in Immich under Account Settings → API Keys
+- **Key** — an API key; generate one in Immich under Account Settings → API Keys, with
+  `asset.read` and `asset.view`; optional are `asset.update` (heart), `album.read` and `person.read`
 
 Press **Connect**. The key goes to KWallet, never into a file.
 

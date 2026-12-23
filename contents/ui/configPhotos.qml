@@ -60,22 +60,13 @@ SettingsPage {
         }
 
         // ── Album multi-picker ─────────────────────────────────────────
-        TilePicker {
+        AlbumPicker {
+            link: serverLink
             wanted: isAlbum
             serverUrl: cfg_serverUrl
             revision: cfg_keyRevision
             idText: cfg_albumId
             names: cfg_albumName
-            noneText: i18n("No albums selected")
-            countText: i18np("1 album", "%1 albums selected", chosenCount)
-            emptyText: i18n("There are no albums here yet.")
-            iconName: "folder-pictures"
-            fetch: serverLink.fetchAlbums
-            loadPicture: serverLink.loadCover
-            entryOf: function(album) {
-                return { entryId: album.id, entryName: album.albumName || i18n("Unnamed Album"),
-                         count: album.assetCount, pictureId: album.albumThumbnailAssetId || "" };
-            }
             onFocused: function(tile) {
                 photosPage._reveal(tile);
             }
@@ -86,24 +77,13 @@ SettingsPage {
         }
 
         // ── People multi-picker ────────────────────────────────────────
-        TilePicker {
+        PeoplePicker {
+            link: serverLink
             wanted: isPeople
             serverUrl: cfg_serverUrl
             revision: cfg_keyRevision
             idText: cfg_personId
             names: cfg_personName
-            noneText: i18n("No people selected")
-            countText: i18np("1 person", "%1 people selected", chosenCount)
-            emptyText: i18n("People appear here once you have given them a name in Immich.")
-            shape: ChoiceTile.Shape.Face
-            iconName: "user-identity"
-            fetch: serverLink.fetchPeople
-            loadPicture: serverLink.loadFace
-            entryOf: function(person) {
-                const name = (person.name || "").trim();
-                return { entryId: person.id, entryName: name, count: -1, pictureId: person.id,
-                         isUnlisted: name === "" };
-            }
             onFocused: function(tile) {
                 photosPage._reveal(tile);
             }

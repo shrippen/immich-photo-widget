@@ -90,6 +90,12 @@ FocusScope {
         function onSettingsRequested() {
             large.closeRequested();
         }
+        // The widget is set up again: there is nothing left to show large.
+        function onIsSettingUpChanged() {
+            if (large.actions.isSettingUp) {
+                large.closeRequested();
+            }
+        }
     }
 
     Timer {

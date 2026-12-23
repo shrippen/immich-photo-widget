@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import QtTest
 import org.kde.kirigami as Kirigami
 import "../../contents/ui"
@@ -28,6 +29,14 @@ TestCase {
             property var hiddenPhotos: []
             property bool showDateAndPlace: true
             property bool showPeople: true
+            property string serverUrl: ""
+            property int keyRevision: 0
+            property bool setupOpen: false
+            property string contentSource: "recent"
+            property string albumId: ""
+            property var albumName: []
+            property string personId: ""
+            property var personName: []
         }
     }
     // As FakeFeed, with something to tell about each photo.
@@ -48,6 +57,7 @@ TestCase {
             property var feed
             property string error: ""
             property int status: 2
+            property bool settingUp: false
         }
     }
     Component { id: actionSets; PhotoActions {} }
@@ -173,6 +183,33 @@ TestCase {
         tryVerify(function() { return note.opacity === 0 || apart(note, bar); });
         tryVerify(function() { return gone() || apart(caption, bar); });
         tryVerify(function() { return gone() || note.opacity === 0 || apart(note, caption); });
+    }
+
+    // The setup takes the place of the photo; a connected widget never sees it.
+    function test_setup() {
+        const s = setUpWidget();
+        const widget = open(s, 360, 270);
+        const photo = findChild(widget, "photoArea");
+        verify(photo.visible);
+        compare(findChild(widget, "steps"), null);
+
+        s.state.settingUp = true;
+        tryVerify(function() { return findChild(widget, "steps") !== null; });
+        verify(!photo.visible);
+
+        s.state.settingUp = false;
+        tryVerify(function() { return findChild(widget, "steps") === null; });
+        verify(photo.visible);
+    }
+
+    // Plasma takes the start size from the layout: large enough for the setup, and free to shrink.
+    function test_startSize() {
+        const widget = open(setUpWidget(), 360, 270);
+        compare(widget.Layout.preferredWidth, 22 * unit);
+        compare(widget.Layout.preferredHeight, 18 * unit);
+        verify(Sizes.fitsSetup(widget.Layout.preferredWidth, widget.Layout.preferredHeight, unit));
+        verify(widget.Layout.minimumWidth <= 6 * unit);
+        verify(widget.Layout.minimumHeight <= 6 * unit);
     }
 
     function test_frames_data() {

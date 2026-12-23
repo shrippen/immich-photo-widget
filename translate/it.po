@@ -81,27 +81,6 @@ msgstr "Genera una chiave API nell’interfaccia web di Immich:"
 msgid "Account Settings → API Keys → New API Key"
 msgstr "Impostazioni account → Chiavi API → Nuova chiave API"
 
-msgid "Required API key permissions:"
-msgstr "Permessi richiesti per la chiave API:"
-
-msgid "• Asset — Read"
-msgstr "• Risorsa — Lettura"
-
-msgid "• Asset — View"
-msgstr "• Risorsa — Visualizzazione"
-
-msgid "• Album — Read  (%1)"
-msgstr "• Album — Lettura  (%1)"
-
-msgid "Album source"
-msgstr "Fonte album"
-
-msgid "• Person — Read  (%1)"
-msgstr "• Persona — Lettura  (%1)"
-
-msgid "People source"
-msgstr "Fonte persone"
-
 msgid "Connect"
 msgstr "Connetti"
 
@@ -300,9 +279,6 @@ msgstr "Come ottenere la chiave"
 msgid "Cancel"
 msgstr "Annulla"
 
-msgid "• Asset — Update  (%1)"
-msgstr "• Elemento — Modifica  (%1)"
-
 msgid "Previous photo"
 msgstr "Foto precedente"
 
@@ -398,11 +374,125 @@ msgstr "Il server delle foto non risponde. Le foto torneranno da sole."
 msgid "All photos hidden"
 msgstr "Tutte le foto nascoste"
 
-msgid "You hid every photo here. The button shows them again."
-msgstr "Qui hai nascosto tutte le foto. Il pulsante le mostra di nuovo."
-
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "La tua chiave non può modificare le foto. Nelle impostazioni trovi il permesso mancante."
+
+msgid "Address"
+msgstr "Indirizzo"
+
+msgid "Key"
+msgstr "Chiave"
+
+msgid "Step %1 of %2"
+msgstr "Passaggio %1 di %2"
+
+msgid "Back"
+msgstr "Indietro"
+
+msgid "Next"
+msgstr "Avanti"
+
+msgid "Done"
+msgstr "Fine"
+
+msgid "Type the address of your photo server."
+msgstr "Scrivi l’indirizzo del tuo server di foto."
+
+msgid "For example: %1"
+msgstr "Per esempio: %1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "Nessun server di foto risponde a questo indirizzo. Controllalo."
+
+msgid "No photo server answers at this address. Please check it or leave out http://."
+msgstr "Nessun server di foto risponde a questo indirizzo. Controllalo o togli http://."
+
+msgid "Make a key in Immich and paste it here."
+msgstr "Crea una chiave in Immich e incollala qui."
+
+msgid "Paste the key here"
+msgstr "Incolla qui la chiave"
+
+msgid "Open Immich"
+msgstr "Apri Immich"
+
+msgid "Tick these permissions for the key:"
+msgstr "Seleziona questi permessi per la chiave:"
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "Impossibile salvare la chiave. Sblocca il portafoglio di KDE e premi di nuovo «Avanti»."
+
+msgid "Choose your photos, then press “Done”."
+msgstr "Scegli le tue foto, poi premi «Fine»."
+
+msgid "Choose at least one album."
+msgstr "Scegli almeno un album."
+
+msgid "Choose at least one person."
+msgstr "Scegli almeno una persona."
+
+msgid "Set up photos"
+msgstr "Configura le foto"
+
+msgid "Account"
+msgstr "Profilo"
+
+msgid "API Keys"
+msgstr "Chiavi API"
+
+msgid "Authorized devices"
+msgstr "Dispositivi autorizzati"
+
+msgid "New API Key"
+msgstr "Nuova Chiave di API"
+
+msgid "find photos"
+msgstr "trovare le foto"
+
+msgid "show photos"
+msgstr "mostrare le foto"
+
+msgid "set the heart"
+msgstr "mettere il cuore"
+
+msgid "choose albums"
+msgstr "scegliere gli album"
+
+msgid "choose people"
+msgstr "scegliere le persone"
+
+msgid "%1 (optional)"
+msgstr "%1 (facoltativo)"
+
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+msgid "The key is missing: %1"
+msgstr "Alla chiave manca: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1. Tutto il resto funziona."
+
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "Per questo server di foto non è salvata alcuna chiave. Incolla la tua chiave API."
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1. Consentilo alla chiave in Immich e riprova."
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, type this address: %1"
+msgstr "Il server di foto è raggiungibile solo senza cifratura. Se lo vuoi comunque, scrivi questo indirizzo: %1"
+
+msgid "The photo server has moved. Type this address: %1"
+msgstr "Il server delle foto si è spostato. Scrivi questo indirizzo: %1"
+
+msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
+msgstr "Il server di foto si è spostato, ma il nuovo indirizzo non può essere mostrato qui. Chiedi a chi l’ha configurato."
+
+msgid "Not encrypted, which is common in your own network."
+msgstr "Non cifrato, come è usuale nella propria rete."
+
+msgid "You hid every photo here. The button shows them again."
+msgstr "Qui hai nascosto tutte le foto. Il pulsante le mostra di nuovo."
 
 msgid "View large"
 msgstr "Guarda in grande"

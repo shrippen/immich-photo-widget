@@ -81,27 +81,6 @@ msgstr "Luo API-avain Immich-verkkokäyttöliittymässä:"
 msgid "Account Settings → API Keys → New API Key"
 msgstr "Tilin asetukset → API-avaimet → Uusi API-avain"
 
-msgid "Required API key permissions:"
-msgstr "Tarvittavat API-avaimen käyttöoikeudet:"
-
-msgid "• Asset — Read"
-msgstr "• Aineisto — Lukeminen"
-
-msgid "• Asset — View"
-msgstr "• Aineisto — Katselu"
-
-msgid "• Album — Read  (%1)"
-msgstr "• Albumi — Lukeminen  (%1)"
-
-msgid "Album source"
-msgstr "Albumilähde"
-
-msgid "• Person — Read  (%1)"
-msgstr "• Henkilö — Lukeminen  (%1)"
-
-msgid "People source"
-msgstr "Henkilölähde"
-
 msgid "Connect"
 msgstr "Yhdistä"
 
@@ -300,9 +279,6 @@ msgstr "Näin saat avaimen"
 msgid "Cancel"
 msgstr "Peruuta"
 
-msgid "• Asset — Update  (%1)"
-msgstr "• Kohde — Päivitys  (%1)"
-
 msgid "Previous photo"
 msgstr "Edellinen kuva"
 
@@ -398,11 +374,125 @@ msgstr "Kuvapalvelin ei vastaa. Kuvat palaavat itsestään."
 msgid "All photos hidden"
 msgstr "Kaikki kuvat piilotettu"
 
-msgid "You hid every photo here. The button shows them again."
-msgstr "Olet piilottanut täältä kaikki kuvat. Painike näyttää ne taas."
-
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Avaimellasi ei saa muuttaa kuvia. Asetuksissa näkyy, mikä oikeus puuttuu."
+
+msgid "Address"
+msgstr "Osoite"
+
+msgid "Key"
+msgstr "Avain"
+
+msgid "Step %1 of %2"
+msgstr "Vaihe %1/%2"
+
+msgid "Back"
+msgstr "Takaisin"
+
+msgid "Next"
+msgstr "Seuraava"
+
+msgid "Done"
+msgstr "Valmis"
+
+msgid "Type the address of your photo server."
+msgstr "Kirjoita kuvapalvelimesi osoite."
+
+msgid "For example: %1"
+msgstr "Esimerkiksi: %1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "Tässä osoitteessa ei vastaa kuvapalvelinta. Tarkista osoite."
+
+msgid "No photo server answers at this address. Please check it or leave out http://."
+msgstr "Tässä osoitteessa ei vastaa mikään kuvapalvelin. Tarkista osoite tai jätä http:// pois."
+
+msgid "Make a key in Immich and paste it here."
+msgstr "Luo avain Immichissä ja liitä se tähän."
+
+msgid "Paste the key here"
+msgstr "Liitä avain tähän"
+
+msgid "Open Immich"
+msgstr "Avaa Immich"
+
+msgid "Tick these permissions for the key:"
+msgstr "Valitse avaimelle nämä käyttöoikeudet:"
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "Avainta ei voitu tallentaa. Avaa KDE-lompakko ja paina ”Seuraava” uudelleen."
+
+msgid "Choose your photos, then press “Done”."
+msgstr "Valitse kuvat ja paina sitten ”Valmis”."
+
+msgid "Choose at least one album."
+msgstr "Valitse vähintään yksi albumi."
+
+msgid "Choose at least one person."
+msgstr "Valitse vähintään yksi henkilö."
+
+msgid "Set up photos"
+msgstr "Määritä kuvat"
+
+msgid "Account"
+msgstr "Tili"
+
+msgid "API Keys"
+msgstr "API-avaimet"
+
+msgid "Authorized devices"
+msgstr "Valtuutetut laitteet"
+
+msgid "New API Key"
+msgstr "Uusi API-avain"
+
+msgid "find photos"
+msgstr "kuvien haku"
+
+msgid "show photos"
+msgstr "kuvien näyttäminen"
+
+msgid "set the heart"
+msgstr "sydämen merkitseminen"
+
+msgid "choose albums"
+msgstr "albumien valinta"
+
+msgid "choose people"
+msgstr "henkilöiden valinta"
+
+msgid "%1 (optional)"
+msgstr "%1 (valinnainen)"
+
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+msgid "The key is missing: %1"
+msgstr "Avaimelta puuttuu: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1. Kaikki muu toimii."
+
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "Tälle kuvapalvelimelle ei ole tallennettu avainta. Liitä API-avaimesi."
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1. Salli tämä avaimelle Immichissä ja yritä uudelleen."
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, type this address: %1"
+msgstr "Kuvapalvelimeen saa yhteyden vain salaamattomana. Jos haluat sen silti, kirjoita tämä osoite: %1"
+
+msgid "The photo server has moved. Type this address: %1"
+msgstr "Kuvapalvelin on muuttanut. Kirjoita tämä osoite: %1"
+
+msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
+msgstr "Kuvapalvelin on muuttanut, mutta uutta osoitetta ei voi näyttää tässä. Kysy siltä, joka otti sen käyttöön."
+
+msgid "Not encrypted, which is common in your own network."
+msgstr "Ei salattu, mikä on tavallista omassa verkossa."
+
+msgid "You hid every photo here. The button shows them again."
+msgstr "Olet piilottanut täältä kaikki kuvat. Painike näyttää ne taas."
 
 msgid "View large"
 msgstr "Näytä suurena"

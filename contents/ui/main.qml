@@ -1,6 +1,7 @@
 import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.kde.kirigami as Kirigami
 
 import "FrameStyles.js" as Frames
 
@@ -17,9 +18,26 @@ PlasmoidItem {
 
     preferredRepresentation: isInPanel ? compactRepresentation : fullRepresentation
 
+    // The size of a new widget on the desktop, large enough for the setup: Plasma takes it from
+    // this item (AppletsLayout::createContainerForApplet), not from the layout of the full view.
+    // No switchWidth and switchHeight: they would turn every smaller widget into the panel icon.
+    width: Kirigami.Units.gridUnit * 22
+    height: Kirigami.Units.gridUnit * 18
+
     WidgetState {
         id: photoState
         settings: root.config
+    }
+
+    // During the setup the popup stays while the key is fetched in the browser, and the widget on
+    // the desktop takes the keyboard.
+    hideOnWindowDeactivate: !photoState.settingUp
+
+    Binding {
+        when: photoState.settingUp && !root.isInPanel
+        target: Plasmoid
+        property: "status"
+        value: PlasmaCore.Types.AcceptingInputStatus
     }
 
     // What the bar and the context menu do with the photo on screen.
@@ -27,6 +45,7 @@ PlasmoidItem {
         id: photoActions
         feed: photoState.feed
         settings: root.config
+        isSettingUp: photoState.settingUp
     }
 
     PhotoMenu {

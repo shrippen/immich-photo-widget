@@ -42,6 +42,11 @@ QtObject {
         return feed.allHidden ? Errors.ErrorKind.ALL_HIDDEN : feed.photoError;
     }
 
+    // Never connected, or connected in the setup and not done there. A connected widget with
+    // trouble (server away, key refused, wallet locked) is not set up again.
+    readonly property bool settingUp: settings.serverUrl === "" || settings.keyRevision <= 0
+                                      || settings.setupOpen === true
+
     readonly property PhotoFeed feed: PhotoFeed {
         serverUrl: state._serverUrl
         kind: state.settings.contentSource
