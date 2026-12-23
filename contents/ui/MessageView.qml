@@ -162,6 +162,7 @@ Item {
 
     Rectangle {
         id: note
+        objectName: "cornerNote"
         anchors {
             right: parent.right
             bottom: parent.bottom

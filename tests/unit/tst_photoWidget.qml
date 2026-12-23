@@ -121,7 +121,7 @@ TestCase {
         const month = Qt.locale().standaloneMonthName(5) + " 2019";
         return [
             { tag: "small", width: 150, height: 120, text: "", bar: false },
-            { tag: "medium", width: 250, height: 180, text: month, bar: false },
+            { tag: "medium", width: 250, height: 180, text: month, bar: true },
             { tag: "large", width: 360, height: 270, text: "Garden, " + month + " · Lina", bar: true }
         ];
     }
@@ -132,6 +132,45 @@ TestCase {
         compare(caption.text, data.text);
         compare(caption.parent.visible, data.text !== "");
         compare(findChild(widget, "favorite").parent.parent.visible, data.bar);
+    }
+
+    // True when the two share no spot.
+    function apart(one, other) {
+        const a = one.mapToItem(test, 0, 0);
+        const b = other.mapToItem(test, 0, 0);
+        return a.y + one.height <= b.y || b.y + other.height <= a.y
+            || a.x + one.width <= b.x || b.x + other.width <= a.x;
+    }
+
+    function test_bottom_data() {
+        const rows = [];
+        for (const frame of ["rounded", "passepartout"]) {
+            rows.push({ tag: frame + " narrowest medium", frame: frame, width: 216, height: 162 });
+            rows.push({ tag: frame + " large", frame: frame, width: 360, height: 270 });
+        }
+        return rows;
+    }
+
+    // Caption, bar and corner note never cover each other; "Next" is always there.
+    function test_bottom(data) {
+        const s = setUpWidget({ frameStyle: data.frame });
+        const widget = open(s, data.width, data.height);
+        const caption = findChild(widget, "caption");
+        const next = findChild(widget, "next");
+        const bar = next.parent.parent;
+        const note = findChild(widget, "cornerNote");
+        verify(next.visible);
+        next.forceActiveFocus(Qt.TabFocusReason);
+        tryVerify(function() { return bar.opacity === 1 && apart(caption, bar); });
+        compare(caption.parent.opacity, 1);
+
+        // With the note there is not room for all three everywhere: then the caption goes.
+        s.state.error = "unreachable";
+        verify(note.visible);
+        const gone = function() { return caption.parent.opacity === 0; };
+        tryVerify(function() { return note.opacity === 0 || apart(note, bar); });
+        tryVerify(function() { return gone() || apart(caption, bar); });
+        tryVerify(function() { return gone() || note.opacity === 0 || apart(note, caption); });
     }
 
     function test_frames_data() {

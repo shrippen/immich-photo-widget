@@ -4,8 +4,8 @@
 
 var Detail = {
     PHOTO: "photo",   // small: the photo alone
-    DATE: "date",     // medium: with the date
-    FULL: "full"      // large: with place, people and buttons
+    DATE: "date",     // medium: with the date and the buttons that fit
+    FULL: "full"      // large: with place and people
 };
 
 // From these sizes on, in grid units
