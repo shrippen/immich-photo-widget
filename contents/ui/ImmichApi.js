@@ -15,6 +15,7 @@ const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
 const PONG = "pong";
+const PING_PATH = "server/ping";
 
 // An older server answers so to a method it does not have.
 const HTTP_METHOD_UNKNOWN = [404, 405];
@@ -32,10 +33,18 @@ const PHOTO_FILTER = { type: "IMAGE", visibility: "timeline" };
 // Requests
 // ---------------------------------------------------------------------------
 
-// " photos.example.org/" -> "https://photos.example.org"; without a scheme Qt looks for a file.
+// " Photos.Example.org/" -> "https://photos.example.org"; without a scheme Qt looks for a file.
+// Scheme and host are written small, as a redirect gives them back.
 function cleanUrl(url) {
     const text = url.trim().replace(/\/+$/, "");
-    return text === "" || text.includes("://") ? text : "https://" + text;
+    if (text === "") {
+        return text;
+    }
+    const full = text.includes("://") ? text : "https://" + text;
+    return full.replace(/^([a-z]+:\/\/)([^\/?#]*)/i, function(all, scheme, authority) {
+        const host = authority.lastIndexOf("@") + 1;
+        return scheme.toLowerCase() + authority.slice(0, host) + authority.slice(host).toLowerCase();
+    });
 }
 
 // Where a typed address may be: without a scheme https first, then http, e.g.
@@ -81,19 +90,43 @@ function isDowngrade(asked, answered) {
     return asked.startsWith("https:") && answered.startsWith("http:");
 }
 
-// callback(error): whether Immich answers at this address. It needs no key for that.
+// "https://user@Nas:2283/photos" -> "nas"
+function _hostOf(url) {
+    const match = url.match(/^[a-z]+:\/\/(?:[^\/?#]*@)?(\[[^\]]*\]|[^\/?#:]*)/i);
+    return match ? match[1].toLowerCase() : "";
+}
+
+// Where the ping of `asked` ended: {server: the address for the key}, or {error} when the key
+// must not follow. Qt sends it along with every redirect, also to http and to other computers.
+// `answered` is the last URL, "" without one.
+function redirectTarget(asked, answered) {
+    if (answered === "") {
+        return { server: asked };
+    }
+    if (isDowngrade(asked, answered)) {
+        return { error: { kind: Errors.ErrorKind.PLAIN_ONLY, detail: "redirected to http" } };
+    }
+    if (_hostOf(answered) !== _hostOf(asked)) {
+        return { error: { kind: Errors.ErrorKind.UNREACHABLE, detail: "redirected elsewhere" } };
+    }
+    return { server: asked };
+}
+
+// callback(error): whether Immich answers at this address. It needs no key for that. A redirect
+// that the key must not follow is an error, whatever answers there.
 function ping(server, callback) {
-    const request = { server: server, key: "", path: "server/ping", accept: "application/json" };
-    const read = function(xhr) {
-        return { word: JSON.parse(xhr.responseText).res, url: String(xhr.responseURL) };
-    };
-    _sendOnce(request, read, function(err, answer) {
-        if (err || answer.word !== PONG) {
-            callback({ kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" });
+    let answered = "";
+    const request = { server: server, key: "", path: PING_PATH, accept: "application/json",
+                      ended: function(url) { answered = url; } };
+    const read = function(xhr) { return JSON.parse(xhr.responseText).res; };
+    _sendOnce(request, read, function(err, word) {
+        const target = redirectTarget(server, answered);
+        if (target.error) {
+            callback(target.error);
             return;
         }
-        callback(isDowngrade(server, answer.url)
-                 ? { kind: Errors.ErrorKind.PLAIN_ONLY, detail: "redirected to http" } : null);
+        const isPong = !err && word === PONG;
+        callback(isPong ? null : { kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" });
     });
 }
 
@@ -160,6 +193,9 @@ function _sendOnce(request, read, callback) {
     xhr.onreadystatechange = function() {
         if (xhr.readyState !== XMLHttpRequest.DONE) {
             return;
+        }
+        if (request.ended) {
+            request.ended(String(xhr.responseURL));
         }
         if (xhr.status < HTTP_OK_FIRST || xhr.status > HTTP_OK_LAST) {
             callback(_httpError(xhr.status), null);

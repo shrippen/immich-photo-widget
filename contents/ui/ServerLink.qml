@@ -86,9 +86,9 @@ QtObject {
         const done = _log.watch(callback);
         const attempt = _attempt;
         const isWanted = function() { return attempt === link._attempt; };
-        // First without the key: a redirect to http would take it along.
+        // First without the key: a redirect would take it along, and only Immich may get it.
         API.ping(server, _connecting.guard(function(pingError) {
-            if (pingError && pingError.kind === Errors.ErrorKind.PLAIN_ONLY) {
+            if (pingError) {
                 done(pingError, null);
                 return;
             }

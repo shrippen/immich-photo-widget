@@ -51,6 +51,8 @@ CHANGES = {}
 # GET /v4/api/change?rights=asset.read,asset.view gives the key these rights alone; rights=none
 # leaves them out of its record, as an answer without them.
 
+# GET /v4/api/change?redirect=http://localhost:18283 sends the ping on to that computer.
+
 # The favorite marks written by the widget, until the next /change: { "own": True }
 MARKED = {}
 
@@ -196,6 +198,8 @@ class Handler(BaseHTTPRequestHandler):
             self.answer(b"", 404)
         elif server == SILENT:
             time.sleep(SILENT_SECONDS)
+        elif self.redirects(path):
+            pass
         else:
             return int(server[1:]), path, query
         return None, path, query
@@ -254,6 +258,17 @@ class Handler(BaseHTTPRequestHandler):
         if name.startswith("webp") or size == "thumbnail" and not name.startswith("cover-"):
             return self.answer(WEBP, mime="image/webp")
         return self.answer(png(name), mime="image/png")
+
+    def redirects(self, path):
+        """Sends the ping on, once: the target does not send it on again."""
+        target = CHANGES.get("redirect")
+        if path != "server/ping" or not target or self.headers.get("Host") == urlsplit(target).netloc:
+            return False
+        self.send_response(302)
+        self.send_header("Location", target + self.path)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return True
 
     def do_GET(self):
         version, path, query = self.route()

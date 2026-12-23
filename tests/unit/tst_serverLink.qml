@@ -89,6 +89,62 @@ TestCase {
         compare(stored(), "");
     }
 
+    // The paths asked so far.
+    function asked() {
+        const got = { paths: null };
+        API._json(server, "", "requests", null, function(err, paths) { got.paths = paths; });
+        tryVerify(function() { return got.paths !== null; });
+        return got.paths;
+    }
+
+    function keyRequests() {
+        return asked().filter(function(path) { return path.includes("api-keys"); }).length;
+    }
+
+    // Whatever does not answer the ping never sees the key.
+    function test_noPongNoKey_data() {
+        return [
+            { tag: "web page", url: "http://127.0.0.1:18283/web", query: "" },
+            { tag: "away", url: server, query: "fail=503" },
+            { tag: "other computer", url: server, query: "redirect=http://localhost:18283" }
+        ];
+    }
+
+    function test_noPongNoKey(data) {
+        change(data.query);
+        const before = keyRequests();
+        const link = createTemporaryObject(links, test);
+        const got = answerOf(function(done) { link.connectTo(data.url, "key", done); });
+        verify(got.err !== null);
+        change("");
+        compare(keyRequests(), before);
+        compare(stored(), "");
+    }
+
+    function test_redirect_data() {
+        const ping = "/api/server/ping";
+        return [
+            { tag: "none", asked: "https://nas", got: "https://nas" + ping, use: "https://nas" },
+            { tag: "nothing", asked: "https://nas", got: "", use: "https://nas" },
+            { tag: "to http", asked: "https://nas", got: "http://nas" + ping, use: "" },
+            { tag: "to http login", asked: "https://nas", got: "http://nas/login", use: "" },
+            { tag: "other computer", asked: "https://nas", got: "https://other" + ping, use: "" }
+        ];
+    }
+
+    function test_redirect(data) {
+        const target = API.redirectTarget(data.asked, data.got);
+        compare(target.error ? "" : target.server, data.use);
+    }
+
+    // Scheme and host are written small, or a redirect to the same computer looked like another.
+    function test_cleanUrlCase() {
+        const link = createTemporaryObject(links, test);
+        compare(link.cleanUrl("HTTPS://Photos.Example.ORG:443/Immich/"),
+                "https://photos.example.org:443/Immich");
+        compare(link.cleanUrl("NAS:2283"), "https://nas:2283");
+    }
+
     function test_notStored() {
         DBus.SessionBus.isLocked = true;
         const got = connectTo(createTemporaryObject(links, test), "key");
