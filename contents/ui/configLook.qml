@@ -9,6 +9,23 @@ import "FrameStyles.js" as Frames
 SettingsPage {
     id: lookPage
 
+    // A tap anywhere on a switch's line switches it: a large target. No second control, so
+    // Tab and the screen reader meet the switch alone.
+    component RowTap: TapHandler {
+        required property Item row
+        required property QQC2.Switch box
+
+        parent: row
+        onTapped: function(point) {
+            // The switch handles its own taps.
+            if (box.contains(box.mapFromItem(row, point.position))) {
+                return;
+            }
+            box.toggle();
+            box.toggled();
+        }
+    }
+
     ColumnLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         spacing: Kirigami.Units.largeSpacing
@@ -68,10 +85,17 @@ SettingsPage {
             title: i18n("On the photo")
 
             KanteSettingRow {
+                id: dateRow
                 Layout.fillWidth: true
                 title: i18n("Date and place")
 
+                RowTap {
+                    row: dateRow
+                    box: dateSwitch
+                }
+
                 KanteSwitch {
+                    id: dateSwitch
                     objectName: "dateAndPlace"
                     checked: cfg_showDateAndPlace
                     Accessible.name: i18n("Date and place")
@@ -82,10 +106,17 @@ SettingsPage {
             }
 
             KanteSettingRow {
+                id: peopleRow
                 Layout.fillWidth: true
                 title: i18n("People")
 
+                RowTap {
+                    row: peopleRow
+                    box: peopleSwitch
+                }
+
                 KanteSwitch {
+                    id: peopleSwitch
                     objectName: "people"
                     checked: cfg_showPeople
                     Accessible.name: i18n("People")

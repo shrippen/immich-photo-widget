@@ -146,6 +146,37 @@ TestCase {
         compare(text.text, "");
     }
 
+    // The whole line switches, once, also where the switch itself is hit.
+    function test_wholeRow_data() {
+        return [{ tag: "dateAndPlace", cfg: "cfg_showDateAndPlace" }, { tag: "people", cfg: "cfg_showPeople" }];
+    }
+
+    function test_wholeRow(data) {
+        const page = openPage();
+        const box = part(page, data.tag);
+        // The row, seen from the switch in it
+        let row = box.parent;
+        while (row.isSetting !== true) {
+            row = row.parent;
+        }
+
+        mouseClick(row, 10, row.height / 2);
+        compare(page[data.cfg], false);
+        compare(box.checked, false);
+
+        mouseClick(row, row.width / 2, row.height / 2);
+        compare(page[data.cfg], true);
+
+        mouseClick(box);
+        compare(page[data.cfg], false);
+        compare(box.checked, false);
+
+        const touch = touchEvent(row);
+        touch.press(0, row, 10, row.height / 2).commit();
+        touch.release(0, row, 10, row.height / 2).commit();
+        compare(page[data.cfg], true);
+    }
+
     function test_opacity() {
         const page = openPage();
         slider(page).forceActiveFocus();
