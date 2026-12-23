@@ -122,6 +122,49 @@ FeedCase {
         compare(listRequests(), asked);
     }
 
+    // The slideshow shows the next photo, and whatever list request that starts has ended.
+    function turn(s) {
+        const before = s.view.shownId;
+        s.view.advance();
+        tryVerify(function() { return s.view.shownId !== before; });
+        wait(100);
+        tryCompare(s.feed, "loading", false);
+    }
+
+    function test_listTriedEarlyOnce_data() {
+        return [{ tag: "drop" }, { tag: "late" }];
+    }
+
+    // Photos keep loading while the list does not: its waits still grow.
+    function test_listTriedEarlyOnce(data) {
+        const s = start({});
+        const outage = "fail=" + data.tag + "&only=metadata";
+        // Shorter than the late answer of the server.
+        s.feed.patience = 100;
+        change(outage);
+        s.feed.refresh();
+        tryCompare(s.feed, "error", Errors.ErrorKind.UNREACHABLE);
+        const first = pause(s.feed);
+        let asked = listRequests();
+
+        for (let i = 0; i < 6; i++) {
+            turn(s);
+        }
+        compare(listRequests(), asked + 1);
+        compare(pause(s.feed), 2 * first);
+
+        // Once the list has loaded, the next outage gets its early try again.
+        change("");
+        retryNow(s.feed);
+        tryCompare(s.feed, "error", Errors.ErrorKind.NONE);
+        change(outage);
+        s.feed.refresh();
+        tryCompare(s.feed, "error", Errors.ErrorKind.UNREACHABLE);
+        asked = listRequests();
+        turn(s);
+        compare(listRequests(), asked + 1);
+    }
+
     function test_photoOfTheDay() {
         const feed = createTemporaryObject(feeds, test,
             { serverUrl: server, apiKey: "key", kind: "album", ids: ["shared"], keepsPlace: false });
