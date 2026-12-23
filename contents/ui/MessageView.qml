@@ -34,7 +34,8 @@ Item {
     readonly property bool _needsSettings: texts.needsSettings(problem)
     readonly property bool _covers: problem !== Errors.ErrorKind.NONE
                                     && (_needsSettings || (!hasPhoto && !loading))
-    // Told by the state of the list or after the view gave up, never for a single broken photo.
+    // Told by the state of the list or after the view gave up. A broken photo is skipped without
+    // it, but one without an answer for 30 s counts as a lost connection.
     readonly property bool _offline: hasPhoto && Errors.isOutage(problem)
 
     // Too small for everything: first the icon goes, then the sentence.
