@@ -17,6 +17,11 @@ Window {
         const home = Qt.application.screens.find(function(s) { return s.name === name; });
         if (home && !visible) {
             screen = home;
+            // A window manager goes by where the window is, not only by its screen.
+            x = home.virtualX;
+            y = home.virtualY;
+            width = home.width;
+            height = home.height;
         }
         showFullScreen();
         requestActivate();
