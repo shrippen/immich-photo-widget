@@ -46,21 +46,22 @@ QtObject {
     }
 
     // Checks the key and keeps it in the wallet. `server` is a cleaned address.
+    // callback(error, lacking): the optional rights the key does not have
     function connectTo(server, key, callback) {
         _turnTo(server);
         const done = _log.watch(callback);
-        API.checkKey(server, key, _connecting.guard(function(err) {
+        API.checkKey(server, key, _connecting.guard(function(err, lacking) {
             if (err) {
                 done(err, null);
                 return;
             }
             _keys.save(server, key, function(ok) {
-                done(ok ? null : { kind: Errors.ErrorKind.NOT_STORED }, null);
+                done(ok ? null : { kind: Errors.ErrorKind.NOT_STORED }, ok ? lacking : null);
             });
         }));
     }
 
-    // Whether the server still takes the stored key. callback(error)
+    // Whether the server still takes the stored key. callback(error, lacking)
     function checkStored(url, callback) {
         _withKey(API.checkKey, url, _connecting, callback);
     }

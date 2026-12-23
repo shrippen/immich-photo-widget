@@ -81,27 +81,6 @@ msgstr "Luo API-avain Immich-verkkokäyttöliittymässä:"
 msgid "Account Settings → API Keys → New API Key"
 msgstr "Tilin asetukset → API-avaimet → Uusi API-avain"
 
-msgid "Required API key permissions:"
-msgstr "Tarvittavat API-avaimen käyttöoikeudet:"
-
-msgid "• Asset — Read"
-msgstr "• Aineisto — Lukeminen"
-
-msgid "• Asset — View"
-msgstr "• Aineisto — Katselu"
-
-msgid "• Album — Read  (%1)"
-msgstr "• Albumi — Lukeminen  (%1)"
-
-msgid "Album source"
-msgstr "Albumilähde"
-
-msgid "• Person — Read  (%1)"
-msgstr "• Henkilö — Lukeminen  (%1)"
-
-msgid "People source"
-msgstr "Henkilölähde"
-
 msgid "Connect"
 msgstr "Yhdistä"
 
@@ -300,9 +279,6 @@ msgstr "Näin saat avaimen"
 msgid "Cancel"
 msgstr "Peruuta"
 
-msgid "• Asset — Update  (%1)"
-msgstr "• Kohde — Päivitys  (%1)"
-
 msgid "Previous photo"
 msgstr "Edellinen kuva"
 
@@ -403,3 +379,33 @@ msgstr "Olet piilottanut kaikki tämän valinnan kuvat."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Avaimellasi ei saa muuttaa kuvia. Asetuksissa näkyy, mikä oikeus puuttuu."
+
+msgid "find photos"
+msgstr "kuvien haku"
+
+msgid "show photos"
+msgstr "kuvien näyttäminen"
+
+msgid "set the heart"
+msgstr "sydämen merkitseminen"
+
+msgid "choose albums"
+msgstr "albumien valinta"
+
+msgid "choose people"
+msgstr "henkilöiden valinta"
+
+msgid "%1 (optional)"
+msgstr "%1 (valinnainen)"
+
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+msgid "The key is missing: %1"
+msgstr "Avaimelta puuttuu: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1. Kaikki muu toimii."
+
+msgid "No key is stored for this photo server."
+msgstr "Tälle kuvapalvelimelle ei ole tallennettu avainta."

@@ -81,27 +81,6 @@ msgstr "Generer en API-nøkkel i Immich-nettgrensesnittet:"
 msgid "Account Settings → API Keys → New API Key"
 msgstr "Kontoinnstillinger → API-nøkler → Ny API-nøkkel"
 
-msgid "Required API key permissions:"
-msgstr "Nødvendige API-nøkkelrettigheter:"
-
-msgid "• Asset — Read"
-msgstr "• Element — Lesing"
-
-msgid "• Asset — View"
-msgstr "• Element — Visning"
-
-msgid "• Album — Read  (%1)"
-msgstr "• Album — Lesing  (%1)"
-
-msgid "Album source"
-msgstr "Albumkilde"
-
-msgid "• Person — Read  (%1)"
-msgstr "• Person — Lesing  (%1)"
-
-msgid "People source"
-msgstr "Personkilde"
-
 msgid "Connect"
 msgstr "Koble til"
 
@@ -300,9 +279,6 @@ msgstr "Slik får du nøkkelen"
 msgid "Cancel"
 msgstr "Avbryt"
 
-msgid "• Asset — Update  (%1)"
-msgstr "• Ressurs — Oppdater  (%1)"
-
 msgid "Previous photo"
 msgstr "Forrige bilde"
 
@@ -403,3 +379,33 @@ msgstr "Du har skjult alle bildene i dette utvalget."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Nøkkelen din har ikke lov til å endre bilder. I innstillingene ser du hvilken rettighet som mangler."
+
+msgid "find photos"
+msgstr "finne bilder"
+
+msgid "show photos"
+msgstr "vise bilder"
+
+msgid "set the heart"
+msgstr "sette hjerte"
+
+msgid "choose albums"
+msgstr "velge album"
+
+msgid "choose people"
+msgstr "velge personer"
+
+msgid "%1 (optional)"
+msgstr "%1 (valgfritt)"
+
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+msgid "The key is missing: %1"
+msgstr "Nøkkelen mangler: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1. Alt annet virker."
+
+msgid "No key is stored for this photo server."
+msgstr "Ingen nøkkel er lagret for denne bildeserveren."

@@ -81,27 +81,6 @@ msgstr "Skapa en API-nyckel i Immich-gränssnittet:"
 msgid "Account Settings → API Keys → New API Key"
 msgstr "Kontoinställningar → API-nycklar → Ny API-nyckel"
 
-msgid "Required API key permissions:"
-msgstr "Nödvändiga API-nyckelbehörigheter:"
-
-msgid "• Asset — Read"
-msgstr "• Objekt — Läs"
-
-msgid "• Asset — View"
-msgstr "• Objekt — Visa"
-
-msgid "• Album — Read  (%1)"
-msgstr "• Album — Läs  (%1)"
-
-msgid "Album source"
-msgstr "Albumkälla"
-
-msgid "• Person — Read  (%1)"
-msgstr "• Person — Läs  (%1)"
-
-msgid "People source"
-msgstr "Personkälla"
-
 msgid "Connect"
 msgstr "Anslut"
 
@@ -300,9 +279,6 @@ msgstr "Så får du nyckeln"
 msgid "Cancel"
 msgstr "Avbryt"
 
-msgid "• Asset — Update  (%1)"
-msgstr "• Resurs — Uppdatera  (%1)"
-
 msgid "Previous photo"
 msgstr "Föregående foto"
 
@@ -403,3 +379,33 @@ msgstr "Du har dolt alla foton i det här urvalet."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Din nyckel får inte ändra foton. I inställningarna ser du vilken behörighet som saknas."
+
+msgid "find photos"
+msgstr "hitta foton"
+
+msgid "show photos"
+msgstr "visa foton"
+
+msgid "set the heart"
+msgstr "sätta hjärta"
+
+msgid "choose albums"
+msgstr "välja album"
+
+msgid "choose people"
+msgstr "välja personer"
+
+msgid "%1 (optional)"
+msgstr "%1 (valfritt)"
+
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+msgid "The key is missing: %1"
+msgstr "Nyckeln saknar: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1. Allt annat fungerar."
+
+msgid "No key is stored for this photo server."
+msgstr "Ingen nyckel är sparad för den här fotoservern."

@@ -57,8 +57,9 @@ TestCase {
         return page;
     }
 
-    function i18n(text, value) {
-        return text.replace("%1", value);
+    function i18n(text) {
+        const args = Array.from(arguments).slice(1);
+        return text.replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     // The page as shipped, without the row labels: only Kirigami itself can attach those.
@@ -199,9 +200,7 @@ TestCase {
     }
 
     function guide(page) {
-        return find(page, function(i) {
-            return i instanceof QQC2.Label && i.text.includes("Required API key permissions:");
-        });
+        return find(page, function(i) { return i.objectName === "rights"; });
     }
 
     function test_state_data() {
@@ -262,7 +261,7 @@ TestCase {
     function test_refused_data() {
         return [
             { tag: "rejected", key: "typo", query: "", says: "does not know this API key" },
-            { tag: "none stored", key: "", query: "", says: "Connect to your photo server" },
+            { tag: "none stored", key: "", query: "", says: "No key is stored for this photo server." },
             { tag: "right missing", key: "key", query: "fail=403", says: "may not show these photos" }
         ];
     }
@@ -470,5 +469,23 @@ TestCase {
         verify(says(page, "Connected to " + host));
         verify(says(page, "Connected. Press"));
         verify(!guide(page).visible);
+    }
+
+    // A needed right is named; only a new key helps.
+    function test_missingRight() {
+        change("rights=asset.read");
+        const page = openStored("key");
+        tryVerify(function() { return says(page, "The key is missing: asset.view (show photos)"); });
+        verify(!card(page).visible);
+    }
+
+    // Without an optional one the connection stands, with a note.
+    function test_optionalRight() {
+        change("rights=asset.read,asset.view,album.read,person.read");
+        const page = openStored("key");
+        tryVerify(function() {
+            return says(page, "The key is missing: asset.update (set the heart). Everything else works.");
+        });
+        verify(card(page).visible);
     }
 }

@@ -1,6 +1,7 @@
 .pragma library
 .import "ErrorKinds.js" as Errors
 .import "PictureFormat.js" as Pictures
+.import "Permissions.js" as Permissions
 
 // Requests to an Immich server, v2 to v4. Every callback is callback(error, result); an error
 // is { kind: ErrorKind, detail: "HTTP 500" }. The detail goes to the system log: only fixed words
@@ -128,10 +129,25 @@ function _json(server, key, path, body, callback) {
 }
 
 // Asks for the key's own record: the server's ping would answer without a key, too.
+// callback(error, lacking): the optional rights the key does not have, see Permissions.js. A
+// missing needed one is an error with the names in `missing`.
 function checkKey(server, key, callback) {
     _json(server, key, "api-keys/me", null, function(err, record) {
-        const isImmich = !err && record && record.id;
-        callback(err || isImmich ? err : { kind: Errors.ErrorKind.SERVER, detail: "no key record" }, record);
+        if (err) {
+            callback(err, null);
+            return;
+        }
+        if (!record || !record.id) {
+            callback({ kind: Errors.ErrorKind.SERVER, detail: "no key record" }, null);
+            return;
+        }
+
+        const needed = Permissions.missing(record.permissions, Permissions.NEEDED);
+        if (needed.length > 0) {
+            callback({ kind: Errors.ErrorKind.PERMISSION, detail: "missing permission", missing: needed }, null);
+            return;
+        }
+        callback(null, Permissions.missing(record.permissions, Permissions.OPTIONAL));
     });
 }
 

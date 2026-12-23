@@ -48,6 +48,9 @@ CHANGES = {}
 
 # GET /v4/api/change?albums=300 puts so many in place of the two albums.
 
+# GET /v4/api/change?rights=asset.read,asset.view gives the key these rights alone; rights=none
+# leaves them out of its record, as an answer without them.
+
 # The favorite marks written by the widget, until the next /change: { "own": True }
 MARKED = {}
 
@@ -271,7 +274,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "server/ping":
             return self.answer({"res": "pong"})
         if path == "api-keys/me":
-            return self.answer({"id": "1", "name": "widget"})
+            return self.key_record()
         if path == "albums":
             return self.answer(album_list(version, query))
         if parts[0] == "albums":
@@ -285,6 +288,13 @@ class Handler(BaseHTTPRequestHandler):
         if parts[0] == "assets":
             return self.photo(parts[1], query.get("size"))
         return self.answer({"message": "Not found"}, 404)
+
+    def key_record(self):
+        body = {"id": "1", "name": "widget"}
+        rights = CHANGES.get("rights", "all")
+        if rights != "none":
+            body["permissions"] = rights.split(",")
+        return self.answer(body)
 
     def record(self, name):
         if name.startswith("missing"):

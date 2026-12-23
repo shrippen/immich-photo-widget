@@ -78,27 +78,6 @@ msgstr "Immich ウェブインターフェースで API キーを生成してく
 msgid "Account Settings → API Keys → New API Key"
 msgstr "アカウント設定 → API キー → 新しい API キー"
 
-msgid "Required API key permissions:"
-msgstr "必要な API キーの権限："
-
-msgid "• Asset — Read"
-msgstr "• アセット — 読み取り"
-
-msgid "• Asset — View"
-msgstr "• アセット — 表示"
-
-msgid "• Album — Read  (%1)"
-msgstr "• アルバム — 読み取り  (%1)"
-
-msgid "Album source"
-msgstr "アルバムソース"
-
-msgid "• Person — Read  (%1)"
-msgstr "• 人物 — 読み取り  (%1)"
-
-msgid "People source"
-msgstr "人物ソース"
-
 msgid "Connect"
 msgstr "接続"
 
@@ -297,9 +276,6 @@ msgstr "キーの取得方法"
 msgid "Cancel"
 msgstr "キャンセル"
 
-msgid "• Asset — Update  (%1)"
-msgstr "• アセット — 更新（%1）"
-
 msgid "Previous photo"
 msgstr "前の写真"
 
@@ -399,3 +375,33 @@ msgstr "この選択の写真をすべて非表示にしました。"
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "このキーでは写真を変更できません。不足している権限は設定で確認できます。"
+
+msgid "find photos"
+msgstr "写真を探す"
+
+msgid "show photos"
+msgstr "写真を表示"
+
+msgid "set the heart"
+msgstr "ハートを付ける"
+
+msgid "choose albums"
+msgstr "アルバムを選ぶ"
+
+msgid "choose people"
+msgstr "人物を選ぶ"
+
+msgid "%1 (optional)"
+msgstr "%1（任意）"
+
+msgid "%1 (%2)"
+msgstr "%1（%2）"
+
+msgid "The key is missing: %1"
+msgstr "キーに足りない権限: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1。その他はすべて使えます。"
+
+msgid "No key is stored for this photo server."
+msgstr "この写真サーバーのキーは保存されていません。"

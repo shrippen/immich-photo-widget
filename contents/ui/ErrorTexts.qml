@@ -4,6 +4,8 @@ import "ErrorKinds.js" as Errors
 
 /** What went wrong and what to do, in plain words. */
 QtObject {
+    readonly property RightTexts _rights: RightTexts {}
+
     function text(kind) {
         switch (kind) {
         case Errors.ErrorKind.UNREACHABLE:
@@ -105,9 +107,16 @@ QtObject {
         }
     }
 
+    // Why a key or address was refused: missing rights by name. error: { kind, missing }
+    function refusal(error) {
+        return error.missing ? _rights.missing(error.missing) : settingsText(error.kind);
+    }
+
     // The same for somebody in the settings, who can correct address and key right there.
     function settingsText(kind) {
         switch (kind) {
+        case Errors.ErrorKind.NOT_CONNECTED:
+            return i18n("No key is stored for this photo server.");
         case Errors.ErrorKind.KEY:
             return i18n("The photo server does not know this API key. Please copy it again.");
         case Errors.ErrorKind.UNREACHABLE:

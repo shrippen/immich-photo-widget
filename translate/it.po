@@ -81,27 +81,6 @@ msgstr "Genera una chiave API nell’interfaccia web di Immich:"
 msgid "Account Settings → API Keys → New API Key"
 msgstr "Impostazioni account → Chiavi API → Nuova chiave API"
 
-msgid "Required API key permissions:"
-msgstr "Permessi richiesti per la chiave API:"
-
-msgid "• Asset — Read"
-msgstr "• Risorsa — Lettura"
-
-msgid "• Asset — View"
-msgstr "• Risorsa — Visualizzazione"
-
-msgid "• Album — Read  (%1)"
-msgstr "• Album — Lettura  (%1)"
-
-msgid "Album source"
-msgstr "Fonte album"
-
-msgid "• Person — Read  (%1)"
-msgstr "• Persona — Lettura  (%1)"
-
-msgid "People source"
-msgstr "Fonte persone"
-
 msgid "Connect"
 msgstr "Connetti"
 
@@ -300,9 +279,6 @@ msgstr "Come ottenere la chiave"
 msgid "Cancel"
 msgstr "Annulla"
 
-msgid "• Asset — Update  (%1)"
-msgstr "• Elemento — Modifica  (%1)"
-
 msgid "Previous photo"
 msgstr "Foto precedente"
 
@@ -403,3 +379,33 @@ msgstr "Hai nascosto tutte le foto di questa selezione."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "La tua chiave non può modificare le foto. Nelle impostazioni trovi il permesso mancante."
+
+msgid "find photos"
+msgstr "trovare le foto"
+
+msgid "show photos"
+msgstr "mostrare le foto"
+
+msgid "set the heart"
+msgstr "mettere il cuore"
+
+msgid "choose albums"
+msgstr "scegliere gli album"
+
+msgid "choose people"
+msgstr "scegliere le persone"
+
+msgid "%1 (optional)"
+msgstr "%1 (facoltativo)"
+
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+msgid "The key is missing: %1"
+msgstr "Alla chiave manca: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1. Tutto il resto funziona."
+
+msgid "No key is stored for this photo server."
+msgstr "Per questo server di foto non è salvata alcuna chiave."

@@ -78,27 +78,6 @@ msgstr "在 Immich 网页界面中生成 API 密钥："
 msgid "Account Settings → API Keys → New API Key"
 msgstr "账户设置 → API 密钥 → 新建 API 密钥"
 
-msgid "Required API key permissions:"
-msgstr "所需的 API 密钥权限："
-
-msgid "• Asset — Read"
-msgstr "• 资源 — 读取"
-
-msgid "• Asset — View"
-msgstr "• 资源 — 查看"
-
-msgid "• Album — Read  (%1)"
-msgstr "• 相册 — 读取  (%1)"
-
-msgid "Album source"
-msgstr "相册来源"
-
-msgid "• Person — Read  (%1)"
-msgstr "• 人物 — 读取  (%1)"
-
-msgid "People source"
-msgstr "人物来源"
-
 msgid "Connect"
 msgstr "连接"
 
@@ -297,9 +276,6 @@ msgstr "如何获取密钥"
 msgid "Cancel"
 msgstr "取消"
 
-msgid "• Asset — Update  (%1)"
-msgstr "• 项目 — 更新（%1）"
-
 msgid "Previous photo"
 msgstr "上一张照片"
 
@@ -399,3 +375,33 @@ msgstr "你已隐藏此选择中的所有照片。"
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "你的密钥无权修改照片。设置中说明了缺少哪项权限。"
+
+msgid "find photos"
+msgstr "查找照片"
+
+msgid "show photos"
+msgstr "显示照片"
+
+msgid "set the heart"
+msgstr "添加爱心"
+
+msgid "choose albums"
+msgstr "选择相册"
+
+msgid "choose people"
+msgstr "选择人物"
+
+msgid "%1 (optional)"
+msgstr "%1（可选）"
+
+msgid "%1 (%2)"
+msgstr "%1（%2）"
+
+msgid "The key is missing: %1"
+msgstr "密钥缺少：%1"
+
+msgid "%1. Everything else works."
+msgstr "%1。其他功能均可使用。"
+
+msgid "No key is stored for this photo server."
+msgstr "尚未为此照片服务器保存密钥。"
