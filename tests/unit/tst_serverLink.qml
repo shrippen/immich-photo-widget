@@ -106,6 +106,19 @@ TestCase {
         compare(stored(), "");
     }
 
+    function test_listTooLate() {
+        store("key");
+        const link = createTemporaryObject(links, test);
+        link._listing.limit = 50;
+        change("fail=late");
+        const got = answerOf(function(done) { link.fetchAlbums(server, done); });
+        compare(got.err.kind, Errors.ErrorKind.UNREACHABLE);
+
+        // The late answer of the server changes nothing.
+        wait(500);
+        compare(got.count, 1);
+    }
+
     function test_lists_data() {
         return [
             { tag: "albums", method: "fetchAlbums", names: ["shared", "second"], field: "albumName" },
