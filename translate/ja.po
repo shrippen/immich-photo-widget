@@ -191,9 +191,6 @@ msgstr "写真はまだありません"
 msgid "Wallet locked"
 msgstr "ウォレットがロック中"
 
-msgid "Key not saved"
-msgstr "キーを保存できません"
-
 msgid "Check your internet, then the photos come back by themselves."
 msgstr "インターネット接続を確認してください。写真は自動で戻ります。"
 
@@ -223,9 +220,6 @@ msgstr "写真サーバーが API キーを受け付けません。設定でも�
 
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "この API キーにはこれらの写真を表示する権限がありません。必要な権限は設定に記載されています。"
-
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "選択した項目はもう存在しません。設定で別のものを選んでください。"
 
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "設定で写真サーバーに接続すると、ここに写真が表示されます。"

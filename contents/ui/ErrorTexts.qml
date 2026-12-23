@@ -12,8 +12,6 @@ QtObject {
             return i18n("The photo server does not accept the API key. Please connect again in the settings.");
         case Errors.ErrorKind.PERMISSION:
             return i18n("The API key may not show these photos. The settings list the permissions it needs.");
-        case Errors.ErrorKind.GONE:
-            return i18n("What you chose no longer exists. Please choose something else in the settings.");
         case Errors.ErrorKind.NOT_CONNECTED:
             return i18n("Connect to your photo server in the settings to see your photos here.");
         case Errors.ErrorKind.NO_ALBUM:
@@ -52,8 +50,6 @@ QtObject {
             return i18n("No photos yet");
         case Errors.ErrorKind.LOCKED:
             return i18n("Wallet locked");
-        case Errors.ErrorKind.NOT_STORED:
-            return i18n("Key not saved");
         default:
             return i18n("Server problem");
         }
@@ -79,8 +75,6 @@ QtObject {
         case Errors.ErrorKind.EMPTY:
             return "image-x-generic";
         case Errors.ErrorKind.LOCKED:
-            return "wallet-closed";
-        case Errors.ErrorKind.NOT_STORED:
             return "wallet-closed";
         default:
             return "network-server-database";

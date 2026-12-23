@@ -193,9 +193,6 @@ msgstr "Ei vielä kuvia"
 msgid "Wallet locked"
 msgstr "Lompakko lukittu"
 
-msgid "Key not saved"
-msgstr "Avainta ei tallennettu"
-
 msgid "Check your internet, then the photos come back by themselves."
 msgstr "Tarkista nettiyhteytesi, niin kuvat palaavat itsestään."
 
@@ -225,9 +222,6 @@ msgstr "Kuvapalvelin ei hyväksy API-avainta. Yhdistä uudelleen asetuksissa."
 
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "API-avaimella ei ole oikeutta näyttää näitä kuvia. Tarvittavat oikeudet on lueteltu asetuksissa."
-
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "Valintaa ei enää ole. Valitse asetuksissa jotain muuta."
 
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "Yhdistä kuvapalvelimeesi asetuksissa, niin kuvasi näkyvät tässä."

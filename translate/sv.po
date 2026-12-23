@@ -193,9 +193,6 @@ msgstr "Inga foton än"
 msgid "Wallet locked"
 msgstr "Plånboken är låst"
 
-msgid "Key not saved"
-msgstr "Nyckeln sparades inte"
-
 msgid "Check your internet, then the photos come back by themselves."
 msgstr "Kontrollera din internetanslutning, så kommer fotona tillbaka av sig själva."
 
@@ -225,9 +222,6 @@ msgstr "Fotoservern godtar inte API-nyckeln. Anslut igen i inställningarna."
 
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "API-nyckeln får inte visa de här fotona. Inställningarna listar behörigheterna som krävs."
-
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "Det du valde finns inte längre. Välj något annat i inställningarna."
 
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "Anslut till din fotoserver i inställningarna för att se dina foton här."

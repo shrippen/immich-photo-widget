@@ -193,9 +193,6 @@ msgstr "Noch keine Fotos"
 msgid "Wallet locked"
 msgstr "Passwortspeicher gesperrt"
 
-msgid "Key not saved"
-msgstr "Schlüssel nicht gespeichert"
-
 msgid "Check your internet, then the photos come back by themselves."
 msgstr "Prüfe dein Internet, dann kommen die Fotos von selbst zurück."
 
@@ -225,9 +222,6 @@ msgstr "Der Fotoserver nimmt den API-Schlüssel nicht an. Bitte in den Einstellu
 
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "Der API-Schlüssel darf diese Fotos nicht zeigen. Welche Rechte er braucht, steht in den Einstellungen."
-
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "Die Auswahl gibt es nicht mehr. Bitte in den Einstellungen etwas anderes auswählen."
 
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "Hier erscheinen deine Fotos, sobald in den Einstellungen der Fotoserver verbunden ist."
