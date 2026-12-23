@@ -3,8 +3,8 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 /**
- * Back, pause and next on the photo. Seen while the mouse points at the widget or a
- * button has the keyboard focus. A narrow widget drops pause first, then back.
+ * Back, pause, next and favorite on the photo. Seen while the mouse points at the widget or a
+ * button has the keyboard focus. A narrow widget drops favorite first, then pause, then back.
  */
 FocusScope {
     id: bar
@@ -17,10 +17,12 @@ FocusScope {
     readonly property real buttonSize: Kirigami.Units.iconSizes.medium + Kirigami.Units.smallSpacing * 2
     readonly property int fitting: Math.floor((room - Kirigami.Units.smallSpacing * 2) / buttonSize)
     readonly property bool isShown: pointed || activeFocus
+    // A slideshow has three buttons before the favorite.
+    readonly property int favoriteRank: actions.canBrowse ? 4 : 1
 
     implicitWidth: buttons.implicitWidth + Kirigami.Units.smallSpacing * 2
     implicitHeight: buttons.implicitHeight + Kirigami.Units.smallSpacing * 2
-    visible: actions.canBrowse
+    visible: actions.hasPhoto
     // Transparent, not invisible: Tab must still reach the buttons.
     opacity: isShown ? 1 : 0
 
@@ -81,6 +83,22 @@ FocusScope {
             text: i18n("Next photo")
             icon.name: "go-next"
             onClicked: bar.actions.next()
+        }
+
+        BarButton {
+            objectName: "favorite"
+            visible: bar.fitting >= bar.favoriteRank
+            text: i18n("Favorite")
+            icon.name: "love"
+            // Breeze has no filled heart: the theme's red and the pressed look mark it.
+            icon.color: bar.actions.isFavorite ? Kirigami.Theme.negativeTextColor : "transparent"
+            checkable: true
+            checked: bar.actions.isFavorite
+            onClicked: {
+                bar.actions.toggleFavorite();
+                // A click ends the binding of a checkable button.
+                checked = Qt.binding(function() { return bar.actions.isFavorite; });
+            }
         }
     }
 }

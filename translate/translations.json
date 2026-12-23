@@ -65,10 +65,14 @@
     "There is no working Immich server at this address. Please check it.": "Unter dieser Adresse läuft kein Immich-Server. Bitte die Adresse prüfen.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Der Fotoserver antwortet nicht. Bitte die Adresse prüfen. Im Heimnetz beginnt sie oft mit „http://“.",
     "The photo server has a problem. Please try again later.": "Der Fotoserver hat gerade ein Problem. Bitte später noch einmal versuchen.",
+    "• Asset — Update  (%1)": "• Medien — Ändern  (%1)",
     "Previous photo": "Voriges Foto",
     "Next photo": "Nächstes Foto",
     "Pause": "Pause",
-    "Resume": "Weiter"
+    "Resume": "Weiter",
+    "Favorite": "Lieblingsfoto",
+    "The API key may not change photos.": "Der Schlüssel darf keine Fotos ändern.",
+    "That did not work. Please try again later.": "Das hat nicht geklappt. Bitte versuche es später noch einmal."
   },
   "es": {
     "Connection": "Conexión",
@@ -136,10 +140,14 @@
     "There is no working Immich server at this address. Please check it.": "No hay ningún servidor Immich en funcionamiento en esta dirección. Compruébala.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "El servidor de fotos no responde. Comprueba la dirección. En casa suele empezar por «http://».",
     "The photo server has a problem. Please try again later.": "El servidor de fotos tiene un problema. Inténtalo más tarde.",
+    "• Asset — Update  (%1)": "• Recurso — Actualizar  (%1)",
     "Previous photo": "Foto anterior",
     "Next photo": "Foto siguiente",
     "Pause": "Pausar",
-    "Resume": "Continuar"
+    "Resume": "Continuar",
+    "Favorite": "Foto favorita",
+    "The API key may not change photos.": "La clave API no puede cambiar fotos.",
+    "That did not work. Please try again later.": "No ha funcionado. Inténtalo de nuevo más tarde."
   },
   "fi": {
     "Connection": "Yhteys",
@@ -207,10 +215,14 @@
     "There is no working Immich server at this address. Please check it.": "Tässä osoitteessa ei ole toimivaa Immich-palvelinta. Tarkista osoite.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Kuvapalvelin ei vastaa. Tarkista osoite. Kotiverkossa se alkaa usein ”http://”.",
     "The photo server has a problem. Please try again later.": "Kuvapalvelimessa on ongelma. Yritä myöhemmin uudelleen.",
+    "• Asset — Update  (%1)": "• Kohde — Päivitys  (%1)",
     "Previous photo": "Edellinen kuva",
     "Next photo": "Seuraava kuva",
     "Pause": "Tauko",
-    "Resume": "Jatka"
+    "Resume": "Jatka",
+    "Favorite": "Suosikkikuva",
+    "The API key may not change photos.": "API-avaimella ei saa muuttaa kuvia.",
+    "That did not work. Please try again later.": "Se ei onnistunut. Yritä myöhemmin uudelleen."
   },
   "fr": {
     "Connection": "Connexion",
@@ -278,10 +290,14 @@
     "There is no working Immich server at this address. Please check it.": "Aucun serveur Immich ne fonctionne à cette adresse. Vérifiez-la.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Le serveur photo ne répond pas. Vérifiez l’adresse. À la maison, elle commence souvent par « http:// ».",
     "The photo server has a problem. Please try again later.": "Le serveur photo a un problème. Réessayez plus tard.",
+    "• Asset — Update  (%1)": "• Média — Modifier  (%1)",
     "Previous photo": "Photo précédente",
     "Next photo": "Photo suivante",
     "Pause": "Pause",
-    "Resume": "Reprendre"
+    "Resume": "Reprendre",
+    "Favorite": "Photo favorite",
+    "The API key may not change photos.": "La clé API n’a pas le droit de modifier les photos.",
+    "That did not work. Please try again later.": "Cela n’a pas fonctionné. Veuillez réessayer plus tard."
   },
   "it": {
     "Connection": "Connessione",
@@ -349,10 +365,14 @@
     "There is no working Immich server at this address. Please check it.": "A questo indirizzo non c’è un server Immich funzionante. Controllalo.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Il server delle foto non risponde. Controlla l’indirizzo. In casa inizia spesso con «http://».",
     "The photo server has a problem. Please try again later.": "Il server delle foto ha un problema. Riprova più tardi.",
+    "• Asset — Update  (%1)": "• Elemento — Modifica  (%1)",
     "Previous photo": "Foto precedente",
     "Next photo": "Foto successiva",
     "Pause": "Pausa",
-    "Resume": "Riprendi"
+    "Resume": "Riprendi",
+    "Favorite": "Foto preferita",
+    "The API key may not change photos.": "La chiave API non può modificare le foto.",
+    "That did not work. Please try again later.": "Non ha funzionato. Riprova più tardi."
   },
   "ja": {
     "Connection": "接結",
@@ -420,10 +440,14 @@
     "There is no working Immich server at this address. Please check it.": "このアドレスには動作中の Immich サーバーがありません。アドレスを確認してください。",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "写真サーバーが応答しません。アドレスを確認してください。家庭内では「http://」で始まることがよくあります。",
     "The photo server has a problem. Please try again later.": "写真サーバーに問題があります。しばらくしてからもう一度お試しください。",
+    "• Asset — Update  (%1)": "• アセット — 更新（%1）",
     "Previous photo": "前の写真",
     "Next photo": "次の写真",
     "Pause": "一時停止",
-    "Resume": "再開"
+    "Resume": "再開",
+    "Favorite": "お気に入り",
+    "The API key may not change photos.": "このAPIキーでは写真を変更できません。",
+    "That did not work. Please try again later.": "うまくいきませんでした。後でもう一度お試しください。"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -491,10 +515,14 @@
     "There is no working Immich server at this address. Please check it.": "Det er ingen fungerende Immich-server på denne adressen. Sjekk den.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Bildeserveren svarer ikke. Sjekk adressen. Hjemme begynner den ofte med «http://».",
     "The photo server has a problem. Please try again later.": "Bildeserveren har et problem. Prøv igjen senere.",
+    "• Asset — Update  (%1)": "• Ressurs — Oppdater  (%1)",
     "Previous photo": "Forrige bilde",
     "Next photo": "Neste bilde",
     "Pause": "Pause",
-    "Resume": "Fortsett"
+    "Resume": "Fortsett",
+    "Favorite": "Favorittbilde",
+    "The API key may not change photos.": "API-nøkkelen har ikke lov til å endre bilder.",
+    "That did not work. Please try again later.": "Det gikk ikke. Prøv igjen senere."
   },
   "sv": {
     "Connection": "Anslutning",
@@ -562,10 +590,14 @@
     "There is no working Immich server at this address. Please check it.": "Det finns ingen fungerande Immich-server på den här adressen. Kontrollera den.",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "Fotoservern svarar inte. Kontrollera adressen. Hemma börjar den ofta med ”http://”.",
     "The photo server has a problem. Please try again later.": "Fotoservern har ett problem. Försök igen senare.",
+    "• Asset — Update  (%1)": "• Resurs — Uppdatera  (%1)",
     "Previous photo": "Föregående foto",
     "Next photo": "Nästa foto",
     "Pause": "Pausa",
-    "Resume": "Fortsätt"
+    "Resume": "Fortsätt",
+    "Favorite": "Favoritfoto",
+    "The API key may not change photos.": "API-nyckeln får inte ändra foton.",
+    "That did not work. Please try again later.": "Det gick inte. Försök igen senare."
   },
   "zh_CN": {
     "Connection": "连接",
@@ -633,9 +665,13 @@
     "There is no working Immich server at this address. Please check it.": "此地址没有正常运行的 Immich 服务器。请检查地址。",
     "The photo server does not answer. Please check the address. At home it often starts with “http://”.": "照片服务器没有响应。请检查地址。在家庭网络中，地址通常以“http://”开头。",
     "The photo server has a problem. Please try again later.": "照片服务器出现问题。请稍后再试。",
+    "• Asset — Update  (%1)": "• 项目 — 更新（%1）",
     "Previous photo": "上一张照片",
     "Next photo": "下一张照片",
     "Pause": "暂停",
-    "Resume": "继续"
+    "Resume": "继续",
+    "Favorite": "收藏",
+    "The API key may not change photos.": "此 API 密钥无权修改照片。",
+    "That did not work. Please try again later.": "操作没有成功，请稍后再试。"
   }
 }

@@ -1,8 +1,10 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
+import "../../contents/ui/ImmichApi.js" as API
 
-// Pause and the bar.
+// Pause, the bar and favorites.
 TestCase {
     id: test
     name: "PhotoActions"
@@ -13,12 +15,18 @@ TestCase {
 
     readonly property string run: String(Date.now())
 
+    // As Plasmoid.configuration.
+    Component {
+        id: configs
+        QtObject {}
+    }
     Component { id: feeds; PhotoFeed {} }
     Component { id: fakeFeeds; FakeFeed {} }
     Component { id: slideshows; SlideshowView { anchors.fill: parent; intervalSeconds: 3600 } }
     Component { id: dailies; DailyPhotoView { anchors.fill: parent } }
     Component { id: actionSets; PhotoActions {} }
     Component { id: overlays; PhotoControls { anchors.fill: parent } }
+    Component { id: spies; SignalSpy {} }
 
     function i18n(text, value) {
         return text.replace("%1", value);
@@ -51,6 +59,7 @@ TestCase {
 
     // The same with the real feed against the fake server.
     function connectTo(version, extra, viewType) {
+        const settings = createTemporaryObject(configs, test);
         const feed = createTemporaryObject(feeds, test, Object.assign({
             serverUrl: "http://127.0.0.1:18283/" + version, apiKey: "key"
         }, extra || {}));
@@ -58,8 +67,19 @@ TestCase {
             ? { feed: feed, widgetId: run + version + Math.random(), sourceId: feed.chosenSource }
             : { feed: feed });
         const actions = createTemporaryObject(actionSets, test,
-                                              { view: view });
-        return { feed: feed, view: view, actions: actions };
+                                              { feed: feed, settings: settings, view: view });
+        const notices = createTemporaryObject(spies, test, { target: actions, signalName: "noticed" });
+        return { feed: feed, view: view, settings: settings, actions: actions, notices: notices };
+    }
+
+    // What the server says about a photo.
+    function serverMark(version, id) {
+        let answer;
+        API.readFavorite("http://127.0.0.1:18283/" + version, "key", id, function(err, mark) {
+            answer = mark;
+        });
+        tryVerify(function() { return answer !== undefined; });
+        return answer;
     }
 
     function test_pauseHolds() {
@@ -82,8 +102,62 @@ TestCase {
         tryCompare(s.view, "shownId", "two", 2500);
     }
 
+    function test_favorite_data() {
+        return [{ tag: "v2" }, { tag: "v3" }, { tag: "v4" }];
+    }
+
+    function test_favorite(data) {
+        const s = connectTo(data.tag);
+        tryCompare(s.view, "shownId", "own");
+        compare(s.actions.isFavorite, false);
+
+        s.actions.toggleFavorite();
+        compare(s.actions.isFavorite, true);
+        tryVerify(function() { return Object.keys(s.feed._changing).length === 0; });
+        compare(s.actions.isFavorite, true);
+        compare(serverMark(data.tag, "own"), true);
+
+        s.actions.toggleFavorite();
+        compare(s.actions.isFavorite, false);
+        tryVerify(function() { return Object.keys(s.feed._changing).length === 0; });
+        compare(serverMark(data.tag, "own"), false);
+        compare(s.notices.count, 0);
+    }
+
+    function test_favoriteFromList() {
+        const s = connectTo("v4", { kind: "favorites" });
+        tryVerify(function() { return s.view.shownId !== ""; });
+        compare(s.actions.isFavorite, true);
+    }
+
+    function test_withoutRight_data() {
+        return test_favorite_data();
+    }
+
+    function test_withoutRight(data) {
+        const s = connectTo(data.tag, { apiKey: "key-read-only" });
+        tryCompare(s.view, "shownId", "own");
+
+        s.actions.toggleFavorite();
+        compare(s.actions.isFavorite, true);
+        tryCompare(s.notices, "count", 1);
+        compare(s.notices.signalArguments[0][0], PhotoActions.Notice.NOT_ALLOWED);
+        compare(s.actions.isFavorite, false);
+        // The photos stay.
+        compare(s.feed.error, Errors.ErrorKind.NONE);
+    }
+
+    // A deleted photo must not be taken for a server without PATCH, and then changed.
+    function test_deletedPhotoFavorite() {
+        let failed;
+        API.setFavorite("http://127.0.0.1:18283/v4", "key", "missing-one", API.Favorite.YES,
+                        function(err) { failed = err; });
+        tryVerify(function() { return failed !== undefined; });
+        compare(failed.status, 400);
+    }
+
     function shownButtons(overlay) {
-        return ["back", "pause", "next"].filter(function(name) {
+        return ["back", "pause", "next", "favorite"].filter(function(name) {
             const button = findChild(overlay, name);
             return button.visible;
         });
@@ -93,7 +167,7 @@ TestCase {
         const s = connectTo("v4");
         overlay = overlays.createObject(test, { actions: s.actions });
         tryCompare(s.view, "shownId", "own");
-        compare(shownButtons(overlay), ["back", "pause", "next"]);
+        compare(shownButtons(overlay), ["back", "pause", "next", "favorite"]);
         const bar = findChild(overlay, "back").parent.parent;
         mouseMove(test, 1, 1);
         mouseMove(overlay, overlay.width / 2, overlay.height / 2);
@@ -105,12 +179,15 @@ TestCase {
         verify(!pause.activeFocus);
 
         // Keyboard: the bar stays without the mouse, and Return presses.
-        pause.forceActiveFocus(Qt.TabFocusReason);
+        const favorite = findChild(overlay, "favorite");
+        favorite.forceActiveFocus(Qt.TabFocusReason);
         verify(bar.isShown);
         keyClick(Qt.Key_Return);
-        compare(s.view.paused, false);
+        compare(s.actions.isFavorite, true);
+        compare(favorite.checked, true);
+        tryVerify(function() { return Object.keys(s.feed._changing).length === 0; });
         keyClick(Qt.Key_Space);
-        compare(s.view.paused, true);
+        compare(favorite.checked, false);
 
         overlay.anchors.fill = undefined;
         overlay.width = 3 * bar.buttonSize + 30;
@@ -123,7 +200,20 @@ TestCase {
         const s = connectTo("v4", {}, dailies);
         overlay = overlays.createObject(test, { actions: s.actions });
         tryVerify(function() { return s.view.shownId !== ""; });
-        compare(shownButtons(overlay), []);
+        compare(shownButtons(overlay), ["favorite"]);
     }
 
+    function test_notice() {
+        const s = connectTo("v4");
+        overlay = overlays.createObject(test, { actions: s.actions });
+        const text = findChild(overlay, "noticeText");
+        const note = text.parent.parent;
+        compare(note.visible, false);
+
+        note.duration = 100;
+        s.actions.noticed(PhotoActions.Notice.NOT_ALLOWED);
+        compare(text.text, "The API key may not change photos.");
+        verify(note.visible);
+        tryCompare(note, "visible", false);
+    }
 }

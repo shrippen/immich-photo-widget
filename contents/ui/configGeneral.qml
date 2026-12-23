@@ -104,6 +104,7 @@ SettingsPage {
                 + i18n("Required API key permissions:")
                 + "\n  " + i18n("\u2022 Asset \u2014 Read")
                 + "\n  " + i18n("\u2022 Asset \u2014 View")
+                + "\n  " + i18n("\u2022 Asset \u2014 Update  (%1)", i18n("Favorite"))
                 + "\n  " + i18n("\u2022 Album \u2014 Read  (%1)", i18n("Album source"))
                 + "\n  " + i18n("\u2022 Person \u2014 Read  (%1)", i18n("People source"))
         }

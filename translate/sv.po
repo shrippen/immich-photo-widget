@@ -208,6 +208,9 @@ msgstr "Fotoservern svarar inte. Kontrollera adressen. Hemma börjar den ofta me
 msgid "The photo server has a problem. Please try again later."
 msgstr "Fotoservern har ett problem. Försök igen senare."
 
+msgid "• Asset — Update  (%1)"
+msgstr "• Resurs — Uppdatera  (%1)"
+
 msgid "Previous photo"
 msgstr "Föregående foto"
 
@@ -219,3 +222,12 @@ msgstr "Pausa"
 
 msgid "Resume"
 msgstr "Fortsätt"
+
+msgid "Favorite"
+msgstr "Favoritfoto"
+
+msgid "The API key may not change photos."
+msgstr "API-nyckeln får inte ändra foton."
+
+msgid "That did not work. Please try again later."
+msgstr "Det gick inte. Försök igen senare."

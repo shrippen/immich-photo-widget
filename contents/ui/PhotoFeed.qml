@@ -38,6 +38,9 @@ QtObject {
     property int firstRetry: 7000
     readonly property int longestRetry: 300000
 
+    // Which photos are favorites, e.g. { "1a2b": true }, and which are being changed.
+    property var _favorites: ({})
+    property var _changing: ({})
     property var _source: null
     property int _batches: 0
     property bool _trimmed: false
@@ -95,6 +98,8 @@ QtObject {
         photoError = Errors.ErrorKind.NONE;
         error = _missing();
         listSource = chosenSource;
+        _favorites = {};
+        _changing = {};
         photos = [];
         if (error === Errors.ErrorKind.NONE) {
             _restart(null);
@@ -143,6 +148,52 @@ QtObject {
         _log.report(error);
     }
 
+    function isFavorite(assetId) {
+        return _favorites[assetId] === true;
+    }
+
+    // Asks for a photo no list has told about, e.g. the photo of the day from an older list.
+    function lookUpFavorite(assetId) {
+        if (assetId === "" || assetId in _favorites) {
+            return;
+        }
+        const run = _run;
+        API.readFavorite(serverUrl, apiKey, assetId, _log.watch(function(err, isMarked) {
+            if (!err && run === feed._run) {
+                feed._know([{ id: assetId, isFavorite: isMarked }]);
+            }
+        }));
+    }
+
+    // Switches at once and back when the server says no. callback(error)
+    function toggleFavorite(assetId, callback) {
+        if (_changing[assetId]) {
+            return;
+        }
+        const run = _run;
+        const was = isFavorite(assetId);
+        const mark = was ? API.Favorite.NO : API.Favorite.YES;
+        _changing[assetId] = true;
+        _know([{ id: assetId, isFavorite: !was }]);
+        API.setFavorite(serverUrl, apiKey, assetId, mark, _deadline.guard(_log.watch(function(err) {
+            if (run !== feed._run) {
+                return;
+            }
+            delete feed._changing[assetId];
+            if (err) {
+                feed._know([{ id: assetId, isFavorite: was }]);
+            }
+            callback(err);
+        })));
+    }
+
+    // A change on its way counts more than a list that was asked for before.
+    function _know(list) {
+        const known = Object.assign({}, _favorites);
+        list.forEach(function(p) { known[p.id] = p.isFavorite === true; });
+        _favorites = known;
+    }
+
     // From the top. The photo on screen, if given, stays in front, so it is not cut short.
     function _restart(current) {
         const source = Source.open({
@@ -186,6 +237,7 @@ QtObject {
             }
             error = Errors.ErrorKind.NONE;
             _retry.interval = firstRetry;
+            _know(batch.filter(function(p) { return !feed._changing[p.id]; }));
             accept(batch);
         }));
     }

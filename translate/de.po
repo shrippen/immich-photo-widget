@@ -208,6 +208,9 @@ msgstr "Der Fotoserver antwortet nicht. Bitte die Adresse prüfen. Im Heimnetz b
 msgid "The photo server has a problem. Please try again later."
 msgstr "Der Fotoserver hat gerade ein Problem. Bitte später noch einmal versuchen."
 
+msgid "• Asset — Update  (%1)"
+msgstr "• Medien — Ändern  (%1)"
+
 msgid "Previous photo"
 msgstr "Voriges Foto"
 
@@ -219,3 +222,12 @@ msgstr "Pause"
 
 msgid "Resume"
 msgstr "Weiter"
+
+msgid "Favorite"
+msgstr "Lieblingsfoto"
+
+msgid "The API key may not change photos."
+msgstr "Der Schlüssel darf keine Fotos ändern."
+
+msgid "That did not work. Please try again later."
+msgstr "Das hat nicht geklappt. Bitte versuche es später noch einmal."

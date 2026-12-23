@@ -30,6 +30,8 @@ PlasmoidItem {
     // What the bar does with the photo on screen.
     PhotoActions {
         id: photoActions
+        feed: widgetState.feed
+        settings: root.config
     }
 
     // ---- The visible widget ----

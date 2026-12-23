@@ -19,6 +19,13 @@ QtObject {
         photos = ids.map(function(id) { return { id: id }; });
     }
 
+    function isFavorite(id) {
+        return false;
+    }
+
+    function lookUpFavorite(id) {
+    }
+
     function loadPhoto(id, callback) {
         asked = asked.concat([id]);
         API.loadPhoto(server, key, id, callback);
