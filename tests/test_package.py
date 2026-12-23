@@ -19,9 +19,7 @@ COPIES = {"Kante", "KantePlasma"}
 # Colours of the widget's own: only from KanteStyle or the theme.
 OWN_STYLE = re.compile(r'"#[0-9a-fA-F]{3,8}"|\bQt\.rgba\b|\bfont\.family\b')
 # Files that still have their own, each with why.
-OWN_STYLE_LEFT = {
-    "PhotoCaption.qml": "ground of the caption, changed with the messages",
-}
+OWN_STYLE_LEFT = {}
 PLUGIN = json.loads((ROOT / "metadata.json").read_text(encoding="utf-8"))["KPlugin"]
 DOMAIN = f"plasma_applet_{PLUGIN['Id']}"
 LANGS = sorted(po.stem for po in (ROOT / "translate").glob("*.po"))
