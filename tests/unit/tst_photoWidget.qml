@@ -194,6 +194,31 @@ TestCase {
         compare(findChild(photo, "caption").text !== "", true);
     }
 
+    // Items below item that let what is behind them through.
+    function seeThrough(item) {
+        let found = [];
+        for (const child of item.children) {
+            if (child.opacity < 1 && (child.source === undefined || String(child.source) !== "")) {
+                found.push(String(child));
+            }
+            found = found.concat(seeThrough(child));
+        }
+        return found;
+    }
+
+    // The opacity is applied once, to the cut photo as a whole: the shader of the round corners
+    // would apply it a second time to anything see-through inside.
+    function test_opacity_data() {
+        return [{ tag: "rounded" }, { tag: "plasma" }, { tag: "passepartout" }];
+    }
+
+    function test_opacity(data) {
+        const widget = open(setUpWidget({ frameStyle: data.tag, widgetOpacity: 0.5 }), 360, 270);
+        const layer = findChild(widget, "rounded");
+        compare(layer.opacity, 0.5);
+        tryVerify(function() { return seeThrough(layer).length === 0; });
+    }
+
     // Closing and opening keeps the photo and the pause, and loads nothing anew.
     function test_stageStays() {
         const s = setUpWidget();

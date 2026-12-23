@@ -55,6 +55,11 @@ TestCase {
         return find(page, function(i) { return i instanceof QQC2.RadioButton && i.objectName === style; });
     }
 
+    // The cut photo of the preview; a radio button has the name "rounded", too.
+    function photoLayer(page) {
+        return find(page, function(i) { return i.objectName === "photo"; }).parent;
+    }
+
     function slider(page) {
         return find(page, function(i) { return i instanceof QQC2.Slider; });
     }
@@ -73,7 +78,8 @@ TestCase {
         compare(button(page, "rounded").checked, false);
         compare(slider(page).value, 0.5);
         compare(part(page, "frame").visible, true);
-        compare(part(page, "photo").opacity, 0.5);
+        compare(photoLayer(page).opacity, 0.5);
+        compare(part(page, "photo").opacity, 1);
         compare(frameChanges.count, 1);
         compare(opacityChanges.count, 1);
     }
@@ -132,6 +138,7 @@ TestCase {
         keyClick(Qt.Key_Left);
 
         fuzzyCompare(page.cfg_widgetOpacity, 0.95, 0.001);
-        fuzzyCompare(part(page, "photo").opacity, 0.95, 0.001);
+        fuzzyCompare(photoLayer(page).opacity, 0.95, 0.001);
+        compare(part(page, "photo").opacity, 1);
     }
 }
