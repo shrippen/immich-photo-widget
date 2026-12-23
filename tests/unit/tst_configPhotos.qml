@@ -235,7 +235,8 @@ PhotosCase {
 
         more(page).forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Return);
-        verify(box(page, "Shuffle").visible);
+        // Kante presses an own button with a short animation.
+        tryVerify(function() { return box(page, "Shuffle").visible; });
         verify(!spins(page)[1].visible);
 
         mouseClick(box(page, "Shuffle"));

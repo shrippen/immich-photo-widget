@@ -1,12 +1,13 @@
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Controls as QQC2
+import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
+import "Kante"
 import "ErrorKinds.js" as Errors
 
 /** The stored connection as a state: a sign, a sentence and what to do about it. */
-Rectangle {
+KanteCallout {
     id: card
 
     // What asking the server found. REFUSED has no card: the fields show instead.
@@ -33,80 +34,35 @@ Rectangle {
         }
     }
 
-    implicitHeight: parts.implicitHeight + 2 * Kirigami.Units.largeSpacing
-    radius: Kirigami.Units.cornerRadius
-    color: Kirigami.Theme.backgroundColor
-    border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+    kind: {
+        if (_isAway || _isLocked) {
+            return KanteCallout.Kind.Warn;
+        }
+        return check === ConnectionCard.Check.CONNECTED ? KanteCallout.Kind.Ok : KanteCallout.Kind.Info;
+    }
+    text: _sentence
 
     ErrorTexts {
         id: errorTexts
     }
 
-    // The buttons stand beside the sentence, or below it when there are two.
-    GridLayout {
-        id: parts
-        anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
-        columns: card._isAway ? 1 : 2
-        columnSpacing: Kirigami.Units.largeSpacing
+    QQC2.BusyIndicator {
+        visible: card.check === ConnectionCard.Check.CHECKING
+        Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+        Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+    }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Kirigami.Units.largeSpacing
+    KanteButton {
+        text: i18n("Check again")
+        icon.name: "view-refresh"
+        visible: card._isAway || card._isLocked
+        onClicked: card.retryRequested()
+    }
 
-            QQC2.BusyIndicator {
-                visible: card.check === ConnectionCard.Check.CHECKING
-                Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-            }
-
-            Kirigami.Icon {
-                source: "checkmark"
-                visible: card.check === ConnectionCard.Check.CONNECTED
-                isMask: true
-                color: Kirigami.Theme.positiveTextColor
-                Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-            }
-
-            Kirigami.Icon {
-                source: "dialog-warning"
-                visible: card._isAway || card._isLocked
-                isMask: true
-                color: Kirigami.Theme.neutralTextColor
-                Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-            }
-
-            QQC2.Label {
-                Layout.fillWidth: true
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 10
-                text: card._sentence
-                font.bold: true
-                wrapMode: Text.Wrap
-            }
-        }
-
-        RowLayout {
-            Layout.alignment: Qt.AlignRight
-
-            QQC2.Button {
-                text: i18n("Check again")
-                icon.name: "view-refresh"
-                visible: card._isAway || card._isLocked
-                onClicked: card.retryRequested()
-                Keys.onReturnPressed: clicked()
-                Keys.onEnterPressed: clicked()
-            }
-
-            QQC2.Button {
-                text: i18n("Change")
-                icon.name: "document-edit"
-                visible: !card._isLocked
-                onClicked: card.changeRequested()
-                Keys.onReturnPressed: clicked()
-                Keys.onEnterPressed: clicked()
-            }
-        }
+    KanteButton {
+        text: i18n("Change")
+        icon.name: "document-edit"
+        visible: !card._isLocked
+        onClicked: card.changeRequested()
     }
 }

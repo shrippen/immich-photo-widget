@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+
+import "Kante"
 
 /** A title that shows or hides what stands below it. Children go below the title. */
 ColumnLayout {
@@ -17,13 +18,11 @@ ColumnLayout {
 
     spacing: Kirigami.Units.smallSpacing
 
-    QQC2.Button {
+    KanteButton {
         flat: true
         text: disclosure.title
         icon.name: disclosure._isOpen ? "arrow-down" : "arrow-right"
         onClicked: disclosure._isOpen = !disclosure._isOpen
-        Keys.onReturnPressed: clicked()
-        Keys.onEnterPressed: clicked()
     }
 
     ColumnLayout {

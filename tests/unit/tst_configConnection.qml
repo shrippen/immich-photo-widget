@@ -173,13 +173,18 @@ TestCase {
         change("redirect=http://localhost:18283");
         const got = connectWith("key");
         change("");
-        verify(says(got.page, "The photo server has moved. Type this address: http://localhost:18283/v4"));
+        const words = "The photo server has moved. Type this address: http://localhost:18283/v4";
+        verify(says(got.page, words));
+        // It names what the server sent: never markup.
+        const drawn = find(got.page, function(i) { return i.truncated !== undefined && i.text === words; });
+        compare(drawn.textFormat, Text.PlainText);
     }
 
     // Whether a line of the page contains this text.
     function says(page, text) {
         return find(page, function(i) {
-            return i instanceof QQC2.Label && i.visible && i.text.includes(text);
+            // A Text of any kind, also the one a callout draws.
+            return i.truncated !== undefined && i.visible && i.text.includes(text);
         }) !== null;
     }
 
@@ -216,8 +221,9 @@ TestCase {
         return find(page, function(i) { return i instanceof QQC2.Button && i.text === text; });
     }
 
-    function icon(page, name) {
-        return find(page, function(i) { return i.source === name && i.visible; }) !== null;
+    // The sign in front of the card's sentence: "✓" or "!".
+    function sign(page) {
+        return card(page).sign;
     }
 
     function spinner(page) {
@@ -271,11 +277,11 @@ TestCase {
         verify(card(page).visible);
         verify(says(page, "Checking the connection…"));
         verify(!says(page, "Connected to"));
-        verify(!icon(page, "checkmark"));
+        compare(sign(page), "i");
         verify(spinner(page).visible);
 
         tryVerify(function() { return says(page, "Connected to " + host); });
-        verify(icon(page, "checkmark"));
+        compare(sign(page), "✓");
         verify(!spinner(page).visible);
         verify(!guide(page).visible);
         compare(DBus.SessionBus.reads, 1);
@@ -305,7 +311,7 @@ TestCase {
         verify(!button(page, "Cancel").visible);
 
         const reason = find(page, function(i) {
-            return i instanceof QQC2.Label && i.visible && i.text.includes(data.says);
+            return i.truncated !== undefined && i.visible && i.text.includes(data.says);
         });
         tryVerify(function() {
             return reason.mapToItem(page, 0, 0).y < urlField(page).mapToItem(page, 0, 0).y;
@@ -343,7 +349,7 @@ TestCase {
 
         verify(card(page).visible);
         verify(!says(page, "Connected to"));
-        verify(icon(page, "dialog-warning"));
+        compare(sign(page), "!");
         verify(button(page, "Change").visible);
         verify(button(page, "Check again").visible);
         verify(!guide(page).visible);
@@ -359,7 +365,8 @@ TestCase {
         // The wallet waits, or the answer could be there before keyClick returns.
         DBus.SessionBus.isHeld = true;
         keyClick(Qt.Key_Return);
-        verify(says(page, "Checking the connection…"));
+        // Kante presses an own button with a short animation.
+        tryVerify(function() { return says(page, "Checking the connection…"); });
         DBus.SessionBus.release();
         tryVerify(function() { return says(page, "Connected to " + host); });
         verify(!button(page, "Check again").visible);
@@ -426,11 +433,11 @@ TestCase {
 
         button(page, "How to get the key").forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Return);
-        verify(guide(page).visible);
+        tryVerify(function() { return guide(page).visible; });
 
         button(page, "Change").forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Return);
-        verify(!card(page).visible);
+        tryVerify(function() { return !card(page).visible; });
         verify(urlField(page).activeFocus);
         compare(urlField(page).text, server);
         compare(urlChanges.count, 0);
@@ -461,7 +468,7 @@ TestCase {
         button(page, "Cancel").forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Return);
 
-        verify(card(page).visible);
+        tryVerify(function() { return card(page).visible; });
         verify(says(page, "Connected to " + host));
         compare(urlField(page).text, server);
         compare(secret.text, "");
