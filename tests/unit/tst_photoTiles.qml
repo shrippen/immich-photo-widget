@@ -359,8 +359,8 @@ PhotosCase {
         const shown = labels(picker(page)).concat(labels(item)).filter(function(l) { return l.text === name; });
         compare(shown.length, 2);
         shown.forEach(function(label) { compare(label.textFormat, Text.PlainText); });
-        compare(item.hint.contentItem.text, name);
-        compare(item.hint.contentItem.textFormat, Text.PlainText);
+        compare(item.tip.contentItem.text, name);
+        compare(item.tip.contentItem.textFormat, Text.PlainText);
     }
 
     function test_loadFails_data() {

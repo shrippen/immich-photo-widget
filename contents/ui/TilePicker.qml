@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
+import "Kante"
 import "Choice.js" as Choice
 import "ErrorKinds.js" as Errors
 
@@ -231,14 +232,12 @@ ColumnLayout {
         color: Kirigami.Theme.negativeTextColor
     }
 
-    QQC2.Button {
+    KanteButton {
         id: retry
         visible: picker._connection !== "" && picker._progress === TilePicker.Progress.Failed
         text: i18n("Try again")
         icon.name: "view-refresh"
         onClicked: picker._load()
-        Keys.onReturnPressed: clicked()
-        Keys.onEnterPressed: clicked()
     }
 
     ErrorTexts {
@@ -267,7 +266,7 @@ ColumnLayout {
     // As the names on the tiles are written
     FontMetrics {
         id: nameMetrics
-        font.bold: true
+        font.weight: Font.DemiBold
     }
 
     QQC2.ScrollView {
@@ -294,9 +293,9 @@ ColumnLayout {
             readonly property int room: cellWidth - Kirigami.Units.smallSpacing * 5
             // Albums: two lines of name and the count
             readonly property int lines: picker.shape === ChoiceTile.Shape.Face ? picker._faceLines(room) : 3
-            // Picture, the lines, and the space around them
+            // Picture, the lines, and the space around and between them
             cellHeight: Math.round(room * 0.75) + Math.ceil(metrics.lineSpacing) * lines
-                        + Kirigami.Units.smallSpacing * 6
+                        + Kirigami.Units.smallSpacing * 5 + KanteStyle.unit(4) * 3
             boundsBehavior: Flickable.StopAtBounds
             // Only what is on screen exists, so only its pictures are asked for.
             reuseItems: true
