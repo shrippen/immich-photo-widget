@@ -11,7 +11,8 @@ This file holds only what is particular to this repository.
 - Made for people without technical knowledge: every text is plain and translated, no error
   shows codes, URLs or setting names first.
 - German is complete at all times; a new text comes with all languages.
-- The look follows the Plasma theme; Kante only for accents or as a style to choose.
+- The look is Kante, always in its System kind: Kante's parts and layout with the colours, fonts
+  and controls of the Plasma theme. There is no style to choose.
 
 ## Translations
 
