@@ -10,7 +10,8 @@ Item {
     readonly property string shownSource: fader.shownSource
     readonly property bool isCovering: fader.isCovering
 
-    readonly property bool canBrowse: feed.photos.length > 1
+    // There is another photo to go to; the one on screen need not be in the list any more.
+    readonly property bool canBrowse: feed.photos.some(function(p) { return p.id !== fader.shownId; })
     property bool paused: false
     // The longest a pause leaves a missing photo missing, in seconds.
     readonly property int catchUpSeconds: 30
