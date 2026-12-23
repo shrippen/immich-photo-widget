@@ -26,6 +26,8 @@ Item {
     property bool _isLost: false
     // The photo on screen that the server no longer shows.
     property string _goneId: ""
+    // The photo last asked for: the one on its way while the fader is busy.
+    property string _askedId: ""
 
     readonly property Lifetime _life: Lifetime {}
 
@@ -39,7 +41,7 @@ Item {
         _index = at >= 0 ? at : _index;
         _isLost = false;
         fader.resetSkips();
-        fader.show(id);
+        _show(id);
         // A jump to the end asks for more, as a turn does.
         if (at === feed.photos.length - 1) {
             feed.reachedEnd();
@@ -63,6 +65,11 @@ Item {
         _go(-1);
     }
 
+    function _show(id) {
+        _askedId = id;
+        fader.show(id);
+    }
+
     function _go(step) {
         const count = feed.photos.length;
         if (count === 0 || fader.busy) {
@@ -73,7 +80,7 @@ Item {
         const move = _isLost && step > 0 ? 0 : step;
         _isLost = false;
         _index = (_index + move + count) % count;
-        fader.show(feed.photos[_index].id);
+        _show(feed.photos[_index].id);
         if (_index === count - 1) {
             feed.reachedEnd();
         }
@@ -86,7 +93,7 @@ Item {
             return;
         }
         _index = at;
-        fader.show(fader.failedId);
+        _show(fader.failedId);
     }
 
     // Fetches the photo that is missing on screen, without moving on otherwise.
@@ -99,7 +106,7 @@ Item {
             _retryFailed();
             return;
         }
-        fader.show(feed.photos[_index].id);
+        _show(feed.photos[_index].id);
     }
 
     // Asks whether the photo on screen may still be shown: it may have left the newest or the
@@ -135,24 +142,30 @@ Item {
             _leaveHidden(before);
             return;
         }
+        // Gone on its way here: the one on screen stays until the follower is there.
+        if (fader.busy && _askedId === _goneId) {
+            _goneId = "";
+            _goOn(before, _askedId);
+            return;
+        }
 
         const current = photos.findIndex(function(p) { return p.id === fader.shownId; });
         // In a pause the photo on screen stays until the user goes on.
         _isLost = current < 0 && paused && fader.shownId !== "";
         if (_isLost) {
-            _index = _following(before);
+            _index = _following(before, fader.shownId);
             return;
         }
         _index = Math.max(current, 0);
         if (current < 0) {
             fader.resetSkips();
-            fader.show(photos[0].id);
+            _show(photos[0].id);
         }
     }
 
-    // Where in the list the photo is that followed the one on screen in the list before.
-    function _following(before) {
-        const at = before.findIndex(function(p) { return p.id === fader.shownId; });
+    // Where in the list the photo is that followed `left` in the list before.
+    function _following(before, left) {
+        const at = before.findIndex(function(p) { return p.id === left; });
         // Lost before: _index is its follower already.
         const from = at < 0 ? _index - 1 : at;
         const order = before.slice(from + 1).concat(before.slice(0, from + 1));
@@ -163,12 +176,17 @@ Item {
 
     // A hidden or gone photo goes at once, and the one that followed it comes.
     function _leaveHidden(before) {
-        const ids = feed.photos.map(function(p) { return p.id; });
-        _index = _following(before);
-        _isLost = false;
+        const left = fader.shownId;
         fader.clear();
+        _goOn(before, left);
+    }
+
+    function _goOn(before, left) {
+        const ids = feed.photos.map(function(p) { return p.id; });
+        _index = _following(before, left);
+        _isLost = false;
         fader.resetSkips();
-        fader.show(ids[_index]);
+        _show(ids[_index]);
         if (_index === ids.length - 1) {
             feed.reachedEnd();
         }
@@ -179,9 +197,9 @@ Item {
     Connections {
         target: slideshowView.feed
         // Whoever found out, the view or the strip: the one on screen goes, unless the user is
-        // on the way to another already.
+        // on the way to another already; the one on the way there, too.
         function onDropped(assetId) {
-            if (assetId === fader.shownId && !fader.busy) {
+            if (assetId === (fader.busy ? _askedId : fader.shownId)) {
                 slideshowView._goneId = assetId;
             }
         }
