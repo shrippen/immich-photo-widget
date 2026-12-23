@@ -403,4 +403,56 @@ TestCase {
         mouseMove(test, 1, test.height - 1);
         tryCompare(note, "visible", false);
     }
+
+    function test_noticeFits_data() {
+        const out = [];
+        for (const size of [[80, 80], [150, 110], [240, 180], [480, 320]]) {
+            for (const notice of [PhotoActions.Notice.HIDDEN, PhotoActions.Notice.NOT_OWN]) {
+                const tag = size.join("x") + (notice === PhotoActions.Notice.HIDDEN ? " undo" : " text");
+                out.push({ tag: tag, width: size[0], height: size[1], notice: notice });
+            }
+        }
+        return out;
+    }
+
+    // Whether all of item lies on the area.
+    function liesIn(item, area) {
+        const at = item.mapToItem(area, 0, 0);
+        return at.x >= 0 && at.y >= 0 && at.x + item.width <= area.width + 0.5
+            && at.y + item.height <= area.height + 0.5;
+    }
+
+    function test_noticeFits(data) {
+        const s = connectTo("v4");
+        overlay = overlays.createObject(test, { actions: s.actions });
+        overlay.anchors.fill = undefined;
+        overlay.width = data.width;
+        overlay.height = data.height;
+        tryCompare(s.view, "shownId", "own");
+
+        s.actions.noticed(data.notice);
+        const undo = findChild(overlay, "undo");
+        const text = findChild(overlay, "noticeText");
+        const note = undo.parent.parent;
+        const bar = findChild(overlay, "back").parent.parent;
+        wait(50);
+        verify(liesIn(note, overlay), "note " + [note.x, note.y, note.width, note.height]);
+        for (const item of [text, undo]) {
+            verify(!item.visible || liesIn(item, note), item.objectName);
+        }
+        verify(!bar.visible || note.y + note.height <= bar.y, "covers the bar");
+
+        const isUndo = data.notice === PhotoActions.Notice.HIDDEN;
+        compare(undo.visible, isUndo);
+        compare(undo.Accessible.name, "Undo");
+        verify(isUndo || text.visible);
+        if (isUndo && text.visible) {
+            const apart = undo.x >= text.x + text.width || undo.y >= text.y + text.height;
+            verify(apart, "button on the text");
+        }
+        // Room for everything: nothing is left out or cut, and the bar stays.
+        if (data.width >= 480) {
+            verify(text.visible && !text.truncated && bar.visible);
+        }
+    }
 }
