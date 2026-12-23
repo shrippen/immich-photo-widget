@@ -5,6 +5,7 @@ import "../../contents/ui/ImmichApi.js" as API
 // A photo list by hand; the pictures come from tests/fake_immich.py.
 QtObject {
     property var photos: []
+    property var hidden: []
     property string listSource: "recent"
     property string server: "http://127.0.0.1:18283/v4"
     property string key: "key"
@@ -23,6 +24,13 @@ QtObject {
 
     function list(ids) {
         photos = ids.map(function(id) { return { id: id }; });
+    }
+
+    function isFavorite(id) {
+        return false;
+    }
+
+    function lookUpFavorite(id) {
     }
 
     function loadPhoto(id, callback) {

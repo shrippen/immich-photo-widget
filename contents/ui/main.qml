@@ -4,7 +4,6 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
-import "ErrorKinds.js" as Errors
 import "ViewModes.js" as Views
 
 PlasmoidItem {
@@ -21,6 +20,21 @@ PlasmoidItem {
         id: widgetState
         settings: root.config
     }
+
+    // What the bar and the context menu do with the photo on screen.
+    PhotoActions {
+        id: photoActions
+        feed: widgetState.feed
+        settings: root.config
+    }
+
+    PhotoMenu {
+        id: photoMenu
+        actions: photoActions
+        onChooseRequested: Plasmoid.internalAction("configure").trigger()
+    }
+
+    Plasmoid.contextualActions: photoMenu.entries
 
     // ---- The visible widget ----
 
@@ -39,6 +53,12 @@ PlasmoidItem {
             anchors.fill: parent
             opacity: root.config.widgetOpacity
             sourceComponent: root.config.viewMode === Views.View.SLIDESHOW ? slideshow : dailyPhoto
+        }
+
+        Binding {
+            target: photoActions
+            property: "view"
+            value: view.item
         }
 
         Component {
@@ -64,8 +84,9 @@ PlasmoidItem {
             visible: widget.isBusy && widgetState.feed.photos.length === 0
         }
 
-        MessageView {
+        PhotoOverlay {
             anchors.fill: parent
+            actions: photoActions
             problem: widget.problem
             hasPhoto: !widget.isEmpty
             loading: widget.isBusy

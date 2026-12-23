@@ -26,6 +26,8 @@ EMPTY_ALBUM = "bare"
 
 KEY = "key"
 KEY_WITHOUT_RIGHTS = "key-without-rights"
+# May read, but not change photos.
+KEY_READ_ONLY = "key-read-only"
 SLOW_SECONDS = 0.6
 SILENT_SECONDS = 3
 LATE = "late"
@@ -42,6 +44,9 @@ WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
 # `only=second` fails for that album or person alone: with 404 it is deleted. `once` ends with the
 # first failure, `fail=late` answers rightly, but too late, `fail=drop` not at all.
 CHANGES = {}
+
+# The favorite marks written by the widget, until the next /change: { "own": True }
+MARKED = {}
 
 # Every path that was asked for, for the tests to look at: GET /v4/api/requests
 REQUESTS = []
@@ -98,7 +103,8 @@ def with_changes(assets):
     """The assets as they are after /change."""
     archived = CHANGES.get("archived", "").split(",")
     late = [LATE_ASSET] if "added" in CHANGES else []
-    return [dict(a, visibility="archive") if a["id"] in archived else a for a in assets + late]
+    current = [dict(a, isFavorite=MARKED.get(a["id"], a["isFavorite"])) for a in assets + late]
+    return [dict(a, visibility="archive") if a["id"] in archived else a for a in current]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -158,7 +164,7 @@ class Handler(BaseHTTPRequestHandler):
             return True
 
         key = self.headers.get("x-api-key")
-        if key not in (KEY, KEY_WITHOUT_RIGHTS):
+        if key not in (KEY, KEY_WITHOUT_RIGHTS, KEY_READ_ONLY):
             self.answer({"message": "Invalid API key"}, 401)
             return False
         if key == KEY_WITHOUT_RIGHTS and path != "api-keys/me":
@@ -189,6 +195,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "change":
             CHANGES.clear()
             CHANGES.update(query)
+            MARKED.clear()
             return self.answer({})
         if path == "source":
             return self.answer((PAGES / Path(query["file"]).name).read_bytes(), mime="text/plain")
@@ -211,7 +218,37 @@ class Handler(BaseHTTPRequestHandler):
     def record(self, name):
         if name.startswith("missing"):
             return self.answer({"message": "Not found"}, 400)
-        return self.answer(dict(with_changes([asset(name)])[0], isTrashed=False))
+        found = dict(with_changes([asset(name)])[0], isTrashed=False)
+        # Read before a change, answered after it.
+        if "slow_record" in CHANGES:
+            time.sleep(LATE_SECONDS)
+        return self.answer(found)
+
+    def do_PUT(self):
+        self.mark(lambda version: version < 4)
+
+    def do_PATCH(self):
+        self.mark(lambda version: version >= 4)
+
+    def mark(self, has_method):
+        """Changes one photo: PUT up to v3, PATCH from v4."""
+        version, path, _ = self.route()
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if version is None:
+            return None
+        if not has_method(version):
+            return self.answer({"message": "Cannot " + self.command}, 404)
+        if not self.is_allowed(path):
+            return None
+        if self.headers.get("x-api-key") == KEY_READ_ONLY:
+            return self.answer({"message": "Missing required permission: asset.update"}, 403)
+
+        name = path.split("/")[1]
+        others = [a["id"] for a in ASSETS if a["ownerId"] != OWN]
+        if name.startswith("missing") or name in others:
+            return self.answer({"message": "Not found or no asset.update access"}, 400)
+        MARKED[name] = body["isFavorite"]
+        return self.answer(dict(asset(name), isFavorite=MARKED[name]))
 
     def album(self, name, version):
         inside = [a for a in with_changes(ASSETS) if name in a["albums"]]

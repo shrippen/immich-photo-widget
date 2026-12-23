@@ -7,12 +7,14 @@ var ErrorKind = {
     UNREACHABLE: "unreachable",
     KEY: "key",
     PERMISSION: "permission",
+    NOT_OWN: "notOwn",
     GONE: "gone",
     SERVER: "server",
     NOT_CONNECTED: "notConnected",
     NO_ALBUM: "noAlbum",
     NO_PERSON: "noPerson",
     EMPTY: "empty",
+    ALL_HIDDEN: "allHidden",
     LOCKED: "locked",
     NOT_STORED: "notStored"
 };

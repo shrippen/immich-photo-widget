@@ -2,7 +2,6 @@ import QtQuick
 import QtTest
 import "../../contents/ui"
 import "../../contents/ui/ErrorKinds.js" as Errors
-import "../../contents/ui/ImmichApi.js" as API
 
 FeedCase {
     id: test
@@ -26,6 +25,21 @@ FeedCase {
         feed.refresh();
         tryCompare(feed, "loading", false);
         compare(spy.count, 0);
+    }
+
+    // A library can have far more photos than the list holds.
+    function test_marksStaySmall() {
+        const feed = start({ kind: "favorites", useAll: true, maxPhotos: 100 });
+        tryVerify(function() { return feed.photos.length === 250; });
+        // On screen, but in no list: the photo of the day can be an older one.
+        feed.lookUpFavorite("own");
+        tryVerify(function() { return marksKept(feed) === 251; });
+
+        feed.reachedEnd();
+        tryVerify(function() { return has(feed, "favorite-0499"); });
+        compare(marksKept(feed), feed.photos.length + 1);
+        verify(feed.isFavorite("favorite-0499"));
+        compare(feed.isFavorite("favorite-0000"), false);
     }
 
     function test_largeLibraryStaysSmall() {

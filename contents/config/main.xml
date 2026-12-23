@@ -44,6 +44,10 @@
         <entry name="useAllPhotos" type="Bool">
             <default>false</default>
         </entry>
+        <!-- Ids of photos the widget does not show; nothing of this goes to Immich. -->
+        <entry name="hiddenPhotos" type="StringList">
+            <default></default>
+        </entry>
         <entry name="noBorder" type="Bool">
             <default>false</default>
         </entry>

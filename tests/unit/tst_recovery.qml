@@ -165,6 +165,22 @@ FeedCase {
         compare(listRequests(), asked + 1);
     }
 
+    // First the list alone is cut off, then everything: the return of a photo is news again.
+    function test_secondOutageTriesEarly() {
+        // More than two photos: the turn after a missed one must not be the one on screen.
+        const s = start({ kind: "favorites", ids: [] });
+        change("fail=drop&only=metadata");
+        s.feed.refresh();
+        tryCompare(s.feed, "error", Errors.ErrorKind.UNREACHABLE);
+        turn(s);
+
+        missTurn(s);
+        s.view.advance();
+        // Well before the next try of the list is due.
+        tryCompare(s.feed, "error", Errors.ErrorKind.NONE, 2000);
+        verify(!s.note.visible);
+    }
+
     function test_photoOfTheDay() {
         const feed = createTemporaryObject(feeds, test,
             { serverUrl: server, apiKey: "key", kind: "album", ids: ["shared"], keepsPlace: false });

@@ -14,6 +14,14 @@ const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
 const PONG = "pong";
 
+// An older server answers so to a method it does not have.
+const HTTP_METHOD_UNKNOWN = [404, 405];
+
+var Favorite = {
+    YES: "yes",
+    NO: "no"
+};
+
 // What every source shows: photos, no videos, nothing archived. Without `visibility` Immich v3
 // and later also return the archive.
 const PHOTO_FILTER = { type: "IMAGE", visibility: "timeline" };
@@ -29,6 +37,10 @@ function cleanUrl(url) {
 }
 
 function _httpError(status) {
+    return Object.assign({ status: status }, _errorOf(status));
+}
+
+function _errorOf(status) {
     const detail = "HTTP " + status;
     switch (status) {
     case HTTP_NONE:
@@ -77,7 +89,7 @@ function _ping(server, callback) {
 // read(xhr) turns the answer into the result.
 function _sendOnce(request, read, callback) {
     const xhr = new XMLHttpRequest();
-    xhr.open(request.body ? "POST" : "GET", request.server + "/api/" + request.path, true);
+    xhr.open(request.method || (request.body ? "POST" : "GET"), request.server + "/api/" + request.path, true);
     xhr.setRequestHeader("x-api-key", request.key);
     xhr.setRequestHeader("Accept", request.accept);
     if (request.body) {
@@ -220,6 +232,48 @@ function loadPhoto(server, key, assetId, callback) {
         const mime = (xhr.getResponseHeader("Content-Type") || "image/jpeg").split(";")[0].trim();
         return "data:" + mime + ";base64," + _toBase64(xhr.response);
     }, callback);
+}
+
+// callback(error, isFavorite)
+function readFavorite(server, key, assetId, callback) {
+    _json(server, key, "assets/" + assetId, null, function(err, asset) {
+        callback(err, err ? null : asset.isFavorite === true);
+    });
+}
+
+// From v4 a photo is changed with PATCH, before with PUT. Not sent through _send: a deleted
+// photo must not read as an old server.
+function setFavorite(server, key, assetId, mark, callback) {
+    const request = {
+        server: server,
+        key: key,
+        path: "assets/" + assetId,
+        body: { isFavorite: mark === Favorite.YES },
+        method: "PATCH",
+        accept: "application/json"
+    };
+    const read = function(xhr) { return JSON.parse(xhr.responseText); };
+    const answer = function(err) { _explainRefusal(server, key, assetId, err, callback); };
+    _sendOnce(request, read, function(err) {
+        if (!err || !HTTP_METHOD_UNKNOWN.includes(err.status)) {
+            answer(err);
+            return;
+        }
+        _sendOnce(Object.assign({}, request, { method: "PUT" }), read, answer);
+    });
+}
+
+// Immich says 400 for a photo of somebody else and for a deleted one. Only the first can
+// still be read, e.g. in a shared album.
+function _explainRefusal(server, key, assetId, err, callback) {
+    if (!err || err.status !== HTTP_BAD_REQUEST) {
+        callback(err, null);
+        return;
+    }
+    readFavorite(server, key, assetId, function(unreadable) {
+        const notOwn = { kind: Errors.ErrorKind.NOT_OWN, detail: err.detail };
+        callback(unreadable ? err : notOwn, null);
+    });
 }
 
 // ---------------------------------------------------------------------------

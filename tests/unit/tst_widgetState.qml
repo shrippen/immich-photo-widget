@@ -26,6 +26,7 @@ TestCase {
             property string personId: ""
             property bool shufflePhotos: false
             property bool useAllPhotos: false
+            property var hiddenPhotos: []
         }
     }
     Component { id: states; WidgetState {} }
@@ -257,6 +258,13 @@ TestCase {
         tryVerify(function() { return state.feed.photos.length === 1; });
         compare(state.feed.photos[0].id, "other-album");
         compare(DBus.SessionBus.reads, 1);
+    }
+
+    function test_allHidden() {
+        const state = start({ hiddenPhotos: ["own", "other-album"] });
+        tryStatus(state, WidgetState.Status.FAILED, Errors.ErrorKind.ALL_HIDDEN);
+        state.settings.hiddenPhotos = [];
+        tryPhotos(state);
     }
 
     function test_newChoice() {

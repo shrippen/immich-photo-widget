@@ -1,0 +1,119 @@
+import QtQuick
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.components 3.0 as PlasmaComponents3
+
+/**
+ * Back, pause, next and favorite on the photo. Seen while the mouse points at the widget, a while
+ * after a tap, or while a button has the keyboard focus; unseen it takes no click and no tap.
+ * A narrow widget drops favorite first, then pause, then back.
+ */
+FocusScope {
+    id: bar
+
+    required property var actions
+    property bool pointed: false
+    property bool covered: false
+    // The width there is for the bar.
+    property real room: 0
+
+    readonly property real buttonSize: Kirigami.Units.iconSizes.medium + Kirigami.Units.smallSpacing * 2
+    readonly property int fitting: Math.floor((room - Kirigami.Units.smallSpacing * 2) / buttonSize)
+    // How long a tap on the photo keeps the bar there.
+    property int revealTime: 4000
+    readonly property bool isShown: pointed || activeFocus || revealing.running
+
+    function reveal() {
+        revealing.restart();
+    }
+    // A slideshow has three buttons before the favorite.
+    readonly property int favoriteRank: actions.canBrowse ? 4 : 1
+
+    implicitWidth: buttons.implicitWidth + Kirigami.Units.smallSpacing * 2
+    implicitHeight: buttons.implicitHeight + Kirigami.Units.smallSpacing * 2
+    visible: actions.hasPhoto && !covered
+    // Transparent, not invisible: Tab must still reach the buttons.
+    opacity: isShown ? 1 : 0
+
+    Timer {
+        id: revealing
+        interval: bar.revealTime
+    }
+
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Kirigami.Units.longDuration
+        }
+    }
+
+    component BarButton: PlasmaComponents3.ToolButton {
+        id: button
+        implicitWidth: bar.buttonSize
+        implicitHeight: bar.buttonSize
+        display: PlasmaComponents3.ToolButton.IconOnly
+        // A click with the mouse must not keep the bar on the photo.
+        focusPolicy: Qt.TabFocus
+        Accessible.name: text
+        Accessible.role: Accessible.Button
+        Keys.onReturnPressed: button.clicked()
+        Keys.onEnterPressed: button.clicked()
+
+        PlasmaComponents3.ToolTip {
+            text: button.text
+        }
+    }
+
+    // Lets the photo through a little, readable on light and dark ones.
+    Rectangle {
+        anchors.fill: parent
+        radius: Kirigami.Units.cornerRadius
+        color: Kirigami.Theme.backgroundColor
+        opacity: 0.85
+    }
+
+    Row {
+        id: buttons
+        anchors.centerIn: parent
+
+        BarButton {
+            objectName: "back"
+            visible: bar.actions.canBrowse && bar.fitting >= 2
+            text: i18n("Previous photo")
+            icon.name: "go-previous"
+            onClicked: bar.actions.back()
+        }
+
+        BarButton {
+            objectName: "pause"
+            visible: bar.actions.canBrowse && bar.fitting >= 3
+            text: bar.actions.paused ? i18n("Resume") : i18n("Pause")
+            icon.name: bar.actions.paused ? "media-playback-start" : "media-playback-pause"
+            onClicked: bar.actions.togglePause()
+        }
+
+        BarButton {
+            objectName: "next"
+            visible: bar.actions.canBrowse && bar.fitting >= 1
+            text: i18n("Next photo")
+            icon.name: "go-next"
+            onClicked: bar.actions.next()
+        }
+
+        BarButton {
+            objectName: "favorite"
+            visible: bar.fitting >= bar.favoriteRank
+            text: bar.actions.isFavorite ? i18n("Remove from favorites") : i18n("Add to favorites")
+            // Breeze "love" is a filled red heart in large sizes, so the pale one is another icon.
+            icon.name: bar.actions.isFavorite ? "love" : "love-symbolic"
+            icon.color: bar.actions.isFavorite ? Kirigami.Theme.negativeTextColor
+                                               : Kirigami.Theme.disabledTextColor
+            onClicked: bar.actions.toggleFavorite()
+        }
+    }
+
+    // Keeps touches off the unseen buttons; the first one only shows them.
+    MouseArea {
+        anchors.fill: parent
+        visible: !bar.isShown
+        onClicked: bar.reveal()
+    }
+}

@@ -37,6 +37,11 @@ TestCase {
         change("");
     }
 
+    // How many photos the feed remembers as favorite or not.
+    function marksKept(feed) {
+        return Object.keys(feed._favorites).length;
+    }
+
     // The first photos have arrived.
     function hasLoaded(feed) {
         return feed._source !== null;
