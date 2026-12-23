@@ -89,7 +89,7 @@ class Package(unittest.TestCase):
     def test_german_plurals(self):
         german = gettext.translation(DOMAIN, LOCALE, ["de"])
         for one, many, words in (("1 album", "%1 albums selected", ("1 Album", "%1 Alben ausgewählt")),
-                                 ("1 person", "%1 people selected", ("1 Person", "%1 Personen ausgewählt"))):
+                                 ("1 person", "%1 people selected", ("1 Mensch", "%1 Menschen ausgewählt"))):
             with self.subTest(text=one):
                 found = [german.ngettext(one, many, n) for n in (1, 2, 5)]
                 self.assertEqual(found, [words[0], words[1], words[1]])

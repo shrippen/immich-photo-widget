@@ -8,7 +8,7 @@ KCM.SimpleKCM {
     property string cfg_serverUrl:         ""
     property int    cfg_keyRevision:       0
     property string cfg_viewMode:          "slideshow"
-    property int    cfg_slideshowInterval: 5
+    property int    cfg_slideshowInterval: 10
     property int    cfg_refreshInterval:   300
     property int    cfg_photoCount:        30
     property string cfg_contentSource:     "recent"
@@ -27,7 +27,7 @@ KCM.SimpleKCM {
     property string cfg_serverUrlDefault:        ""
     property int    cfg_keyRevisionDefault:      0
     property string cfg_viewModeDefault:         "slideshow"
-    property int    cfg_slideshowIntervalDefault: 5
+    property int    cfg_slideshowIntervalDefault: 10
     property int    cfg_refreshIntervalDefault:   300
     property int    cfg_photoCountDefault:        30
     property string cfg_contentSourceDefault:    "recent"

@@ -12,53 +12,14 @@ msgstr ""
 msgid "Connection"
 msgstr "连接"
 
-msgid "Display"
-msgstr "显示"
-
-msgid "Server URL:"
-msgstr "服务器 URL："
-
-msgid "API Key:"
-msgstr "API 密钥："
-
 msgid "Paste your Immich API key here"
 msgstr "在此粘贴您的 Immich API 密钥"
-
-msgid "Note:"
-msgstr "注意："
-
-msgid "View mode:"
-msgstr "视图模式："
-
-msgid "Slideshow"
-msgstr "幻灯片"
-
-msgid "Daily Photo"
-msgstr "每日照片"
-
-msgid "Slideshow interval (s):"
-msgstr "幻灯片间隔（秒）："
-
-msgid "Daily reset hour:"
-msgstr "每日重置时间："
-
-msgid "Refresh interval (s):"
-msgstr "刷新间隔（秒）："
-
-msgid "Photo count:"
-msgstr "照片数量："
-
-msgid "Use all photos (ignore count)"
-msgstr "使用所有照片（忽略数量）"
 
 msgid "Order:"
 msgstr "排序："
 
 msgid "Shuffle"
 msgstr "随机排列"
-
-msgid "Content source:"
-msgstr "内容来源："
 
 msgid "Recent"
 msgstr "最近"
@@ -69,14 +30,8 @@ msgstr "收藏"
 msgid "Random"
 msgstr "随机"
 
-msgid "Album"
-msgstr "相册"
-
 msgid "People"
 msgstr "人物"
-
-msgid "Albums:"
-msgstr "相册："
 
 msgid "No albums selected"
 msgstr "未选择相册"
@@ -91,9 +46,6 @@ msgstr "加载"
 msgid "Unnamed Album"
 msgstr "未命名相册"
 
-msgid "People:"
-msgstr "人物："
-
 msgid "No people selected"
 msgstr "未选择人物"
 
@@ -104,17 +56,8 @@ msgstr[0] "已选择 %1 人"
 msgid "Border:"
 msgstr "边框："
 
-msgid "Remove widget border and background"
-msgstr "移除小部件边框和背景"
-
 msgid "Opacity:"
 msgstr "不透明度："
-
-msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
-msgstr "每日照片更换的小时（0–23）。默认为 0（午夜）。"
-
-msgid "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed."
-msgstr "从 Immich 服务器重新获取照片列表的频率。不影响幻灯片速度。"
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "在 Immich 网页界面中生成 API 密钥："
@@ -191,9 +134,6 @@ msgstr "还没有照片"
 msgid "Wallet locked"
 msgstr "钱包已锁定"
 
-msgid "The photo server does not answer. The photos come back by themselves."
-msgstr "照片服务器没有响应。照片会自动恢复。"
-
 msgid "Please connect again in the settings."
 msgstr "请在设置中重新连接。"
 
@@ -248,6 +188,105 @@ msgstr "照片服务器没有响应。请检查地址。在家庭网络中，地
 msgid "The photo server has a problem. Please try again later."
 msgstr "照片服务器出现问题。请稍后再试。"
 
+msgid "Photos"
+msgstr "照片"
+
+msgid "Look"
+msgstr "外观"
+
+msgid "Preview"
+msgstr "预览"
+
+msgid "Show border"
+msgstr "显示边框"
+
+msgid "What should be shown?"
+msgstr "要显示什么？"
+
+msgid "Albums"
+msgstr "相册"
+
+msgid "What you took most recently."
+msgstr "你最近拍摄的照片。"
+
+msgid "Everything with a heart."
+msgstr "所有点了爱心的照片。"
+
+msgid "A mix from all years."
+msgstr "从所有年份中随机挑选。"
+
+msgid "Only photos from your albums."
+msgstr "只显示你相册里的照片。"
+
+msgid "Photos with certain people."
+msgstr "包含特定人物的照片。"
+
+msgid "New photo: %1"
+msgstr "换新照片：%1"
+
+msgid "every 5 seconds"
+msgstr "每5秒"
+
+msgid "every 10 seconds"
+msgstr "每10秒"
+
+msgid "every 30 seconds"
+msgstr "每30秒"
+
+msgid "every minute"
+msgstr "每分钟"
+
+msgid "every 5 minutes"
+msgstr "每5分钟"
+
+msgid "every 10 minutes"
+msgstr "每10分钟"
+
+msgid "every hour"
+msgstr "每小时"
+
+msgid "every day"
+msgstr "每天"
+
+msgid "5 seconds"
+msgstr "5秒"
+
+msgid "More"
+msgstr "更多"
+
+msgid "Number of photos:"
+msgstr "照片数量："
+
+msgid "All photos"
+msgstr "所有照片"
+
+msgid "Look for new photos:"
+msgstr "检查新照片："
+
+msgid "New photo at:"
+msgstr "换新照片时间："
+
+msgid "%1 o’clock"
+msgstr "%1点"
+
+msgid "Address:"
+msgstr "地址："
+
+msgid "Key:"
+msgstr "密钥："
+
+msgid "Connected to %1"
+msgstr "已连接到 %1"
+
+msgid "Change"
+msgstr "更改"
+
+msgid "How to get the key"
+msgstr "如何获取密钥"
+
+msgid "Cancel"
+msgstr "取消"
+
 msgid "• Asset — Update  (%1)"
 msgstr "• 项目 — 更新（%1）"
 
@@ -292,6 +331,18 @@ msgstr "取消收藏"
 
 msgid "Only your own photos can be favorites."
 msgstr "只有你自己的照片可以收藏。"
+
+msgid "Checking the connection…"
+msgstr "正在检查连接…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 目前没有响应。"
+
+msgid "Check again"
+msgstr "重新检查"
+
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "照片服务器没有响应。照片会自动恢复。"
 
 msgid "All photos hidden"
 msgstr "照片已全部隐藏"

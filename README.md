@@ -32,12 +32,12 @@ kpackagetool6 --install ./ --type Plasma/Applet
 
 Open the widget settings and provide:
 
-- **Server URL** — e.g. `https://immich.example.com`
-- **API Key** — generate one in Immich under Account Settings → API Keys
+- **Address** — e.g. `https://immich.example.com`
+- **Key** — an API key; generate one in Immich under Account Settings → API Keys
 
 Press **Connect**. The key goes to KWallet, never into a file.
 
-Then choose your view mode, photo source, and display preferences.
+Then choose under **Photos** what to show and how often, and under **Look** frame and opacity.
 
 ## Origin and license
 

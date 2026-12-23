@@ -12,53 +12,14 @@ msgstr ""
 msgid "Connection"
 msgstr "Anslutning"
 
-msgid "Display"
-msgstr "Visning"
-
-msgid "Server URL:"
-msgstr "Server-URL:"
-
-msgid "API Key:"
-msgstr "API-nyckel:"
-
 msgid "Paste your Immich API key here"
 msgstr "Klistra in din Immich API-nyckel här"
-
-msgid "Note:"
-msgstr "Obs:"
-
-msgid "View mode:"
-msgstr "Visningsläge:"
-
-msgid "Slideshow"
-msgstr "Bildspel"
-
-msgid "Daily Photo"
-msgstr "Dagens bild"
-
-msgid "Slideshow interval (s):"
-msgstr "Bildspelsintervall (s):"
-
-msgid "Daily reset hour:"
-msgstr "Daglig återställningstimme:"
-
-msgid "Refresh interval (s):"
-msgstr "Uppdateringsintervall (s):"
-
-msgid "Photo count:"
-msgstr "Antal bilder:"
-
-msgid "Use all photos (ignore count)"
-msgstr "Använd alla bilder (ignorera antal)"
 
 msgid "Order:"
 msgstr "Ordning:"
 
 msgid "Shuffle"
 msgstr "Blanda"
-
-msgid "Content source:"
-msgstr "Innehållskälla:"
 
 msgid "Recent"
 msgstr "Senaste"
@@ -69,14 +30,8 @@ msgstr "Favoriter"
 msgid "Random"
 msgstr "Slumpmässig"
 
-msgid "Album"
-msgstr "Album"
-
 msgid "People"
 msgstr "Personer"
-
-msgid "Albums:"
-msgstr "Album:"
 
 msgid "No albums selected"
 msgstr "Inga album valda"
@@ -92,9 +47,6 @@ msgstr "Ladda"
 msgid "Unnamed Album"
 msgstr "Album utan namn"
 
-msgid "People:"
-msgstr "Personer:"
-
 msgid "No people selected"
 msgstr "Inga personer valda"
 
@@ -106,17 +58,8 @@ msgstr[1] "%1 personer valda"
 msgid "Border:"
 msgstr "Ram:"
 
-msgid "Remove widget border and background"
-msgstr "Ta bort widget-ram och bakgrund"
-
 msgid "Opacity:"
 msgstr "Opacitet:"
-
-msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
-msgstr "Timme på dygnet (0–23) när dagens bild ändras. Standard är 0 (midnatt)."
-
-msgid "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed."
-msgstr "Hur ofta bildlistan hämtas om från Immich-servern. Påverkar inte bildspelets hastighet."
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Skapa en API-nyckel i Immich-gränssnittet:"
@@ -193,9 +136,6 @@ msgstr "Inga foton än"
 msgid "Wallet locked"
 msgstr "Plånboken är låst"
 
-msgid "The photo server does not answer. The photos come back by themselves."
-msgstr "Fotoservern svarar inte. Fotona kommer tillbaka av sig själva."
-
 msgid "Please connect again in the settings."
 msgstr "Anslut igen i inställningarna."
 
@@ -250,6 +190,105 @@ msgstr "Fotoservern svarar inte. Kontrollera adressen. Hemma börjar den ofta me
 msgid "The photo server has a problem. Please try again later."
 msgstr "Fotoservern har ett problem. Försök igen senare."
 
+msgid "Photos"
+msgstr "Foton"
+
+msgid "Look"
+msgstr "Utseende"
+
+msgid "Preview"
+msgstr "Förhandsvisning"
+
+msgid "Show border"
+msgstr "Visa ram"
+
+msgid "What should be shown?"
+msgstr "Vad ska visas?"
+
+msgid "Albums"
+msgstr "Album"
+
+msgid "What you took most recently."
+msgstr "Det du fotograferade senast."
+
+msgid "Everything with a heart."
+msgstr "Allt med ett hjärta."
+
+msgid "A mix from all years."
+msgstr "En blandning från alla år."
+
+msgid "Only photos from your albums."
+msgstr "Bara foton från dina album."
+
+msgid "Photos with certain people."
+msgstr "Foton med vissa personer."
+
+msgid "New photo: %1"
+msgstr "Nytt foto: %1"
+
+msgid "every 5 seconds"
+msgstr "var 5:e sekund"
+
+msgid "every 10 seconds"
+msgstr "var 10:e sekund"
+
+msgid "every 30 seconds"
+msgstr "var 30:e sekund"
+
+msgid "every minute"
+msgstr "varje minut"
+
+msgid "every 5 minutes"
+msgstr "var 5:e minut"
+
+msgid "every 10 minutes"
+msgstr "var 10:e minut"
+
+msgid "every hour"
+msgstr "varje timme"
+
+msgid "every day"
+msgstr "varje dag"
+
+msgid "5 seconds"
+msgstr "5 sekunder"
+
+msgid "More"
+msgstr "Mer"
+
+msgid "Number of photos:"
+msgstr "Antal foton:"
+
+msgid "All photos"
+msgstr "Alla foton"
+
+msgid "Look for new photos:"
+msgstr "Sök efter nya foton:"
+
+msgid "New photo at:"
+msgstr "Nytt foto klockan:"
+
+msgid "%1 o’clock"
+msgstr "kl. %1"
+
+msgid "Address:"
+msgstr "Adress:"
+
+msgid "Key:"
+msgstr "Nyckel:"
+
+msgid "Connected to %1"
+msgstr "Ansluten till %1"
+
+msgid "Change"
+msgstr "Ändra"
+
+msgid "How to get the key"
+msgstr "Så får du nyckeln"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
 msgid "• Asset — Update  (%1)"
 msgstr "• Resurs — Uppdatera  (%1)"
 
@@ -294,6 +333,18 @@ msgstr "Ta bort från favoriter"
 
 msgid "Only your own photos can be favorites."
 msgstr "Bara dina egna foton kan vara favoriter."
+
+msgid "Checking the connection…"
+msgstr "Kontrollerar anslutningen…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 svarar inte just nu."
+
+msgid "Check again"
+msgstr "Kontrollera igen"
+
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Fotoservern svarar inte. Fotona kommer tillbaka av sig själva."
 
 msgid "All photos hidden"
 msgstr "Alla foton dolda"

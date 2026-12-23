@@ -12,53 +12,14 @@ msgstr ""
 msgid "Connection"
 msgstr "Yhteys"
 
-msgid "Display"
-msgstr "Näyttö"
-
-msgid "Server URL:"
-msgstr "Palvelimen URL:"
-
-msgid "API Key:"
-msgstr "API-avain:"
-
 msgid "Paste your Immich API key here"
 msgstr "Liitä Immich API-avain tähän"
-
-msgid "Note:"
-msgstr "Huomautus:"
-
-msgid "View mode:"
-msgstr "Näkymätila:"
-
-msgid "Slideshow"
-msgstr "Diaesitys"
-
-msgid "Daily Photo"
-msgstr "Päivän valokuva"
-
-msgid "Slideshow interval (s):"
-msgstr "Diaesityksen väli (s):"
-
-msgid "Daily reset hour:"
-msgstr "Päivittäinen nollausvaihe:"
-
-msgid "Refresh interval (s):"
-msgstr "Pivitysväli (s):"
-
-msgid "Photo count:"
-msgstr "Valokuvien määrä:"
-
-msgid "Use all photos (ignore count)"
-msgstr "Käytä kaikkia valokuvia (ohita määrä)"
 
 msgid "Order:"
 msgstr "Järjestys:"
 
 msgid "Shuffle"
 msgstr "Satunnaista"
-
-msgid "Content source:"
-msgstr "Sisällön lähde:"
 
 msgid "Recent"
 msgstr "Viimeisimmät"
@@ -69,14 +30,8 @@ msgstr "Suosikit"
 msgid "Random"
 msgstr "Satunnainen"
 
-msgid "Album"
-msgstr "Albumi"
-
 msgid "People"
 msgstr "Henkilöt"
-
-msgid "Albums:"
-msgstr "Albumit:"
 
 msgid "No albums selected"
 msgstr "Albumia ei valittu"
@@ -92,9 +47,6 @@ msgstr "Lataa"
 msgid "Unnamed Album"
 msgstr "Nimetön albumi"
 
-msgid "People:"
-msgstr "Henkilöt:"
-
 msgid "No people selected"
 msgstr "Henkilöitä ei valittu"
 
@@ -106,17 +58,8 @@ msgstr[1] "%1 henkilöä valittu"
 msgid "Border:"
 msgstr "Reunus:"
 
-msgid "Remove widget border and background"
-msgstr "Poista widgetin reunus ja tausta"
-
 msgid "Opacity:"
 msgstr "Peittävyys:"
-
-msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
-msgstr "Päivän tunti (0–23), jolloin päivän valokuva vaihtuu. Oletus on 0 (keskiyö)."
-
-msgid "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed."
-msgstr "Kuinka usein valokuvatiedosto haetaan uudelleen Immich-palvelimelta. Ei vaikuta diaesityksen nopeuteen."
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Luo API-avain Immich-verkkokäyttöliittymässä:"
@@ -193,9 +136,6 @@ msgstr "Ei vielä kuvia"
 msgid "Wallet locked"
 msgstr "Lompakko lukittu"
 
-msgid "The photo server does not answer. The photos come back by themselves."
-msgstr "Kuvapalvelin ei vastaa. Kuvat palaavat itsestään."
-
 msgid "Please connect again in the settings."
 msgstr "Yhdistä uudelleen asetuksissa."
 
@@ -250,6 +190,105 @@ msgstr "Kuvapalvelin ei vastaa. Tarkista osoite. Kotiverkossa se alkaa usein ”
 msgid "The photo server has a problem. Please try again later."
 msgstr "Kuvapalvelimessa on ongelma. Yritä myöhemmin uudelleen."
 
+msgid "Photos"
+msgstr "Kuvat"
+
+msgid "Look"
+msgstr "Ulkoasu"
+
+msgid "Preview"
+msgstr "Esikatselu"
+
+msgid "Show border"
+msgstr "Näytä kehys"
+
+msgid "What should be shown?"
+msgstr "Mitä näytetään?"
+
+msgid "Albums"
+msgstr "Albumit"
+
+msgid "What you took most recently."
+msgstr "Viimeksi ottamasi kuvat."
+
+msgid "Everything with a heart."
+msgstr "Kaikki, joissa on sydän."
+
+msgid "A mix from all years."
+msgstr "Sekoitus kaikilta vuosilta."
+
+msgid "Only photos from your albums."
+msgstr "Vain kuvat albumeistasi."
+
+msgid "Photos with certain people."
+msgstr "Kuvat, joissa on tiettyjä ihmisiä."
+
+msgid "New photo: %1"
+msgstr "Uusi kuva: %1"
+
+msgid "every 5 seconds"
+msgstr "5 sekunnin välein"
+
+msgid "every 10 seconds"
+msgstr "10 sekunnin välein"
+
+msgid "every 30 seconds"
+msgstr "30 sekunnin välein"
+
+msgid "every minute"
+msgstr "minuutin välein"
+
+msgid "every 5 minutes"
+msgstr "5 minuutin välein"
+
+msgid "every 10 minutes"
+msgstr "10 minuutin välein"
+
+msgid "every hour"
+msgstr "tunnin välein"
+
+msgid "every day"
+msgstr "joka päivä"
+
+msgid "5 seconds"
+msgstr "5 sekuntia"
+
+msgid "More"
+msgstr "Lisää"
+
+msgid "Number of photos:"
+msgstr "Kuvien määrä:"
+
+msgid "All photos"
+msgstr "Kaikki kuvat"
+
+msgid "Look for new photos:"
+msgstr "Etsi uusia kuvia:"
+
+msgid "New photo at:"
+msgstr "Uusi kuva kello:"
+
+msgid "%1 o’clock"
+msgstr "%1.00"
+
+msgid "Address:"
+msgstr "Osoite:"
+
+msgid "Key:"
+msgstr "Avain:"
+
+msgid "Connected to %1"
+msgstr "Yhdistetty: %1"
+
+msgid "Change"
+msgstr "Muuta"
+
+msgid "How to get the key"
+msgstr "Näin saat avaimen"
+
+msgid "Cancel"
+msgstr "Peruuta"
+
 msgid "• Asset — Update  (%1)"
 msgstr "• Kohde — Päivitys  (%1)"
 
@@ -294,6 +333,18 @@ msgstr "Poista suosikeista"
 
 msgid "Only your own photos can be favorites."
 msgstr "Vain omat kuvasi voivat olla suosikkeja."
+
+msgid "Checking the connection…"
+msgstr "Tarkistetaan yhteyttä…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 ei vastaa juuri nyt."
+
+msgid "Check again"
+msgstr "Tarkista uudelleen"
+
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Kuvapalvelin ei vastaa. Kuvat palaavat itsestään."
 
 msgid "All photos hidden"
 msgstr "Kaikki kuvat piilotettu"

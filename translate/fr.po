@@ -12,53 +12,14 @@ msgstr ""
 msgid "Connection"
 msgstr "Connexion"
 
-msgid "Display"
-msgstr "Affichage"
-
-msgid "Server URL:"
-msgstr "URL du serveur :"
-
-msgid "API Key:"
-msgstr "Clé API :"
-
 msgid "Paste your Immich API key here"
 msgstr "Collez votre clé API Immich ici"
-
-msgid "Note:"
-msgstr "Remarque :"
-
-msgid "View mode:"
-msgstr "Mode d'affichage :"
-
-msgid "Slideshow"
-msgstr "Diaporama"
-
-msgid "Daily Photo"
-msgstr "Photo du jour"
-
-msgid "Slideshow interval (s):"
-msgstr "Intervalle du diaporama (s) :"
-
-msgid "Daily reset hour:"
-msgstr "Heure de réinitialisation quotidienne :"
-
-msgid "Refresh interval (s):"
-msgstr "Intervalle de rafraîchissement (s) :"
-
-msgid "Photo count:"
-msgstr "Nombre de photos :"
-
-msgid "Use all photos (ignore count)"
-msgstr "Utiliser toutes les photos (ignorer le nombre)"
 
 msgid "Order:"
 msgstr "Ordre :"
 
 msgid "Shuffle"
 msgstr "Mélanger"
-
-msgid "Content source:"
-msgstr "Source du contenu :"
 
 msgid "Recent"
 msgstr "Récent"
@@ -69,14 +30,8 @@ msgstr "Favoris"
 msgid "Random"
 msgstr "Aléatoire"
 
-msgid "Album"
-msgstr "Album"
-
 msgid "People"
 msgstr "Personnes"
-
-msgid "Albums:"
-msgstr "Albums :"
 
 msgid "No albums selected"
 msgstr "Aucun album sélectionné"
@@ -92,9 +47,6 @@ msgstr "Charger"
 msgid "Unnamed Album"
 msgstr "Album sans nom"
 
-msgid "People:"
-msgstr "Personnes :"
-
 msgid "No people selected"
 msgstr "Aucune personne sélectionnée"
 
@@ -106,17 +58,8 @@ msgstr[1] "%1 personnes sélectionnées"
 msgid "Border:"
 msgstr "Bordure :"
 
-msgid "Remove widget border and background"
-msgstr "Supprimer la bordure et l'arrière-plan du widget"
-
 msgid "Opacity:"
 msgstr "Opacité :"
-
-msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
-msgstr "Heure du jour (0–23) à laquelle la photo du jour change. Par défaut, 0 (minuit)."
-
-msgid "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed."
-msgstr "Fréquence de récupération de la liste de photos depuis le serveur Immich. N'affecte pas la vitesse du diaporama."
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Générez une clé API dans l’interface web d’Immich :"
@@ -193,9 +136,6 @@ msgstr "Pas encore de photos"
 msgid "Wallet locked"
 msgstr "Portefeuille verrouillé"
 
-msgid "The photo server does not answer. The photos come back by themselves."
-msgstr "Le serveur de photos ne répond pas. Les photos reviendront toutes seules."
-
 msgid "Please connect again in the settings."
 msgstr "Reconnecte-toi dans les réglages."
 
@@ -250,6 +190,105 @@ msgstr "Le serveur photo ne répond pas. Vérifiez l’adresse. À la maison, el
 msgid "The photo server has a problem. Please try again later."
 msgstr "Le serveur photo a un problème. Réessayez plus tard."
 
+msgid "Photos"
+msgstr "Photos"
+
+msgid "Look"
+msgstr "Apparence"
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Show border"
+msgstr "Afficher la bordure"
+
+msgid "What should be shown?"
+msgstr "Que faut-il afficher ?"
+
+msgid "Albums"
+msgstr "Albums"
+
+msgid "What you took most recently."
+msgstr "Vos photos les plus récentes."
+
+msgid "Everything with a heart."
+msgstr "Tout ce qui porte un cœur."
+
+msgid "A mix from all years."
+msgstr "Un mélange de toutes les années."
+
+msgid "Only photos from your albums."
+msgstr "Seulement les photos de vos albums."
+
+msgid "Photos with certain people."
+msgstr "Les photos avec certaines personnes."
+
+msgid "New photo: %1"
+msgstr "Nouvelle photo : %1"
+
+msgid "every 5 seconds"
+msgstr "toutes les 5 secondes"
+
+msgid "every 10 seconds"
+msgstr "toutes les 10 secondes"
+
+msgid "every 30 seconds"
+msgstr "toutes les 30 secondes"
+
+msgid "every minute"
+msgstr "toutes les minutes"
+
+msgid "every 5 minutes"
+msgstr "toutes les 5 minutes"
+
+msgid "every 10 minutes"
+msgstr "toutes les 10 minutes"
+
+msgid "every hour"
+msgstr "toutes les heures"
+
+msgid "every day"
+msgstr "tous les jours"
+
+msgid "5 seconds"
+msgstr "5 secondes"
+
+msgid "More"
+msgstr "Plus"
+
+msgid "Number of photos:"
+msgstr "Nombre de photos :"
+
+msgid "All photos"
+msgstr "Toutes les photos"
+
+msgid "Look for new photos:"
+msgstr "Chercher de nouvelles photos :"
+
+msgid "New photo at:"
+msgstr "Nouvelle photo à :"
+
+msgid "%1 o’clock"
+msgstr "%1 h"
+
+msgid "Address:"
+msgstr "Adresse :"
+
+msgid "Key:"
+msgstr "Clé :"
+
+msgid "Connected to %1"
+msgstr "Connecté à %1"
+
+msgid "Change"
+msgstr "Modifier"
+
+msgid "How to get the key"
+msgstr "Comment obtenir la clé"
+
+msgid "Cancel"
+msgstr "Annuler"
+
 msgid "• Asset — Update  (%1)"
 msgstr "• Média — Modifier  (%1)"
 
@@ -294,6 +333,18 @@ msgstr "Retirer des favoris"
 
 msgid "Only your own photos can be favorites."
 msgstr "Seules vos propres photos peuvent être des favorites."
+
+msgid "Checking the connection…"
+msgstr "Vérification de la connexion…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 ne répond pas pour le moment."
+
+msgid "Check again"
+msgstr "Vérifier à nouveau"
+
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Le serveur de photos ne répond pas. Les photos reviendront toutes seules."
 
 msgid "All photos hidden"
 msgstr "Toutes les photos sont masquées"
