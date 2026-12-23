@@ -12,6 +12,11 @@ SettingsPage {
     property string _status: ""
     property color  _statusColor: Kirigami.Theme.textColor
     property bool   _isConnecting: false
+    // The person is at the fields: after "Change", or once they type an address.
+    property bool   _isEditing: false
+
+    // Shows what is stored: an address, and a key saved at some time. Nothing is asked here.
+    readonly property bool _showsCard: cfg_serverUrl !== "" && cfg_keyRevision > 0 && !_isEditing
 
     ServerLink {
         id: serverLink
@@ -43,43 +48,105 @@ SettingsPage {
             }
             apiKeyField.clear();
             cfg_keyRevision++;
+            _isEditing = false;
             _finish(i18n("Connected. Press “OK” to see your photos."), Kirigami.Theme.positiveTextColor);
         });
     }
 
-    Kirigami.FormLayout {
-        anchors.fill: parent
+    // "https://photos.example.org/" -> "photos.example.org"
+    function _hostText(url) {
+        return url.replace(/^[a-z]+:\/\//i, "").replace(/\/+$/, "");
+    }
 
-        QQC2.TextField {
-            id: serverUrlField
-            onTextChanged: connectionPage.cfg_serverUrl = text
-            Kirigami.FormData.label: i18n("Server URL:")
-            placeholderText: "https://photos.example.com"
-            inputMethodHints: Qt.ImhUrlCharactersOnly
+    function _change() {
+        _isEditing = true;
+        _status = "";
+        serverUrlField.forceActiveFocus(Qt.TabFocusReason);
+    }
+
+    ColumnLayout {
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+        spacing: Kirigami.Units.largeSpacing
+
+        // ── Connected ──────────────────────────────────────────────────
+        Rectangle {
+            objectName: "card"
+            visible: connectionPage._showsCard
             Layout.fillWidth: true
+            implicitHeight: cardRow.implicitHeight + 2 * Kirigami.Units.largeSpacing
+            radius: Kirigami.Units.cornerRadius
+            color: Kirigami.Theme.backgroundColor
+            border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+
+            RowLayout {
+                id: cardRow
+                anchors.fill: parent
+                anchors.margins: Kirigami.Units.largeSpacing
+                spacing: Kirigami.Units.largeSpacing
+
+                Kirigami.Icon {
+                    source: "checkmark"
+                    isMask: true
+                    color: Kirigami.Theme.positiveTextColor
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                }
+
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    text: i18n("Connected to %1", connectionPage._hostText(cfg_serverUrl))
+                    font.bold: true
+                    wrapMode: Text.Wrap
+                }
+
+                QQC2.Button {
+                    text: i18n("Change")
+                    icon.name: "document-edit"
+                    onClicked: connectionPage._change()
+                    Keys.onReturnPressed: clicked()
+                    Keys.onEnterPressed: clicked()
+                }
+            }
         }
 
-        QQC2.TextField {
-            id: apiKeyField
-            Kirigami.FormData.label: i18n("API Key:")
-            placeholderText: cfg_keyRevision > 0 ? i18n("Saved in the wallet") : i18n("Paste your Immich API key here")
-            echoMode: TextInput.Password
+        // ── Fields ─────────────────────────────────────────────────────
+        Kirigami.FormLayout {
+            visible: !connectionPage._showsCard
             Layout.fillWidth: true
-        }
 
-        RowLayout {
-            Kirigami.FormData.label: ""
+            QQC2.TextField {
+                id: serverUrlField
+                onTextChanged: connectionPage.cfg_serverUrl = text
+                onTextEdited: connectionPage._isEditing = true
+                Kirigami.FormData.label: i18n("Address:")
+                placeholderText: "https://photos.example.com"
+                inputMethodHints: Qt.ImhUrlCharactersOnly
+                Layout.fillWidth: true
+            }
 
-            QQC2.Button {
-                text: i18n("Connect")
-                icon.name: "network-connect"
-                enabled: serverUrlField.text !== "" && apiKeyField.text !== "" && !connectionPage._isConnecting
-                onClicked: connectionPage._connect()
+            QQC2.TextField {
+                id: apiKeyField
+                Kirigami.FormData.label: i18n("Key:")
+                placeholderText: cfg_keyRevision > 0 ? i18n("Saved in the wallet") : i18n("Paste your Immich API key here")
+                echoMode: TextInput.Password
+                Layout.fillWidth: true
+            }
+
+            RowLayout {
+                Kirigami.FormData.label: ""
+
+                QQC2.Button {
+                    text: i18n("Connect")
+                    icon.name: "network-connect"
+                    enabled: serverUrlField.text !== "" && apiKeyField.text !== "" && !connectionPage._isConnecting
+                    onClicked: connectionPage._connect()
+                    Keys.onReturnPressed: clicked()
+                    Keys.onEnterPressed: clicked()
+                }
             }
         }
 
         QQC2.Label {
-            Kirigami.FormData.label: ""
             visible: _status !== ""
             text: _status
             wrapMode: Text.Wrap
@@ -89,23 +156,24 @@ SettingsPage {
             color: _statusColor
         }
 
-        Kirigami.Separator {
-            Kirigami.FormData.isSection: true
-        }
-
-        QQC2.Label {
-            Kirigami.FormData.label: i18n("Note:")
-            wrapMode: Text.Wrap
+        Disclosure {
             Layout.fillWidth: true
-            opacity: 0.7
-            text: i18n("Generate an API key in the Immich web interface:") + "\n"
-                + i18n("Account Settings \u2192 API Keys \u2192 New API Key")
-                + "\n\n"
-                + i18n("Required API key permissions:")
-                + "\n  " + i18n("\u2022 Asset \u2014 Read")
-                + "\n  " + i18n("\u2022 Asset \u2014 View")
-                + "\n  " + i18n("\u2022 Album \u2014 Read  (%1)", i18n("Album source"))
-                + "\n  " + i18n("\u2022 Person \u2014 Read  (%1)", i18n("People source"))
+            title: i18n("How to get the key")
+            open: !connectionPage._showsCard
+
+            QQC2.Label {
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+                text: i18n("Generate an API key in the Immich web interface:") + "\n"
+                    + i18n("Account Settings \u2192 API Keys \u2192 New API Key")
+                    + "\n\n"
+                    + i18n("Required API key permissions:")
+                    + "\n  " + i18n("\u2022 Asset \u2014 Read")
+                    + "\n  " + i18n("\u2022 Asset \u2014 View")
+                    + "\n  " + i18n("\u2022 Album \u2014 Read  (%1)", i18n("Album source"))
+                    + "\n  " + i18n("\u2022 Person \u2014 Read  (%1)", i18n("People source"))
+            }
         }
     }
 }

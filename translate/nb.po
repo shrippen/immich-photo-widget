@@ -12,17 +12,8 @@ msgstr ""
 msgid "Connection"
 msgstr "Tilkobling"
 
-msgid "Server URL:"
-msgstr "Server-URL:"
-
-msgid "API Key:"
-msgstr "API-nøkkel:"
-
 msgid "Paste your Immich API key here"
 msgstr "Lim inn Immich API-nøkkelen her"
-
-msgid "Note:"
-msgstr "Merk:"
 
 msgid "Order:"
 msgstr "Rekkefølge:"
@@ -240,3 +231,18 @@ msgstr "Nytt bilde klokken:"
 
 msgid "%1 o’clock"
 msgstr "kl. %1"
+
+msgid "Address:"
+msgstr "Adresse:"
+
+msgid "Key:"
+msgstr "Nøkkel:"
+
+msgid "Connected to %1"
+msgstr "Koblet til %1"
+
+msgid "Change"
+msgstr "Endre"
+
+msgid "How to get the key"
+msgstr "Slik får du nøkkelen"

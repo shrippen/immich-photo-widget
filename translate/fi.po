@@ -12,17 +12,8 @@ msgstr ""
 msgid "Connection"
 msgstr "Yhteys"
 
-msgid "Server URL:"
-msgstr "Palvelimen URL:"
-
-msgid "API Key:"
-msgstr "API-avain:"
-
 msgid "Paste your Immich API key here"
 msgstr "Liitä Immich API-avain tähän"
-
-msgid "Note:"
-msgstr "Huomautus:"
 
 msgid "Order:"
 msgstr "Järjestys:"
@@ -240,3 +231,18 @@ msgstr "Uusi kuva kello:"
 
 msgid "%1 o’clock"
 msgstr "%1.00"
+
+msgid "Address:"
+msgstr "Osoite:"
+
+msgid "Key:"
+msgstr "Avain:"
+
+msgid "Connected to %1"
+msgstr "Yhdistetty: %1"
+
+msgid "Change"
+msgstr "Muuta"
+
+msgid "How to get the key"
+msgstr "Näin saat avaimen"

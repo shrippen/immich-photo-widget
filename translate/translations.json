@@ -1,10 +1,7 @@
 {
   "de": {
     "Connection": "Verbindung",
-    "Server URL:": "Server-URL:",
-    "API Key:": "API-Schlüssel:",
     "Paste your Immich API key here": "Immich-API-Schlüssel hier einfügen",
-    "Note:": "Hinweis:",
     "Order:": "Reihenfolge:",
     "Shuffle": "Gemischt",
     "Recent": "Neueste",
@@ -75,14 +72,16 @@
     "All photos": "Alle Fotos",
     "Look for new photos:": "Nach neuen Fotos sehen:",
     "New photo at:": "Neues Foto um:",
-    "%1 o’clock": "%1 Uhr"
+    "%1 o’clock": "%1 Uhr",
+    "Address:": "Adresse:",
+    "Key:": "Schlüssel:",
+    "Connected to %1": "Verbunden mit %1",
+    "Change": "Ändern",
+    "How to get the key": "So bekommst du den Schlüssel"
   },
   "es": {
     "Connection": "Conexión",
-    "Server URL:": "URL del servidor:",
-    "API Key:": "Clave API:",
     "Paste your Immich API key here": "Pegue su clave API de Immich aquí",
-    "Note:": "Nota:",
     "Order:": "Orden:",
     "Shuffle": "Aleatorio",
     "Recent": "Recientes",
@@ -153,14 +152,16 @@
     "All photos": "Todas las fotos",
     "Look for new photos:": "Buscar fotos nuevas:",
     "New photo at:": "Foto nueva a las:",
-    "%1 o’clock": "%1:00"
+    "%1 o’clock": "%1:00",
+    "Address:": "Dirección:",
+    "Key:": "Clave:",
+    "Connected to %1": "Conectado a %1",
+    "Change": "Cambiar",
+    "How to get the key": "Cómo obtener la clave"
   },
   "fi": {
     "Connection": "Yhteys",
-    "Server URL:": "Palvelimen URL:",
-    "API Key:": "API-avain:",
     "Paste your Immich API key here": "Liitä Immich API-avain tähän",
-    "Note:": "Huomautus:",
     "Order:": "Järjestys:",
     "Shuffle": "Satunnaista",
     "Recent": "Viimeisimmät",
@@ -231,14 +232,16 @@
     "All photos": "Kaikki kuvat",
     "Look for new photos:": "Etsi uusia kuvia:",
     "New photo at:": "Uusi kuva kello:",
-    "%1 o’clock": "%1.00"
+    "%1 o’clock": "%1.00",
+    "Address:": "Osoite:",
+    "Key:": "Avain:",
+    "Connected to %1": "Yhdistetty: %1",
+    "Change": "Muuta",
+    "How to get the key": "Näin saat avaimen"
   },
   "fr": {
     "Connection": "Connexion",
-    "Server URL:": "URL du serveur :",
-    "API Key:": "Clé API :",
     "Paste your Immich API key here": "Collez votre clé API Immich ici",
-    "Note:": "Remarque :",
     "Order:": "Ordre :",
     "Shuffle": "Mélanger",
     "Recent": "Récent",
@@ -309,14 +312,16 @@
     "All photos": "Toutes les photos",
     "Look for new photos:": "Chercher de nouvelles photos :",
     "New photo at:": "Nouvelle photo à :",
-    "%1 o’clock": "%1 h"
+    "%1 o’clock": "%1 h",
+    "Address:": "Adresse :",
+    "Key:": "Clé :",
+    "Connected to %1": "Connecté à %1",
+    "Change": "Modifier",
+    "How to get the key": "Comment obtenir la clé"
   },
   "it": {
     "Connection": "Connessione",
-    "Server URL:": "URL del server:",
-    "API Key:": "Chiave API:",
     "Paste your Immich API key here": "Incolla la tua chiave API Immich qui",
-    "Note:": "Nota:",
     "Order:": "Ordine:",
     "Shuffle": "Casuale",
     "Recent": "Recenti",
@@ -387,14 +392,16 @@
     "All photos": "Tutte le foto",
     "Look for new photos:": "Cerca nuove foto:",
     "New photo at:": "Nuova foto alle:",
-    "%1 o’clock": "%1:00"
+    "%1 o’clock": "%1:00",
+    "Address:": "Indirizzo:",
+    "Key:": "Chiave:",
+    "Connected to %1": "Connesso a %1",
+    "Change": "Cambia",
+    "How to get the key": "Come ottenere la chiave"
   },
   "ja": {
     "Connection": "接結",
-    "Server URL:": "サーバー URL：",
-    "API Key:": "API キー：",
     "Paste your Immich API key here": "Immich API キーをここに貼り付けてください",
-    "Note:": "注意：",
     "Order:": "順序：",
     "Shuffle": "シャッフル",
     "Recent": "最近",
@@ -465,14 +472,16 @@
     "All photos": "すべての写真",
     "Look for new photos:": "新しい写真を確認:",
     "New photo at:": "写真を切り替える時刻:",
-    "%1 o’clock": "%1時"
+    "%1 o’clock": "%1時",
+    "Address:": "アドレス:",
+    "Key:": "キー:",
+    "Connected to %1": "%1 に接続済み",
+    "Change": "変更",
+    "How to get the key": "キーの取得方法"
   },
   "nb": {
     "Connection": "Tilkobling",
-    "Server URL:": "Server-URL:",
-    "API Key:": "API-nøkkel:",
     "Paste your Immich API key here": "Lim inn Immich API-nøkkelen her",
-    "Note:": "Merk:",
     "Order:": "Rekkefølge:",
     "Shuffle": "Bland",
     "Recent": "Nylige",
@@ -543,14 +552,16 @@
     "All photos": "Alle bilder",
     "Look for new photos:": "Se etter nye bilder:",
     "New photo at:": "Nytt bilde klokken:",
-    "%1 o’clock": "kl. %1"
+    "%1 o’clock": "kl. %1",
+    "Address:": "Adresse:",
+    "Key:": "Nøkkel:",
+    "Connected to %1": "Koblet til %1",
+    "Change": "Endre",
+    "How to get the key": "Slik får du nøkkelen"
   },
   "sv": {
     "Connection": "Anslutning",
-    "Server URL:": "Server-URL:",
-    "API Key:": "API-nyckel:",
     "Paste your Immich API key here": "Klistra in din Immich API-nyckel här",
-    "Note:": "Obs:",
     "Order:": "Ordning:",
     "Shuffle": "Blanda",
     "Recent": "Senaste",
@@ -621,14 +632,16 @@
     "All photos": "Alla foton",
     "Look for new photos:": "Sök efter nya foton:",
     "New photo at:": "Nytt foto klockan:",
-    "%1 o’clock": "kl. %1"
+    "%1 o’clock": "kl. %1",
+    "Address:": "Adress:",
+    "Key:": "Nyckel:",
+    "Connected to %1": "Ansluten till %1",
+    "Change": "Ändra",
+    "How to get the key": "Så får du nyckeln"
   },
   "zh_CN": {
     "Connection": "连接",
-    "Server URL:": "服务器 URL：",
-    "API Key:": "API 密钥：",
     "Paste your Immich API key here": "在此粘贴您的 Immich API 密钥",
-    "Note:": "注意：",
     "Order:": "排序：",
     "Shuffle": "随机排列",
     "Recent": "最近",
@@ -699,6 +712,11 @@
     "All photos": "所有照片",
     "Look for new photos:": "检查新照片：",
     "New photo at:": "换新照片时间：",
-    "%1 o’clock": "%1点"
+    "%1 o’clock": "%1点",
+    "Address:": "地址：",
+    "Key:": "密钥：",
+    "Connected to %1": "已连接到 %1",
+    "Change": "更改",
+    "How to get the key": "如何获取密钥"
   }
 }

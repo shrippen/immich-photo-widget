@@ -12,17 +12,8 @@ msgstr ""
 msgid "Connection"
 msgstr "Connexion"
 
-msgid "Server URL:"
-msgstr "URL du serveur :"
-
-msgid "API Key:"
-msgstr "Clé API :"
-
 msgid "Paste your Immich API key here"
 msgstr "Collez votre clé API Immich ici"
-
-msgid "Note:"
-msgstr "Remarque :"
 
 msgid "Order:"
 msgstr "Ordre :"
@@ -240,3 +231,18 @@ msgstr "Nouvelle photo à :"
 
 msgid "%1 o’clock"
 msgstr "%1 h"
+
+msgid "Address:"
+msgstr "Adresse :"
+
+msgid "Key:"
+msgstr "Clé :"
+
+msgid "Connected to %1"
+msgstr "Connecté à %1"
+
+msgid "Change"
+msgstr "Modifier"
+
+msgid "How to get the key"
+msgstr "Comment obtenir la clé"

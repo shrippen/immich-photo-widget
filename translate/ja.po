@@ -12,17 +12,8 @@ msgstr ""
 msgid "Connection"
 msgstr "接結"
 
-msgid "Server URL:"
-msgstr "サーバー URL："
-
-msgid "API Key:"
-msgstr "API キー："
-
 msgid "Paste your Immich API key here"
 msgstr "Immich API キーをここに貼り付けてください"
-
-msgid "Note:"
-msgstr "注意："
 
 msgid "Order:"
 msgstr "順序："
@@ -238,3 +229,18 @@ msgstr "写真を切り替える時刻:"
 
 msgid "%1 o’clock"
 msgstr "%1時"
+
+msgid "Address:"
+msgstr "アドレス:"
+
+msgid "Key:"
+msgstr "キー:"
+
+msgid "Connected to %1"
+msgstr "%1 に接続済み"
+
+msgid "Change"
+msgstr "変更"
+
+msgid "How to get the key"
+msgstr "キーの取得方法"

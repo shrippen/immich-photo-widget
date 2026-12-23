@@ -12,17 +12,8 @@ msgstr ""
 msgid "Connection"
 msgstr "连接"
 
-msgid "Server URL:"
-msgstr "服务器 URL："
-
-msgid "API Key:"
-msgstr "API 密钥："
-
 msgid "Paste your Immich API key here"
 msgstr "在此粘贴您的 Immich API 密钥"
-
-msgid "Note:"
-msgstr "注意："
 
 msgid "Order:"
 msgstr "排序："
@@ -238,3 +229,18 @@ msgstr "换新照片时间："
 
 msgid "%1 o’clock"
 msgstr "%1点"
+
+msgid "Address:"
+msgstr "地址："
+
+msgid "Key:"
+msgstr "密钥："
+
+msgid "Connected to %1"
+msgstr "已连接到 %1"
+
+msgid "Change"
+msgstr "更改"
+
+msgid "How to get the key"
+msgstr "如何获取密钥"

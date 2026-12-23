@@ -24,7 +24,7 @@ TestCase {
     }
 
     // The page as shipped, without the row labels: only Kirigami itself can attach those.
-    function openPage() {
+    function openPage(props) {
         const request = new XMLHttpRequest();
         request.open("GET", "http://127.0.0.1:18283/v4/api/source?file=configConnection.qml");
         request.send();
@@ -33,6 +33,9 @@ TestCase {
         const code = request.responseText.replace(/Kirigami\.FormData\.\w+:[^\n}]*/g, "");
         const page = createTemporaryQmlObject(code, test,
                                               String(Qt.resolvedUrl("../../contents/ui/page.qml")));
+        for (const key in props) {
+            page[key] = props[key];
+        }
         page.width = width;
         page.height = height;
         urlChanges.target = page;
@@ -136,5 +139,83 @@ TestCase {
         compare(got.secret.text, data.key);
         compare(got.page.cfg_keyRevision, 0);
         verify(got.button.enabled);
+    }
+
+    function card(page) {
+        return find(page, function(i) { return i.objectName === "card"; });
+    }
+
+    function button(page, text) {
+        return find(page, function(i) { return i instanceof QQC2.Button && i.text === text; });
+    }
+
+    function guide(page) {
+        return find(page, function(i) {
+            return i instanceof QQC2.Label && i.text.includes("Required API key permissions:");
+        });
+    }
+
+    function test_state_data() {
+        return [
+            { tag: "nothing", url: "", revision: 0, isConnected: false },
+            { tag: "address only", url: "https://photos.example.org", revision: 0, isConnected: false },
+            { tag: "key only", url: "", revision: 1, isConnected: false },
+            { tag: "connected", url: "https://photos.example.org/", revision: 2, isConnected: true }
+        ];
+    }
+
+    // The card or the fields; the guide is open beside the fields. Showing writes nothing.
+    function test_state(data) {
+        const page = openPage();
+        page.cfg_keyRevision = data.revision;
+        page.cfg_serverUrl = data.url;
+
+        compare(card(page).visible, data.isConnected);
+        compare(urlField(page).visible, !data.isConnected);
+        compare(guide(page).visible, !data.isConnected);
+        compare(says(page, "Connected to photos.example.org"), data.isConnected);
+        compare(page.cfg_serverUrl, data.url);
+        compare(urlChanges.count, data.url === "" ? 0 : 1);
+    }
+
+    function test_change() {
+        const page = openPage({ cfg_serverUrl: "https://photos.example.org", cfg_keyRevision: 1 });
+        urlChanges.clear();
+
+        button(page, "How to get the key").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        verify(guide(page).visible);
+
+        button(page, "Change").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        verify(!card(page).visible);
+        verify(urlField(page).activeFocus);
+        compare(urlField(page).text, "https://photos.example.org");
+        compare(urlChanges.count, 0);
+        compare(page.cfg_keyRevision, 1);
+    }
+
+    // Typing an address beside an old key does not make the card claim a connection.
+    function test_typing() {
+        const page = openPage({ cfg_keyRevision: 1 });
+        urlField(page).forceActiveFocus();
+        keyClick(Qt.Key_B);
+
+        compare(page.cfg_serverUrl, "b");
+        verify(!card(page).visible);
+        verify(urlField(page).visible);
+    }
+
+    function test_cardAfterConnect() {
+        const page = openPage({ cfg_serverUrl: server, cfg_keyRevision: 1 });
+        button(page, "Change").clicked();
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+
+        button(page, "Connect").clicked();
+        tryCompare(page, "cfg_keyRevision", 2);
+        verify(card(page).visible);
+        verify(says(page, "Connected to 127.0.0.1:18283/v4"));
+        verify(says(page, "Connected. Press"));
+        verify(!guide(page).visible);
     }
 }
