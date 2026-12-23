@@ -643,7 +643,8 @@ TestCase {
         verify(bar.isShown);
     }
 
-    // A tap on a button is use of the bar: it stays for another while.
+    // A tap on a button is use of the bar: it stays for another while. Seen on the timer of the
+    // bar, so that no load on the computer changes the outcome.
     function test_touchKeepsBar() {
         const s = connectTo("v4");
         overlay = overlays.createObject(test, { actions: s.actions });
@@ -654,14 +655,19 @@ TestCase {
         tryCompare(bar, "opacity", 0);
         verify(waitForRendering(overlay));
 
-        bar.revealTime = 1000;
+        // Never runs out while the test runs.
+        bar.revealTime = 3600000;
+        const timer = Array.from(bar.data).find(function(o) { return o.interval === bar.revealTime; });
         tap(pause);
+        verify(timer.running);
         tryCompare(bar, "opacity", 1);
-        wait(600);
+
+        const turns = createTemporaryObject(spies, test, { target: timer, signalName: "runningChanged" });
         tap(pause);
         compare(s.view.paused, true);
-        wait(600);
-        verify(bar.isShown);
+        // Stopped and started again.
+        compare(turns.count, 2);
+        verify(timer.running);
     }
 
     function test_cornerNoteAboveBar_data() {
