@@ -52,6 +52,9 @@ QtObject {
     // Which photos are favorites, e.g. { "1a2b": true }, and which are being changed.
     property var _favorites: ({})
     property var _changing: ({})
+    // What is told about photos, e.g. { "1a2b": { place: "Hamburg", … } }, and what is on its way.
+    property var _infos: ({})
+    property var _asked: ({})
     // The photo asked about last, which is the one on screen; it can be in no list.
     property string _onScreen: ""
     property var _source: null
@@ -94,6 +97,15 @@ QtObject {
         onTriggered: feed.refresh()
     }
 
+    // Asks again for the photo on screen after a look-up that failed; the pauses grow.
+    readonly property Timer _lookAgain: Timer {
+        interval: feed.firstRetry
+        onTriggered: {
+            interval = Math.min(interval * 2, feed.longestRetry);
+            feed.lookUp(feed._onScreen);
+        }
+    }
+
     onHiddenChanged: Qt.callLater(_fillUp)
 
     // Goes on loading while all photos loaded so far are hidden.
@@ -124,6 +136,8 @@ QtObject {
         _run++;
         _retry.stop();
         _retry.interval = firstRetry;
+        _lookAgain.stop();
+        _lookAgain.interval = firstRetry;
         _hurried = false;
         loading = false;
         photoError = Errors.ErrorKind.NONE;
@@ -131,6 +145,8 @@ QtObject {
         listSource = chosenSource;
         _favorites = {};
         _changing = {};
+        _infos = {};
+        _asked = {};
         _all = [];
         if (error === Errors.ErrorKind.NONE) {
             _restart(null);
@@ -208,19 +224,42 @@ QtObject {
         return _favorites[assetId] === true;
     }
 
-    // Asks for a photo no list has told about, e.g. the photo of the day from an older list.
-    function lookUpFavorite(assetId) {
+    // Date, place and people of a photo, or null while unknown.
+    function info(assetId) {
+        return _infos[assetId] || null;
+    }
+
+    // Asks once per photo for what the lists do not tell, and for the heart of a photo no list
+    // has told about, e.g. the photo of the day from an older list.
+    function lookUp(assetId) {
         _onScreen = assetId;
-        if (assetId === "" || assetId in _favorites) {
+        if (assetId === "" || assetId in _infos || _asked[assetId]) {
             return;
         }
         const run = _run;
-        API.readFavorite(serverUrl, apiKey, assetId, _log.watch(function(err, isMarked) {
-            // Changed meanwhile, running or done: this answer is older.
-            if (!err && run === feed._run && !feed._changing[assetId] && !(assetId in feed._favorites)) {
-                feed._know([{ id: assetId, isFavorite: isMarked }]);
+        _asked[assetId] = true;
+        API.readPhoto(serverUrl, apiKey, assetId, _deadline.guard(_log.watch(function(err, photo) {
+            if (run !== feed._run) {
+                return;
             }
-        }));
+            delete feed._asked[assetId];
+            if (err) {
+                feed._lookAgain.start();
+                return;
+            }
+            // Another photo's answer says nothing about the one on screen.
+            if (assetId === feed._onScreen) {
+                feed._lookAgain.stop();
+                feed._lookAgain.interval = feed.firstRetry;
+            }
+            const infos = Object.assign({}, feed._infos);
+            infos[assetId] = photo.info;
+            feed._infos = infos;
+            // Changed meanwhile, running or done, or told by a list: this answer is older.
+            if (!feed._changing[assetId] && !(assetId in feed._favorites)) {
+                feed._know([{ id: assetId, isFavorite: photo.isFavorite }]);
+            }
+        })));
     }
 
     // Switches at once and back when the server says no. callback(error)
@@ -252,15 +291,21 @@ QtObject {
         _favorites = known;
     }
 
-    // Keeps the marks of the list and of the photo on screen, not of all photos ever loaded.
+    // Keeps marks and details of the list and of the photo on screen, not of all photos ever
+    // loaded. Both go together: lookUp() asks again for a photo without details.
     function _forgetMarks() {
-        const known = {};
-        _all.map(function(p) { return p.id; }).concat([_onScreen]).forEach(function(id) {
-            if (id in feed._favorites) {
-                known[id] = feed._favorites[id];
-            }
-        });
-        _favorites = known;
+        const kept = _all.map(function(p) { return p.id; }).concat([_onScreen]);
+        const only = function(known) {
+            const found = {};
+            kept.forEach(function(id) {
+                if (id in known) {
+                    found[id] = known[id];
+                }
+            });
+            return found;
+        };
+        _favorites = only(_favorites);
+        _infos = only(_infos);
     }
 
     // From the top. The photo on screen, if given, stays in front, so it is not cut short.
@@ -312,6 +357,8 @@ QtObject {
             accept(batch);
             _forgetMarks();
             _endOutage();
+            // The server is there: a photo on screen that could not be looked up can be now.
+            lookUp(_onScreen);
         }));
     }
 

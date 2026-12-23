@@ -72,9 +72,6 @@ msgid_plural "%1 people selected"
 msgstr[0] "1 personne"
 msgstr[1] "%1 personnes sélectionnées"
 
-msgid "Border:"
-msgstr "Bordure :"
-
 msgid "Opacity:"
 msgstr "Opacité :"
 
@@ -216,9 +213,6 @@ msgstr "Apparence"
 msgid "Preview"
 msgstr "Aperçu"
 
-msgid "Show border"
-msgstr "Afficher la bordure"
-
 msgid "What should be shown?"
 msgstr "Que faut-il afficher ?"
 
@@ -351,6 +345,44 @@ msgstr "Retirer des favoris"
 msgid "Only your own photos can be favorites."
 msgstr "Seules vos propres photos peuvent être des favorites."
 
+msgid "Frame:"
+msgstr "Cadre :"
+
+msgid "Rounded corners, no frame"
+msgstr "Coins arrondis, sans cadre"
+
+msgid "Plasma frame"
+msgstr "Cadre Plasma"
+
+msgid "Passepartout"
+msgstr "Passe-partout"
+
+msgid "On the photo:"
+msgstr "Sur la photo :"
+
+msgid "Date and place"
+msgstr "Date et lieu"
+
+msgid "%1, %2"
+msgstr "%1, %2"
+
+msgid "MMMM yyyy"
+msgstr "MMMM yyyy"
+
+msgid "%1 and %2"
+msgstr "%1 et %2"
+
+msgid "%1, %2 and %3"
+msgstr "%1, %2 et %3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2 et %1 autre"
+msgstr[1] "%2 et %1 autres"
+
+msgid "Show photo"
+msgstr "Afficher la photo"
+
 msgid "Checking the connection…"
 msgstr "Vérification de la connexion…"
 
@@ -366,8 +398,8 @@ msgstr "Le serveur de photos ne répond pas. Les photos reviendront toutes seule
 msgid "All photos hidden"
 msgstr "Toutes les photos sont masquées"
 
-msgid "You hid every photo of this selection."
-msgstr "Vous avez masqué toutes les photos de cette sélection."
+msgid "You hid every photo here. The button shows them again."
+msgstr "Vous avez masqué toutes les photos ici. Le bouton les réaffiche."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Votre clé n’a pas le droit de modifier les photos. Les réglages indiquent l’autorisation manquante."

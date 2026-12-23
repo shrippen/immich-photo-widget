@@ -1,0 +1,46 @@
+import QtQuick
+
+import "ViewModes.js" as Views
+
+/**
+ * The slideshow or the photo of the day. There is one per widget, whether it shows or not: in a
+ * panel it goes on while closed, and opening it loads nothing anew.
+ */
+Item {
+    id: stage
+
+    required property var feed
+    // Has the properties of Plasmoid.configuration.
+    required property var settings
+    required property string widgetId
+
+    // SlideshowView or DailyPhotoView
+    readonly property var view: loader.item
+    readonly property string shownSource: view ? view.shownSource : ""
+
+    anchors.fill: parent
+
+    Loader {
+        id: loader
+        anchors.fill: parent
+        sourceComponent: stage.settings.viewMode === Views.View.SLIDESHOW ? slideshow : dailyPhoto
+    }
+
+    Component {
+        id: slideshow
+        SlideshowView {
+            feed: stage.feed
+            intervalSeconds: stage.settings.slideshowInterval
+        }
+    }
+
+    Component {
+        id: dailyPhoto
+        DailyPhotoView {
+            feed: stage.feed
+            widgetId: stage.widgetId
+            sourceId: stage.feed.chosenSource
+            resetHour: stage.settings.dailyResetHour
+        }
+    }
+}

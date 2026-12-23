@@ -1,6 +1,6 @@
 import QtQuick
 
-/** What lies over the photo: the bar and notes, and above them what is wrong. */
+/** What lies over the photo: caption, bar and notes, and above them what is wrong. */
 Item {
     id: overlay
 
@@ -8,6 +8,8 @@ Item {
     property alias problem: message.problem
     property alias hasPhoto: message.hasPhoto
     property alias loading: message.loading
+    property alias detail: controls.detail
+    property alias cornerRadius: controls.cornerRadius
 
     signal settingsRequested()
     signal retryRequested()
@@ -23,6 +25,8 @@ Item {
         id: controls
         anchors.fill: parent
         actions: overlay.actions
+        bottomTaken: message.noteRoom
+        covered: message.covers
     }
 
     MessageView {

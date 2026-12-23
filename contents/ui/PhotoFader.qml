@@ -17,8 +17,12 @@ Item {
     required property var feed
     property string shownId: ""
     readonly property bool busy: _pendingId !== ""
+    // The picture on screen, e.g. for the small one in the panel.
+    readonly property string shownSource: shownId === "" ? "" : (_frontIsA ? imageA : imageB).source
     // The photo the view gave up on, "" after one that worked.
     readonly property alias failedId: fader._failedId
+    // A photo is there in full, not only fading in.
+    readonly property alias isCovering: fader._isCovering
 
     property int timeout: 30000
     property int fadeDuration: 800
@@ -34,6 +38,7 @@ Item {
     property string _failedId: ""
     property int _request: 0
     property bool _frontIsA: true
+    property bool _isCovering: false
     property int _skips: 0
     readonly property Lifetime _life: Lifetime {}
     readonly property Image _back: _frontIsA ? imageB : imageA
@@ -74,6 +79,7 @@ Item {
         _pendingId = "";
         _failedId = "";
         shownId = "";
+        _isCovering = false;
         watchdog.stop();
         fade.stop();
         imageA.source = "";
@@ -145,7 +151,10 @@ Item {
         to: 1
         duration: fader.fadeDuration
         easing.type: Easing.InOutQuad
-        onFinished: fader._back.source = ""
+        onFinished: {
+            fader._isCovering = true;
+            fader._back.source = "";
+        }
     }
 
     component Photo: Image {

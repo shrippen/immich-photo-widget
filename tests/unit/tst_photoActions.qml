@@ -21,6 +21,8 @@ TestCase {
         id: configs
         QtObject {
             property var hiddenPhotos: []
+            property bool showDateAndPlace: false
+            property bool showPeople: false
         }
     }
     Component { id: feeds; PhotoFeed {} }
@@ -35,6 +37,10 @@ TestCase {
 
     function i18n(text, value) {
         return text.replace("%1", value);
+    }
+
+    function i18np(one, many, count) {
+        return (count === 1 ? one : many).replace("%1", count);
     }
 
     // Goes first: what it looks at must still be there.
@@ -231,6 +237,22 @@ TestCase {
         s.feed.reload();
         tryCompare(s.view, "shownId", "other-album");
         compare(ids(s.feed), ["other-album"]);
+    }
+
+    // The text on the photo is the one of the photo on screen, and stays above the bar.
+    function test_caption() {
+        const s = connectTo("v4");
+        s.settings.showDateAndPlace = true;
+        overlay = createTemporaryObject(overlays, test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        const label = findChild(overlay, "caption");
+        tryVerify(function() { return label.text !== ""; });
+        const favorite = findChild(overlay, "favorite");
+
+        mouseMove(overlay, overlay.width / 2, 5);
+        tryVerify(function() {
+            return label.mapToItem(overlay, 0, label.height).y <= favorite.mapToItem(overlay, 0, 0).y;
+        });
     }
 
     function test_allHidden() {
@@ -493,7 +515,7 @@ TestCase {
         const s = connectTo("v4");
         tryCompare(s.view, "shownId", "own");
         let done;
-        s.feed.lookUpFavorite("unlisted");
+        s.feed.lookUp("unlisted");
         s.feed.toggleFavorite("unlisted", function(err) { done = err; });
         tryVerify(function() { return done !== undefined; });
         wait(500);
@@ -539,14 +561,18 @@ TestCase {
         // "Undo" first: the message waits.
         const note = findChild(overlay, "noticeButton");
         verify(note.visible);
-        compare(textIn(overlay, "All photos hidden"), null);
+        const button = findChild(overlay, "button");
+        compare(button.visible, false);
         note.parent.parent.duration = 100;
         s.actions.noticed(PhotoActions.Notice.HIDDEN);
 
-        tryVerify(function() { return textIn(overlay, "All photos hidden") !== null; });
-        const button = textIn(overlay, "Show hidden photos again");
-        verify(button !== null && liesIn(button, overlay));
-        compare(textIn(overlay, "Try again"), null);
+        // Which of heading and sentence has room depends on the font: one of them does.
+        tryCompare(button, "visible", true);
+        compare(button.text, "Show hidden photos again");
+        tryVerify(function() { return liesIn(button, overlay); });
+        compare(button.parent.Accessible.name,
+                "All photos hidden. You hid every photo here. The button shows them again.");
+        verify(findChild(overlay, "heading").visible || findChild(overlay, "sentence").visible);
         mouseClick(button);
         tryVerify(function() { return s.view.shownId !== ""; });
         compare(s.settings.hiddenPhotos.length, 0);
@@ -623,7 +649,8 @@ TestCase {
         const s = layered(data.size);
         overlay.problem = Errors.ErrorKind.UNREACHABLE;
         const bar = findChild(overlay, "back").parent.parent;
-        const note = textIn(overlay, "No connection").parent.parent;
+        // By name: a small widget shows its icon only.
+        const note = findChild(overlay, "cornerNote");
         mouseMove(test, -10, -10);
         tryCompare(bar, "isShown", false);
         const below = note.mapToItem(overlay, 0, 0).y;

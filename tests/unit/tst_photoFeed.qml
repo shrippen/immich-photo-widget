@@ -32,7 +32,7 @@ FeedCase {
         const feed = start({ kind: "favorites", useAll: true, maxPhotos: 100 });
         tryVerify(function() { return feed.photos.length === 250; });
         // On screen, but in no list: the photo of the day can be an older one.
-        feed.lookUpFavorite("own");
+        feed.lookUp("own");
         tryVerify(function() { return marksKept(feed) === 251; });
 
         feed.reachedEnd();

@@ -18,6 +18,8 @@ from urllib.parse import parse_qs, urlsplit
 PORT = 18283
 # The pages of the widget, for a test that loads one in a changed form.
 PAGES = Path(__file__).resolve().parent.parent / "contents" / "ui"
+# Read by the tests like a page of the widget.
+TRANSLATIONS = "translations.json"
 OWN = "mother"
 PAGE_SIZE = 250
 FAVORITES = 600
@@ -69,6 +71,33 @@ ASSETS = [
 ]
 # Joins the shared album when a test sets `added`.
 LATE_ASSET = asset("late", albums=["shared"])
+def source(name):
+    """A page of the widget, or its translations."""
+    folder = PAGES.parent.parent / "translate" if name == TRANSLATIONS else PAGES
+    return (folder / Path(name).name).read_bytes()
+
+
+def person(name, hidden=False):
+    return {"id": "p-" + str(name), "name": name, "isHidden": hidden}
+
+
+# What GET /assets/{id} tells beyond the lists: (localDateTime, exifInfo, people), by the start of
+# the id. localDateTime is the time at the place, written as UTC.
+TAKEN = "2019-06-15T14:00:00.000Z"
+DETAILS = {
+    "noplace": (TAKEN, {"city": None, "country": None}, [person("Lina")]),
+    "country": (TAKEN, {"city": None, "country": "Italy"}, []),
+    "eve": ("2019-12-31T23:30:00.000Z", {"city": "Hamburg", "country": "Germany"}, []),
+    "four": (TAKEN, {"city": "Hamburg"}, [person(n) for n in ("Lina", "Ruth", "Ben", "Ole", "Mia")]),
+    "unnamed": (TAKEN, {"city": "Hamburg"},
+                [person(""), person("Secret", hidden=True), person(None), person("Lina")]),
+    # A key without the rights gets no more than this.
+    "bare": (None, None, None),
+}
+PLAIN = (TAKEN, {"city": "Hamburg", "country": "Germany"}, [person("Lina"), person("Ruth")])
+# Answers for the record of such a photo come late.
+LATE_RECORD = "tardy"
+
 FAVORITE_ASSETS = [asset(f"favorite-{n:04}", favorite=True) for n in range(FAVORITES)]
 
 
@@ -246,7 +275,7 @@ class Handler(BaseHTTPRequestHandler):
             MARKED.clear()
             return self.answer({})
         if path == "source":
-            return self.answer((PAGES / Path(query["file"]).name).read_bytes(), mime="text/plain")
+            return self.answer(source(query["file"]), mime="text/plain")
         if path == "server/ping":
             return self.answer({"res": "pong"})
         if path == "api-keys/me":
@@ -268,11 +297,18 @@ class Handler(BaseHTTPRequestHandler):
     def record(self, name):
         if name.startswith("missing"):
             return self.answer({"message": "Not found"}, 400)
-        found = dict(with_changes([asset(name)])[0], isTrashed=False)
+        if name.startswith(LATE_RECORD):
+            time.sleep(SLOW_SECONDS)
+
+        body = dict(with_changes([asset(name)])[0], isTrashed=False)
+        taken, exif, people = DETAILS.get(name.split("-")[0], PLAIN)
+        for field, value in (("localDateTime", taken), ("exifInfo", exif), ("people", people)):
+            if value is not None:
+                body[field] = value
         # Read before a change, answered after it.
         if "slow_record" in CHANGES:
             time.sleep(LATE_SECONDS)
-        return self.answer(found)
+        return self.answer(body)
 
     def do_PUT(self):
         self.mark(lambda version: version < 4)

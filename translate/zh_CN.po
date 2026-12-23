@@ -69,9 +69,6 @@ msgid "1 person"
 msgid_plural "%1 people selected"
 msgstr[0] "已选择 %1 人"
 
-msgid "Border:"
-msgstr "边框："
-
 msgid "Opacity:"
 msgstr "不透明度："
 
@@ -213,9 +210,6 @@ msgstr "外观"
 msgid "Preview"
 msgstr "预览"
 
-msgid "Show border"
-msgstr "显示边框"
-
 msgid "What should be shown?"
 msgstr "要显示什么？"
 
@@ -348,6 +342,43 @@ msgstr "取消收藏"
 msgid "Only your own photos can be favorites."
 msgstr "只有你自己的照片可以收藏。"
 
+msgid "Frame:"
+msgstr "边框："
+
+msgid "Rounded corners, no frame"
+msgstr "圆角，无边框"
+
+msgid "Plasma frame"
+msgstr "Plasma 边框"
+
+msgid "Passepartout"
+msgstr "卡纸衬边"
+
+msgid "On the photo:"
+msgstr "照片上："
+
+msgid "Date and place"
+msgstr "日期和地点"
+
+msgid "%1, %2"
+msgstr "%1，%2"
+
+msgid "MMMM yyyy"
+msgstr "yyyy年M月"
+
+msgid "%1 and %2"
+msgstr "%1和%2"
+
+msgid "%1, %2 and %3"
+msgstr "%1、%2和%3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2等另外%1人"
+
+msgid "Show photo"
+msgstr "显示照片"
+
 msgid "Checking the connection…"
 msgstr "正在检查连接…"
 
@@ -363,8 +394,8 @@ msgstr "照片服务器没有响应。照片会自动恢复。"
 msgid "All photos hidden"
 msgstr "照片已全部隐藏"
 
-msgid "You hid every photo of this selection."
-msgstr "你已隐藏此选择中的所有照片。"
+msgid "You hid every photo here. The button shows them again."
+msgstr "你已隐藏这里的所有照片。按按钮即可重新显示。"
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "你的密钥无权修改照片。设置中说明了缺少哪项权限。"

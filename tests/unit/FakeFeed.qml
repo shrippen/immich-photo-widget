@@ -30,7 +30,11 @@ QtObject {
         return false;
     }
 
-    function lookUpFavorite(id) {
+    function info(id) {
+        return null;
+    }
+
+    function lookUp(id) {
     }
 
     function loadPhoto(id, callback) {

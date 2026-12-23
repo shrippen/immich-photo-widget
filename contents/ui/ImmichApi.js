@@ -272,6 +272,26 @@ function readFavorite(server, key, assetId, callback) {
     });
 }
 
+// What the widget tells about one photo: callback(error, { isFavorite, info }), e.g. info
+// { taken: "2019-06-15T14:00:00.000Z", place: "Hamburg", people: ["Lina"] }
+function readPhoto(server, key, assetId, callback) {
+    _json(server, key, "assets/" + assetId, null, function(err, asset) {
+        callback(err, err ? null : { isFavorite: asset.isFavorite === true, info: _infoOf(asset) });
+    });
+}
+
+// The server leaves out what the key may not see. localDateTime is the time at the place where
+// the photo was taken, written as UTC.
+function _infoOf(asset) {
+    const exif = asset.exifInfo || {};
+    const named = (asset.people || []).filter(function(p) { return !p.isHidden; });
+    return {
+        taken: asset.localDateTime || "",
+        place: exif.city || exif.country || "",
+        people: named.map(function(p) { return (p.name || "").trim(); }).filter(Boolean)
+    };
+}
+
 // From v4 a photo is changed with PATCH, before with PUT. Not sent through _send: a deleted
 // photo must not read as an old server.
 function setFavorite(server, key, assetId, mark, callback) {

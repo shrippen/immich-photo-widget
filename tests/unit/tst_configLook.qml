@@ -10,11 +10,12 @@ TestCase {
     height: 800
     visible: true
 
-    SignalSpy { id: borderChanges; signalName: "cfg_noBorderChanged" }
+    SignalSpy { id: frameChanges; signalName: "cfg_frameStyleChanged" }
     SignalSpy { id: opacityChanges; signalName: "cfg_widgetOpacityChanged" }
 
-    function i18n(text, value) {
-        return text.replace("%1", value);
+    function i18n(text) {
+        const args = Array.from(arguments).slice(1);
+        return text.replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     // The page as shipped, without the row labels: only Kirigami itself can attach those.
@@ -29,8 +30,8 @@ TestCase {
                                               String(Qt.resolvedUrl("../../contents/ui/page.qml")));
         page.width = width;
         page.height = height;
-        borderChanges.target = page;
-        borderChanges.clear();
+        frameChanges.target = page;
+        frameChanges.clear();
         opacityChanges.target = page;
         opacityChanges.clear();
         return page;
@@ -50,8 +51,13 @@ TestCase {
         return null;
     }
 
-    function box(page) {
-        return find(page, function(i) { return i instanceof QQC2.CheckBox; });
+    function button(page, style) {
+        return find(page, function(i) { return i instanceof QQC2.RadioButton && i.objectName === style; });
+    }
+
+    // The cut photo of the preview; a radio button has the name "rounded", too.
+    function photoLayer(page) {
+        return find(page, function(i) { return i.objectName === "photo"; }).parent;
     }
 
     function slider(page) {
@@ -66,27 +72,78 @@ TestCase {
     function test_stored() {
         const page = openPage();
         page.cfg_widgetOpacity = 0.5;
-        page.cfg_noBorder = true;
+        page.cfg_frameStyle = "plasma";
 
-        compare(box(page).checked, false);
+        compare(button(page, "plasma").checked, true);
+        compare(button(page, "rounded").checked, false);
         compare(slider(page).value, 0.5);
-        compare(part(page, "frame").visible, false);
-        compare(part(page, "photo").opacity, 0.5);
-        compare(borderChanges.count, 1);
+        compare(part(page, "frame").visible, true);
+        compare(photoLayer(page).opacity, 0.5);
+        compare(part(page, "photo").opacity, 1);
+        compare(frameChanges.count, 1);
         compare(opacityChanges.count, 1);
     }
 
-    function test_border() {
+    function test_frames_data() {
+        return [
+            { tag: "rounded", plasma: false, mat: false },
+            { tag: "plasma", plasma: true, mat: false },
+            { tag: "passepartout", plasma: false, mat: true }
+        ];
+    }
+
+    // Each button chooses its frame, and the preview shows it.
+    function test_frames(data) {
         const page = openPage();
-        compare(box(page).checked, true);
-        verify(part(page, "frame").visible);
+        page.cfg_frameStyle = data.tag === "rounded" ? "plasma" : "rounded";
 
-        mouseClick(box(page));
-        compare(page.cfg_noBorder, true);
-        compare(part(page, "frame").visible, false);
+        mouseClick(button(page, data.tag));
+        compare(page.cfg_frameStyle, data.tag);
+        compare(part(page, "frame").visible, data.plasma);
+        compare(part(page, "mat").visible, data.mat);
+    }
 
-        mouseClick(box(page));
-        compare(page.cfg_noBorder, false);
+    function test_framesByKey() {
+        const page = openPage();
+        compare(button(page, "rounded").checked, true);
+
+        button(page, "passepartout").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Space);
+        compare(page.cfg_frameStyle, "passepartout");
+
+        button(page, "plasma").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        compare(page.cfg_frameStyle, "plasma");
+    }
+
+    // Enter or Space on the chosen frame must not take the choice away.
+    function test_chosenFrameStays_data() {
+        return [{ tag: "return", key: Qt.Key_Return }, { tag: "enter", key: Qt.Key_Enter },
+                { tag: "space", key: Qt.Key_Space }];
+    }
+
+    function test_chosenFrameStays(data) {
+        const page = openPage();
+        button(page, "rounded").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(data.key);
+        compare(button(page, "rounded").checked, true);
+        compare(page.cfg_frameStyle, "rounded");
+    }
+
+    // The preview shows what the two boxes switch on.
+    function test_caption() {
+        const page = openPage();
+        const text = part(page, "caption");
+        verify(text.text.includes("Hamburg") && text.text.includes("Ruth"));
+
+        mouseClick(part(page, "dateAndPlace"));
+        compare(page.cfg_showDateAndPlace, false);
+        verify(!text.text.includes("Hamburg"));
+
+        part(page, "people").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        compare(page.cfg_showPeople, false);
+        compare(text.text, "");
     }
 
     function test_opacity() {
@@ -95,6 +152,7 @@ TestCase {
         keyClick(Qt.Key_Left);
 
         fuzzyCompare(page.cfg_widgetOpacity, 0.95, 0.001);
-        fuzzyCompare(part(page, "photo").opacity, 0.95, 0.001);
+        fuzzyCompare(photoLayer(page).opacity, 0.95, 0.001);
+        compare(part(page, "photo").opacity, 1);
     }
 }

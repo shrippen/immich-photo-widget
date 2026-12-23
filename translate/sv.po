@@ -72,9 +72,6 @@ msgid_plural "%1 people selected"
 msgstr[0] "1 person"
 msgstr[1] "%1 personer valda"
 
-msgid "Border:"
-msgstr "Ram:"
-
 msgid "Opacity:"
 msgstr "Opacitet:"
 
@@ -216,9 +213,6 @@ msgstr "Utseende"
 msgid "Preview"
 msgstr "Förhandsvisning"
 
-msgid "Show border"
-msgstr "Visa ram"
-
 msgid "What should be shown?"
 msgstr "Vad ska visas?"
 
@@ -351,6 +345,44 @@ msgstr "Ta bort från favoriter"
 msgid "Only your own photos can be favorites."
 msgstr "Bara dina egna foton kan vara favoriter."
 
+msgid "Frame:"
+msgstr "Ram:"
+
+msgid "Rounded corners, no frame"
+msgstr "Rundade hörn, ingen ram"
+
+msgid "Plasma frame"
+msgstr "Plasmaram"
+
+msgid "Passepartout"
+msgstr "Passepartout"
+
+msgid "On the photo:"
+msgstr "På fotot:"
+
+msgid "Date and place"
+msgstr "Datum och plats"
+
+msgid "%1, %2"
+msgstr "%1, %2"
+
+msgid "MMMM yyyy"
+msgstr "MMMM yyyy"
+
+msgid "%1 and %2"
+msgstr "%1 och %2"
+
+msgid "%1, %2 and %3"
+msgstr "%1, %2 och %3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2 och %1 till"
+msgstr[1] "%2 och %1 till"
+
+msgid "Show photo"
+msgstr "Visa fotot"
+
 msgid "Checking the connection…"
 msgstr "Kontrollerar anslutningen…"
 
@@ -366,8 +398,8 @@ msgstr "Fotoservern svarar inte. Fotona kommer tillbaka av sig själva."
 msgid "All photos hidden"
 msgstr "Alla foton dolda"
 
-msgid "You hid every photo of this selection."
-msgstr "Du har dolt alla foton i det här urvalet."
+msgid "You hid every photo here. The button shows them again."
+msgstr "Du har dolt alla foton här. Knappen visar dem igen."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Din nyckel får inte ändra foton. I inställningarna ser du vilken behörighet som saknas."

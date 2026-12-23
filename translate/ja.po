@@ -69,9 +69,6 @@ msgid "1 person"
 msgid_plural "%1 people selected"
 msgstr[0] "%1 人選択中"
 
-msgid "Border:"
-msgstr "ボーダー："
-
 msgid "Opacity:"
 msgstr "不透明度："
 
@@ -213,9 +210,6 @@ msgstr "外観"
 msgid "Preview"
 msgstr "プレビュー"
 
-msgid "Show border"
-msgstr "枠を表示"
-
 msgid "What should be shown?"
 msgstr "何を表示しますか？"
 
@@ -348,6 +342,43 @@ msgstr "お気に入りから削除"
 msgid "Only your own photos can be favorites."
 msgstr "お気に入りにできるのは自分の写真だけです。"
 
+msgid "Frame:"
+msgstr "フレーム:"
+
+msgid "Rounded corners, no frame"
+msgstr "角丸、フレームなし"
+
+msgid "Plasma frame"
+msgstr "Plasma のフレーム"
+
+msgid "Passepartout"
+msgstr "マット"
+
+msgid "On the photo:"
+msgstr "写真上:"
+
+msgid "Date and place"
+msgstr "日付と場所"
+
+msgid "%1, %2"
+msgstr "%1、%2"
+
+msgid "MMMM yyyy"
+msgstr "yyyy年M月"
+
+msgid "%1 and %2"
+msgstr "%1、%2"
+
+msgid "%1, %2 and %3"
+msgstr "%1、%2、%3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2 ほか%1人"
+
+msgid "Show photo"
+msgstr "写真を表示"
+
 msgid "Checking the connection…"
 msgstr "接続を確認しています…"
 
@@ -363,8 +394,8 @@ msgstr "写真サーバーが応答しません。写真は自動で戻ります
 msgid "All photos hidden"
 msgstr "すべての写真が非表示です"
 
-msgid "You hid every photo of this selection."
-msgstr "この選択の写真をすべて非表示にしました。"
+msgid "You hid every photo here. The button shows them again."
+msgstr "ここの写真はすべて非表示にしました。ボタンでもう一度表示できます。"
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "このキーでは写真を変更できません。不足している権限は設定で確認できます。"
