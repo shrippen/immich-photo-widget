@@ -47,6 +47,44 @@ TestCase {
         return found;
     }
 
+    // A Column places its children just before the next frame. Until then it has no height, and
+    // what is in it seems to lie in the middle of the view.
+    function settle(view) {
+        for (const item of [findChild(view, "heading").parent, findChild(view, "noteText").parent]) {
+            if (isPolishScheduled(item)) {
+                verify(waitForItemPolished(item));
+            }
+        }
+    }
+
+    function checkInside(view) {
+        settle(view);
+        for (const item of parts(view)) {
+            const at = item.mapToItem(view, 0, 0);
+            verify(at.x >= 0 && at.y >= 0 && at.x + item.width <= view.width
+                   && at.y + item.height <= view.height,
+                   item + " " + at.x + "," + at.y + " in " + view.width + "x" + view.height);
+        }
+    }
+
+    // Every problem in many shapes, also narrow and tall ones.
+    function test_anySize_data() {
+        return test_nothingSticksOut_data().filter(function(r) { return r.w === 80; });
+    }
+
+    function test_anySize(data) {
+        const view = createTemporaryObject(views, test, {
+            problem: data.kind, hasPhoto: data.hasPhoto, width: 80, height: 80
+        });
+        for (const w of [40, 60, 80, 100, 130, 170, 240, 320]) {
+            for (const h of [40, 60, 90, 130, 180, 250, 320]) {
+                view.width = w;
+                view.height = h;
+                checkInside(view);
+            }
+        }
+    }
+
     function test_nothingSticksOut_data() {
         const rows = [];
         for (const name in Errors.ErrorKind) {
@@ -68,12 +106,7 @@ TestCase {
         const view = createTemporaryObject(views, test, {
             problem: data.kind, width: data.w, height: data.h, hasPhoto: data.hasPhoto
         });
-        wait(0);
-        for (const item of parts(view)) {
-            const at = item.mapToItem(view, 0, 0);
-            verify(at.x >= 0 && at.y >= 0 && at.x + item.width <= data.w && at.y + item.height <= data.h,
-                   item + " " + at.x + "," + at.y + " " + item.width + "x" + item.height);
-        }
+        checkInside(view);
     }
 
     // Words go only where they really have no room, and in this order: icon, sentence, heading.
@@ -83,7 +116,7 @@ TestCase {
 
     function test_wordsStay(data) {
         const view = createTemporaryObject(views, test, { problem: data.kind, width: data.w, height: data.h });
-        wait(0);
+        settle(view);
         const icon = findChild(view, "icon");
         const heading = findChild(view, "heading");
         const sentence = findChild(view, "sentence");
@@ -117,13 +150,8 @@ TestCase {
         const frame = createTemporaryObject(framed, test, { width: data.w, height: data.h });
         const view = findChild(frame, "message");
         view.problem = data.kind;
-        wait(0);
+        checkInside(view);
         verify(findChild(view, "heading").visible);
-        for (const item of parts(view)) {
-            const at = item.mapToItem(view, 0, 0);
-            verify(at.x >= 0 && at.y >= 0 && at.x + item.width <= view.width
-                   && at.y + item.height <= view.height, item + " " + at.x + "," + at.y);
-        }
     }
 
     // The corner note has its words where they fit, else its icon, which names itself.
@@ -135,7 +163,7 @@ TestCase {
         const view = createTemporaryObject(views, test, {
             problem: Errors.ErrorKind.UNREACHABLE, hasPhoto: true, width: data.w, height: data.h
         });
-        wait(0);
+        settle(view);
         const text = findChild(view, "noteText");
         compare(text.visible, data.words);
         compare(findChild(view, "cornerNote").Accessible.name, text.text);

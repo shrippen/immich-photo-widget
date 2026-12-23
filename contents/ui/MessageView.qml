@@ -90,8 +90,9 @@ Item {
             id: icon
             objectName: "icon"
             anchors.horizontalCenter: parent.horizontalCenter
-            width: view._fitsHeading ? Kirigami.Units.iconSizes.huge
-                                     : Math.min(Kirigami.Units.iconSizes.huge, view._iconRoom)
+            // Never wider than the view, never taller than the room the words leave.
+            width: Math.min(Kirigami.Units.iconSizes.huge, view.width,
+                            view._fitsHeading ? Kirigami.Units.iconSizes.huge : view._iconRoom)
             height: width
             source: texts.icon(view.problem)
             visible: view._fitsIcon
