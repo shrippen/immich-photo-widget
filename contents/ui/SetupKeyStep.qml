@@ -4,6 +4,9 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 import org.kde.plasma.extras as PlasmaExtras
 
+import "Kante"
+import "KantePlasma"
+
 /** Step 2: the key, with the way to it in Immich. */
 SetupStep {
     id: step
@@ -28,13 +31,11 @@ SetupStep {
 
     heading: i18n("Make a key in Immich and paste it here.")
 
-    PlasmaComponents3.Label {
+    KanteCallout {
         objectName: "plainNote"
         Layout.fillWidth: true
         visible: step.isPlain
         text: i18n("Not encrypted, which is common in your own network.")
-        wrapMode: Text.Wrap
-        font: Kirigami.Theme.smallFont
     }
 
     PlasmaExtras.PasswordField {
@@ -48,13 +49,11 @@ SetupStep {
         Accessible.description: step.stepText
     }
 
-    PlasmaComponents3.Button {
+    KantePlasmaButton {
         objectName: "openImmich"
         text: i18n("Open Immich")
         icon.name: "internet-services"
         onClicked: Qt.openUrlExternally(step.keyPage)
-        Keys.onReturnPressed: clicked()
-        Keys.onEnterPressed: clicked()
     }
 
     KeyDrawing {

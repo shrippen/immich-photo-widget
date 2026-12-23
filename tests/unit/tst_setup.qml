@@ -332,6 +332,20 @@ TestCase {
         });
     }
 
+    // The Text that draws these words, e.g. inside a callout.
+    function drawn(item, words) {
+        if (item.text === words && item.truncated !== undefined) {
+            return item;
+        }
+        for (const child of item.children) {
+            const found = drawn(child, words);
+            if (found) {
+                return found;
+            }
+        }
+        return null;
+    }
+
     function test_movedServer() {
         change("redirect=http://localhost:18283");
         const s = open();
@@ -340,6 +354,8 @@ TestCase {
         tryVerify(function() {
             return problem(s) === "The photo server has moved. Type this address: http://localhost:18283/v4";
         });
+        // It names what the server sent: never markup.
+        compare(drawn(item(s, "problem"), problem(s)).textFormat, Text.PlainText);
         compare(s.view.step, SetupView.Step.ADDRESS);
     }
 

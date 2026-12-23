@@ -162,7 +162,10 @@
     "View large": "Groß ansehen",
     "Close": "Schließen",
     "Photo %1 of %2": "Foto %1 von %2",
-    "Photo": "Foto"
+    "Photo": "Foto",
+    "done": "erledigt",
+    "current": "aktuell",
+    "upcoming": "kommt noch"
   },
   "es": {
     "Connection": "Conexión",
@@ -327,7 +330,10 @@
     "View large": "Ver en grande",
     "Close": "Cerrar",
     "Photo %1 of %2": "Foto %1 de %2",
-    "Photo": "Foto"
+    "Photo": "Foto",
+    "done": "hecho",
+    "current": "actual",
+    "upcoming": "pendiente"
   },
   "fi": {
     "Connection": "Yhteys",
@@ -492,7 +498,10 @@
     "View large": "Näytä suurena",
     "Close": "Sulje",
     "Photo %1 of %2": "Kuva %1/%2",
-    "Photo": "Kuva"
+    "Photo": "Kuva",
+    "done": "valmis",
+    "current": "nykyinen",
+    "upcoming": "tulossa"
   },
   "fr": {
     "Connection": "Connexion",
@@ -657,7 +666,10 @@
     "View large": "Afficher en grand",
     "Close": "Fermer",
     "Photo %1 of %2": "Photo %1 sur %2",
-    "Photo": "Photo"
+    "Photo": "Photo",
+    "done": "terminée",
+    "current": "en cours",
+    "upcoming": "à venir"
   },
   "it": {
     "Connection": "Connessione",
@@ -822,7 +834,10 @@
     "View large": "Guarda in grande",
     "Close": "Chiudi",
     "Photo %1 of %2": "Foto %1 di %2",
-    "Photo": "Foto"
+    "Photo": "Foto",
+    "done": "completato",
+    "current": "attuale",
+    "upcoming": "da fare"
   },
   "ja": {
     "Connection": "接結",
@@ -987,7 +1002,10 @@
     "View large": "大きく表示",
     "Close": "閉じる",
     "Photo %1 of %2": "写真 %1/%2",
-    "Photo": "写真"
+    "Photo": "写真",
+    "done": "完了",
+    "current": "現在",
+    "upcoming": "これから"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -1152,7 +1170,10 @@
     "View large": "Vis stort",
     "Close": "Lukk",
     "Photo %1 of %2": "Bilde %1 av %2",
-    "Photo": "Bilde"
+    "Photo": "Bilde",
+    "done": "ferdig",
+    "current": "nåværende",
+    "upcoming": "kommer"
   },
   "sv": {
     "Connection": "Anslutning",
@@ -1317,7 +1338,10 @@
     "View large": "Visa stort",
     "Close": "Stäng",
     "Photo %1 of %2": "Foto %1 av %2",
-    "Photo": "Foto"
+    "Photo": "Foto",
+    "done": "klart",
+    "current": "nuvarande",
+    "upcoming": "kommande"
   },
   "zh_CN": {
     "Connection": "连接",
@@ -1482,6 +1506,9 @@
     "View large": "放大查看",
     "Close": "关闭",
     "Photo %1 of %2": "第 %1 张，共 %2 张",
-    "Photo": "照片"
+    "Photo": "照片",
+    "done": "已完成",
+    "current": "当前",
+    "upcoming": "待完成"
   }
 }

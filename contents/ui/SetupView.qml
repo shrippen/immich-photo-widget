@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Kante"
+import "KantePlasma"
 import "Choice.js" as Choice
 import "ErrorKinds.js" as Errors
 import "PhotoSource.js" as Source
@@ -272,26 +274,16 @@ Rectangle {
         spacing: Kirigami.Units.smallSpacing
 
         // 1 Address · 2 Key · 3 Photos
-        Row {
+        KanteSteps {
             objectName: "steps"
             Layout.alignment: Qt.AlignHCenter
-            spacing: Kirigami.Units.largeSpacing
-
-            Accessible.role: Accessible.StaticText
+            Layout.fillWidth: true
+            Layout.maximumWidth: implicitWidth
+            model: setup._names
+            current: setup.step
+            stepText: i18n("Step %1 of %2")
+            stateNames: ({ done: i18n("done"), current: i18n("current"), upcoming: i18n("upcoming") })
             Accessible.name: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
-
-            Repeater {
-                model: setup._names
-
-                PlasmaComponents3.Label {
-                    required property string modelData
-                    required property int index
-
-                    text: (index + 1) + " " + modelData
-                    font.bold: index === setup.step
-                    color: index <= setup.step ? Kirigami.Theme.textColor : Kirigami.Theme.disabledTextColor
-                }
-            }
         }
 
         Flickable {
@@ -321,14 +313,12 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
 
-            PlasmaComponents3.Button {
+            KantePlasmaButton {
                 objectName: "back"
                 visible: setup.step !== SetupView.Step.ADDRESS
                 text: i18n("Back")
                 icon.name: "go-previous"
                 onClicked: setup.back()
-                Keys.onReturnPressed: clicked()
-                Keys.onEnterPressed: clicked()
             }
 
             Item {
@@ -343,14 +333,12 @@ Rectangle {
                 Accessible.name: i18n("Checking the connection…")
             }
 
-            PlasmaComponents3.Button {
+            KantePlasmaButton {
                 objectName: "next"
                 text: setup.step === SetupView.Step.PHOTOS ? i18n("Done") : i18n("Next")
                 icon.name: setup.step === SetupView.Step.PHOTOS ? "dialog-ok-apply" : "go-next"
                 enabled: setup._canGoOn
                 onClicked: setup.next()
-                Keys.onReturnPressed: clicked()
-                Keys.onEnterPressed: clicked()
             }
         }
     }

@@ -3,6 +3,7 @@ import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "KantePlasma"
 import "Sizes.js" as Sizes
 
 /**
@@ -35,7 +36,7 @@ Item {
         radius: Kirigami.Units.cornerRadius
     }
 
-    PlasmaComponents3.ToolButton {
+    KantePlasmaToolButton {
         id: opener
         objectName: "setupButton"
         anchors.fill: parent

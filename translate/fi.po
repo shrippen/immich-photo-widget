@@ -505,3 +505,12 @@ msgstr "Kuva %1/%2"
 
 msgid "Photo"
 msgstr "Kuva"
+
+msgid "done"
+msgstr "valmis"
+
+msgid "current"
+msgstr "nykyinen"
+
+msgid "upcoming"
+msgstr "tulossa"

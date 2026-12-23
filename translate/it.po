@@ -505,3 +505,12 @@ msgstr "Foto %1 di %2"
 
 msgid "Photo"
 msgstr "Foto"
+
+msgid "done"
+msgstr "completato"
+
+msgid "current"
+msgstr "attuale"
+
+msgid "upcoming"
+msgstr "da fare"

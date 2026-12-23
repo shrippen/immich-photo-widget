@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.components 3.0 as PlasmaComponents3
+
+import "Kante"
+import "KantePlasma"
 
 /** A step of the setup: one sentence that says what to do, what is wrong, and below it the rest. */
 ColumnLayout {
@@ -15,7 +17,7 @@ ColumnLayout {
 
     spacing: Kirigami.Units.largeSpacing
 
-    Kirigami.Heading {
+    KantePlasmaHeading {
         objectName: "stepHeading"
         Layout.fillWidth: true
         level: 3
@@ -23,15 +25,13 @@ ColumnLayout {
         wrapMode: Text.Wrap
     }
 
-    PlasmaComponents3.Label {
+    // Kante shows it as plain text: it may name a computer that a server redirects to.
+    KanteCallout {
         objectName: "problem"
         Layout.fillWidth: true
         visible: step.problem !== ""
+        kind: KanteCallout.Kind.Danger
         text: step.problem
-        // May name a computer that a server redirects to.
-        textFormat: Text.PlainText
-        wrapMode: Text.Wrap
-        color: Kirigami.Theme.negativeTextColor
         Accessible.role: Accessible.AlertMessage
         Accessible.name: text
     }

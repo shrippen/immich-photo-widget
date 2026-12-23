@@ -501,3 +501,12 @@ msgstr "写真 %1/%2"
 
 msgid "Photo"
 msgstr "写真"
+
+msgid "done"
+msgstr "完了"
+
+msgid "current"
+msgstr "現在"
+
+msgid "upcoming"
+msgstr "これから"
