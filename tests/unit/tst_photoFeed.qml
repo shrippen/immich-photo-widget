@@ -4,25 +4,12 @@ import "../../contents/ui"
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 
-TestCase {
+FeedCase {
     id: test
     name: "PhotoFeed"
 
-    readonly property string server: "http://127.0.0.1:18283/v4"
-
     Component { id: feeds; PhotoFeed { firstRetry: 200 } }
     Component { id: spies; SignalSpy {} }
-
-    // Changes the server while the widget runs; "" sets it back.
-    function change(query) {
-        const got = { done: false };
-        API._json(server, "", "change?" + query, null, function() { got.done = true; });
-        tryVerify(function() { return got.done; });
-    }
-
-    function cleanup() {
-        change("");
-    }
 
     function has(feed, id) {
         return feed.photos.some(function(p) { return p.id === id; });
@@ -63,7 +50,7 @@ TestCase {
     function test_photosStayWhenOffline() {
         const feed = start({ kind: "random" });
         tryVerify(function() { return feed.photos.length === 2; });
-        feed._source.settings.server = "http://127.0.0.1:9";
+        moveServer(feed, "http://127.0.0.1:9");
         feed.reachedEnd();
         tryCompare(feed, "error", Errors.ErrorKind.UNREACHABLE);
         compare(feed.photos.length, 2);
@@ -97,11 +84,9 @@ TestCase {
         feed.loadPhoto("own", function(err, uri) { got.uri = uri; });
         tryVerify(function() { return got.uri.startsWith("data:image/png;base64,"); });
 
-        const log = { paths: null };
-        API._json(server, "", "requests", null, function(err, paths) { log.paths = paths; });
-        tryVerify(function() { return log.paths !== null; });
-        verify(log.paths.some(function(p) { return p.includes("/assets/own/"); }));
-        compare(log.paths.filter(function(p) { return p.toLowerCase().includes("apikey"); }), []);
+        const paths = requests();
+        verify(paths.some(function(p) { return p.includes("/assets/own/"); }));
+        compare(paths.filter(function(p) { return p.toLowerCase().includes("apikey"); }), []);
     }
 
     // Archived photos leave and new ones come, whatever the source. A slideshow goes round meanwhile.
