@@ -52,6 +52,8 @@ QtObject {
     // Which photos are favorites, e.g. { "1a2b": true }, and which are being changed.
     property var _favorites: ({})
     property var _changing: ({})
+    // The photo asked about last, which is the one on screen; it can be in no list.
+    property string _onScreen: ""
     property var _source: null
     property int _batches: 0
     property bool _trimmed: false
@@ -192,6 +194,7 @@ QtObject {
 
     // Asks for a photo no list has told about, e.g. the photo of the day from an older list.
     function lookUpFavorite(assetId) {
+        _onScreen = assetId;
         if (assetId === "" || assetId in _favorites) {
             return;
         }
@@ -229,6 +232,17 @@ QtObject {
     function _know(list) {
         const known = Object.assign({}, _favorites);
         list.forEach(function(p) { known[p.id] = p.isFavorite === true; });
+        _favorites = known;
+    }
+
+    // Keeps the marks of the list and of the photo on screen, not of all photos ever loaded.
+    function _forgetMarks() {
+        const known = {};
+        _all.map(function(p) { return p.id; }).concat([_onScreen]).forEach(function(id) {
+            if (id in feed._favorites) {
+                known[id] = feed._favorites[id];
+            }
+        });
         _favorites = known;
     }
 
@@ -278,6 +292,7 @@ QtObject {
             _retry.interval = firstRetry;
             _know(batch.filter(function(p) { return !feed._changing[p.id]; }));
             accept(batch);
+            _forgetMarks();
             _endOutage();
         }));
     }
