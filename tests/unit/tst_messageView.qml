@@ -93,7 +93,8 @@ TestCase {
     function test_allHidden() {
         const view = show({ problem: Errors.ErrorKind.ALL_HIDDEN });
         verify(label(view, "All photos hidden"));
-        verify(label(view, "You hid every photo of this selection."));
+        // Says what to do, for where the button is only its icon.
+        verify(label(view, "You hid every photo here. The button shows them again."));
         verify(icon(view, "view-hidden"));
         verify(!label(view, "Try again"));
 

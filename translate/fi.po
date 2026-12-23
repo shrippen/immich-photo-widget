@@ -398,8 +398,8 @@ msgstr "Kuvapalvelin ei vastaa. Kuvat palaavat itsestään."
 msgid "All photos hidden"
 msgstr "Kaikki kuvat piilotettu"
 
-msgid "You hid every photo of this selection."
-msgstr "Olet piilottanut kaikki tämän valinnan kuvat."
+msgid "You hid every photo here. The button shows them again."
+msgstr "Olet piilottanut täältä kaikki kuvat. Painike näyttää ne taas."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Avaimellasi ei saa muuttaa kuvia. Asetuksissa näkyy, mikä oikeus puuttuu."

@@ -26,6 +26,7 @@ Item {
         anchors.fill: parent
         style: widget.settings.frameStyle
         contentOpacity: widget.settings.widgetOpacity
+        lacksPhoto: !widget.stage.view || !widget.stage.view.isCovering
 
         Item {
             id: place
