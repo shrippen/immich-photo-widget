@@ -482,5 +482,8 @@ msgstr "Der Fotoserver ist nur unverschlüsselt erreichbar. Willst du das trotzd
 msgid "The photo server has moved. Type this address: %1"
 msgstr "Der Fotoserver ist umgezogen. Gib diese Adresse ein: %1"
 
+msgid "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1"
+msgstr "Der Fotoserver ist umgezogen und dort nur unverschlüsselt erreichbar. Willst du das trotzdem, gib diese Adresse ein: %1"
+
 msgid "Not encrypted, which is common in your own network."
 msgstr "Nicht verschlüsselt, im eigenen Netz üblich."

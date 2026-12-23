@@ -478,5 +478,8 @@ msgstr "只能以未加密方式连接照片服务器。如果仍要这样做，
 msgid "The photo server has moved. Type this address: %1"
 msgstr "照片服务器已搬迁。请输入此地址：%1"
 
+msgid "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1"
+msgstr "照片服务器已搬迁，新地址只能以未加密方式连接。如果仍要这样做，请输入此地址：%1"
+
 msgid "Not encrypted, which is common in your own network."
 msgstr "未加密，这在自己的网络中很常见。"

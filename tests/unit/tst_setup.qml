@@ -310,6 +310,17 @@ TestCase {
         verify(item(s, "plainNote").visible);
     }
 
+    function test_movedPlainAway() {
+        change("redirect=http://0.0.0.0:18283");
+        const s = open();
+        item(s, "address").text = server;
+        next(s);
+        tryVerify(function() {
+            return problem(s) === "The photo server has moved and can only be reached unencrypted there."
+                + " If you want that anyway, type this address: http://0.0.0.0:18283/v4";
+        });
+    }
+
     // Without a scheme https fails here, so http is taken.
     function test_movedServer() {
         change("redirect=http://localhost:18283");

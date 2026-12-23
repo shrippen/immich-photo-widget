@@ -151,6 +151,14 @@ TestCase {
         return { page: page, secret: secret, button: button };
     }
 
+    function test_movedPlainAway() {
+        change("redirect=http://0.0.0.0:18283");
+        const got = connectWith("key");
+        change("");
+        verify(says(got.page, "can only be reached unencrypted there. If you want that anyway, type this "
+                              + "address: http://0.0.0.0:18283/v4"));
+    }
+
     function test_movedServer() {
         change("redirect=http://localhost:18283");
         const got = connectWith("key");

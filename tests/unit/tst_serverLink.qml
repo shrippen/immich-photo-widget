@@ -220,13 +220,13 @@ TestCase {
         compare(error.address || "", data.address);
     }
 
-    // Away from home an http address is never proposed: the key would travel readable there.
-    // 0.0.0.0 reaches the fake server and counts as away.
-    function test_noPlainMoveAway_data() {
+    // Away from home an http address is named only with the warning that nothing is encrypted
+    // there. 0.0.0.0 reaches the fake server and counts as away.
+    function test_plainMoveAway_data() {
         return [{ tag: "connectTo" }, { tag: "findServer" }];
     }
 
-    function test_noPlainMoveAway(data) {
+    function test_plainMoveAway(data) {
         change("redirect=http://0.0.0.0:18283");
         const link = createTemporaryObject(links, test);
         const got = answerOf(function(done) {
@@ -236,8 +236,18 @@ TestCase {
             }
             link.findServer(server, done);
         });
-        compare(got.err.kind, Errors.ErrorKind.PLAIN_ONLY);
-        compare(got.err.address || "", "");
+        compare(got.err.kind, Errors.ErrorKind.MOVED_PLAIN);
+        compare(got.err.address, "http://0.0.0.0:18283/v4");
+
+        compare(answerOf(function(done) { link.connectTo(got.err.address, "key", done); }).err, null);
+    }
+
+    // A name with an umlaut counts as away: in doubt the warning.
+    function test_plainMoveUmlaut() {
+        const got = "http://m\u00fcller.lan/api/server/ping";
+        const error = API.redirectTarget("http://nas", got).error;
+        compare(error.kind, Errors.ErrorKind.MOVED_PLAIN);
+        compare(error.address, "http://m\u00fcller.lan");
     }
 
     // Query and fragment are no part of it; http is named, as typing without it means https.

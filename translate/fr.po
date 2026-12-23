@@ -482,5 +482,8 @@ msgstr "Le serveur photo n’est accessible que sans chiffrement. Si vous le vou
 msgid "The photo server has moved. Type this address: %1"
 msgstr "Le serveur photo a déménagé. Saisissez cette adresse : %1"
 
+msgid "The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1"
+msgstr "Le serveur photo a déménagé et n’y est accessible que sans chiffrement. Si vous le voulez quand même, saisissez cette adresse : %1"
+
 msgid "Not encrypted, which is common in your own network."
 msgstr "Non chiffré, ce qui est courant sur son propre réseau."

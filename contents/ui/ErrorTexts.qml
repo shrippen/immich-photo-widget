@@ -113,6 +113,9 @@ QtObject {
         if (error.kind === Errors.ErrorKind.MOVED) {
             return i18n("The photo server has moved. Type this address: %1", error.address);
         }
+        if (error.kind === Errors.ErrorKind.MOVED_PLAIN) {
+            return i18n("The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1", error.address);
+        }
         return error.missing ? _rights.missing(error.missing) : settingsText(error.kind);
     }
 

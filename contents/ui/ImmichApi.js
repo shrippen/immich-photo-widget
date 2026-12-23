@@ -126,14 +126,15 @@ function _typedAddress(url) {
 }
 
 // The redirect leads to another computer; its `address` is told when it can be shown. An http
-// address away from home is never proposed: typed in, the key would travel readable.
+// address away from home is told with a warning: typed in, the key would travel readable.
 function _elsewhere(answered) {
     const address = _typedAddress(answered);
-    if (address.startsWith("http://") && !isHomeAddress(address)) {
-        return { kind: Errors.ErrorKind.PLAIN_ONLY, detail: "redirected elsewhere", address: "" };
+    let kind = Errors.ErrorKind.MOVED;
+    if (address === "") {
+        kind = Errors.ErrorKind.UNREACHABLE;
+    } else if (address.startsWith("http://") && !isHomeAddress(address)) {
+        kind = Errors.ErrorKind.MOVED_PLAIN;
     }
-
-    const kind = address ? Errors.ErrorKind.MOVED : Errors.ErrorKind.UNREACHABLE;
     return { kind: kind, detail: "redirected elsewhere", address: address };
 }
 

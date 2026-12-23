@@ -20,7 +20,9 @@ var ErrorKind = {
     // Only http answers, away from home: the key would travel readable.
     PLAIN_ONLY: "plainOnly",
     // Immich answers, but at another computer than the address says.
-    MOVED: "moved"
+    MOVED: "moved",
+    // The same, at an http address away from home: the key would travel readable there.
+    MOVED_PLAIN: "movedPlain"
 };
 
 // True when every other request would fail the same way.
