@@ -75,6 +75,8 @@ Item {
         function onPhotosChanged() {
             if (dailyView.feed.photos.length === 0) {
                 fader.clear();
+                // Whatever comes back is checked at once.
+                dailyView._checkedAt = 0;
             }
             // Nothing left in the source, so the photo of today is archived or deleted, too.
             if (dailyView.feed.error === API.ErrorKind.EMPTY) {

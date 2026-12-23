@@ -86,6 +86,7 @@ PlasmoidItem {
         // The photo of the day comes from all photos, not only from the newest ones.
         shuffle: root.config.shufflePhotos || root.config.viewMode !== "slideshow"
         refreshSeconds: root.config.refreshInterval
+        keepsPlace: root.config.viewMode === "slideshow"
     }
 
     ErrorTexts {

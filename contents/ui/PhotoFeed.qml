@@ -19,6 +19,8 @@ QtObject {
     property bool useAll: false
     property bool shuffle: false
     property int refreshSeconds: 300
+    // A slideshow goes through the list; the photo of the day only picks from it.
+    property bool keepsPlace: true
 
     // What came of it
     property var photos: []
@@ -98,7 +100,7 @@ QtObject {
         if (loading || !_source) {
             return;
         }
-        if (_source.random || _batches > 1) {
+        if (keepsPlace && (_source.random || _batches > 1)) {
             _stale = true;
             return;
         }
@@ -161,10 +163,11 @@ QtObject {
             if (err) {
                 Source.cancel(source);
                 error = err.kind;
+                _again = function() { _load(source, accept); };
                 if (error === API.ErrorKind.GONE) {
                     photos = [];
+                    _again = function() { _restart(null); };
                 }
-                _again = function() { _load(source, accept); };
                 _retry.start();
                 return;
             }
