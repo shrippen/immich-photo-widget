@@ -228,4 +228,34 @@ TestCase {
             verify(Qt.colorEqual(picture.pixel(50, y), "white"), "middle at " + y);
         }
     }
+
+    // Narrower tiles are lower: the step must not take the scroll bar's room only while it
+    // needs it, or it would be too high, then low enough, for ever.
+    function test_stepKeepsItsWidth() {
+        change("albums=30");
+        const s = open({ contentSource: "album" });
+        toPhotos(s);
+        s.view.height = 1200;
+        card(s, "album").clicked();
+        const view = item(s, "view");
+        const page = item(s, "page");
+        // Until the albums are there.
+        tryVerify(function() { return view.contentHeight > 600; });
+        wait(100);
+
+        // Around the height at which the step just fits.
+        const fitting = s.view.height - view.height + view.contentHeight;
+        let changes = 0;
+        page.widthChanged.connect(function() {
+            // Stops the circle, which would not end.
+            if (++changes > 20) {
+                s.view.width = 1000;
+            }
+        });
+        for (let height = fitting - 16; height <= fitting + 4; height += 2) {
+            s.view.height = height;
+            wait(10);
+        }
+        verify(changes <= 20, "the step goes on changing its width");
+    }
 }

@@ -373,7 +373,10 @@ Rectangle {
 
             Loader {
                 id: page
-                width: view.width - (view.contentHeight > view.height ? scrollBar.width : 0)
+                objectName: "page"
+                // The room of the scroll bar is always kept: a width that hangs on the height can flip
+                // for ever, as narrower album tiles are lower.
+                width: view.width - scrollBar.width
                 sourceComponent: [addressStep, keyStep, photosStep][setup.step]
                 onLoaded: {
                     view.contentY = 0;
