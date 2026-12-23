@@ -44,8 +44,15 @@ Item {
     // A first touch shows the bar, the next one opens the photo.
     TapHandler {
         acceptedDevices: PointerDevice.TouchScreen
+        // Told when the finger lands: Qt makes up a hover under a resting one, which shows the
+        // bar before the finger is gone.
+        property bool isFirst: false
+        onPressedChanged: {
+            if (pressed) {
+                isFirst = bar.visible && !bar.isShown;
+            }
+        }
         onTapped: {
-            const isFirst = bar.visible && !bar.isShown;
             bar.reveal();
             if (!isFirst) {
                 controls._enlarge();

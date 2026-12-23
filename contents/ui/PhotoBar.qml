@@ -126,10 +126,11 @@ FocusScope {
         }
     }
 
-    // Keeps touches off the unseen buttons; the first one only shows them.
+    // Keeps touches off the unseen buttons; the first one only shows them. It stays while pressed:
+    // Qt makes up a hover under a resting finger, and the bar counts as shown before the release.
     MouseArea {
         anchors.fill: parent
-        visible: !bar.isShown
+        visible: !bar.isShown || pressed
         onClicked: bar.reveal()
     }
 }

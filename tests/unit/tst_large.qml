@@ -192,6 +192,51 @@ TestCase {
         compare(s.opened.count, 1);
     }
 
+    // A finger rests for many frames. Qt then makes up a hover at that spot, which must not take
+    // the tap away.
+    function test_restingFinger() {
+        const s = listed(["one", "two"]);
+        const controls = controlsFor(s);
+        mouseMove(test, test.width - 1, test.height - 1);
+        const next = findChild(controls, "next");
+        const bar = next.parent.parent;
+        tryCompare(bar, "isShown", false);
+        verify(waitForRendering(controls));
+
+        const touch = touchEvent(controls);
+        touch.press(0, next).commit();
+        for (let frame = 0; frame < 3; frame++) {
+            verify(waitForRendering(controls));
+        }
+        touch.release(0, next).commit();
+        verify(bar.isShown);
+        compare(s.view.shownId, "one");
+        compare(s.opened.count, 0);
+
+        // The finger is gone: so is the bar, after its while.
+        bar.revealTime = 100;
+        bar.reveal();
+        tryCompare(bar, "isShown", false);
+    }
+
+    function test_restingFingerOnPhoto() {
+        const s = listed(["one", "two"]);
+        const controls = controlsFor(s);
+        mouseMove(test, test.width - 1, test.height - 1);
+        const bar = findChild(controls, "next").parent.parent;
+        tryCompare(bar, "isShown", false);
+        verify(waitForRendering(controls));
+
+        const touch = touchEvent(controls);
+        touch.press(0, controls, 180, 60).commit();
+        for (let frame = 0; frame < 3; frame++) {
+            verify(waitForRendering(controls));
+        }
+        touch.release(0, controls, 180, 60).commit();
+        compare(s.opened.count, 0);
+        verify(bar.isShown);
+    }
+
     function test_smallTouchOpensAtOnce() {
         const s = listed(["one"]);
         const controls = controlsFor(s, { width: 100, height: 80, detail: "photo" });
