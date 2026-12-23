@@ -107,7 +107,7 @@ Item {
         anchors.margins: -Kirigami.Units.smallSpacing
         visible: content.visible && (view.hasPhoto || view.isBacked)
         color: KanteStyle.backgroundColor
-        border.width: 1
+        border.width: KanteStyle.borderWidth
         border.color: KanteStyle.frameColor
     }
 

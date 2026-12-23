@@ -40,7 +40,7 @@ SetupStep {
         visible: step.isPlain
         text: i18n("Not encrypted, which is common in your own network.")
         wrapMode: Text.Wrap
-        font: Kirigami.Theme.smallFont
+        font: KanteStyle.smallFont
     }
 
     PlasmaExtras.PasswordField {

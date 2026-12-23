@@ -17,7 +17,10 @@ UI = ROOT / "contents" / "ui"
 # Unchanged copies of the design system (scripts/sync-kante.sh), with their own texts and colours.
 COPIES = {"Kante", "KantePlasma"}
 # Colours of the widget's own: only from KanteStyle or the theme.
-OWN_STYLE = re.compile(r'"#[0-9a-fA-F]{3,8}"|\bQt\.rgba\b|\bfont\.family\b')
+# Also shades mixed by hand, line widths and fonts that KanteStyle has.
+OWN_STYLE = re.compile(r'"#[0-9a-fA-F]{3,8}"|\bQt\.rgba\b|\bfont\.family\b'
+                       r'|\bQt\.(?:alpha|darker|lighter)\(Kirigami\.|\bborder\.width:\s*\d'
+                       r'|\bKirigami\.Theme\.(?:smallFont|focusColor)\b')
 # Files that still have their own, each with why.
 OWN_STYLE_LEFT = {}
 PLUGIN = json.loads((ROOT / "metadata.json").read_text(encoding="utf-8"))["KPlugin"]

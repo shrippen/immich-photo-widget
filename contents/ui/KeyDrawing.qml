@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Kante"
+
 /**
  * A sketch of Immich's account settings, with its own words, showing where a key is made:
  *
@@ -20,7 +22,7 @@ Rectangle {
     implicitHeight: rows.implicitHeight + 2 * Kirigami.Units.smallSpacing
     radius: Kirigami.Units.cornerRadius
     color: "transparent"
-    border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+    border.color: KanteStyle.frameColor
 
     Accessible.role: Accessible.Graphic
     Accessible.name: [i18n("Account"), i18n("API Keys"), i18n("New API Key")].join(" → ")
@@ -31,7 +33,7 @@ Rectangle {
         Layout.fillWidth: true
         padding: Kirigami.Units.smallSpacing
         elide: Text.ElideRight
-        font: Kirigami.Theme.smallFont
+        font: KanteStyle.smallFont
         color: isMarked ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
 
         Rectangle {
@@ -52,7 +54,7 @@ Rectangle {
 
         Line {
             text: drawing.host
-            opacity: 0.7
+            color: KanteStyle.mutedTextColor
         }
 
         Kirigami.Separator {

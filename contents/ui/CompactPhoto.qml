@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 
+import "Kante"
+
 /** The widget in a panel: the current photo in small, a click opens it. */
 T.AbstractButton {
     id: compact
@@ -82,7 +84,7 @@ T.AbstractButton {
         visible: compact.visualFocus
         color: "transparent"
         radius: Kirigami.Units.cornerRadius
-        border.width: 2
-        border.color: Kirigami.Theme.focusColor
+        border.width: KanteStyle.lineWidth
+        border.color: KanteStyle.focusColor
     }
 }
