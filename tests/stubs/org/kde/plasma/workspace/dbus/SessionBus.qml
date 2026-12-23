@@ -20,6 +20,10 @@ QtObject {
     // True: calls wait for release(), as while a password dialog is open.
     property bool isHeld: false
     property var held: []
+    // Calls of this member alone wait like this, e.g. "writePassword".
+    property string holdAt: ""
+    // How often a key was written.
+    property int writes: 0
     // How often a key was asked for.
     property int reads: 0
 
@@ -31,20 +35,34 @@ QtObject {
         entries = {};
         isHeld = false;
         held = [];
+        holdAt = "";
+        writes = 0;
         reads = 0;
     }
 
     function release() {
         isHeld = false;
+        holdAt = "";
         const calls = held;
         held = [];
         calls.forEach(function(call) { asyncCall(call.message, call.resolve, call.reject); });
     }
 
+    // The waiting calls run into the time limit instead.
+    function giveUp() {
+        const calls = held;
+        held = [];
+        holdAt = "";
+        calls.forEach(function(call) { call.reject({ error: { message: "stub" } }); });
+    }
+
     function asyncCall(message, resolve, reject) {
-        if (isHeld) {
+        if (isHeld || message.member === holdAt) {
             held.push({ message: message, resolve: resolve, reject: reject });
             return;
+        }
+        if (message.member === "writePassword") {
+            writes++;
         }
         if (message.member === "readPassword") {
             reads++;
@@ -72,6 +90,9 @@ QtObject {
             return id in entries;
         case "readPassword":
             return isLocked ? "" : entries[id] || "";
+        case "removeEntry":
+            delete entries[id];
+            return 0;
         case "writePassword":
             if (isLocked) {
                 return refused;

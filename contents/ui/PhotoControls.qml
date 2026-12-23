@@ -74,7 +74,8 @@ Item {
         covered: note.visible && note.y + note.height > controls.height - anchors.bottomMargin
                                                         - buttonSize - Kirigami.Units.smallSpacing * 2
         actions: controls.actions
-        visible: controls.actions.hasPhoto && !covered && controls.detail !== Sizes.Detail.PHOTO
+        visible: controls.actions.hasPhoto && !covered && !controls.covered
+                 && controls.detail !== Sizes.Detail.PHOTO
         pointed: hover.hovered
         room: controls.width - Kirigami.Units.largeSpacing * 2
         anchors {

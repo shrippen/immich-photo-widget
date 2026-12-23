@@ -13,7 +13,15 @@ GridLayout {
     id: cards
 
     property string kind
+    // What is wrong with a source, below its text, e.g. { album: "The key is missing: …" }
+    property var notes: ({})
     signal chosen(string kind)
+
+    // The keys start at the chosen card.
+    function focusChosen() {
+        const at = Source.SOURCES.findIndex(function(source) { return source.kind === cards._kind; });
+        repeater.itemAt(at).forceActiveFocus(Qt.TabFocusReason);
+    }
 
     // Cards beside each other, as many as fit
     readonly property int _cardWidth: Kirigami.Units.gridUnit * 13
@@ -63,6 +71,7 @@ GridLayout {
 
             readonly property var look: cards._looks[modelData.kind]
             readonly property bool isChosen: cards._kind === modelData.kind
+            readonly property string note: cards.notes[modelData.kind] || ""
 
             objectName: modelData.kind
             Layout.fillWidth: true
@@ -73,7 +82,7 @@ GridLayout {
 
             Accessible.role: Accessible.RadioButton
             Accessible.name: look.name
-            Accessible.description: look.text
+            Accessible.description: note === "" ? look.text : look.text + " " + note
             Accessible.checkable: true
             Accessible.checked: isChosen
             Accessible.onPressAction: clicked()
@@ -119,6 +128,14 @@ GridLayout {
                         Layout.fillWidth: true
                         text: card.look.text
                         wrapMode: Text.Wrap
+                    }
+
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        visible: card.note !== ""
+                        text: card.note
+                        wrapMode: Text.Wrap
+                        color: Kirigami.Theme.neutralTextColor
                     }
                 }
             }

@@ -10,8 +10,8 @@ import "FrameStyles.js" as Frames
  *   +- card (passepartout only) -+
  *   |  +- content ------------+  |   PLASMA: the card is Plasma's own background
  *   |  |  photo, overlay on it|  |
- *   |  +----------------------+  |
- *   +----------------------------+
+ *   |  +----------------------+  |   ROUNDED has no card: while there is no photo, a surface
+ *   +----------------------------+   in the theme's colour carries the overlay
  *
  * The software renderer has no shaders: there the corners stay square.
  */
@@ -25,6 +25,8 @@ Item {
     // Of the content as a whole. Set here, not inside: the shader of the round corners would apply
     // it a second time to anything see-through, and 50 % would look like 25 %.
     property real contentOpacity: 1
+    // No photo covers the frame: texts would lie on the wallpaper, unreadable there.
+    property bool lacksPhoto: false
 
     readonly property bool isMatted: style === Frames.Frame.PASSEPARTOUT
     // Room for the shadow inside the widget, and the width of the mat.
@@ -38,6 +40,32 @@ Item {
             return Kirigami.Units.cornerRadius;
         default:
             return Kirigami.Units.cornerRadius * 2;
+        }
+    }
+
+    // The mat and Plasma's background are such a surface already.
+    Rectangle {
+        id: ground
+        objectName: "ground"
+        anchors.fill: parent
+        visible: frame.style === Frames.Frame.ROUNDED && opacity > 0
+        radius: frame.photoRadius
+        color: Kirigami.Theme.backgroundColor
+
+        // At once when the photo goes; it leaves softly, the photo may be see-through.
+        states: State {
+            name: "covered"
+            when: !frame.lacksPhoto
+            PropertyChanges {
+                ground.opacity: 0
+            }
+        }
+        transitions: Transition {
+            to: "covered"
+            NumberAnimation {
+                property: "opacity"
+                duration: Kirigami.Units.longDuration
+            }
         }
     }
 

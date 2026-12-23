@@ -259,8 +259,13 @@ ColumnLayout {
         wrapMode: Text.Wrap
     }
 
-    FontMetrics {
-        id: metrics
+    // One line as a tile's label lays it out; with some fonts that is higher than the font's
+    // line spacing (Noto Sans: 17 and 16), and a second line stuck out of the tile.
+    QQC2.Label {
+        id: oneLine
+        visible: false
+        text: " "
+        font.bold: true
     }
 
     // As the names on the tiles are written
@@ -294,7 +299,7 @@ ColumnLayout {
             // Albums: two lines of name and the count
             readonly property int lines: picker.shape === ChoiceTile.Shape.Face ? picker._faceLines(room) : 3
             // Picture, the lines, and the space around and between them
-            cellHeight: Math.round(room * 0.75) + Math.ceil(metrics.lineSpacing) * lines
+            cellHeight: Math.round(room * 0.75) + Math.ceil(oneLine.implicitHeight) * lines
                         + Kirigami.Units.smallSpacing * 5 + KanteStyle.unit(4) * 3
             boundsBehavior: Flickable.StopAtBounds
             // Only what is on screen exists, so only its pictures are asked for.

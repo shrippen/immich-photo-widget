@@ -11,3 +11,4 @@ ShadowGroup 1.0 ShadowGroup.qml
 SearchField 1.0 SearchField.qml
 ShadowedImage 1.0 ShadowedImage.qml
 InlineMessage 1.0 InlineMessage.qml
+SelectableLabel 1.0 SelectableLabel.qml
