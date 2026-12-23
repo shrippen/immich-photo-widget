@@ -53,11 +53,21 @@ SettingsPage {
     // What went wrong while loading albums or people
     property string _loadError: Errors.ErrorKind.NONE
 
+    // The latest "Load" of each list. Answers to earlier ones are dropped.
+    readonly property var _loads: new Map()
+
     // fetch: serverLink.fetchAlbums or serverLink.fetchPeople; accept(entry) adds one row
     function _loadList(fetch, model, accept) {
+        const load = {};
+        const url = cfg_serverUrl;
+        _loads.set(model, load);
         model.clear();
         _loadError = Errors.ErrorKind.NONE;
-        fetch(cfg_serverUrl, function(err, entries) {
+        fetch(url, function(err, entries) {
+            // "Load" again or another address: this answer is out of date.
+            if (_loads.get(model) !== load || url !== cfg_serverUrl) {
+                return;
+            }
             if (err) {
                 _loadError = err.kind;
                 return;
