@@ -431,7 +431,7 @@ TestCase {
         large.wake();
         wait(500);
         verify(large.isAwake);
-        compare(findChild(large, "closer").opacity, 1);
+        tryCompare(findChild(large, "closer"), "opacity", 1);
 
         mouseClick(findChild(large, "button"));
         compare(s.state.retries, 1);
@@ -441,8 +441,6 @@ TestCase {
     function test_outageKeepsPhoto() {
         const s = listed(["one", "two"]);
         const large = openLarge(s);
-        large.idleTime = 800;
-        large.wake();
         s.feed.server = "http://127.0.0.1:9";
         keyClick(Qt.Key_Right);
         tryCompare(s.feed, "photoError", Errors.ErrorKind.UNREACHABLE);
@@ -451,9 +449,9 @@ TestCase {
         compare(s.view.shownId, "one");
 
         // The rest leaves, the way out stays beside the note and takes a click.
-        tryCompare(findChild(large, "chrome"), "opacity", 0);
+        doze(large);
         verify(note.visible);
-        compare(findChild(large, "closer").opacity, 1);
+        tryCompare(findChild(large, "closer"), "opacity", 1);
         mouseClick(findChild(large, "close"));
         compare(s.closes.count, 1);
     }
@@ -475,6 +473,16 @@ TestCase {
 
     // ---- What leaves while nothing moves ----
 
+    // Sends the view to sleep and waits for its state, not for a time: the buttons are unseen
+    // before they fade in, too. From then on whatever wakes it stays awake.
+    function doze(large) {
+        large.idleTime = 1;
+        large.wake();
+        tryCompare(large, "isAwake", false);
+        tryCompare(findChild(large, "chrome"), "opacity", 0);
+        large.idleTime = 60000;
+    }
+
     function test_fades() {
         const s = listed(["one", "two", "three"]);
         const large = openLarge(s);
@@ -482,10 +490,7 @@ TestCase {
         const sleeper = findChild(large, "sleeper");
         verify(large.isAwake);
         compare(large.idleTime, 3000);
-        // Longer than the fade, which the test waits for.
-        large.idleTime = 800;
-        large.wake();
-        tryCompare(chrome, "opacity", 0);
+        doze(large);
         verify(sleeper.visible);
         compare(sleeper.cursorShape, Qt.BlankCursor);
 
@@ -494,7 +499,7 @@ TestCase {
         tryCompare(chrome, "opacity", 1);
         verify(!sleeper.visible);
 
-        tryCompare(chrome, "opacity", 0);
+        doze(large);
         keyClick(Qt.Key_Shift);
         verify(large.isAwake);
     }
@@ -503,9 +508,7 @@ TestCase {
     function test_touchWhileFaded() {
         const s = listed(["one", "two"]);
         const large = openLarge(s);
-        large.idleTime = 200;
-        large.wake();
-        tryCompare(findChild(large, "chrome"), "opacity", 0);
+        doze(large);
         tap(findChild(large, "close"));
         compare(s.closes.count, 0);
         verify(large.isAwake);
