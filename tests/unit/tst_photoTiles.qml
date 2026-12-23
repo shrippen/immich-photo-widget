@@ -54,8 +54,8 @@ PhotosCase {
 
     function test_load_data() {
         return [
-            { tag: "album", source: "album", rows: 2, first: "second", second: "2 photos",
-              subtitle: "1 photo", pictured: 1 },
+            { tag: "album", source: "album", rows: 2, first: "second", second: "2 items",
+              subtitle: "1 item", pictured: 1 },
             // The fifth has no name, so it is not offered.
             { tag: "person", source: "people", rows: 4, first: "Person 1", subtitle: "", pictured: 0 },
         ];
@@ -217,7 +217,7 @@ PhotosCase {
         const first = tiles(page)[0];
         compare(first.Accessible.role, Accessible.CheckBox);
         compare(first.Accessible.name, "Album 000");
-        compare(first.Accessible.description, "0 photos");
+        compare(first.Accessible.description, "0 items");
 
         first.forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Space);

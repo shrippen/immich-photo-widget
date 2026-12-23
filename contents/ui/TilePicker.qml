@@ -179,7 +179,8 @@ ColumnLayout {
         if (entry.isGone) {
             return i18n("No longer there");
         }
-        return entry.count < 0 ? "" : i18np("1 photo", "%1 photos", entry.count);
+        // An album's count has its videos, too, so these are not all photos.
+        return entry.count < 0 ? "" : i18np("1 item", "%1 items", entry.count);
     }
 
     // Later: address and revision, or ids and names, are set one after the other.

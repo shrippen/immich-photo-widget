@@ -46,9 +46,9 @@ msgstr "名のないアルバム"
 msgid "No longer there"
 msgstr "もうありません"
 
-msgid "1 photo"
-msgid_plural "%1 photos"
-msgstr[0] "写真%1枚"
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] "%1件"
 
 msgid "Connect to your photo server first: choose “%1” on the left."
 msgstr "まず写真サーバーに接続してください。左の「%1」を選びます。"
