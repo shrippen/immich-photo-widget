@@ -20,9 +20,9 @@ KCM.SimpleKCM {
     property int    cfg_photoCount:        30
     property string cfg_contentSource:     "recent"
     property string cfg_albumId:           ""
-    property string cfg_albumName:         ""
+    property var    cfg_albumName:         []
     property string cfg_personId:          ""
-    property string cfg_personName:        ""
+    property var    cfg_personName:        []
     property bool   cfg_shufflePhotos:     false
     property bool   cfg_useAllPhotos:      false
     property double cfg_widgetOpacity:     1.0
@@ -38,9 +38,9 @@ KCM.SimpleKCM {
     property int    cfg_photoCountDefault:        30
     property string cfg_contentSourceDefault:    "recent"
     property string cfg_albumIdDefault:          ""
-    property string cfg_albumNameDefault:        ""
+    property var    cfg_albumNameDefault:        []
     property string cfg_personIdDefault:         ""
-    property string cfg_personNameDefault:       ""
+    property var    cfg_personNameDefault:       []
     property bool   cfg_shufflePhotosDefault:    false
     property bool   cfg_useAllPhotosDefault:     false
     property double cfg_widgetOpacityDefault:    1.0

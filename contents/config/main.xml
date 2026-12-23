@@ -29,13 +29,13 @@
         <entry name="albumId" type="String">
             <default></default>
         </entry>
-        <entry name="albumName" type="String">
+        <entry name="albumName" type="StringList">
             <default></default>
         </entry>
         <entry name="personId" type="String">
             <default></default>
         </entry>
-        <entry name="personName" type="String">
+        <entry name="personName" type="StringList">
             <default></default>
         </entry>
         <entry name="shufflePhotos" type="Bool">

@@ -11,9 +11,12 @@ import struct
 import time
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 PORT = 18283
+# The pages of the widget, for a test that loads one in a changed form.
+PAGES = Path(__file__).resolve().parent.parent / "contents" / "ui"
 OWN = "mother"
 PAGE_SIZE = 250
 FAVORITES = 600
@@ -142,7 +145,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def is_allowed(self, path, chosen=()):
         """Answers 401 or 403 itself. The ping and the key's own record need no permission."""
-        if path in ("requests", "change"):
+        if path in ("requests", "change", "source"):
             return True
         if self.fails(path, list(chosen)):
             return False
@@ -182,6 +185,8 @@ class Handler(BaseHTTPRequestHandler):
             CHANGES.clear()
             CHANGES.update(query)
             return self.answer({})
+        if path == "source":
+            return self.answer((PAGES / Path(query["file"]).name).read_bytes(), mime="text/plain")
         if path == "server/ping":
             return self.answer({"res": "pong"})
         if path == "api-keys/me":
