@@ -42,6 +42,21 @@ TestCase {
     Component { id: views; SetupView { width: 360; height: 300 } }
     Component { id: entries; SetupEntry {} }
     Component { id: states; WidgetState {} }
+    // A tile below the lower edge of a clipping item.
+    Component {
+        id: clipped
+        Rectangle {
+            width: 100
+            height: 100
+            color: "white"
+            Item {
+                width: 100
+                height: 50
+                clip: true
+                TopTile { x: 10; y: 60; width: 80; height: 30; checked: true }
+            }
+        }
+    }
     // A list which already has its photos and tells nothing more.
     Component {
         id: quietFeeds
@@ -226,6 +241,17 @@ TestCase {
         const low = item(s, "key").mapToItem(view, 0, item(s, "key").height).y;
         if (low - top <= view.height) {
             verify(isSeen(s, "key"));
+        }
+    }
+
+    // Nothing of a card may be drawn outside the part that scrolls.
+    function test_tileStaysInside() {
+        const box = createTemporaryObject(clipped, test);
+        waitForRendering(box);
+        const picture = grabImage(box);
+        for (let y = 51; y < 100; y++) {
+            verify(Qt.colorEqual(picture.pixel(10, y), "white"), "left edge at " + y);
+            verify(Qt.colorEqual(picture.pixel(50, y), "white"), "middle at " + y);
         }
     }
 
