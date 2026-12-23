@@ -3,7 +3,7 @@ import QtQuick
 /**
  * The small pictures of the tiles: a few at a time. The last shown ones are kept, others load
  * again; a tile holds its own, so none on screen goes blank. A tile that left the screen while
- * it waited is passed over.
+ * it waited is passed over. One that did not come is asked for again when a tile asks again.
  *
  *   tile ─ask()─► _waiting ─► at most `limit` load() ─► _uris ─arrived()─► tiles
  */
@@ -16,7 +16,7 @@ QtObject {
     // Pictures held in memory, a few more than are seen at once: a long list would fill it.
     readonly property int kept: 48
 
-    // pictureId -> data URI, "" when the picture did not come; the last shown one at the end
+    // pictureId -> data URI of those that came; the last shown one at the end
     property var _uris: new Map()
     // Tiles with { pictureId, isPooled }
     property var _waiting: []
@@ -80,9 +80,10 @@ QtObject {
                 return;
             }
             loading.delete(pictureId);
-            const found = err ? "" : uri;
-            _keep(pictureId, found);
-            arrived(pictureId, found);
+            if (!err) {
+                _keep(pictureId, uri);
+            }
+            arrived(pictureId, err ? "" : uri);
             _next();
         }));
     }

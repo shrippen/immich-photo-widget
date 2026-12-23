@@ -16,6 +16,8 @@ Item {
     property string currentId
 
     signal picked(string photoId)
+    // Tiles without a picture ask for it once more.
+    signal askAgain()
 
     readonly property int most: 9
     readonly property real tileWidth: Kirigami.Units.gridUnit * 5
@@ -39,13 +41,21 @@ Item {
         }
     }
 
-    onCurrentIdChanged: _locate()
+    // A new photo on screen came from the server, so what failed before may come now.
+    onCurrentIdChanged: {
+        _locate();
+        askAgain();
+    }
     Component.onCompleted: _locate()
 
     Connections {
         target: strip.feed
         function onPhotosChanged() {
             strip._locate();
+        }
+        // The server is back after an outage.
+        function onPhotoDue() {
+            strip.askAgain();
         }
     }
 
@@ -91,6 +101,15 @@ Item {
             Qt.callLater(fetch);
         }
         Component.onCompleted: Qt.callLater(fetch)
+
+        Connections {
+            target: strip
+            function onAskAgain() {
+                if (tile.uri === "") {
+                    Qt.callLater(tile.fetch);
+                }
+            }
+        }
 
         Connections {
             target: pictures

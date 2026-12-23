@@ -534,6 +534,7 @@ TestCase {
         QtObject {
             property var photos: []
             property var waiting: []
+            signal photoDue()
             function loadSmall(id, callback) {
                 waiting.push(callback);
             }
@@ -549,6 +550,64 @@ TestCase {
         compare(slow.waiting.length, 6);
         slow.waiting.shift()(null, "data:,");
         tryCompare(slow.waiting, "length", 6);
+    }
+
+    // Small pictures that did not come, as long as the server is away
+    Component {
+        id: awayFeeds
+        QtObject {
+            property var photos: []
+            property bool isAway: true
+            property int asks: 0
+            signal photoDue()
+            function loadSmall(id, callback) {
+                asks++;
+                // One pixel
+                callback(isAway ? { kind: "unreachable" } : null, isAway ? null : "data:image/png;base64,"
+                    + "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNoaGgAAAMEAYFL09IQAAAAAElFTkSuQmCC");
+            }
+        }
+    }
+
+    function test_stripAsksAgain_data() {
+        // The next photo on screen, or the list being back after an outage
+        return [{ tag: "next photo" }, { tag: "back" }];
+    }
+
+    function test_stripAsksAgain(data) {
+        const feed = createTemporaryObject(awayFeeds, test,
+            { photos: numbered(3).map(function(id) { return { id: id }; }) });
+        // Not in `views`: it goes at the end of the test, before its feed.
+        const strip = createTemporaryObject(strips, test, { feed: feed });
+        strip.currentId = "photo-0";
+        tryCompare(feed, "asks", 3);
+        // No answer asks again by itself.
+        wait(100);
+        compare(feed.asks, 3);
+
+        feed.isAway = false;
+        if (data.tag === "back") {
+            feed.photoDue();
+        } else {
+            strip.currentId = "photo-1";
+        }
+        tryCompare(feed, "asks", 6);
+        verify(tiles(strip).every(function(t) { return t.uri !== ""; }));
+        // Before its feed goes.
+        strip.destroy();
+        wait(0);
+    }
+
+    // A server that takes the request and never answers must not hold the strip.
+    function test_smallPictureDeadline() {
+        const feed = createTemporaryObject(feeds, test, {
+            serverUrl: "http://127.0.0.1:18283/silent", apiKey: "key", patience: 300
+        });
+        const got = { err: null };
+        feed.loadSmall("own", function(err) { got.err = err; });
+        tryVerify(function() { return got.err !== null; }, 1500);
+        compare(got.err.kind, Errors.ErrorKind.UNREACHABLE);
+        compare(got.err.detail, Errors.LogDetail.TIMEOUT);
     }
 
     function test_stripClickJumps() {

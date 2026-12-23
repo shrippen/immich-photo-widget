@@ -204,7 +204,7 @@ QtObject {
     // A small picture of the photo, for the strip of the large view. Not logged: a missing one
     // only leaves its tile without.
     function loadSmall(assetId, callback) {
-        API.loadCover(serverUrl, apiKey, assetId, callback);
+        API.loadCover(serverUrl, apiKey, assetId, _deadline.guard(callback));
     }
 
     // callback(error): GONE when the photo was deleted or archived.
