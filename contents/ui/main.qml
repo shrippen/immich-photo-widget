@@ -18,10 +18,11 @@ PlasmoidItem {
 
     preferredRepresentation: isInPanel ? compactRepresentation : fullRepresentation
 
-    // The desktop takes the size of a new widget from these, not from the layout of the full
-    // representation; without them it starts too small for the setup.
-    switchWidth: Kirigami.Units.gridUnit * 22
-    switchHeight: Kirigami.Units.gridUnit * 18
+    // The size of a new widget on the desktop, large enough for the setup: Plasma takes it from
+    // this item (AppletsLayout::createContainerForApplet), not from the layout of the full view.
+    // No switchWidth and switchHeight: they would turn every smaller widget into the panel icon.
+    width: Kirigami.Units.gridUnit * 22
+    height: Kirigami.Units.gridUnit * 18
 
     WidgetState {
         id: photoState
