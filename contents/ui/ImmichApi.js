@@ -228,10 +228,18 @@ function loadPhoto(server, key, assetId, callback) {
         accept: "image/*",
         binary: true
     };
-    _send(request, function(xhr) {
-        const mime = (xhr.getResponseHeader("Content-Type") || "image/jpeg").split(";")[0].trim();
-        return "data:" + mime + ";base64," + _toBase64(xhr.response);
-    }, callback);
+    _send(request, _dataUri, callback);
+}
+
+function _dataUri(xhr) {
+    const mime = (xhr.getResponseHeader("Content-Type") || "image/jpeg").split(";")[0].trim();
+    return "data:" + mime + ";base64," + _toBase64(xhr.response);
+}
+
+// A small picture for the settings. Sent once: a missing one only leaves its tile without.
+function _loadSmall(server, key, path, callback) {
+    const request = { server: server, key: key, path: path, accept: "image/*", binary: true };
+    _sendOnce(request, _dataUri, callback);
 }
 
 // callback(error, isFavorite)
@@ -282,6 +290,14 @@ function _explainRefusal(server, key, assetId, err, callback) {
 
 function fetchAlbums(server, key, callback) {
     _json(server, key, "albums", null, callback);
+}
+
+function loadCover(server, key, assetId, callback) {
+    _loadSmall(server, key, "assets/" + assetId + "/thumbnail?size=thumbnail", callback);
+}
+
+function loadFace(server, key, personId, callback) {
+    _loadSmall(server, key, "people/" + personId + "/thumbnail", callback);
 }
 
 // All named people; the server sends them in pages.

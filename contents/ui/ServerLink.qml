@@ -4,8 +4,8 @@ import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
 
 /**
- * What the settings pages ask of the server: connect, list albums, list people. The key goes
- * only to the server and the wallet. Every callback is callback(error, result).
+ * What the settings pages ask of the server: connect, list albums, list people, their small
+ * pictures. The key goes only to the server and the wallet. Every callback is callback(error, result).
  *
  *   settings page ─► ServerLink ─┬► KeyStore
  *                                └► ImmichApi, guarded by a Deadline
@@ -26,6 +26,10 @@ QtObject {
 
     // The server asked last.
     property string _server: ""
+
+    // The key of the last list, so that its many pictures do not each ask the wallet.
+    property string _key: ""
+    property string _keyServer: ""
 
     // The address as it is used, for the page to show: "photos.example.org/" -> "https://photos.example.org"
     function cleanUrl(url) {
@@ -66,6 +70,26 @@ QtObject {
         _list(API.fetchPeople, url, callback);
     }
 
+    // callback(error, dataUri): the cover of an album, by the id of its photo
+    function loadCover(url, assetId, callback) {
+        _picture(API.loadCover, url, assetId, callback);
+    }
+
+    // callback(error, dataUri): the face of a person
+    function loadFace(url, personId, callback) {
+        _picture(API.loadFace, url, personId, callback);
+    }
+
+    // Only after a list of the same address. A missing picture is no news for the log.
+    function _picture(load, url, id, callback) {
+        const server = API.cleanUrl(url);
+        if (server !== _keyServer) {
+            callback({ kind: Errors.ErrorKind.NOT_CONNECTED }, null);
+            return;
+        }
+        load(server, _key, id, _listing.guard(callback));
+    }
+
     // fetch: API.fetchAlbums or API.fetchPeople, with the key stored for this address
     function _list(fetch, url, callback) {
         const server = API.cleanUrl(url);
@@ -80,6 +104,8 @@ QtObject {
                 done({ kind: Errors.ErrorKind.NOT_CONNECTED }, null);
                 return;
             }
+            _key = key;
+            _keyServer = server;
             fetch(server, key, _listing.guard(done));
         });
     }

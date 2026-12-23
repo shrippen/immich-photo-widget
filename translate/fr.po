@@ -41,11 +41,28 @@ msgid_plural "%1 albums selected"
 msgstr[0] "1 album"
 msgstr[1] "%1 albums sélectionnés"
 
-msgid "Load"
-msgstr "Charger"
-
 msgid "Unnamed Album"
 msgstr "Album sans nom"
+
+msgid "No longer there"
+msgstr "N’existe plus"
+
+msgid "1 photo"
+msgid_plural "%1 photos"
+msgstr[0] "%1 photo"
+msgstr[1] "%1 photos"
+
+msgid "Connect to your photo server first: choose “%1” on the left."
+msgstr "Connectez-vous d’abord à votre serveur photo : choisissez « %1 » à gauche."
+
+msgid "There are no albums here yet."
+msgstr "Il n’y a pas encore d’albums ici."
+
+msgid "People appear here once you have given them a name in Immich."
+msgstr "Les personnes apparaissent ici dès que vous leur avez donné un nom dans Immich."
+
+msgid "Nothing found."
+msgstr "Aucun résultat."
 
 msgid "No people selected"
 msgstr "Aucune personne sélectionnée"

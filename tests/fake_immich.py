@@ -43,6 +43,8 @@ WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
 # first failure, `fail=late` answers rightly, but too late.
 CHANGES = {}
 
+# GET /v4/api/change?albums=300 puts so many in place of the two albums.
+
 # The favorite marks written by the widget, until the next /change: { "own": True }
 MARKED = {}
 
@@ -77,6 +79,15 @@ def png(name, size=8):
 
     header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+def album_list():
+    """GET /albums; the two real ones, or as many as `albums` asks for."""
+    if "albums" in CHANGES:
+        return [{"id": f"album-{n:03}", "albumName": f"Album {n:03}", "assetCount": n,
+                 "albumThumbnailAssetId": f"cover-{n:03}"} for n in range(int(CHANGES["albums"]))]
+    return [{"id": "shared", "albumName": "shared", "assetCount": 2, "albumThumbnailAssetId": "own"},
+            {"id": "second", "albumName": "second", "assetCount": 1, "albumThumbnailAssetId": None}]
 
 
 def matches(item, query, version):
@@ -199,11 +210,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "api-keys/me":
             return self.answer({"id": "1", "name": "widget"})
         if path == "albums":
-            return self.answer([{"id": a, "albumName": a} for a in ("shared", "second")])
+            return self.answer(album_list())
         if parts[0] == "albums":
             return self.album(parts[1], version)
         if path == "people":
             return self.people(int(query.get("page", 1)))
+        if parts[0] == "people":
+            return self.photo(parts[1])
         if parts[0] == "assets" and len(parts) == 2:
             return self.record(parts[1])
         if parts[0] == "assets":
