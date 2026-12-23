@@ -388,7 +388,8 @@ TestCase {
         verify(card(page).visible);
         verify(says(page, "Connected to " + host));
         verify(!says(page, "does not know this API key"));
-        compare(DBus.SessionBus.reads, 1);
+        // The question, and the old key read before the new one is written.
+        compare(DBus.SessionBus.reads, 2);
     }
 
     function test_change() {

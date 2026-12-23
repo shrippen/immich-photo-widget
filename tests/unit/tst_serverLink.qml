@@ -156,6 +156,47 @@ TestCase {
         compare(link.cleanUrl("NAS:2283"), "https://nas:2283");
     }
 
+    // Saves "key" and holds the write; `wanted.is` says whether it still counts.
+    function saveHeld(wanted, got) {
+        DBus.SessionBus.holdAt = "writePassword";
+        createTemporaryObject(stores, test).save(server, "key", function() { got.count++; },
+                                                 function() { return wanted.is; });
+        tryCompare(DBus.SessionBus.held, "length", 1);
+    }
+
+    // Given up while KWallet writes: what was there before stays, and nothing else.
+    function test_givenUpWhileWriting_data() {
+        return [{ tag: "new entry", before: "" }, { tag: "old key", before: "old" }];
+    }
+
+    function test_givenUpWhileWriting(data) {
+        if (data.before !== "") {
+            store(data.before);
+        }
+        const wanted = { is: true };
+        const got = { count: 0 };
+        saveHeld(wanted, got);
+
+        wanted.is = false;
+        DBus.SessionBus.release();
+        compare(stored(), data.before);
+        compare(got.count, 0);
+    }
+
+    // The write ran into the time limit: no further try once given up.
+    function test_givenUpBetweenTries() {
+        const wanted = { is: true };
+        const got = { count: 0 };
+        saveHeld(wanted, got);
+        const before = DBus.SessionBus.writes;
+
+        wanted.is = false;
+        DBus.SessionBus.giveUp();
+        compare(DBus.SessionBus.writes, before);
+        compare(stored(), "");
+        compare(got.count, 0);
+    }
+
     function test_notStored() {
         DBus.SessionBus.isLocked = true;
         const got = connectTo(createTemporaryObject(links, test), "key");

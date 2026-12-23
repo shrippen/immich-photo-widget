@@ -88,8 +88,12 @@ QtObject {
         }, failed);
     }
 
-    // callback(true) when the key is stored. Nothing is written, and no callback comes, once
-    // isWanted() says no, e.g. after "Back" while the wallet asked for its password.
+    // callback(true) when the key is stored. Once isWanted() says no, e.g. after "Back" while the
+    // wallet asked for its password, no callback comes, no further write is tried, and what was
+    // written is taken back:
+    //
+    //   hasEntry ─► readPassword ─► writePassword ─► still wanted? ─► callback
+    //                 (the old key)                   └► no: old key back, or remove the new entry
     function save(server, key, callback, isWanted = () => true) {
         function failed() {
             callback(false);
@@ -98,14 +102,67 @@ QtObject {
         _open(function(handle) {
             // Changes nothing when the folder is there.
             _call(patience, "createFolder", "(iss)", [handle, app, app], function() {
-                if (!isWanted()) {
-                    return;
-                }
-                const entry = [handle, app, server, key, app];
-                _call(patience, "writePassword", "(issss)", entry, function(result) {
-                    callback(result === 0);
+                _readEntry(handle, server, function(before) {
+                    if (!isWanted()) {
+                        return;
+                    }
+                    const write = { handle: handle, server: server, key: key, before: before, isWanted: isWanted };
+                    _write(patience, write, callback);
                 }, failed);
             }, failed);
         }, failed);
+    }
+
+    // found({ isThere, key }): what the wallet has for this address; key "" when unreadable
+    function _readEntry(handle, server, found, failed) {
+        const entry = [handle, app, server, app];
+        _call(patience, "hasEntry", "(isss)", entry, function(isThere) {
+            if (!isThere) {
+                found({ isThere: false, key: "" });
+                return;
+            }
+            _call(patience, "readPassword", "(isss)", entry, function(key) {
+                found({ isThere: true, key: key });
+            }, failed);
+        }, failed);
+    }
+
+    // One try at a time: each asks whether it is still wanted. A try that ran into the time limit
+    // may still be carried out later, so giving up takes it back, too.
+    function _write(tries, write, callback) {
+        const entry = [write.handle, app, write.server, write.key, app];
+        _call(1, "writePassword", "(issss)", entry, function(result) {
+            if (write.isWanted()) {
+                callback(result === 0);
+                return;
+            }
+            if (result === 0) {
+                _takeBack(write);
+            }
+        }, function() {
+            if (!write.isWanted()) {
+                _takeBack(write);
+                return;
+            }
+            if (tries <= 1) {
+                callback(false);
+                return;
+            }
+            _write(tries - 1, write, callback);
+        });
+    }
+
+    // Puts back what was there before the write. Nobody waits for the answer.
+    function _takeBack(write) {
+        const nobody = function() {};
+        if (!write.before.isThere) {
+            const entry = [write.handle, app, write.server, app];
+            _call(patience, "removeEntry", "(isss)", entry, nobody, nobody);
+            return;
+        }
+        if (write.before.key !== "") {
+            const entry = [write.handle, app, write.server, write.before.key, app];
+            _call(patience, "writePassword", "(issss)", entry, nobody, nobody);
+        }
     }
 }
