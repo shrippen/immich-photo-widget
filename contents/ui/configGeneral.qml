@@ -2,50 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
-import org.kde.kcmutils as KCM
 
 import "ImmichApi.js" as API
 
-KCM.SimpleKCM {
+SettingsPage {
     id: generalPage
 
-    // cfg_ properties are auto-synced with KConfig keys by the Plasma framework.
-    // Plasma injects ALL cfg_ keys into EVERY config page — declare them all here
-    // so the framework doesn't log "Setting initial properties failed" warnings.
-    property alias cfg_serverUrl: serverUrlField.text
-    property int    cfg_keyRevision:       0
-    property string cfg_viewMode:          "slideshow"
-    property int    cfg_slideshowInterval: 5
-    property int    cfg_refreshInterval:   300
-    property int    cfg_photoCount:        30
-    property string cfg_contentSource:     "recent"
-    property string cfg_albumId:           ""
-    property var    cfg_albumName:         []
-    property string cfg_personId:          ""
-    property var    cfg_personName:        []
-    property bool   cfg_shufflePhotos:     false
-    property bool   cfg_useAllPhotos:      false
-    property double cfg_widgetOpacity:     1.0
-    property bool   cfg_noBorder:          false
-    property int    cfg_dailyResetHour:    0
-
-    // cfg_*Default stubs — Plasma injects these alongside cfg_* properties
-    property string cfg_serverUrlDefault:        ""
-    property int    cfg_keyRevisionDefault:      0
-    property string cfg_viewModeDefault:         "slideshow"
-    property int    cfg_slideshowIntervalDefault: 5
-    property int    cfg_refreshIntervalDefault:   300
-    property int    cfg_photoCountDefault:        30
-    property string cfg_contentSourceDefault:    "recent"
-    property string cfg_albumIdDefault:          ""
-    property var    cfg_albumNameDefault:        []
-    property string cfg_personIdDefault:         ""
-    property var    cfg_personNameDefault:       []
-    property bool   cfg_shufflePhotosDefault:    false
-    property bool   cfg_useAllPhotosDefault:     false
-    property double cfg_widgetOpacityDefault:    1.0
-    property bool   cfg_noBorderDefault:         false
-    property int    cfg_dailyResetHourDefault:   0
+    // The address field and its setting follow each other: Plasma writes the one, typing the other.
+    onCfg_serverUrlChanged: serverUrlField.text = cfg_serverUrl
 
     property string _status: ""
     property color  _statusColor: Kirigami.Theme.textColor
@@ -101,6 +65,7 @@ KCM.SimpleKCM {
 
         QQC2.TextField {
             id: serverUrlField
+            onTextChanged: generalPage.cfg_serverUrl = text
             Kirigami.FormData.label: i18n("Server URL:")
             placeholderText: "https://photos.example.com"
             inputMethodHints: Qt.ImhUrlCharactersOnly
