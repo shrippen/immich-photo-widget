@@ -75,4 +75,27 @@ TestCase {
         DBus.SessionBus.timeouts = 1000;
         verify(!load("https://a.example").ok);
     }
+
+    // The page or widget was closed while KWallet showed its password dialog.
+    function test_closedWhileWaiting_data() {
+        return [{ tag: "load" }, { tag: "save" }];
+    }
+
+    function test_closedWhileWaiting(data) {
+        DBus.SessionBus.isHeld = true;
+        const store = stores.createObject(test);
+        const got = { count: 0 };
+        const count = function() { got.count++; };
+        if (data.tag === "load") {
+            store.load("https://a.example", count);
+        } else {
+            store.save("https://a.example", "key", count);
+        }
+        store.destroy();
+        wait(100);
+
+        // The answer comes after the dialog: nothing may throw.
+        DBus.SessionBus.release();
+        compare(got.count, 0);
+    }
 }
