@@ -123,21 +123,25 @@ function redirectTarget(asked, answered) {
     return { server: answered.slice(0, -path.length) };
 }
 
-// callback(error, server): whether Immich answers at this address, and the address to use for it.
-// It needs no key for that. A redirect that the key must not follow is an error, whatever answers
-// there.
-function ping(server, callback) {
+// callback(isPong, answered): whether Immich answers, and the last URL of the redirects
+function _askPing(server, callback) {
     let answered = "";
     const request = { server: server, key: "", path: PING_PATH, accept: "application/json",
                       ended: function(url) { answered = url; } };
     const read = function(xhr) { return JSON.parse(xhr.responseText).res; };
-    _sendOnce(request, read, function(err, word) {
+    _sendOnce(request, read, function(err, word) { callback(!err && word === PONG, answered); });
+}
+
+// For connecting. callback(error, server): whether Immich answers at this address, and the
+// address to use for it. It needs no key for that. A redirect that the key must not follow is an
+// error, whatever answers there.
+function ping(server, callback) {
+    _askPing(server, function(isPong, answered) {
         const target = redirectTarget(server, answered);
         if (target.error) {
             callback(target.error);
             return;
         }
-        const isPong = !err && word === PONG;
         callback(isPong ? null : { kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" },
                  isPong ? target.server : null);
     });
@@ -185,9 +189,10 @@ function _send(request, read, callback) {
     });
 }
 
-// callback(isUp): whether Immich itself answers
+// callback(isUp): whether Immich itself answers. Where a redirect leads does not count here: the
+// rules for that are for connecting, and a deleted album stays "gone".
 function _ping(server, callback) {
-    ping(server, function(err) { callback(!err); });
+    _askPing(server, callback);
 }
 
 // read(xhr) turns the answer into the result.
