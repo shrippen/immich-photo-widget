@@ -1,4 +1,5 @@
 import QtQuick
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 
 // A photo list by hand; the pictures come from tests/fake_immich.py.
@@ -23,7 +24,7 @@ QtObject {
     }
 
     function checkPhoto(id, callback) {
-        callback(archived.includes(id) ? { kind: API.ErrorKind.GONE } : null);
+        callback(archived.includes(id) ? { kind: Errors.ErrorKind.GONE } : null);
     }
 
     function reachedEnd() {

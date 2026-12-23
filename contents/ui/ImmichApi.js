@@ -1,22 +1,8 @@
 .pragma library
+.import "ErrorKinds.js" as Errors
 
 // Requests to an Immich server, v2 to v4. Every callback is callback(error, result); an error
 // is { kind: ErrorKind, detail: "HTTP 500" }.
-
-var ErrorKind = {
-    NONE: "",
-    UNREACHABLE: "unreachable",
-    KEY: "key",
-    PERMISSION: "permission",
-    GONE: "gone",
-    SERVER: "server",
-    NOT_CONNECTED: "notConnected",
-    NO_ALBUM: "noAlbum",
-    NO_PERSON: "noPerson",
-    EMPTY: "empty",
-    LOCKED: "locked",
-    NOT_STORED: "notStored"
-};
 
 const HTTP_NONE = 0;
 const HTTP_OK_FIRST = 200;
@@ -41,25 +27,20 @@ function cleanUrl(url) {
     return text === "" || text.includes("://") ? text : "https://" + text;
 }
 
-// True when every other request would fail the same way.
-function stopsAll(kind) {
-    return [ErrorKind.UNREACHABLE, ErrorKind.KEY, ErrorKind.PERMISSION].includes(kind);
-}
-
 function _httpError(status) {
     const detail = "HTTP " + status;
     switch (status) {
     case HTTP_NONE:
-        return { kind: ErrorKind.UNREACHABLE, detail: detail };
+        return { kind: Errors.ErrorKind.UNREACHABLE, detail: detail };
     case HTTP_UNAUTHORIZED:
-        return { kind: ErrorKind.KEY, detail: detail };
+        return { kind: Errors.ErrorKind.KEY, detail: detail };
     case HTTP_FORBIDDEN:
-        return { kind: ErrorKind.PERMISSION, detail: detail };
+        return { kind: Errors.ErrorKind.PERMISSION, detail: detail };
     case HTTP_BAD_REQUEST: // Immich answers so for an album that is gone or no longer shared
     case HTTP_NOT_FOUND:
-        return { kind: ErrorKind.GONE, detail: detail };
+        return { kind: Errors.ErrorKind.GONE, detail: detail };
     default:
-        return { kind: ErrorKind.SERVER, detail: detail };
+        return { kind: Errors.ErrorKind.SERVER, detail: detail };
     }
 }
 
@@ -70,13 +51,13 @@ function _httpError(status) {
 //                           └► pong: request again ─► 404: GONE
 function _send(request, read, callback) {
     _sendOnce(request, read, function(err, result) {
-        if (!err || err.kind !== ErrorKind.GONE) {
+        if (!err || err.kind !== Errors.ErrorKind.GONE) {
             callback(err, result);
             return;
         }
         _ping(request.server, function(isUp) {
             if (!isUp) {
-                callback({ kind: ErrorKind.SERVER, detail: err.detail }, null);
+                callback({ kind: Errors.ErrorKind.SERVER, detail: err.detail }, null);
                 return;
             }
             _sendOnce(request, read, callback);
@@ -119,7 +100,7 @@ function _sendOnce(request, read, callback) {
             result = read(xhr);
         } catch (e) {
             // E.g. the login page of a proxy instead of JSON.
-            callback({ kind: ErrorKind.SERVER, detail: e.message }, null);
+            callback({ kind: Errors.ErrorKind.SERVER, detail: e.message }, null);
             return;
         }
         callback(null, result);
@@ -136,7 +117,7 @@ function _json(server, key, path, body, callback) {
 function checkKey(server, key, callback) {
     _json(server, key, "api-keys/me", null, function(err, record) {
         const isImmich = !err && record && record.id;
-        callback(err || isImmich ? err : { kind: ErrorKind.SERVER, detail: "no key record" }, record);
+        callback(err || isImmich ? err : { kind: Errors.ErrorKind.SERVER, detail: "no key record" }, record);
     });
 }
 
@@ -152,7 +133,7 @@ function _photoQuery(filter, size) {
 function checkPhoto(server, key, assetId, callback) {
     _json(server, key, "assets/" + assetId, null, function(err, asset) {
         if (!err && (asset.isTrashed || !_isShown(asset))) {
-            err = { kind: ErrorKind.GONE, detail: asset.visibility };
+            err = { kind: Errors.ErrorKind.GONE, detail: asset.visibility };
         }
         callback(err, null);
     });

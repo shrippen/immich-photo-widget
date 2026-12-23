@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
-import "../../contents/ui/ImmichApi.js" as API
+import "../../contents/ui/ErrorKinds.js" as Errors
 
 TestCase {
     id: test
@@ -106,12 +106,12 @@ TestCase {
         s.view.advance();
         wait(300);
         compare(s.feed.asked, ["one", "two"]);
-        compare(s.feed.photoError, API.ErrorKind.KEY);
+        compare(s.feed.photoError, Errors.ErrorKind.KEY);
 
         s.feed.key = "key";
         s.view.advance();
         tryCompare(s.view, "shownId", "three");
-        compare(s.feed.photoError, API.ErrorKind.NONE);
+        compare(s.feed.photoError, Errors.ErrorKind.NONE);
     }
 
     function test_newListKeepsPlace() {
@@ -156,7 +156,7 @@ TestCase {
 
     function test_tellsWhenNothingWorks() {
         const s = start(["damaged-one"]);
-        tryCompare(s.feed, "photoError", API.ErrorKind.SERVER);
+        tryCompare(s.feed, "photoError", Errors.ErrorKind.SERVER);
         compare(s.view.shownId, "");
 
         // The message stays while the slideshow tries on.

@@ -1,6 +1,6 @@
 import QtQuick
 
-import "ImmichApi.js" as API
+import "ErrorKinds.js" as Errors
 
 /**
  * Shows one photo and fades to the next one, but only once that is loaded and decoded.
@@ -82,13 +82,13 @@ Item {
         watchdog.stop();
         _skips++;
 
-        if (API.stopsAll(kind)) {
+        if (Errors.stopsAll(kind)) {
             feed.photoError = kind;
             gaveUp();
             return;
         }
         if (_skips > maxSkips || feed.photos.length === 0) {
-            feed.photoError = API.ErrorKind.SERVER;
+            feed.photoError = Errors.ErrorKind.SERVER;
             gaveUp();
             return;
         }
@@ -100,7 +100,7 @@ Item {
             return;
         }
         if (image.status === Image.Error) {
-            _fail(API.ErrorKind.GONE);
+            _fail(Errors.ErrorKind.GONE);
             return;
         }
         if (image.status !== Image.Ready) {
@@ -113,7 +113,7 @@ Item {
         fade.restart();
         shownId = _pendingId;
         _pendingId = "";
-        feed.photoError = API.ErrorKind.NONE;
+        feed.photoError = Errors.ErrorKind.NONE;
         shown(shownId);
     }
 
@@ -121,7 +121,7 @@ Item {
     Timer {
         id: watchdog
         interval: fader.timeout
-        onTriggered: fader._fail(API.ErrorKind.UNREACHABLE)
+        onTriggered: fader._fail(Errors.ErrorKind.UNREACHABLE)
     }
 
     // The old photo stays below at full strength: two half transparent ones would let the desktop

@@ -91,4 +91,50 @@ TestCase {
         page.cfg_serverUrl = "https://c.example";
         compare(field.text, "https://c.example");
     }
+
+    // Presses "Connect" with this key and waits for the end of the attempt.
+    function connectWith(key) {
+        const page = openPage();
+        urlField(page).text = server;
+        const secret = find(page, function(i) { return i.echoMode === TextInput.Password; });
+        secret.text = key;
+
+        const button = find(page, function(i) { return i.text === "Connect"; });
+        button.clicked();
+        verify(!button.enabled);
+        verify(says(page, "Connecting…"));
+        tryVerify(function() { return !says(page, "Connecting…"); });
+        return { page: page, secret: secret, button: button };
+    }
+
+    // Whether a line of the page contains this text.
+    function says(page, text) {
+        return find(page, function(i) {
+            return i instanceof QQC2.Label && i.visible && i.text.includes(text);
+        }) !== null;
+    }
+
+    function test_connected() {
+        const got = connectWith(" key ");
+        verify(says(got.page, "Connected."));
+        compare(got.secret.text, "");
+        compare(got.page.cfg_keyRevision, 1);
+    }
+
+    function test_connectFails_data() {
+        return [
+            { tag: "wrong key", key: "typo", isLocked: false, says: "does not know this API key" },
+            { tag: "not stored", key: "key", isLocked: true, says: "could not be saved" },
+        ];
+    }
+
+    // The key stays in the field for the next try.
+    function test_connectFails(data) {
+        DBus.SessionBus.isLocked = data.isLocked;
+        const got = connectWith(data.key);
+        verify(says(got.page, data.says));
+        compare(got.secret.text, data.key);
+        compare(got.page.cfg_keyRevision, 0);
+        verify(got.button.enabled);
+    }
 }

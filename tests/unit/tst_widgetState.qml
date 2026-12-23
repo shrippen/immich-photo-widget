@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 
 TestCase {
@@ -72,7 +73,7 @@ TestCase {
 
     function tryPhotos(state) {
         tryVerify(function() { return state.feed.photos.length === 2; });
-        tryStatus(state, WidgetState.Status.READY, API.ErrorKind.NONE);
+        tryStatus(state, WidgetState.Status.READY, Errors.ErrorKind.NONE);
     }
 
     function test_settingsBecomeTheFeed_data() {
@@ -113,7 +114,7 @@ TestCase {
         tryVerify(function() { return DBus.SessionBus.held.length > 0; });
         wait(100);
         compare(state.status, WidgetState.Status.LOADING);
-        compare(state.error, API.ErrorKind.NONE);
+        compare(state.error, Errors.ErrorKind.NONE);
         // The two requests for the log itself.
         compare(requests().length, before + 1);
 
@@ -123,13 +124,13 @@ TestCase {
 
     function test_noServer() {
         const state = start({ serverUrl: "" });
-        tryStatus(state, WidgetState.Status.FAILED, API.ErrorKind.NOT_CONNECTED);
+        tryStatus(state, WidgetState.Status.FAILED, Errors.ErrorKind.NOT_CONNECTED);
         compare(DBus.SessionBus.reads, 0);
     }
 
     function test_noKey() {
         DBus.SessionBus.entries = {};
-        tryStatus(start({}), WidgetState.Status.FAILED, API.ErrorKind.NOT_CONNECTED);
+        tryStatus(start({}), WidgetState.Status.FAILED, Errors.ErrorKind.NOT_CONNECTED);
     }
 
     function test_walletLocked_data() {
@@ -143,7 +144,7 @@ TestCase {
         DBus.SessionBus.isLocked = data.isLocked;
         DBus.SessionBus.isCancelled = data.isCancelled;
         const state = start({});
-        tryStatus(state, WidgetState.Status.FAILED, API.ErrorKind.LOCKED);
+        tryStatus(state, WidgetState.Status.FAILED, Errors.ErrorKind.LOCKED);
         compare(state.feed.apiKey, "");
 
         // "Try again" after unlocking.
@@ -155,8 +156,8 @@ TestCase {
 
     function test_nothingChosen_data() {
         return [
-            { tag: "album", source: "album", kind: API.ErrorKind.NO_ALBUM },
-            { tag: "people", source: "people", kind: API.ErrorKind.NO_PERSON }
+            { tag: "album", source: "album", kind: Errors.ErrorKind.NO_ALBUM },
+            { tag: "people", source: "people", kind: Errors.ErrorKind.NO_PERSON }
         ];
     }
     function test_nothingChosen(data) {
@@ -184,7 +185,7 @@ TestCase {
     function test_errorWithoutPhotos() {
         change("fail=503");
         const state = start({});
-        tryStatus(state, WidgetState.Status.FAILED, API.ErrorKind.SERVER);
+        tryStatus(state, WidgetState.Status.FAILED, Errors.ErrorKind.SERVER);
         compare(state.feed.photos.length, 0);
     }
 
@@ -194,7 +195,7 @@ TestCase {
         change("fail=503");
         state.feed.refresh();
         // The error is still told while the next try is on its way.
-        tryStatus(state, WidgetState.Status.FAILED, API.ErrorKind.SERVER);
+        tryStatus(state, WidgetState.Status.FAILED, Errors.ErrorKind.SERVER);
         verify(state.feed.keepsPlace);
         compare(state.feed.photos.length, 2);
     }
@@ -202,14 +203,14 @@ TestCase {
     function test_photoCannotBeShown() {
         const state = start({});
         tryPhotos(state);
-        state.feed.photoError = API.ErrorKind.SERVER;
-        tryStatus(state, WidgetState.Status.FAILED, API.ErrorKind.SERVER);
+        state.feed.photoError = Errors.ErrorKind.SERVER;
+        tryStatus(state, WidgetState.Status.FAILED, Errors.ErrorKind.SERVER);
     }
 
     function test_newKey() {
         keep(server, "wrong");
         const state = start({});
-        tryStatus(state, WidgetState.Status.FAILED, API.ErrorKind.KEY);
+        tryStatus(state, WidgetState.Status.FAILED, Errors.ErrorKind.KEY);
 
         keep(server, "key");
         state.settings.keyRevision++;
@@ -227,10 +228,10 @@ TestCase {
         compare(state.feed.apiKey, "");
         tryCompare(state, "status", WidgetState.Status.LOADING);
         tryVerify(function() { return state.feed.photos.length === 0; });
-        compare(state.error, API.ErrorKind.NONE);
+        compare(state.error, Errors.ErrorKind.NONE);
 
         DBus.SessionBus.release();
-        tryStatus(state, WidgetState.Status.FAILED, API.ErrorKind.KEY);
+        tryStatus(state, WidgetState.Status.FAILED, Errors.ErrorKind.KEY);
     }
 
     function test_lateKeyOfOldServer() {

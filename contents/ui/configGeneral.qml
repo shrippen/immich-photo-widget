@@ -3,8 +3,6 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-import "ImmichApi.js" as API
-
 SettingsPage {
     id: generalPage
 
@@ -15,17 +13,12 @@ SettingsPage {
     property color  _statusColor: Kirigami.Theme.textColor
     property bool   _isConnecting: false
 
-    KeyStore {
-        id: keyStore
+    ServerLink {
+        id: serverLink
     }
 
     ErrorTexts {
         id: errorTexts
-    }
-
-    Deadline {
-        id: deadline
-        limit: 20000
     }
 
     // The end of an attempt to connect.
@@ -37,27 +30,21 @@ SettingsPage {
 
     // Checks the key and keeps it in the wallet. The new revision tells the widget to fetch it.
     function _connect() {
-        const server = API.cleanUrl(serverUrlField.text);
+        const server = serverLink.cleanUrl(serverUrlField.text);
         const key = apiKeyField.text.trim();
         serverUrlField.text = server;
         _isConnecting = true;
         _status = i18n("Connecting…");
         _statusColor = Kirigami.Theme.textColor;
-        API.checkKey(server, key, deadline.guard(function(err) {
+        serverLink.connectTo(server, key, function(err) {
             if (err) {
                 _finish(errorTexts.settingsText(err.kind), Kirigami.Theme.negativeTextColor);
                 return;
             }
-            keyStore.save(server, key, function(ok) {
-                if (!ok) {
-                    _finish(errorTexts.settingsText(API.ErrorKind.NOT_STORED), Kirigami.Theme.negativeTextColor);
-                    return;
-                }
-                apiKeyField.clear();
-                cfg_keyRevision++;
-                _finish(i18n("Connected. Press “OK” to see your photos."), Kirigami.Theme.positiveTextColor);
-            });
-        }));
+            apiKeyField.clear();
+            cfg_keyRevision++;
+            _finish(i18n("Connected. Press “OK” to see your photos."), Kirigami.Theme.positiveTextColor);
+        });
     }
 
     Kirigami.FormLayout {

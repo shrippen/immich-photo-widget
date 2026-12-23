@@ -1,6 +1,6 @@
 import QtQuick
 
-import "ImmichApi.js" as API
+import "ErrorKinds.js" as Errors
 import "DailyStore.js" as Store
 
 /** One photo per day, the same until the reset hour, also over a restart. */
@@ -41,7 +41,7 @@ Item {
         _checkedAt = now;
         feed.checkPhoto(id, function(err) {
             const isToday = Store.load(widgetId, sourceId, _day) === id;
-            if (err && err.kind === API.ErrorKind.GONE && isToday && feed.photos.length > 0) {
+            if (err && err.kind === Errors.ErrorKind.GONE && isToday && feed.photos.length > 0) {
                 _pick(id);
             }
         });
@@ -77,7 +77,7 @@ Item {
                 dailyView._checkedAt = 0;
             }
             // Nothing left in the source, so the photo of today is archived or deleted, too.
-            if (dailyView.feed.error === API.ErrorKind.EMPTY) {
+            if (dailyView.feed.error === Errors.ErrorKind.EMPTY) {
                 Store.forget(dailyView.widgetId);
             }
             dailyView.update();

@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-import "ImmichApi.js" as API
+import "ErrorKinds.js" as Errors
 
 SettingsPage {
     id: displayPage
@@ -26,8 +26,8 @@ SettingsPage {
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
-    KeyStore {
-        id: keyStore
+    ServerLink {
+        id: serverLink
     }
 
     ErrorTexts {
@@ -35,33 +35,18 @@ SettingsPage {
     }
 
     // What went wrong while loading albums or people
-    property string _loadError: API.ErrorKind.NONE
+    property string _loadError: Errors.ErrorKind.NONE
 
-    Deadline {
-        id: deadline
-    }
-
-    // fetch: API.fetchAlbums or API.fetchPeople; accept(entry) adds one row
+    // fetch: serverLink.fetchAlbums or serverLink.fetchPeople; accept(entry) adds one row
     function _loadList(fetch, model, accept) {
-        const server = API.cleanUrl(cfg_serverUrl);
         model.clear();
-        _loadError = API.ErrorKind.NONE;
-        keyStore.load(server, function(ok, key) {
-            if (!ok) {
-                _loadError = API.ErrorKind.LOCKED;
+        _loadError = Errors.ErrorKind.NONE;
+        fetch(cfg_serverUrl, function(err, entries) {
+            if (err) {
+                _loadError = err.kind;
                 return;
             }
-            if (key === "") {
-                _loadError = API.ErrorKind.NOT_CONNECTED;
-                return;
-            }
-            fetch(server, key, deadline.guard(function(err, entries) {
-                if (err) {
-                    _loadError = err.kind;
-                    return;
-                }
-                entries.forEach(accept);
-            }));
+            entries.forEach(accept);
         });
     }
 
@@ -161,7 +146,7 @@ SettingsPage {
                 cfg_albumId = idText;
                 cfg_albumName = names;
             }
-            onLoadRequested: displayPage._loadList(API.fetchAlbums, entries, function(album) {
+            onLoadRequested: displayPage._loadList(serverLink.fetchAlbums, entries, function(album) {
                 entries.append({ entryId: album.id, entryName: album.albumName || i18n("Unnamed Album") });
             })
         }
@@ -179,7 +164,7 @@ SettingsPage {
                 cfg_personId = idText;
                 cfg_personName = names;
             }
-            onLoadRequested: displayPage._loadList(API.fetchPeople, entries, function(person) {
+            onLoadRequested: displayPage._loadList(serverLink.fetchPeople, entries, function(person) {
                 entries.append({ entryId: person.id, entryName: person.name });
             })
         }
@@ -187,7 +172,7 @@ SettingsPage {
         QQC2.Label {
             Layout.fillWidth: true
             Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-            visible: displayPage._loadError !== API.ErrorKind.NONE
+            visible: displayPage._loadError !== Errors.ErrorKind.NONE
             text: errorTexts.listText(displayPage._loadError)
             wrapMode: Text.Wrap
             color: Kirigami.Theme.negativeTextColor

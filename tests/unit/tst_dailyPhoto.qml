@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
-import "../../contents/ui/ImmichApi.js" as API
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/DailyStore.js" as Store
 
 TestCase {
@@ -82,7 +82,7 @@ TestCase {
         const view = createTemporaryObject(views, test, {
             feed: feed, widgetId: run + "broken", sourceId: "recent"
         });
-        tryCompare(feed, "photoError", API.ErrorKind.SERVER);
+        tryCompare(feed, "photoError", Errors.ErrorKind.SERVER);
         wait(200);
         compare(feed.asked.length, 11);
         view.update();
@@ -123,9 +123,9 @@ TestCase {
         s.view.update();
         s.feed.refreshSeconds = 300;
         s.feed.archived = ["a1"];
-        s.feed.error = API.ErrorKind.EMPTY;
+        s.feed.error = Errors.ErrorKind.EMPTY;
         s.feed.list([]);
-        s.feed.error = API.ErrorKind.NONE;
+        s.feed.error = Errors.ErrorKind.NONE;
         s.feed.list(["a2"]);
         tryCompare(s.view, "shownId", "a2");
     }
@@ -144,11 +144,11 @@ TestCase {
         s.feed.key = "typo";
         s.view.sourceId = "album";
         s.feed.list(["a2"]);
-        tryCompare(s.feed, "photoError", API.ErrorKind.KEY);
+        tryCompare(s.feed, "photoError", Errors.ErrorKind.KEY);
         s.feed.key = "key";
         s.view.update();
         tryCompare(s.view, "shownId", "a2");
-        compare(s.feed.photoError, API.ErrorKind.NONE);
+        compare(s.feed.photoError, Errors.ErrorKind.NONE);
     }
 
     // Its album was away for a moment, and it was archived meanwhile.
@@ -157,10 +157,10 @@ TestCase {
         // Asked just now, so the next question is minutes away.
         s.view.update();
         s.feed.refreshSeconds = 300;
-        s.feed.error = API.ErrorKind.GONE;
+        s.feed.error = Errors.ErrorKind.GONE;
         s.feed.list([]);
         s.feed.archived = ["a1"];
-        s.feed.error = API.ErrorKind.NONE;
+        s.feed.error = Errors.ErrorKind.NONE;
         s.feed.list(["a2"]);
         tryCompare(s.view, "shownId", "a2");
     }

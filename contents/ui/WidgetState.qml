@@ -1,6 +1,7 @@
 import QtQuick
 
 import "Choice.js" as Choice
+import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
 import "PhotoSource.js" as Source
 
@@ -23,18 +24,18 @@ QtObject {
         if (_waitsForKey || feed.loading) {
             return WidgetState.Status.LOADING;
         }
-        return error !== API.ErrorKind.NONE ? WidgetState.Status.FAILED : WidgetState.Status.READY;
+        return error !== Errors.ErrorKind.NONE ? WidgetState.Status.FAILED : WidgetState.Status.READY;
     }
 
     // What is wrong, also while the next try is on its way. Nothing is known before the key is there.
     readonly property string error: {
         if (_waitsForKey) {
-            return API.ErrorKind.NONE;
+            return Errors.ErrorKind.NONE;
         }
         if (_walletLocked) {
-            return API.ErrorKind.LOCKED;
+            return Errors.ErrorKind.LOCKED;
         }
-        return feed.error !== API.ErrorKind.NONE ? feed.error : feed.photoError;
+        return feed.error !== Errors.ErrorKind.NONE ? feed.error : feed.photoError;
     }
 
     readonly property PhotoFeed feed: PhotoFeed {

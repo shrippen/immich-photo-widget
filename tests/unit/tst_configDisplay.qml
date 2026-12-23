@@ -97,6 +97,12 @@ TestCase {
         compare(page[data.cfg], ["Rome"]);
     }
 
+    function store(key) {
+        const got = { ok: null };
+        createTemporaryObject(stores, test).save(server, key, function(ok) { got.ok = ok; });
+        tryVerify(function() { return got.ok; });
+    }
+
     function test_load_data() {
         return [
             { tag: "album", source: "album", list: 0, rows: 2, summary: "shared" },
@@ -106,9 +112,7 @@ TestCase {
     }
 
     function test_load(data) {
-        const got = { ok: null };
-        createTemporaryObject(stores, test).save(server, "key", function(ok) { got.ok = ok; });
-        tryVerify(function() { return got.ok; });
+        store("key");
 
         const page = openPage({ cfg_contentSource: data.source, cfg_serverUrl: server });
         findAll(page, function(i) { return i.visible && i.text === "Load"; })[0].clicked();
@@ -118,5 +122,28 @@ TestCase {
         list.forceLayout();
         list.itemAtIndex(0).clicked();
         compare(summary(page), data.summary);
+    }
+
+    function test_loadFails_data() {
+        return [
+            { tag: "no key", key: "", isLocked: false, says: "Connect to your photo server" },
+            { tag: "locked", key: "key", isLocked: true, says: "wallet with the API key is locked" },
+            { tag: "wrong key", key: "typo", isLocked: false, says: "does not accept the API key" },
+        ];
+    }
+
+    function test_loadFails(data) {
+        if (data.key !== "") {
+            store(data.key);
+        }
+        DBus.SessionBus.isLocked = data.isLocked;
+
+        const page = openPage({ cfg_contentSource: "album", cfg_serverUrl: server });
+        findAll(page, function(i) { return i.visible && i.text === "Load"; })[0].clicked();
+        tryVerify(function() {
+            return findAll(page, function(i) {
+                return i instanceof QQC2.Label && i.visible && i.text.includes(data.says);
+            }).length === 1;
+        });
     }
 }

@@ -5,7 +5,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
-import "ImmichApi.js" as API
+import "ErrorKinds.js" as Errors
 
 PlasmoidItem {
     id: root
@@ -83,7 +83,7 @@ PlasmoidItem {
             width: parent.width - Kirigami.Units.gridUnit * 2
             spacing: Kirigami.Units.largeSpacing
             // Photos stay on screen without a connection; what only the settings solve is told anyway.
-            visible: widget.problem !== API.ErrorKind.NONE
+            visible: widget.problem !== Errors.ErrorKind.NONE
                      && (errorTexts.needsSettings(widget.problem) || (widget.isEmpty && !widget.isBusy))
 
             PlasmaComponents3.Label {

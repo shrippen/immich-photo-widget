@@ -74,6 +74,7 @@ Vorschlag: vor der ersten neuen Sprache Mehrzahlformen in Werkzeug, Prüfung und
 Beleg: `contents/ui/configDisplay.qml:258-262`, `:310-314`; `translate/gen.py:11-21`, `:32`, `:46-50`; `tests/test_package.py:16`.
 
 ### 7. Die Einstellungsseiten sprechen selbst mit dem Server
+Behoben: #17
 Die Regeln des Repos verlangen, dass die Oberfläche nie direkt Netzwerk-Code aufruft. Die Fotoansichten halten das beim Laden ein, die Einstellungsseiten nicht: Sie holen den Schlüssel, fragen den Server und deuten die Antwort selbst. Außerdem steht die Liste aller Fehlerarten im Netzwerk-Teil, auch für Fehler, die nichts mit dem Netz zu tun haben, etwa „Passwortverwaltung gesperrt“. Deshalb hängt fast jede Datei der Oberfläche an diesem Teil.
 
 Teurer wird: „Einrichtung in drei Schritten“ und „Alben und Menschen mit Bild wählen“ (Issue 3), weil neue Seiten den Ablauf kopieren müssten. Auch `ARCHITECTURE.md` (Issue 7) müsste sonst gleich mit einer Abweichung beginnen.

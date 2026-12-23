@@ -1,6 +1,6 @@
 import QtQuick
 
-import "ImmichApi.js" as API
+import "ErrorKinds.js" as Errors
 
 /** Requests that get no answer, e.g. because the connection broke while the computer slept. */
 QtObject {
@@ -29,7 +29,7 @@ QtObject {
         }
 
         clock.triggered.connect(function() {
-            answer({ kind: API.ErrorKind.UNREACHABLE, detail: "timeout" }, null);
+            answer({ kind: Errors.ErrorKind.UNREACHABLE, detail: "timeout" }, null);
         });
         return answer;
     }
