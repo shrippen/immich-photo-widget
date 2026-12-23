@@ -12,6 +12,10 @@ Item {
     }
 
     PhotoBar {
+        id: bar
+        // The note goes first where there is no room for both.
+        covered: note.visible && note.y + note.height > controls.height - anchors.bottomMargin
+                                                        - buttonSize - Kirigami.Units.smallSpacing * 2
         actions: controls.actions
         pointed: hover.hovered
         room: controls.width - Kirigami.Units.largeSpacing * 2
@@ -23,6 +27,8 @@ Item {
     }
 
     PhotoNotice {
+        id: note
+        roomHeight: controls.height - Kirigami.Units.largeSpacing * 2
         actions: controls.actions
         room: controls.width - Kirigami.Units.largeSpacing * 2
         anchors {

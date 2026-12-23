@@ -11,6 +11,7 @@ FocusScope {
 
     required property var actions
     property bool pointed: false
+    property bool covered: false
     // The width there is for the bar.
     property real room: 0
 
@@ -22,7 +23,7 @@ FocusScope {
 
     implicitWidth: buttons.implicitWidth + Kirigami.Units.smallSpacing * 2
     implicitHeight: buttons.implicitHeight + Kirigami.Units.smallSpacing * 2
-    visible: actions.hasPhoto
+    visible: actions.hasPhoto && !covered
     // Transparent, not invisible: Tab must still reach the buttons.
     opacity: isShown ? 1 : 0
 
