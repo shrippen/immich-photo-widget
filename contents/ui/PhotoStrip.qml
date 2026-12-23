@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 
+import "Kante"
+
 /**
  * The photos before and after the one on screen, small; a click jumps there. Only the tiles seen
  * exist, so only their pictures are asked for.
@@ -121,6 +123,8 @@ Item {
                 height: width
                 visible: tile.uri === ""
                 source: "image-x-generic"
+                color: KanteStyle.stageTextColor
+                isMask: true
             }
         }
 
@@ -128,8 +132,8 @@ Item {
             color: "transparent"
             radius: Kirigami.Units.cornerRadius
             // Thicker with the keyboard focus: both colors can be the same.
-            border.width: tile.visualFocus ? 4 : tile.isCurrent ? 2 : 0
-            border.color: tile.visualFocus ? Kirigami.Theme.focusColor : Kirigami.Theme.highlightColor
+            border.width: tile.visualFocus ? KanteStyle.lineWidth * 2 : tile.isCurrent ? KanteStyle.lineWidth : 0
+            border.color: tile.visualFocus ? KanteStyle.focusColor : KanteStyle.highlightColor
         }
     }
 

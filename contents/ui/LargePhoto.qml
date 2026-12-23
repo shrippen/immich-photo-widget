@@ -2,6 +2,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Kante"
 import "Sizes.js" as Sizes
 
 /**
@@ -29,8 +30,6 @@ FocusScope {
     // A button with the keyboard focus keeps them.
     readonly property bool isAwake: idle.running || chrome.activeFocus
 
-    // Almost black, whatever the theme: the photo counts.
-    readonly property color ground: "#101010"
     readonly property string _photoId: actions.photoId
     // Nothing left to show, e.g. the last photo was hidden.
     readonly property bool _isBare: !actions.hasPhoto && feed.photos.length === 0 && !note.visible
@@ -118,7 +117,8 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        color: large.ground
+        // Dark, whatever the theme: the photo counts.
+        color: KanteStyle.stageColor
     }
 
     // The picture of the widget's view: nothing is loaded twice.
@@ -184,29 +184,22 @@ FocusScope {
             onPicked: function(photoId) { large.actions.show(photoId); }
         }
 
-        // Its own ground: readable on any photo.
-        Rectangle {
-            anchors.fill: close
-            radius: Kirigami.Units.cornerRadius
-            color: Kirigami.Theme.backgroundColor
-            opacity: 0.85
-        }
-
-        PlasmaComponents3.ToolButton {
+        KanteOverlayButton {
             id: close
             objectName: "close"
             anchors { top: parent.top; right: parent.right; margins: Kirigami.Units.largeSpacing }
-            width: bar.buttonSize
-            height: bar.buttonSize
             text: i18n("Close")
-            icon.name: "window-close"
-            display: PlasmaComponents3.ToolButton.IconOnly
             focusPolicy: Qt.TabFocus
-            Accessible.name: text
-            Accessible.role: Accessible.Button
-            Keys.onReturnPressed: clicked()
-            Keys.onEnterPressed: clicked()
             onClicked: large.closeRequested()
+
+            sign: Component {
+                Kirigami.Icon {
+                    width: Kirigami.Units.iconSizes.smallMedium
+                    height: width
+                    source: "window-close"
+                    isMask: true
+                }
+            }
 
             PlasmaComponents3.ToolTip {
                 text: close.text
@@ -229,7 +222,7 @@ FocusScope {
         actions: large.actions
         roomHeight: large.height - Kirigami.Units.largeSpacing * 2
         // Beside the close button.
-        room: large.width - (bar.buttonSize + Kirigami.Units.largeSpacing * 2) * 2
+        room: large.width - (close.width + Kirigami.Units.largeSpacing * 2) * 2
         anchors {
             horizontalCenter: parent.horizontalCenter
             top: parent.top

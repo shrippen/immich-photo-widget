@@ -295,7 +295,8 @@ TestCase {
 
         findChild(large, "close").forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Return);
-        compare(s.closes.count, 1);
+        // Kante presses an own button with a short animation.
+        tryCompare(s.closes, "count", 1);
     }
 
     // ---- One state with the widget ----
