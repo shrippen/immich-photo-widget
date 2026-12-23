@@ -246,3 +246,9 @@ msgstr "Det här fotot visas inte längre."
 
 msgid "Undo"
 msgstr "Ångra"
+
+msgid "Add to favorites"
+msgstr "Lägg till som favorit"
+
+msgid "Remove from favorites"
+msgstr "Ta bort från favoriter"

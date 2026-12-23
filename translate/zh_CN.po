@@ -244,3 +244,9 @@ msgstr "这张照片将不再显示。"
 
 msgid "Undo"
 msgstr "撤销"
+
+msgid "Add to favorites"
+msgstr "添加到收藏"
+
+msgid "Remove from favorites"
+msgstr "取消收藏"

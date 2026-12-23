@@ -246,3 +246,9 @@ msgstr "Dette bildet vises ikke lenger."
 
 msgid "Undo"
 msgstr "Angre"
+
+msgid "Add to favorites"
+msgstr "Legg til i favoritter"
+
+msgid "Remove from favorites"
+msgstr "Fjern fra favoritter"

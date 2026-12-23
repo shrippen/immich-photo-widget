@@ -244,3 +244,9 @@ msgstr "この写真は今後表示されません。"
 
 msgid "Undo"
 msgstr "元に戻す"
+
+msgid "Add to favorites"
+msgstr "お気に入りに追加"
+
+msgid "Remove from favorites"
+msgstr "お気に入りから削除"

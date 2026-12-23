@@ -77,7 +77,9 @@
     "The API key may not change photos.": "Der Schlüssel darf keine Fotos ändern.",
     "That did not work. Please try again later.": "Das hat nicht geklappt. Bitte versuche es später noch einmal.",
     "This photo is no longer shown.": "Dieses Foto wird nicht mehr gezeigt.",
-    "Undo": "Rückgängig"
+    "Undo": "Rückgängig",
+    "Add to favorites": "Als Lieblingsfoto merken",
+    "Remove from favorites": "Nicht mehr als Lieblingsfoto"
   },
   "es": {
     "Connection": "Conexión",
@@ -157,7 +159,9 @@
     "The API key may not change photos.": "La clave API no puede cambiar fotos.",
     "That did not work. Please try again later.": "No ha funcionado. Inténtalo de nuevo más tarde.",
     "This photo is no longer shown.": "Esta foto ya no se muestra.",
-    "Undo": "Deshacer"
+    "Undo": "Deshacer",
+    "Add to favorites": "Añadir a favoritas",
+    "Remove from favorites": "Quitar de favoritas"
   },
   "fi": {
     "Connection": "Yhteys",
@@ -237,7 +241,9 @@
     "The API key may not change photos.": "API-avaimella ei saa muuttaa kuvia.",
     "That did not work. Please try again later.": "Se ei onnistunut. Yritä myöhemmin uudelleen.",
     "This photo is no longer shown.": "Tätä kuvaa ei enää näytetä.",
-    "Undo": "Kumoa"
+    "Undo": "Kumoa",
+    "Add to favorites": "Lisää suosikkeihin",
+    "Remove from favorites": "Poista suosikeista"
   },
   "fr": {
     "Connection": "Connexion",
@@ -317,7 +323,9 @@
     "The API key may not change photos.": "La clé API n’a pas le droit de modifier les photos.",
     "That did not work. Please try again later.": "Cela n’a pas fonctionné. Veuillez réessayer plus tard.",
     "This photo is no longer shown.": "Cette photo n’est plus affichée.",
-    "Undo": "Annuler"
+    "Undo": "Annuler",
+    "Add to favorites": "Ajouter aux favoris",
+    "Remove from favorites": "Retirer des favoris"
   },
   "it": {
     "Connection": "Connessione",
@@ -397,7 +405,9 @@
     "The API key may not change photos.": "La chiave API non può modificare le foto.",
     "That did not work. Please try again later.": "Non ha funzionato. Riprova più tardi.",
     "This photo is no longer shown.": "Questa foto non viene più mostrata.",
-    "Undo": "Annulla"
+    "Undo": "Annulla",
+    "Add to favorites": "Aggiungi ai preferiti",
+    "Remove from favorites": "Rimuovi dai preferiti"
   },
   "ja": {
     "Connection": "接結",
@@ -477,7 +487,9 @@
     "The API key may not change photos.": "このAPIキーでは写真を変更できません。",
     "That did not work. Please try again later.": "うまくいきませんでした。後でもう一度お試しください。",
     "This photo is no longer shown.": "この写真は今後表示されません。",
-    "Undo": "元に戻す"
+    "Undo": "元に戻す",
+    "Add to favorites": "お気に入りに追加",
+    "Remove from favorites": "お気に入りから削除"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -557,7 +569,9 @@
     "The API key may not change photos.": "API-nøkkelen har ikke lov til å endre bilder.",
     "That did not work. Please try again later.": "Det gikk ikke. Prøv igjen senere.",
     "This photo is no longer shown.": "Dette bildet vises ikke lenger.",
-    "Undo": "Angre"
+    "Undo": "Angre",
+    "Add to favorites": "Legg til i favoritter",
+    "Remove from favorites": "Fjern fra favoritter"
   },
   "sv": {
     "Connection": "Anslutning",
@@ -637,7 +651,9 @@
     "The API key may not change photos.": "API-nyckeln får inte ändra foton.",
     "That did not work. Please try again later.": "Det gick inte. Försök igen senare.",
     "This photo is no longer shown.": "Det här fotot visas inte längre.",
-    "Undo": "Ångra"
+    "Undo": "Ångra",
+    "Add to favorites": "Lägg till som favorit",
+    "Remove from favorites": "Ta bort från favoriter"
   },
   "zh_CN": {
     "Connection": "连接",
@@ -717,6 +733,8 @@
     "The API key may not change photos.": "此 API 密钥无权修改照片。",
     "That did not work. Please try again later.": "操作没有成功，请稍后再试。",
     "This photo is no longer shown.": "这张照片将不再显示。",
-    "Undo": "撤销"
+    "Undo": "撤销",
+    "Add to favorites": "添加到收藏",
+    "Remove from favorites": "取消收藏"
   }
 }

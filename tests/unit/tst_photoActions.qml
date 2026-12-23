@@ -274,24 +274,31 @@ TestCase {
         const s = connectTo("v4");
         const menu = createTemporaryObject(menus, test, { actions: s.actions });
         tryCompare(s.view, "shownId", "own");
-        compare(entries(menu), ["Next photo", "Pause", "Favorite", "Don't show this photo again",
+        compare(entries(menu), ["Next photo", "Pause", "Add to favorites", "Don't show this photo again",
                                 "Choose photos…"]);
         s.actions.togglePause();
         compare(entries(menu)[1], "Resume");
         s.actions.hide();
         tryCompare(s.view, "shownId", "other-album");
-        compare(entries(menu), ["Favorite", "Don't show this photo again", "Show hidden photos again",
+        compare(entries(menu), ["Add to favorites", "Don't show this photo again", "Show hidden photos again",
                                 "Choose photos…"]);
         s.actions.hide();
         tryCompare(s.view, "shownId", "");
         compare(entries(menu), ["Show hidden photos again", "Choose photos…"]);
     }
 
+    function test_menuFavorite() {
+        const s = connectTo("v4", { kind: "favorites" });
+        const menu = createTemporaryObject(menus, test, { actions: s.actions });
+        tryVerify(function() { return s.view.shownId !== ""; });
+        compare(entries(menu)[2], "Remove from favorites");
+    }
+
     function test_menuDaily() {
         const s = connectTo("v4", {}, dailies);
         const menu = createTemporaryObject(menus, test, { actions: s.actions });
         tryVerify(function() { return s.view.shownId !== ""; });
-        compare(entries(menu), ["Favorite", "Don't show this photo again", "Choose photos…"]);
+        compare(entries(menu), ["Add to favorites", "Don't show this photo again", "Choose photos…"]);
     }
 
     function shownButtons(overlay) {
@@ -322,10 +329,13 @@ TestCase {
         verify(bar.isShown);
         keyClick(Qt.Key_Return);
         compare(s.actions.isFavorite, true);
-        compare(favorite.checked, true);
+        compare(favorite.text, "Remove from favorites");
+        compare(favorite.Accessible.name, favorite.text);
+        compare(favorite.icon.name, "love");
         tryVerify(function() { return Object.keys(s.feed._changing).length === 0; });
         keyClick(Qt.Key_Space);
-        compare(favorite.checked, false);
+        compare(favorite.text, "Add to favorites");
+        compare(favorite.icon.name, "love-symbolic");
 
         overlay.anchors.fill = undefined;
         overlay.width = 3 * bar.buttonSize + 30;

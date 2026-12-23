@@ -246,3 +246,9 @@ msgstr "Cette photo n’est plus affichée."
 
 msgid "Undo"
 msgstr "Annuler"
+
+msgid "Add to favorites"
+msgstr "Ajouter aux favoris"
+
+msgid "Remove from favorites"
+msgstr "Retirer des favoris"

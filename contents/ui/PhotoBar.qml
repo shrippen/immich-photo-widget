@@ -88,17 +88,12 @@ FocusScope {
         BarButton {
             objectName: "favorite"
             visible: bar.fitting >= bar.favoriteRank
-            text: i18n("Favorite")
-            icon.name: "love"
-            // Breeze has no filled heart: the theme's red and the pressed look mark it.
-            icon.color: bar.actions.isFavorite ? Kirigami.Theme.negativeTextColor : "transparent"
-            checkable: true
-            checked: bar.actions.isFavorite
-            onClicked: {
-                bar.actions.toggleFavorite();
-                // A click ends the binding of a checkable button.
-                checked = Qt.binding(function() { return bar.actions.isFavorite; });
-            }
+            text: bar.actions.isFavorite ? i18n("Remove from favorites") : i18n("Add to favorites")
+            // Breeze "love" is a filled red heart in large sizes, so the pale one is another icon.
+            icon.name: bar.actions.isFavorite ? "love" : "love-symbolic"
+            icon.color: bar.actions.isFavorite ? Kirigami.Theme.negativeTextColor
+                                               : Kirigami.Theme.disabledTextColor
+            onClicked: bar.actions.toggleFavorite()
         }
     }
 }

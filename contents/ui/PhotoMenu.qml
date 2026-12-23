@@ -23,10 +23,8 @@ QtObject {
             onTriggered: menu.actions.togglePause()
         },
         PlasmaCore.Action {
-            text: i18n("Favorite")
-            icon.name: "love"
-            checkable: true
-            checked: menu.actions.isFavorite
+            text: menu.actions.isFavorite ? i18n("Remove from favorites") : i18n("Add to favorites")
+            icon.name: menu.actions.isFavorite ? "love" : "love-symbolic"
             visible: menu.actions.hasPhoto
             onTriggered: menu.actions.toggleFavorite()
         },

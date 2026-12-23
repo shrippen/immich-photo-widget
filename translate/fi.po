@@ -246,3 +246,9 @@ msgstr "Tätä kuvaa ei enää näytetä."
 
 msgid "Undo"
 msgstr "Kumoa"
+
+msgid "Add to favorites"
+msgstr "Lisää suosikkeihin"
+
+msgid "Remove from favorites"
+msgstr "Poista suosikeista"
