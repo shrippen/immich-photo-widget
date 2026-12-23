@@ -38,15 +38,19 @@ Item {
         }
     }
 
-    // Kante's callout needs this much width, and the height its text takes there.
-    readonly property bool _isRoomy: room >= KanteStyle.unit(240) && callout.implicitHeight <= roomHeight
-    readonly property bool _roomForBoth: oneLine.implicitWidth + _gap + button.implicitWidth <= _inner
-                                         || wrapped.implicitHeight + _gap + button.implicitHeight
+    // Which form it takes hangs on sizes that the form does not change, else it would flip for
+    // ever: the two gauges, wordButton and iconButton, never what is on screen.
+    readonly property bool _wantsButton: offersUndo || _notice === PhotoActions.Notice.NOT_ALLOWED
+    // Kante's callout needs this much width, and the height its text and button take there.
+    readonly property bool _isRoomy: room >= KanteStyle.unit(240)
+        && (_wantsButton ? fullGauge.implicitHeight : bareGauge.implicitHeight) <= roomHeight
+    // The button as it is where the callout does not fit.
+    readonly property Item _tightButton: wordButton.implicitWidth > _inner ? iconButton : wordButton
+    readonly property bool _roomForBoth: oneLine.implicitWidth + _gap + _tightButton.implicitWidth <= _inner
+                                         || wrapped.implicitHeight + _gap + _tightButton.implicitHeight
                                             <= _innerHeight
     // "Open settings" only helps next to its sentence; "Undo" says enough on its own.
-    readonly property bool _hasButton: offersUndo
-                                       || _notice === PhotoActions.Notice.NOT_ALLOWED
-                                          && (_isRoomy || _roomForBoth)
+    readonly property bool _hasButton: offersUndo || _wantsButton && (_isRoomy || _roomForBoth)
     readonly property real _pad: Kirigami.Units.largeSpacing
     readonly property real _gap: Kirigami.Units.largeSpacing
     readonly property real _inner: room - _pad * 2
@@ -120,6 +124,25 @@ Item {
         }
     }
 
+    // The callout as it would be, without and with its button.
+    component Gauge: KanteCallout {
+        visible: false
+        width: Math.min(note.room, KanteStyle.unit(320))
+        text: note._text
+    }
+
+    Gauge {
+        id: bareGauge
+    }
+
+    Gauge {
+        id: fullGauge
+        Item {
+            implicitWidth: wordButton.implicitWidth
+            implicitHeight: wordButton.implicitHeight
+        }
+    }
+
     // What the text and the button would need, to choose how they lie.
     PlasmaComponents3.Label {
         id: oneLine
@@ -140,6 +163,14 @@ Item {
         visible: false
         text: button.text
         icon.name: button.icon.name
+    }
+
+    KantePlasmaButton {
+        id: iconButton
+        visible: false
+        text: button.text
+        icon.name: button.icon.name
+        display: T.AbstractButton.IconOnly
     }
 
     Item {

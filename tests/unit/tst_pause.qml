@@ -482,6 +482,71 @@ TestCase {
         compare(view.shownId, "a");
     }
 
+    // The strip's answer, or a tile gone, while that very photo is on its way to the screen.
+    function test_goneWhileLoading_data() {
+        return [{ tag: "paused", isPaused: true }, { tag: "running", isPaused: false }];
+    }
+
+    function test_goneWhileLoading(data) {
+        const feed = make(feeds);
+        feed.photos = photos(["a", "b", "c", "d"]);
+        const view = make(slideshows, { feed: feed, paused: data.isPaused });
+        until(function() { return view.shownId === "a"; });
+
+        view.showPhoto("c");
+        feed.drop("c");
+        until(function() { return view.shownId !== "a"; });
+        wait(50);
+        // The one that followed it, as for a shown one.
+        compare(view.shownId, "d");
+    }
+
+    function test_goneBehindTheUser() {
+        const feed = make(feeds);
+        feed.photos = photos(["a", "b", "c", "d"]);
+        const view = make(slideshows, { feed: feed });
+        until(function() { return view.shownId === "a"; });
+
+        view.showPhoto("b");
+        view.showPhoto("d");
+        feed.drop("b");
+        until(function() { return view.shownId !== "a"; });
+        wait(50);
+        compare(view.shownId, "d");
+    }
+
+    // Pictures come when the test says so.
+    Component {
+        id: slowFeeds
+        FakeFeed {
+            property var held: ({})
+
+            function loadPhoto(id, callback) {
+                held[id] = callback;
+            }
+        }
+    }
+
+    // Gone when its picture is there already, but not yet read: it must not pass for the next.
+    function test_goneWhileRead() {
+        const picture = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'/>";
+        const feed = make(slowFeeds);
+        feed.photos = photos(["a", "b", "c"]);
+        const view = make(slideshows, { feed: feed });
+        feed.held.a(null, picture);
+        until(function() { return view.shownId === "a"; });
+        // The fade of the first photo ends.
+        wait(1000);
+
+        view.showPhoto("b");
+        feed.held.b(null, picture);
+        feed.drop("b");
+        wait(100);
+        compare(view.shownId, "a");
+        feed.held.c(null, picture);
+        until(function() { return view.shownId === "c"; });
+    }
+
     function change(query) {
         const xhr = new XMLHttpRequest();
         xhr.open("GET", "http://127.0.0.1:18283/v4/api/change?" + query, false);
