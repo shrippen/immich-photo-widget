@@ -193,11 +193,8 @@ msgstr "Pas encore de photos"
 msgid "Wallet locked"
 msgstr "Portefeuille verrouillé"
 
-msgid "Key not saved"
-msgstr "Clé non enregistrée"
-
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "Vérifie ta connexion Internet, les photos reviendront toutes seules."
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Le serveur de photos ne répond pas. Les photos reviendront toutes seules."
 
 msgid "Please connect again in the settings."
 msgstr "Reconnecte-toi dans les réglages."
@@ -225,9 +222,6 @@ msgstr "Le serveur photo n’accepte pas la clé API. Reconnectez-vous dans les 
 
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "La clé API n’a pas le droit d’afficher ces photos. Les réglages indiquent les autorisations nécessaires."
-
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "Votre choix n’existe plus. Choisissez autre chose dans les réglages."
 
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "Connectez-vous à votre serveur photo dans les réglages pour voir vos photos ici."

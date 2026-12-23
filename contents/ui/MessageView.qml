@@ -7,7 +7,7 @@ import "ErrorKinds.js" as Errors
 
 /**
  * Says over the widget what is wrong. Photos on screen stay: only what the settings solve covers
- * them, a lost connection is just noted in the corner.
+ * them, a lost connection or a server error is just noted in the corner.
  *
  *   +----------------+      +----------------+
  *   |     (icon)     |      |                |
@@ -34,9 +34,9 @@ Item {
     readonly property bool _needsSettings: texts.needsSettings(problem)
     readonly property bool _covers: problem !== Errors.ErrorKind.NONE
                                     && (_needsSettings || (!hasPhoto && !loading))
-    // Told by the state of the list or after the view gave up, never for a single broken photo.
-    readonly property bool _offline: hasPhoto && (problem === Errors.ErrorKind.UNREACHABLE
-                                                  || problem === Errors.ErrorKind.SERVER)
+    // Told by the state of the list or after the view gave up. A broken photo is skipped without
+    // it, but one without an answer for 30 s counts as a lost connection.
+    readonly property bool _offline: hasPhoto && Errors.isOutage(problem)
 
     // Too small for everything: first the icon goes, then the sentence.
     readonly property real _room: height - 2 * Kirigami.Units.smallSpacing
@@ -139,17 +139,21 @@ Item {
             spacing: Kirigami.Units.smallSpacing
 
             Kirigami.Icon {
+                id: noteIcon
                 anchors.verticalCenter: parent.verticalCenter
                 width: Kirigami.Units.iconSizes.small
                 height: width
-                source: texts.icon(Errors.ErrorKind.UNREACHABLE)
+                source: texts.icon(view.problem)
                 isMask: true
                 color: view.noteForeground
             }
 
             PlasmaComponents3.Label {
                 id: noteText
-                text: texts.title(Errors.ErrorKind.UNREACHABLE)
+                width: Math.min(implicitWidth, view.width - noteIcon.width - noteRow.spacing
+                                               - 4 * Kirigami.Units.smallSpacing)
+                text: texts.title(view.problem)
+                wrapMode: Text.Wrap
                 color: view.noteForeground
             }
         }

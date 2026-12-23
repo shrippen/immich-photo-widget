@@ -191,11 +191,8 @@ msgstr "还没有照片"
 msgid "Wallet locked"
 msgstr "钱包已锁定"
 
-msgid "Key not saved"
-msgstr "密钥未保存"
-
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "请检查网络，照片会自动恢复。"
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "照片服务器没有响应。照片会自动恢复。"
 
 msgid "Please connect again in the settings."
 msgstr "请在设置中重新连接。"
@@ -223,9 +220,6 @@ msgstr "照片服务器不接受该 API 密钥。请在设置中重新连接。"
 
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "该 API 密钥无权显示这些照片。所需权限列在设置中。"
-
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "所选内容已不存在。请在设置中选择其他内容。"
 
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "在设置中连接照片服务器后，您的照片会显示在这里。"

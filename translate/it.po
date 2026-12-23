@@ -193,11 +193,8 @@ msgstr "Ancora nessuna foto"
 msgid "Wallet locked"
 msgstr "Portafoglio bloccato"
 
-msgid "Key not saved"
-msgstr "Chiave non salvata"
-
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "Controlla la tua connessione a Internet: le foto torneranno da sole."
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Il server delle foto non risponde. Le foto torneranno da sole."
 
 msgid "Please connect again in the settings."
 msgstr "Connettiti di nuovo nelle impostazioni."
@@ -225,9 +222,6 @@ msgstr "Il server delle foto non accetta la chiave API. Connettiti di nuovo nell
 
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "La chiave API non può mostrare queste foto. Le impostazioni elencano i permessi necessari."
-
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "La tua scelta non esiste più. Scegli qualcos’altro nelle impostazioni."
 
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "Connettiti al tuo server delle foto nelle impostazioni per vedere qui le tue foto."

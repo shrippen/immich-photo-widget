@@ -193,11 +193,8 @@ msgstr "Ingen bilder ennå"
 msgid "Wallet locked"
 msgstr "Lommeboken er låst"
 
-msgid "Key not saved"
-msgstr "Nøkkelen ble ikke lagret"
-
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "Sjekk internettforbindelsen, så kommer bildene tilbake av seg selv."
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Bildetjeneren svarer ikke. Bildene kommer tilbake av seg selv."
 
 msgid "Please connect again in the settings."
 msgstr "Koble til på nytt i innstillingene."
@@ -225,9 +222,6 @@ msgstr "Bildeserveren godtar ikke API-nøkkelen. Koble til på nytt i innstillin
 
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "API-nøkkelen har ikke lov til å vise disse bildene. Innstillingene viser hvilke tillatelser den trenger."
-
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "Det du valgte finnes ikke lenger. Velg noe annet i innstillingene."
 
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "Koble til bildeserveren i innstillingene for å se bildene dine her."

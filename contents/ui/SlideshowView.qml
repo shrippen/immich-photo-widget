@@ -58,6 +58,16 @@ Item {
         }
     }
 
+    // Shows the photo an outage kept away, if it is still in the list.
+    function _retryFailed() {
+        const at = feed.photos.findIndex(function(p) { return p.id === fader.failedId; });
+        if (at < 0 || fader.busy) {
+            return;
+        }
+        _index = at;
+        fader.show(fader.failedId);
+    }
+
     // A new list goes on from the photo on screen, or starts at the top when it is not in there.
     function _onPhotos() {
         const photos = feed.photos;
@@ -103,6 +113,9 @@ Item {
         target: slideshowView.feed
         function onPhotosChanged() {
             slideshowView._onPhotos();
+        }
+        function onPhotoDue() {
+            slideshowView._retryFailed();
         }
     }
 
