@@ -314,6 +314,20 @@ PhotosCase {
         compare(labels(tiles(page)[0])[0].lineCount, 2);
     }
 
+    // A name is never read as markup, wherever it stands.
+    function test_namesArePlainText() {
+        const name = "<h1>Rome</h1> & <img src='x'>";
+        const page = connected("album", { cfg_albumId: "a", cfg_albumName: [name] });
+        picker(page)._rows = [{ entryId: "a", entryName: name, count: 1, pictureId: "" }];
+        const item = tiles(page)[0];
+
+        const shown = labels(picker(page)).concat(labels(item)).filter(function(l) { return l.text === name; });
+        compare(shown.length, 2);
+        shown.forEach(function(label) { compare(label.textFormat, Text.PlainText); });
+        compare(item.hint.contentItem.text, name);
+        compare(item.hint.contentItem.textFormat, Text.PlainText);
+    }
+
     function test_loadFails_data() {
         return [
             { tag: "no key", key: "", isLocked: false, says: "Connect to your photo server" },

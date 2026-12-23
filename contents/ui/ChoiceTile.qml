@@ -60,9 +60,21 @@ QQC2.AbstractButton {
     Keys.onReturnPressed: clicked()
     Keys.onEnterPressed: clicked()
 
-    // A cut name can be read on hover or focus.
-    QQC2.ToolTip.text: name
-    QQC2.ToolTip.visible: title.truncated && (hovered || activeFocus)
+    // A cut name can be read on hover or focus. Its own label: names are no markup, and the
+    // attached tooltip would read them as such.
+    readonly property QQC2.ToolTip hint: QQC2.ToolTip {
+        parent: tile
+        visible: title.truncated && (tile.hovered || tile.activeFocus)
+        delay: Kirigami.Units.toolTipDelay
+        contentWidth: Math.min(hintText.implicitWidth, Kirigami.Units.gridUnit * 14)
+
+        contentItem: QQC2.Label {
+            id: hintText
+            text: tile.name
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+        }
+    }
 
     background: Rectangle {
         radius: Kirigami.Units.cornerRadius
@@ -107,6 +119,7 @@ QQC2.AbstractButton {
             id: title
             Layout.fillWidth: true
             text: tile.name
+            textFormat: Text.PlainText
             font.bold: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap

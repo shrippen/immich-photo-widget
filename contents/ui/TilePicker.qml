@@ -183,6 +183,7 @@ ColumnLayout {
         text: picker.chosenCount === 0
               ? picker.noneText
               : (picker.chosenCount === 1 && picker._choice.names[0]) || picker.countText
+        textFormat: Text.PlainText
         elide: Text.ElideRight
     }
 
