@@ -432,6 +432,31 @@ TestCase {
         verify(item(s, "next").enabled);
     }
 
+    // Left while the server is asked, or while the wallet asks for its password: nothing is kept.
+    function test_backStoresNoKey_data() {
+        return [{ tag: "server slow", held: false }, { tag: "wallet open", held: true }];
+    }
+
+    function test_backStoresNoKey(data) {
+        const s = open();
+        toKey(s);
+        if (data.held) {
+            DBus.SessionBus.isHeld = true;
+        } else {
+            change("fail=late");
+        }
+        item(s, "key").text = "key";
+        next(s);
+        if (data.held) {
+            tryVerify(function() { return DBus.SessionBus.held.length === 1; });
+        }
+        back(s);
+        DBus.SessionBus.release();
+        wait(700);
+        change("");
+        compare(stored(), "");
+    }
+
     // Not in a setting, not in the log, gone with the field.
     function test_keyNowhere() {
         const s = open();

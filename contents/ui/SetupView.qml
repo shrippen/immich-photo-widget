@@ -60,6 +60,7 @@ Rectangle {
     }
 
     function back() {
+        _link.cancel();
         _turn++;
         _isBusy = false;
         _problem = "";

@@ -509,4 +509,22 @@ TestCase {
         compare(page.cfg_serverUrl, "");
         compare(page.cfg_keyRevision, 0);
     }
+
+    // "Cancel" during an attempt: the new key is not kept.
+    function test_cancelStoresNoKey() {
+        const page = openConnected();
+        store(server, "old");
+        button(page, "Change").clicked();
+        DBus.SessionBus.isHeld = true;
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryVerify(function() { return DBus.SessionBus.held.length === 1; });
+
+        verify(button(page, "Cancel").enabled);
+        button(page, "Cancel").clicked();
+        DBus.SessionBus.release();
+        wait(500);
+        compare(page.cfg_keyRevision, 1);
+        compare(DBus.SessionBus.entries["Immich Photo Widget/" + server], "old");
+    }
 }

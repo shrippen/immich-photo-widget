@@ -88,8 +88,9 @@ QtObject {
         }, failed);
     }
 
-    // callback(true) when the key is stored.
-    function save(server, key, callback) {
+    // callback(true) when the key is stored. Nothing is written, and no callback comes, once
+    // isWanted() says no, e.g. after "Back" while the wallet asked for its password.
+    function save(server, key, callback, isWanted = () => true) {
         function failed() {
             callback(false);
         }
@@ -97,6 +98,9 @@ QtObject {
         _open(function(handle) {
             // Changes nothing when the folder is there.
             _call(patience, "createFolder", "(iss)", [handle, app, app], function() {
+                if (!isWanted()) {
+                    return;
+                }
                 const entry = [handle, app, server, key, app];
                 _call(patience, "writePassword", "(issss)", entry, function(result) {
                     callback(result === 0);

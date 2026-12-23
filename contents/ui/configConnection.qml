@@ -103,7 +103,7 @@ SettingsPage {
     function _connect() {
         const typed = serverUrlField.text.trim();
         const key = apiKeyField.text.trim();
-        _turn++;
+        const turn = ++_turn;
         _hasAsked = true;
         _refusal = "";
         _isConnecting = true;
@@ -111,23 +111,29 @@ SettingsPage {
         _statusColor = Kirigami.Theme.textColor;
         if (typed.includes("://")) {
             serverUrlField.text = serverLink.cleanUrl(typed);
-            _connectTo(serverUrlField.text, key);
+            _connectTo(serverUrlField.text, key, turn);
             return;
         }
 
         serverLink.findServer(typed, function(err, server) {
+            if (turn !== _turn) {
+                return;
+            }
             if (err) {
                 _finish(errorTexts.refusal(err), Kirigami.Theme.negativeTextColor);
                 return;
             }
             serverUrlField.text = server;
-            _connectTo(server, key);
+            _connectTo(server, key, turn);
         });
     }
 
     // The new revision tells the widget to fetch the key.
-    function _connectTo(server, key) {
+    function _connectTo(server, key, turn) {
         serverLink.connectTo(server, key, function(err, lacking) {
+            if (turn !== _turn) {
+                return;
+            }
             if (err) {
                 _finish(errorTexts.refusal(err), Kirigami.Theme.negativeTextColor);
                 return;
@@ -156,6 +162,9 @@ SettingsPage {
 
     // Back to the card; what was typed is forgotten.
     function _cancel() {
+        serverLink.cancel();
+        _turn++;
+        _isConnecting = false;
         _isEditing = false;
         _status = "";
         serverUrlField.text = cfg_serverUrl;
@@ -246,8 +255,6 @@ SettingsPage {
                     text: i18n("Cancel")
                     icon.name: "dialog-cancel"
                     visible: connectionPage._isEditing
-                    // An attempt on its way still ends in the wallet, so it cannot be taken back.
-                    enabled: !connectionPage._isConnecting
                     onClicked: connectionPage._cancel()
                     Keys.onReturnPressed: clicked()
                     Keys.onEnterPressed: clicked()

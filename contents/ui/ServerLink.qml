@@ -24,6 +24,9 @@ QtObject {
 
     readonly property ErrorLog _log: ErrorLog {}
 
+    // Counts up with cancel(); the key of an earlier attempt is not kept.
+    property int _attempt: 0
+
     // The server asked last.
     property string _server: ""
 
@@ -81,17 +84,27 @@ QtObject {
     function connectTo(server, key, callback) {
         _turnTo(server);
         const done = _log.watch(callback);
+        const attempt = _attempt;
+        const isWanted = function() { return attempt === link._attempt; };
         // First without the key: a redirect to http would take it along.
         API.ping(server, _connecting.guard(function(pingError) {
             if (pingError && pingError.kind === Errors.ErrorKind.PLAIN_ONLY) {
                 done(pingError, null);
                 return;
             }
-            _checkAndSave(server, key, done);
+            _checkAndSave(server, key, done, isWanted);
         }));
     }
 
-    function _checkAndSave(server, key, done) {
+    // Takes back the attempt to connect that is on its way: its key is not stored.
+    function cancel() {
+        _attempt++;
+    }
+
+    function _checkAndSave(server, key, done, isWanted) {
+        if (!isWanted()) {
+            return;
+        }
         API.checkKey(server, key, _connecting.guard(function(err, lacking) {
             if (err) {
                 done(err, null);
@@ -99,7 +112,7 @@ QtObject {
             }
             _keys.save(server, key, function(ok) {
                 done(ok ? null : { kind: Errors.ErrorKind.NOT_STORED }, ok ? lacking : null);
-            });
+            }, isWanted);
         }));
     }
 
