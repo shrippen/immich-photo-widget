@@ -32,5 +32,6 @@ function isOutage(kind) {
 // Words for the system log where no server answer gives them.
 var LogDetail = {
     TIMEOUT: "timeout",
-    UNREADABLE_PICTURE: "unreadable picture"
+    UNREADABLE_PICTURE: "unreadable picture",
+    NO_WEBP: "picture format webp not supported, install qt6-imageformats"
 };

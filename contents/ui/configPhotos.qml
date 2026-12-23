@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-import "ErrorKinds.js" as Errors
 import "PhotoSource.js" as Source
 import "Steps.js" as Steps
 import "ViewModes.js" as Views
@@ -26,40 +25,24 @@ SettingsPage {
         id: serverLink
     }
 
-    ErrorTexts {
-        id: errorTexts
-    }
-
-    // What went wrong while loading albums or people
-    property string _loadError: Errors.ErrorKind.NONE
-
-    // The latest "Load" of each list. Answers to earlier ones are dropped.
-    readonly property var _loads: new Map()
-
-    // fetch: serverLink.fetchAlbums or serverLink.fetchPeople; accept(entry) adds one row
-    function _loadList(fetch, model, accept) {
-        const load = {};
-        const url = cfg_serverUrl;
-        _loads.set(model, load);
-        model.clear();
-        _loadError = Errors.ErrorKind.NONE;
-        fetch(url, function(err, entries) {
-            // "Load" again or another address: this answer is out of date.
-            if (_loads.get(model) !== load || url !== cfg_serverUrl) {
-                return;
-            }
-            if (err) {
-                _loadError = err.kind;
-                return;
-            }
-            entries.forEach(accept);
-        });
+    // The page scrolls along, so that the item with the focus is in view as a whole.
+    function _reveal(item) {
+        const top = item.mapToItem(photosPage.flickable.contentItem, 0, 0).y;
+        const lowest = top + item.height - photosPage.flickable.height;
+        photosPage.flickable.contentY = Math.min(top, Math.max(photosPage.flickable.contentY, lowest));
     }
 
     // ------------------------------------------------------------------
     ColumnLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         spacing: Kirigami.Units.largeSpacing
+
+        // Plasma opens this page first, so somebody new lands here.
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: cfg_serverUrl === "" || cfg_keyRevision <= 0
+            text: i18n("Connect to your photo server first: choose “%1” on the left.", i18n("Connection"))
+        }
 
         Kirigami.Heading {
             Layout.fillWidth: true
@@ -77,44 +60,57 @@ SettingsPage {
         }
 
         // ── Album multi-picker ─────────────────────────────────────────
-        ChoicePicker {
-            visible: isAlbum
+        TilePicker {
+            wanted: isAlbum
+            serverUrl: cfg_serverUrl
+            revision: cfg_keyRevision
             idText: cfg_albumId
             names: cfg_albumName
             noneText: i18n("No albums selected")
             countText: i18np("1 album", "%1 albums selected", chosenCount)
+            emptyText: i18n("There are no albums here yet.")
+            iconName: "folder-pictures"
+            fetch: serverLink.fetchAlbums
+            loadPicture: serverLink.loadCover
+            entryOf: function(album) {
+                return { entryId: album.id, entryName: album.albumName || i18n("Unnamed Album"),
+                         count: album.assetCount, pictureId: album.albumThumbnailAssetId || "" };
+            }
+            onFocused: function(tile) {
+                photosPage._reveal(tile);
+            }
             onChosen: function(idText, names) {
                 cfg_albumId = idText;
                 cfg_albumName = names;
             }
-            onLoadRequested: photosPage._loadList(serverLink.fetchAlbums, entries, function(album) {
-                entries.append({ entryId: album.id, entryName: album.albumName || i18n("Unnamed Album") });
-            })
         }
 
         // ── People multi-picker ────────────────────────────────────────
-        ChoicePicker {
-            visible: isPeople
+        TilePicker {
+            wanted: isPeople
+            serverUrl: cfg_serverUrl
+            revision: cfg_keyRevision
             idText: cfg_personId
             names: cfg_personName
             noneText: i18n("No people selected")
             countText: i18np("1 person", "%1 people selected", chosenCount)
+            emptyText: i18n("People appear here once you have given them a name in Immich.")
+            shape: ChoiceTile.Shape.Face
+            iconName: "user-identity"
+            fetch: serverLink.fetchPeople
+            loadPicture: serverLink.loadFace
+            entryOf: function(person) {
+                const name = (person.name || "").trim();
+                return { entryId: person.id, entryName: name, count: -1, pictureId: person.id,
+                         isUnlisted: name === "" };
+            }
+            onFocused: function(tile) {
+                photosPage._reveal(tile);
+            }
             onChosen: function(idText, names) {
                 cfg_personId = idText;
                 cfg_personName = names;
             }
-            onLoadRequested: photosPage._loadList(serverLink.fetchPeople, entries, function(person) {
-                entries.append({ entryId: person.id, entryName: person.name });
-            })
-        }
-
-        QQC2.Label {
-            Layout.fillWidth: true
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-            visible: photosPage._loadError !== Errors.ErrorKind.NONE
-            text: errorTexts.listText(photosPage._loadError)
-            wrapMode: Text.Wrap
-            color: Kirigami.Theme.negativeTextColor
         }
 
         Kirigami.Separator { Layout.fillWidth: true }

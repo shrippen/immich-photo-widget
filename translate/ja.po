@@ -40,11 +40,27 @@ msgid "1 album"
 msgid_plural "%1 albums selected"
 msgstr[0] "%1 アルバム選択中"
 
-msgid "Load"
-msgstr "読み込み"
-
 msgid "Unnamed Album"
 msgstr "名のないアルバム"
+
+msgid "No longer there"
+msgstr "もうありません"
+
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] "%1件"
+
+msgid "Connect to your photo server first: choose “%1” on the left."
+msgstr "まず写真サーバーに接続してください。左の「%1」を選びます。"
+
+msgid "There are no albums here yet."
+msgstr "まだアルバムがありません。"
+
+msgid "People appear here once you have given them a name in Immich."
+msgstr "Immichで名前を付けた人物がここに表示されます。"
+
+msgid "Nothing found."
+msgstr "見つかりませんでした。"
 
 msgid "No people selected"
 msgstr "人物が選択されていません"
