@@ -85,6 +85,7 @@ Vorschlag: ein Baustein zwischen Seite und Server mit den Aufgaben „verbinden�
 Beleg: `contents/ui/configGeneral.qml:75-97`; `contents/ui/configDisplay.qml:115-136`, `:269`, `:321`; `contents/ui/ImmichApi.js:6-19`; nur wegen der Fehlerarten und ihrer Einordnung eingebunden in `contents/ui/SlideshowView.qml:5`, `DailyPhotoView.qml:3`, `PhotoFader.qml:3`, `Deadline.qml:3`, `ErrorTexts.qml:3`.
 
 ### 8. Die genaue Fehlerursache wird gesammelt, aber nirgends ausgegeben
+Behoben: #19
 Zu jedem Fehler merkt sich das Programm eine technische Angabe, zum Beispiel die Antwortnummer des Servers. Keine Stelle zeigt oder protokolliert sie. Dass das Widget sie nicht anzeigt, ist richtig; so geht sie aber ganz verloren.
 
 Teurer wird: „Mit einem echten Immich-Server prüfen“ und „Probelauf mit Testpersonen“ (Issue 7). Meldet jemand „Der Fotoserver hat ein Problem“, lässt sich die Ursache nicht nachsehen.
