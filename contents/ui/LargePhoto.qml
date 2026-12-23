@@ -225,6 +225,7 @@ FocusScope {
 
     PhotoNotice {
         id: note
+        objectName: "notice"
         actions: large.actions
         roomHeight: large.height - Kirigami.Units.largeSpacing * 2
         // Beside the close button.

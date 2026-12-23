@@ -339,7 +339,7 @@ TestCase {
     function test_hideLastCloses() {
         const s = listed(["one"]);
         const large = openLarge(s);
-        const note = findChild(large, "noticeButton").parent.parent;
+        const note = findChild(large, "notice");
         note.duration = 300;
         keyClick(Qt.Key_Delete);
         // "Undo" first.

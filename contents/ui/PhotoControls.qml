@@ -86,6 +86,7 @@ Item {
 
     PhotoNotice {
         id: note
+        objectName: "notice"
         roomHeight: controls.height - Kirigami.Units.largeSpacing * 2
         actions: controls.actions
         room: controls.width - Kirigami.Units.largeSpacing * 2

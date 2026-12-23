@@ -3,14 +3,18 @@ import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Kante"
+import "KantePlasma"
+
 /**
  * A short note on the photo that goes away by itself. Some have a button: "Undo" after hiding a
  * photo, one that leads to the settings when the key may not change photos. It never leaves the widget:
  *
- *   [Text  (Button)]  ->  [  Text  ]  ->  [(Button)]     a text alone wraps, then ends with "…"
- *                         [(Button)]
+ *   callout  ->  [Text  (Button)]  ->  [  Text  ]  ->  [(Button)]     a text alone wraps, then "…"
+ *   [i Text  ]                         [(Button)]
+ *   [  (Btn) ]   where there is room for Kante's callout, else the tighter forms
  */
-Rectangle {
+Item {
     id: note
 
     required property var actions
@@ -34,18 +38,21 @@ Rectangle {
         }
     }
 
+    // Kante's callout needs this much width, and the height its text takes there.
+    readonly property bool _isRoomy: room >= KanteStyle.unit(240) && callout.implicitHeight <= roomHeight
     readonly property bool _roomForBoth: oneLine.implicitWidth + _gap + button.implicitWidth <= _inner
                                          || wrapped.implicitHeight + _gap + button.implicitHeight
                                             <= _innerHeight
     // "Open settings" only helps next to its sentence; "Undo" says enough on its own.
     readonly property bool _hasButton: offersUndo
-                                       || _notice === PhotoActions.Notice.NOT_ALLOWED && _roomForBoth
+                                       || _notice === PhotoActions.Notice.NOT_ALLOWED
+                                          && (_isRoomy || _roomForBoth)
     readonly property real _pad: Kirigami.Units.largeSpacing
     readonly property real _gap: Kirigami.Units.largeSpacing
     readonly property real _inner: room - _pad * 2
     readonly property real _innerHeight: roomHeight - _pad * 2
     // Too narrow for the word on the button: only its icon.
-    readonly property bool _iconOnly: wordButton.implicitWidth > _inner
+    readonly property bool _iconOnly: !_isRoomy && wordButton.implicitWidth > _inner
     readonly property real _buttonWidth: _hasButton ? Math.min(button.implicitWidth, _inner) : 0
     readonly property real _buttonHeight: _hasButton ? button.implicitHeight : 0
     readonly property bool _beside: _hasButton && oneLine.implicitWidth + _gap + _buttonWidth <= _inner
@@ -56,11 +63,9 @@ Rectangle {
     readonly property real _textHeight: _showsText ? Math.min(wrapped.implicitHeight, _innerHeight) : 0
 
     visible: false
-    width: _pad * 2 + (_beside ? _textWidth + _gap + _buttonWidth : Math.max(_textWidth, _buttonWidth))
-    height: _pad * 2 + (_beside ? Math.max(_textHeight, _buttonHeight)
+    width: _isRoomy ? Math.min(room, KanteStyle.unit(320)) : _pad * 2 + (_beside ? _textWidth + _gap + _buttonWidth : Math.max(_textWidth, _buttonWidth))
+    height: _isRoomy ? callout.implicitHeight : _pad * 2 + (_beside ? Math.max(_textHeight, _buttonHeight)
                                 : _textHeight + _buttonHeight + (_showsText && _hasButton ? _gap : 0))
-    radius: Kirigami.Units.cornerRadius
-    color: Kirigami.Theme.backgroundColor
 
     Connections {
         target: note.actions
@@ -89,6 +94,32 @@ Rectangle {
         }
     }
 
+    // The ground on the photo: the callout itself is almost clear.
+    KanteFloatingCard {
+        anchors.fill: parent
+    }
+
+    KanteCallout {
+        id: callout
+        objectName: "noticeCallout"
+        visible: note._isRoomy
+        width: Math.min(note.room, KanteStyle.unit(320))
+        height: implicitHeight
+        kind: note._notice === PhotoActions.Notice.HIDDEN || note._notice === PhotoActions.Notice.NOT_OWN
+              ? KanteCallout.Kind.Info : KanteCallout.Kind.Warn
+        text: note._text
+        Accessible.role: Accessible.AlertMessage
+        Accessible.name: note._text
+
+        // The button moves in here; it is one, so focus and hover stay with it.
+        Item {
+            id: slot
+            visible: note._hasButton
+            implicitWidth: button.implicitWidth
+            implicitHeight: button.implicitHeight
+        }
+    }
+
     // What the text and the button would need, to choose how they lie.
     PlasmaComponents3.Label {
         id: oneLine
@@ -104,7 +135,7 @@ Rectangle {
         wrapMode: Text.Wrap
     }
 
-    PlasmaComponents3.Button {
+    KantePlasmaButton {
         id: wordButton
         visible: false
         text: button.text
@@ -112,12 +143,13 @@ Rectangle {
     }
 
     Item {
+        id: tight
         anchors.fill: parent
         anchors.margins: note._pad
 
         PlasmaComponents3.Label {
             objectName: "noticeText"
-            visible: note._showsText
+            visible: !note._isRoomy && note._showsText
             width: note._textWidth
             height: note._textHeight
             x: note._beside ? 0 : (parent.width - width) / 2
@@ -129,13 +161,14 @@ Rectangle {
             Accessible.name: note._text
         }
 
-        PlasmaComponents3.Button {
+        KantePlasmaButton {
             id: button
             objectName: "noticeButton"
+            parent: note._isRoomy ? slot : tight
             visible: note._hasButton
-            width: note._buttonWidth
-            x: note._beside ? parent.width - width : (parent.width - width) / 2
-            y: note._beside ? (parent.height - height) / 2 : parent.height - height
+            width: note._isRoomy ? implicitWidth : note._buttonWidth
+            x: note._isRoomy ? 0 : note._beside ? tight.width - width : (tight.width - width) / 2
+            y: note._isRoomy ? 0 : note._beside ? (tight.height - height) / 2 : tight.height - height
             text: note.offersUndo ? i18n("Undo") : i18n("Open settings")
             icon.name: note.offersUndo ? "edit-undo" : "configure"
             display: note._iconOnly ? T.AbstractButton.IconOnly : T.AbstractButton.TextBesideIcon
@@ -144,8 +177,6 @@ Rectangle {
             Accessible.name: text
             // Also heard where the note has no room for its text.
             Accessible.description: note._text
-            Keys.onReturnPressed: button.clicked()
-            Keys.onEnterPressed: button.clicked()
             onClicked: {
                 note.visible = false;
                 if (note.offersUndo) {
