@@ -386,4 +386,52 @@ PhotosCase {
         page.destroy();
         wait(300);
     }
+
+    // Whether all of the tile is in the part of the page that shows.
+    function isInView(page, item) {
+        const top = item.mapToItem(page.flickable, 0, 0).y;
+        return top >= -1 && top + item.height <= page.flickable.height + 1;
+    }
+
+    function focused(page) {
+        return tiles(page).find(function(t) { return t.activeFocus; });
+    }
+
+    // The page scrolls along with the arrow keys.
+    function test_focusStaysInView() {
+        change("albums=20");
+        const page = connected("album");
+        page.height = 400;
+        const columns = grid(page).columns;
+
+        tiles(page)[0].forceActiveFocus(Qt.TabFocusReason);
+        tryVerify(function() { return isInView(page, focused(page)); });
+        verify(page.flickable.contentY > 0);
+
+        for (let row = 1; row < 5; row++) {
+            keyClick(Qt.Key_Down);
+            tryVerify(function() {
+                return focused(page).name === "Album " + String(row * columns).padStart(3, "0")
+                       && isInView(page, focused(page));
+            });
+        }
+
+        // Scrolled away with the wheel, a key brings it back.
+        page.flickable.contentY = 0;
+        keyClick(Qt.Key_Up);
+        tryVerify(function() { return isInView(page, focused(page)); });
+    }
+
+    // A click must reach its tile: the page does not move under the pointer.
+    function test_clickDoesNotScroll() {
+        const page = connected("album");
+        const item = tiles(page)[0];
+        page.height = item.mapToItem(page.flickable.contentItem, 0, item.height / 2).y;
+        waitForRendering(page);
+
+        mouseClick(item, item.width / 2, item.height / 4);
+        wait(50);
+        compare(page.cfg_albumId, "second");
+        compare(page.flickable.contentY, 0);
+    }
 }

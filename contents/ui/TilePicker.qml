@@ -71,6 +71,8 @@ ColumnLayout {
 
     // The new choice after a click, to be stored
     signal chosen(string idText, var names)
+    // A tile got the focus and the grid shows it; the page has to show it, too.
+    signal focused(Item tile)
 
     function _toggle(id, name) {
         const next = Choice.toggle(_choice, id, name);
@@ -81,6 +83,15 @@ ColumnLayout {
     function _faceLines(room) {
         const isLong = _all.some(function(entry) { return nameMetrics.advanceWidth(entry.entryName) >= room; });
         return (isLong ? 2 : 1) + (_gone.length > 0 ? 1 : 0);
+    }
+
+    // Not for the mouse: the tile would move away from under the pointer.
+    function _reveal(tile) {
+        if (!tile || !tile.activeFocus || tile.focusReason === Qt.MouseFocusReason) {
+            return;
+        }
+        grid.positionViewAtIndex(grid.currentIndex, GridView.Contain);
+        focused(tile);
     }
 
     function _matching(entries, query) {
@@ -265,6 +276,7 @@ ColumnLayout {
             boundsBehavior: Flickable.StopAtBounds
             // Only what is on screen exists, so only its pictures are asked for.
             reuseItems: true
+            highlightMoveDuration: 0
             cacheBuffer: 0
 
             // The cell around a tile keeps the tiles apart.
@@ -305,6 +317,12 @@ ColumnLayout {
                     pictureId: cell.modelData.pictureId
                     pictures: thumbnails
                     isChosen: picker._choice.ids.indexOf(cell.modelData.entryId) >= 0
+
+                    onActiveFocusChanged: {
+                        if (activeFocus) {
+                            Qt.callLater(picker._reveal, tile);
+                        }
+                    }
 
                     onClicked: {
                         grid.currentIndex = cell.index;

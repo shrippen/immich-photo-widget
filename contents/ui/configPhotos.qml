@@ -25,6 +25,13 @@ SettingsPage {
         id: serverLink
     }
 
+    // The page scrolls along, so that the item with the focus is in view as a whole.
+    function _reveal(item) {
+        const top = item.mapToItem(photosPage.flickable.contentItem, 0, 0).y;
+        const lowest = top + item.height - photosPage.flickable.height;
+        photosPage.flickable.contentY = Math.min(top, Math.max(photosPage.flickable.contentY, lowest));
+    }
+
     // ------------------------------------------------------------------
     ColumnLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top }
@@ -69,6 +76,9 @@ SettingsPage {
                 return { entryId: album.id, entryName: album.albumName || i18n("Unnamed Album"),
                          count: album.assetCount, pictureId: album.albumThumbnailAssetId || "" };
             }
+            onFocused: function(tile) {
+                photosPage._reveal(tile);
+            }
             onChosen: function(idText, names) {
                 cfg_albumId = idText;
                 cfg_albumName = names;
@@ -91,6 +101,9 @@ SettingsPage {
             loadPicture: serverLink.loadFace
             entryOf: function(person) {
                 return { entryId: person.id, entryName: person.name, count: -1, pictureId: person.id };
+            }
+            onFocused: function(tile) {
+                photosPage._reveal(tile);
             }
             onChosen: function(idText, names) {
                 cfg_personId = idText;
