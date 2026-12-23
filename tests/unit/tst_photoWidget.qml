@@ -278,6 +278,19 @@ TestCase {
         compare(ground.opacity, 1);
     }
 
+    // A message over the whole photo takes the bar along; it would peek out from under it.
+    function test_barUnderMessage() {
+        const s = setUpWidget();
+        const widget = open(s, 300, 220);
+        const next = findChild(widget, "next");
+        const bar = next.parent.parent;
+        compare(bar.visible, true);
+        s.state.error = Errors.ErrorKind.KEY;
+        compare(bar.visible, false);
+        s.state.error = Errors.ErrorKind.NONE;
+        compare(bar.visible, true);
+    }
+
     // Items below item that let what is behind them through.
     function seeThrough(item) {
         let found = [];
