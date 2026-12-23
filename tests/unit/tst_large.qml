@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 import "../../contents/ui/PictureFormat.js" as Pictures
 
@@ -32,6 +33,19 @@ TestCase {
     Component { id: menus; PhotoMenu {} }
     Component { id: controlSets; PhotoControls { width: 360; height: 270 } }
     Component { id: larges; LargePhoto { anchors.fill: parent; focus: true } }
+    // As WidgetState: what is wrong, here with what the feed says.
+    Component {
+        id: states
+        QtObject {
+            property var feed
+            property string error: feed.error || feed.photoError
+            property int status: WidgetState.Status.READY
+            property int retries: 0
+            function retry() {
+                retries++;
+            }
+        }
+    }
     Component { id: strips; PhotoStrip { width: 800 } }
     Component { id: windows; LargeWindow {} }
     Component { id: spies; SignalSpy {} }
@@ -106,7 +120,9 @@ TestCase {
     }
 
     function openLarge(s) {
-        const large = keep(createTemporaryObject(larges, test, { actions: s.actions, feed: s.feed }));
+        s.state = createTemporaryObject(states, test, { feed: s.feed });
+        const large = keep(createTemporaryObject(larges, test,
+                                                 { actions: s.actions, feed: s.feed, widgetState: s.state }));
         large.forceActiveFocus();
         verify(waitForRendering(large));
         s.closes = createTemporaryObject(spies, test, { target: large, signalName: "closeRequested" });
@@ -336,23 +352,80 @@ TestCase {
         compare(s.feed.askedSmall.length, 0);
     }
 
-    function test_hideLastCloses() {
+    // Why there is no photo is said, not shown by closing or by a black screen.
+    function test_hideLastSays() {
         const s = listed(["one"]);
         const large = openLarge(s);
-        const note = findChild(large, "noticeButton").parent.parent;
-        note.duration = 300;
+        const message = findChild(large, "message");
+        findChild(large, "noticeButton").parent.parent.duration = 300;
         keyClick(Qt.Key_Delete);
+        s.state.error = Errors.ErrorKind.ALL_HIDDEN;
         // "Undo" first.
-        wait(100);
+        verify(!message.visible);
+        tryCompare(message, "visible", true);
+        verify(message.covers);
+
+        mouseClick(findChild(large, "button"));
+        tryCompare(s.view, "shownId", "one");
         compare(s.closes.count, 0);
-        tryCompare(s.closes, "count", 1);
     }
 
-    function test_emptiedCloses() {
+    // The server goes away, then the photo: the message of the widget, not a black screen.
+    function test_outageWithoutPhoto() {
+        const s = listed(["one", "two", "three"]);
+        const large = openLarge(s);
+        s.feed.server = "http://127.0.0.1:9";
+        keyClick(Qt.Key_Delete);
+        tryCompare(s.feed, "photoError", Errors.ErrorKind.UNREACHABLE);
+        findChild(large, "noticeButton").parent.parent.visible = false;
+
+        const heading = findChild(large, "heading");
+        tryCompare(heading, "visible", true);
+        // It stays, and so does the way out.
+        large.idleTime = 100;
+        large.wake();
+        wait(500);
+        verify(large.isAwake);
+        compare(findChild(large, "closer").opacity, 1);
+
+        mouseClick(findChild(large, "button"));
+        compare(s.state.retries, 1);
+    }
+
+    // The photo stays when only the next one does not come: the note of the widget.
+    function test_outageKeepsPhoto() {
+        const s = listed(["one", "two"]);
+        const large = openLarge(s);
+        large.idleTime = 800;
+        large.wake();
+        s.feed.server = "http://127.0.0.1:9";
+        keyClick(Qt.Key_Right);
+        tryCompare(s.feed, "photoError", Errors.ErrorKind.UNREACHABLE);
+        const note = findChild(large, "cornerNote");
+        verify(note.visible);
+        compare(s.view.shownId, "one");
+
+        // The rest leaves, the way out stays beside the note and takes a click.
+        tryCompare(findChild(large, "chrome"), "opacity", 0);
+        verify(note.visible);
+        compare(findChild(large, "closer").opacity, 1);
+        mouseClick(findChild(large, "close"));
+        compare(s.closes.count, 1);
+    }
+
+    function test_messageOpensSettings() {
         const s = listed(["one"]);
-        openLarge(s);
-        s.feed.photos = [];
-        tryCompare(s.closes, "count", 1);
+        const large = openLarge(s);
+        const asked = createTemporaryObject(spies, test, { target: s.actions, signalName: "settingsRequested" });
+        s.state.error = Errors.ErrorKind.KEY;
+        const message = findChild(large, "message");
+        verify(message.covers);
+        // As on the widget, the buttons of the photo make way.
+        verify(!findChild(large, "favorite").visible);
+
+        mouseClick(findChild(large, "button"));
+        compare(asked.count, 1);
+        compare(s.closes.count, 1);
     }
 
     // ---- What leaves while nothing moves ----
@@ -548,7 +621,9 @@ TestCase {
 
     function test_window() {
         const s = listed(["one", "two"]);
-        const window = createTemporaryObject(windows, test, { actions: s.actions, feed: s.feed });
+        const state = createTemporaryObject(states, test, { feed: s.feed });
+        const window = createTemporaryObject(windows, test,
+                                             { actions: s.actions, feed: s.feed, widgetState: state });
         const content = findChild(window, "content");
         verify(!window.visible);
         compare(content.item, null);

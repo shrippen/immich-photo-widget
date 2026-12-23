@@ -41,6 +41,7 @@ PlasmoidItem {
         id: largeWindow
         actions: photoActions
         feed: photoState.feed
+        widgetState: photoState
     }
 
     Connections {

@@ -22,6 +22,8 @@ Item {
     property string problem: Errors.ErrorKind.NONE
     property bool hasPhoto: false
     property bool loading: false
+    // On a ground that is not the theme's: the words get the theme's below them, photo or not.
+    property bool isBacked: false
     // Taken at the bottom by the buttons on the photo.
     property real lift: 0
 
@@ -71,7 +73,7 @@ Item {
     Rectangle {
         anchors.fill: content
         anchors.margins: -Kirigami.Units.smallSpacing
-        visible: content.visible && view.hasPhoto
+        visible: content.visible && (view.hasPhoto || view.isBacked)
         radius: Kirigami.Units.cornerRadius
         color: Kirigami.Theme.backgroundColor
     }
