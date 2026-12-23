@@ -18,6 +18,11 @@ QtObject {
     property string error: ""
 
     signal photoDue()
+    signal refreshed()
+
+    function drop(id) {
+        photos = photos.filter(function(p) { return p.id !== id; });
+    }
 
     function photoArrived() {
         photoError = "";

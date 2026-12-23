@@ -31,7 +31,9 @@ TestCase {
             feed: feed, settings: { hiddenPhotos: [], showDateAndPlace: false, showPeople: false }
         });
         const home = createTemporaryObject(homes, test);
-        const large = createTemporaryObject(windows, test, { actions: actions, feed: feed });
+        const large = createTemporaryObject(windows, test, {
+            actions: actions, feed: feed, widgetState: { error: "", status: 2 }
+        });
 
         // There and back: the widget can move.
         for (const name of ["right", "left", "right"]) {

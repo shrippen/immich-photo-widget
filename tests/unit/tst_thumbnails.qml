@@ -12,6 +12,8 @@ TestCase {
     visible: true
 
     property var loads: []
+    // Ids that do not come
+    property var away: []
     // One pixel: a tile shows it without a warning.
     readonly property string pixel: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1Pe"
         + "AAAADElEQVR4nGNoaGgAAAMEAYFL09IQAAAAAElFTkSuQmCC"
@@ -21,6 +23,10 @@ TestCase {
         ThumbnailQueue {
             load: function(id, callback) {
                 test.loads.push(id);
+                if (test.away.includes(id)) {
+                    callback({ kind: "unreachable" }, null);
+                    return;
+                }
                 callback(null, id === "seen" ? test.pixel : "data:," + id);
             }
         }
@@ -29,6 +35,7 @@ TestCase {
 
     function init() {
         loads = [];
+        away = [];
     }
 
     function askMany(queue, from, to) {
@@ -67,6 +74,20 @@ TestCase {
         askMany(queue, queue.kept, queue.kept + 1);
         compare(queue.uri("p0"), "data:,p0");
         compare(queue.uri("p1"), "");
+    }
+
+    // Asked for again when it is shown again, and only then.
+    function test_failureAsksAgain() {
+        const queue = createTemporaryObject(queues, test);
+        away = ["a"];
+        queue.ask({ pictureId: "a" });
+        wait(100);
+        compare(loads.length, 1);
+
+        away = [];
+        queue.ask({ pictureId: "a" });
+        compare(queue.uri("a"), "data:,a");
+        compare(loads.length, 2);
     }
 
     function test_seenTileKeepsPicture() {

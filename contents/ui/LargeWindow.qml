@@ -12,6 +12,7 @@ Window {
 
     required property var actions
     required property var feed
+    required property var widgetState
 
     // Opens on the screen of this item, or comes to the front.
     function open(item) {
@@ -46,6 +47,7 @@ Window {
         sourceComponent: LargePhoto {
             actions: window.actions
             feed: window.feed
+            widgetState: window.widgetState
             onCloseRequested: window.close()
         }
     }

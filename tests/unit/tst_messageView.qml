@@ -181,8 +181,14 @@ TestCase {
         verify(!find(view, function(i) { return i.color === view.noteBackground; }).visible);
     }
 
-    function test_nothingWhileLoading() {
+    // Without a photo the message stays while the next try is on its way.
+    function test_messageStaysWhileLoading() {
         const view = show({ loading: true, problem: Errors.ErrorKind.UNREACHABLE });
+        verify(label(view, "Try again").visible);
+        verify(findChild(view, "busy").visible);
+
+        view.hasPhoto = true;
         verify(!label(view, "Try again").visible);
+        verify(!findChild(view, "busy").visible);
     }
 }

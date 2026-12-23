@@ -10,7 +10,7 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 msgid "Connection"
-msgstr "接結"
+msgstr "接続"
 
 msgid "Paste your Immich API key here"
 msgstr "Immich API キーをここに貼り付けてください"

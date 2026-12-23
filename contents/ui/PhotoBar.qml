@@ -6,9 +6,9 @@ import "Kante"
 import "KantePlasma"
 
 /**
- * Back, pause, next, favorite and "large" on the photo. Seen while the mouse points at the widget, a while
- * after a tap, or while a button has the keyboard focus; unseen it takes no click and no tap.
- * A narrow widget drops "large" first, then favorite, pause and back.
+ * Back, pause, next, favorite and "large" on the photo. Seen while the mouse points at the widget,
+ * a while after a tap, or while a button has the keyboard focus; unseen it takes no click and no
+ * tap. A narrow widget drops "large" first, then favorite, pause and back.
  */
 FocusScope {
     id: bar
@@ -129,10 +129,11 @@ FocusScope {
         }
     }
 
-    // Keeps touches off the unseen buttons; the first one only shows them.
+    // Keeps touches off the unseen buttons; the first one only shows them. It stays while pressed:
+    // Qt makes up a hover under a resting finger, and the bar counts as shown before the release.
     MouseArea {
         anchors.fill: parent
-        visible: !bar.isShown
+        visible: !bar.isShown || pressed
         onClicked: bar.reveal()
     }
 }

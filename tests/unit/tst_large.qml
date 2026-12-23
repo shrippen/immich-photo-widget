@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 import "../../contents/ui/PictureFormat.js" as Pictures
 
@@ -32,6 +33,19 @@ TestCase {
     Component { id: menus; PhotoMenu {} }
     Component { id: controlSets; PhotoControls { width: 360; height: 270 } }
     Component { id: larges; LargePhoto { anchors.fill: parent; focus: true } }
+    // As WidgetState: what is wrong, here with what the feed says.
+    Component {
+        id: states
+        QtObject {
+            property var feed
+            property string error: feed.error || feed.photoError
+            property int status: WidgetState.Status.READY
+            property int retries: 0
+            function retry() {
+                retries++;
+            }
+        }
+    }
     Component { id: strips; PhotoStrip { width: 800 } }
     Component { id: windows; LargeWindow {} }
     Component { id: spies; SignalSpy {} }
@@ -106,7 +120,9 @@ TestCase {
     }
 
     function openLarge(s) {
-        const large = keep(createTemporaryObject(larges, test, { actions: s.actions, feed: s.feed }));
+        s.state = createTemporaryObject(states, test, { feed: s.feed });
+        const large = keep(createTemporaryObject(larges, test,
+                                                 { actions: s.actions, feed: s.feed, widgetState: s.state }));
         large.forceActiveFocus();
         verify(waitForRendering(large));
         s.closes = createTemporaryObject(spies, test, { target: large, signalName: "closeRequested" });
@@ -174,6 +190,51 @@ TestCase {
 
         tap(controls);
         compare(s.opened.count, 1);
+    }
+
+    // A finger rests for many frames. Qt then makes up a hover at that spot, which must not take
+    // the tap away.
+    function test_restingFinger() {
+        const s = listed(["one", "two"]);
+        const controls = controlsFor(s);
+        mouseMove(test, test.width - 1, test.height - 1);
+        const next = findChild(controls, "next");
+        const bar = next.parent.parent;
+        tryCompare(bar, "isShown", false);
+        verify(waitForRendering(controls));
+
+        const touch = touchEvent(controls);
+        touch.press(0, next).commit();
+        for (let frame = 0; frame < 3; frame++) {
+            verify(waitForRendering(controls));
+        }
+        touch.release(0, next).commit();
+        verify(bar.isShown);
+        compare(s.view.shownId, "one");
+        compare(s.opened.count, 0);
+
+        // The finger is gone: so is the bar, after its while.
+        bar.revealTime = 100;
+        bar.reveal();
+        tryCompare(bar, "isShown", false);
+    }
+
+    function test_restingFingerOnPhoto() {
+        const s = listed(["one", "two"]);
+        const controls = controlsFor(s);
+        mouseMove(test, test.width - 1, test.height - 1);
+        const bar = findChild(controls, "next").parent.parent;
+        tryCompare(bar, "isShown", false);
+        verify(waitForRendering(controls));
+
+        const touch = touchEvent(controls);
+        touch.press(0, controls, 180, 60).commit();
+        for (let frame = 0; frame < 3; frame++) {
+            verify(waitForRendering(controls));
+        }
+        touch.release(0, controls, 180, 60).commit();
+        compare(s.opened.count, 0);
+        verify(bar.isShown);
     }
 
     function test_smallTouchOpensAtOnce() {
@@ -337,26 +398,92 @@ TestCase {
         compare(s.feed.askedSmall.length, 0);
     }
 
-    function test_hideLastCloses() {
+    // Why there is no photo is said, not shown by closing or by a black screen.
+    function test_hideLastSays() {
         const s = listed(["one"]);
         const large = openLarge(s);
         const note = findChild(large, "notice");
+        const message = findChild(large, "message");
         note.duration = 300;
         keyClick(Qt.Key_Delete);
+        s.state.error = Errors.ErrorKind.ALL_HIDDEN;
         // "Undo" first.
-        wait(100);
+        verify(!message.visible);
+        tryCompare(message, "visible", true);
+        verify(message.covers);
+
+        mouseClick(findChild(large, "button"));
+        tryCompare(s.view, "shownId", "one");
         compare(s.closes.count, 0);
-        tryCompare(s.closes, "count", 1);
     }
 
-    function test_emptiedCloses() {
+    // The server goes away, then the photo: the message of the widget, not a black screen.
+    function test_outageWithoutPhoto() {
+        const s = listed(["one", "two", "three"]);
+        const large = openLarge(s);
+        s.feed.server = "http://127.0.0.1:9";
+        keyClick(Qt.Key_Delete);
+        tryCompare(s.feed, "photoError", Errors.ErrorKind.UNREACHABLE);
+        findChild(large, "notice").visible = false;
+
+        const heading = findChild(large, "heading");
+        tryCompare(heading, "visible", true);
+        // It stays, and so does the way out.
+        large.idleTime = 100;
+        large.wake();
+        wait(500);
+        verify(large.isAwake);
+        tryCompare(findChild(large, "closer"), "opacity", 1);
+
+        mouseClick(findChild(large, "button"));
+        compare(s.state.retries, 1);
+    }
+
+    // The photo stays when only the next one does not come: the note of the widget.
+    function test_outageKeepsPhoto() {
+        const s = listed(["one", "two"]);
+        const large = openLarge(s);
+        s.feed.server = "http://127.0.0.1:9";
+        keyClick(Qt.Key_Right);
+        tryCompare(s.feed, "photoError", Errors.ErrorKind.UNREACHABLE);
+        const note = findChild(large, "cornerNote");
+        verify(note.visible);
+        compare(s.view.shownId, "one");
+
+        // The rest leaves, the way out stays beside the note and takes a click.
+        doze(large);
+        verify(note.visible);
+        tryCompare(findChild(large, "closer"), "opacity", 1);
+        mouseClick(findChild(large, "close"));
+        compare(s.closes.count, 1);
+    }
+
+    function test_messageOpensSettings() {
         const s = listed(["one"]);
-        openLarge(s);
-        s.feed.photos = [];
-        tryCompare(s.closes, "count", 1);
+        const large = openLarge(s);
+        const asked = createTemporaryObject(spies, test, { target: s.actions, signalName: "settingsRequested" });
+        s.state.error = Errors.ErrorKind.KEY;
+        const message = findChild(large, "message");
+        verify(message.covers);
+        // As on the widget, the buttons of the photo make way.
+        verify(!findChild(large, "favorite").visible);
+
+        mouseClick(findChild(large, "button"));
+        compare(asked.count, 1);
+        compare(s.closes.count, 1);
     }
 
     // ---- What leaves while nothing moves ----
+
+    // Sends the view to sleep and waits for its state, not for a time: the buttons are unseen
+    // before they fade in, too. From then on whatever wakes it stays awake.
+    function doze(large) {
+        large.idleTime = 1;
+        large.wake();
+        tryCompare(large, "isAwake", false);
+        tryCompare(findChild(large, "chrome"), "opacity", 0);
+        large.idleTime = 60000;
+    }
 
     function test_fades() {
         const s = listed(["one", "two", "three"]);
@@ -365,10 +492,7 @@ TestCase {
         const sleeper = findChild(large, "sleeper");
         verify(large.isAwake);
         compare(large.idleTime, 3000);
-        // Longer than the fade, which the test waits for.
-        large.idleTime = 800;
-        large.wake();
-        tryCompare(chrome, "opacity", 0);
+        doze(large);
         verify(sleeper.visible);
         compare(sleeper.cursorShape, Qt.BlankCursor);
 
@@ -377,7 +501,7 @@ TestCase {
         tryCompare(chrome, "opacity", 1);
         verify(!sleeper.visible);
 
-        tryCompare(chrome, "opacity", 0);
+        doze(large);
         keyClick(Qt.Key_Shift);
         verify(large.isAwake);
     }
@@ -386,9 +510,7 @@ TestCase {
     function test_touchWhileFaded() {
         const s = listed(["one", "two"]);
         const large = openLarge(s);
-        large.idleTime = 200;
-        large.wake();
-        tryCompare(findChild(large, "chrome"), "opacity", 0);
+        doze(large);
         tap(findChild(large, "close"));
         compare(s.closes.count, 0);
         verify(large.isAwake);
@@ -462,6 +584,7 @@ TestCase {
         QtObject {
             property var photos: []
             property var waiting: []
+            signal photoDue()
             function loadSmall(id, callback) {
                 waiting.push(callback);
             }
@@ -477,6 +600,86 @@ TestCase {
         compare(slow.waiting.length, 6);
         slow.waiting.shift()(null, "data:,");
         tryCompare(slow.waiting, "length", 6);
+    }
+
+    // Small pictures that did not come, as long as the server is away
+    Component {
+        id: awayFeeds
+        QtObject {
+            property var photos: []
+            property bool isAway: true
+            property int asks: 0
+            signal photoDue()
+            function loadSmall(id, callback) {
+                asks++;
+                // One pixel
+                callback(isAway ? { kind: "unreachable" } : null, isAway ? null : "data:image/png;base64,"
+                    + "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNoaGgAAAMEAYFL09IQAAAAAElFTkSuQmCC");
+            }
+        }
+    }
+
+    function test_stripAsksAgain_data() {
+        // The next photo on screen, or the list being back after an outage
+        return [{ tag: "next photo" }, { tag: "back" }];
+    }
+
+    function test_stripAsksAgain(data) {
+        const feed = createTemporaryObject(awayFeeds, test,
+            { photos: numbered(3).map(function(id) { return { id: id }; }) });
+        // Not in `views`: it goes at the end of the test, before its feed.
+        const strip = createTemporaryObject(strips, test, { feed: feed });
+        strip.currentId = "photo-0";
+        tryCompare(feed, "asks", 3);
+        // No answer asks again by itself.
+        wait(100);
+        compare(feed.asks, 3);
+
+        feed.isAway = false;
+        if (data.tag === "back") {
+            feed.photoDue();
+        } else {
+            strip.currentId = "photo-1";
+        }
+        tryCompare(feed, "asks", 6);
+        verify(tiles(strip).every(function(t) { return t.uri !== ""; }));
+        // Before its feed goes.
+        strip.destroy();
+        wait(0);
+    }
+
+    // An outage nothing else noticed, e.g. in a pause with every large photo there already.
+    function test_stripTriesByItself() {
+        const feed = createTemporaryObject(awayFeeds, test,
+            { photos: numbered(3).map(function(id) { return { id: id }; }) });
+        const strip = createTemporaryObject(strips, test, { feed: feed });
+        compare(strip.askEvery, 30000);
+        strip.askEvery = 100;
+        tryVerify(function() { return feed.asks >= 3; });
+
+        feed.isAway = false;
+        tryVerify(function() {
+            return tiles(strip).length === 3 && tiles(strip).every(function(t) { return t.uri !== ""; });
+        });
+
+        // All are there: nothing is asked for any more.
+        const asked = feed.asks;
+        wait(300);
+        compare(feed.asks, asked);
+        strip.destroy();
+        wait(0);
+    }
+
+    // A server that takes the request and never answers must not hold the strip.
+    function test_smallPictureDeadline() {
+        const feed = createTemporaryObject(feeds, test, {
+            serverUrl: "http://127.0.0.1:18283/silent", apiKey: "key", patience: 300
+        });
+        const got = { err: null };
+        feed.loadSmall("own", function(err) { got.err = err; });
+        tryVerify(function() { return got.err !== null; }, 1500);
+        compare(got.err.kind, Errors.ErrorKind.UNREACHABLE);
+        compare(got.err.detail, Errors.LogDetail.TIMEOUT);
     }
 
     function test_stripClickJumps() {
@@ -549,7 +752,9 @@ TestCase {
 
     function test_window() {
         const s = listed(["one", "two"]);
-        const window = createTemporaryObject(windows, test, { actions: s.actions, feed: s.feed });
+        const state = createTemporaryObject(states, test, { feed: s.feed });
+        const window = createTemporaryObject(windows, test,
+                                             { actions: s.actions, feed: s.feed, widgetState: state });
         const content = findChild(window, "content");
         verify(!window.visible);
         compare(content.item, null);

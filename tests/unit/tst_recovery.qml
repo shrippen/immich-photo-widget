@@ -76,7 +76,9 @@ FeedCase {
 
         tryVerify(function() { return s.view.shownId !== before; });
         compare(s.feed.photoError, Errors.ErrorKind.NONE);
-        verify(!s.note.visible);
+        // In random photos the list can have failed, too: the photo that came back makes it ask
+        // at once, and the note stays until the answer is there.
+        tryVerify(function() { return !s.note.visible; });
     }
 
     function test_onlyShownPhotoLeft() {

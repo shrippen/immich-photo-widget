@@ -321,7 +321,9 @@ function _photoQuery(filter, size) {
     return Object.assign({ size: size }, PHOTO_FILTER, filter);
 }
 
-// Whether a photo is still shown: error GONE when it was deleted or archived.
+// Whether a photo is still shown: error GONE when it was deleted, trashed, archived or locked.
+// Immich says 400 for a photo that is gone and 403 when the key lacks the right to read it,
+// which says nothing about the photo.
 function checkPhoto(server, key, assetId, callback) {
     _json(server, key, "assets/" + assetId, null, function(err, asset) {
         if (!err && (asset.isTrashed || !_isShown(asset))) {

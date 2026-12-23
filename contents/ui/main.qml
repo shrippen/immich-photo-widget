@@ -45,6 +45,7 @@ PlasmoidItem {
         id: photoActions
         feed: photoState.feed
         settings: root.config
+        isSettingUp: photoState.settingUp
     }
 
     PhotoMenu {
@@ -59,10 +60,15 @@ PlasmoidItem {
         id: largeWindow
         actions: photoActions
         feed: photoState.feed
+        widgetState: photoState
     }
 
     Connections {
         target: photoActions
+        // Here and nowhere else: a panel widget has no full view until it is opened.
+        function onSettingsRequested() {
+            Plasmoid.internalAction("configure").trigger();
+        }
         function onLargeRequested() {
             // While the desktop is edited, a click is about the widget, not about its photo.
             if (Plasmoid.containment?.corona?.editMode) {
@@ -107,6 +113,5 @@ PlasmoidItem {
         widgetState: photoState
         actions: photoActions
         stage: photoStage
-        onSettingsRequested: Plasmoid.internalAction("configure").trigger()
     }
 }

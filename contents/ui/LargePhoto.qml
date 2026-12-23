@@ -9,6 +9,8 @@ import "Sizes.js" as Sizes
  * The photo of the widget, whole and large, with its buttons around it. It shows what the view of
  * the widget shows and browses that one; what lies on it leaves while nothing moves.
  *
+ * What is wrong is said as on the widget: see MessageView.
+ *
  *   +-------------------------------+
  *   |          [note]           [x] |
  *   |             photo             |
@@ -22,31 +24,25 @@ FocusScope {
 
     required property var actions
     required property var feed
+    // WidgetState: what is wrong and whether something is on its way.
+    required property var widgetState
 
     signal closeRequested()
 
     // Without movement the buttons and the pointer leave after this long.
     property int idleTime: 3000
-    // A button with the keyboard focus keeps them.
-    readonly property bool isAwake: idle.running || chrome.activeFocus
+    // A button with the keyboard focus keeps them, and so do a message over everything and a
+    // missing photo: the way out must be seen.
+    readonly property bool isAwake: idle.running || chrome.activeFocus || close.activeFocus
+                                    || message.covers || !message.hasPhoto
 
     readonly property string _photoId: actions.photoId
-    // Nothing left to show, e.g. the last photo was hidden.
-    readonly property bool _isBare: !actions.hasPhoto && feed.photos.length === 0 && !note.visible
     property point _pointer: Qt.point(-1, -1)
 
     function wake() {
         idle.restart();
     }
 
-    // Later: a hidden photo leaves the list just before its note shows.
-    function _closeIfBare() {
-        if (_isBare) {
-            closeRequested();
-        }
-    }
-
-    on_IsBareChanged: Qt.callLater(_closeIfBare)
     Component.onCompleted: wake()
 
     // What a key does; false for one that is none of these.
@@ -92,6 +88,12 @@ FocusScope {
         // The settings would open behind this window.
         function onSettingsRequested() {
             large.closeRequested();
+        }
+        // The widget is set up again: there is nothing left to show large.
+        function onIsSettingUpChanged() {
+            if (large.actions.isSettingUp) {
+                large.closeRequested();
+            }
         }
     }
 
@@ -161,6 +163,7 @@ FocusScope {
             actions: large.actions
             pointed: true
             canEnlarge: false
+            covered: message.covers
             room: large.width - Kirigami.Units.largeSpacing * 2
             anchors {
                 horizontalCenter: parent.horizontalCenter
@@ -183,11 +186,31 @@ FocusScope {
             }
             onPicked: function(photoId) { large.actions.show(photoId); }
         }
+    }
+
+    // The way out: it stays while a message is up.
+    Item {
+        id: closer
+        objectName: "closer"
+        anchors { top: parent.top; right: parent.right; margins: Kirigami.Units.largeSpacing }
+        width: bar.buttonSize
+        height: bar.buttonSize
+        // Above the sleeper only while the note keeps it: else a click must not press it unseen.
+        z: message.noteRoom > 0 ? 1 : 0
+        opacity: large.isAwake || message.noteRoom > 0 ? 1 : 0
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Kirigami.Units.longDuration
+            }
+        }
 
         KanteOverlayButton {
             id: close
             objectName: "close"
-            anchors { top: parent.top; right: parent.right; margins: Kirigami.Units.largeSpacing }
+            anchors.fill: parent
+            // Its own dark ground: readable on any photo.
+            minHeight: bar.buttonSize
             text: i18n("Close")
             focusPolicy: Qt.TabFocus
             onClicked: large.closeRequested()
@@ -214,6 +237,22 @@ FocusScope {
         visible: !large.isAwake
         cursorShape: Qt.BlankCursor
         onClicked: large.wake()
+    }
+
+    MessageView {
+        id: message
+        objectName: "message"
+        anchors.fill: parent
+        // "Undo" first, as on the widget.
+        visible: !(note.visible && note.offersUndo)
+        problem: large.widgetState.error
+        hasPhoto: large.actions.hasPhoto && large.feed.photos.length > 0
+        loading: large.widgetState.status === WidgetState.Status.LOADING
+        isBacked: true
+        lift: large.isAwake ? large.height - bar.y : 0
+        onSettingsRequested: large.actions.openSettings()
+        onRetryRequested: large.widgetState.retry()
+        onShowHiddenRequested: large.actions.showHidden()
     }
 
     PhotoNotice {

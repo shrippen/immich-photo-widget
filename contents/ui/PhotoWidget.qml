@@ -1,9 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.components 3.0 as PlasmaComponents3
 
-import "ErrorKinds.js" as Errors
 import "Sizes.js" as Sizes
 
 /** The widget in full: the photo in its frame, with buttons and messages on it. */
@@ -14,8 +12,6 @@ Item {
     required property var actions
     // The PhotoStage; it moves in here and stays alive when this view goes.
     required property Item stage
-
-    signal settingsRequested()
 
     readonly property var settings: widgetState.settings
     readonly property bool settingUp: widgetState.settingUp === true
@@ -46,27 +42,16 @@ Item {
             anchors.fill: parent
         }
 
-        overlay: [
-            PlasmaComponents3.BusyIndicator {
-                objectName: "busy"
-                // Also while the first picture of a list loads.
-                readonly property bool _awaitsPicture: widget.actions.photoId === ""
-                                                       && widget.problem === Errors.ErrorKind.NONE
-                anchors.centerIn: parent
-                visible: widget.widgetState.feed.photos.length === 0 ? widget.isBusy : _awaitsPicture
-            },
-            PhotoOverlay {
-                anchors.fill: parent
-                actions: widget.actions
-                detail: widget.detail
-                cornerRadius: photoFrame.photoRadius
-                problem: widget.problem
-                hasPhoto: !widget.isEmpty
-                loading: widget.isBusy
-                onSettingsRequested: widget.settingsRequested()
-                onRetryRequested: widget.widgetState.retry()
-            }
-        ]
+        overlay: PhotoOverlay {
+            anchors.fill: parent
+            actions: widget.actions
+            detail: widget.detail
+            cornerRadius: photoFrame.photoRadius
+            problem: widget.problem
+            hasPhoto: !widget.isEmpty
+            loading: widget.isBusy
+            onRetryRequested: widget.widgetState.retry()
+        }
     }
 
     Loader {

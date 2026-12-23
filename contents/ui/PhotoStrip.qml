@@ -3,6 +3,7 @@ import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 
 import "Kante"
+import "ErrorKinds.js" as Errors
 
 /**
  * The photos before and after the one on screen, small; a click jumps there. Only the tiles seen
@@ -18,6 +19,11 @@ Item {
     property string currentId
 
     signal picked(string photoId)
+    // Tiles without a picture ask for it once more.
+    signal askAgain()
+
+    // How long a tile stays without before it asks by itself.
+    property int askEvery: 30000
 
     readonly property int most: 9
     readonly property real tileWidth: Kirigami.Units.gridUnit * 5
@@ -41,7 +47,11 @@ Item {
         }
     }
 
-    onCurrentIdChanged: _locate()
+    // A new photo on screen came from the server, so what failed before may come now.
+    onCurrentIdChanged: {
+        _locate();
+        askAgain();
+    }
     Component.onCompleted: _locate()
 
     Connections {
@@ -49,6 +59,36 @@ Item {
         function onPhotosChanged() {
             strip._locate();
         }
+        // A large photo that an outage kept away is worth a try now, so are the small ones.
+        function onPhotoDue() {
+            strip.askAgain();
+        }
+        function onRefreshed() {
+            strip._checkTiles();
+        }
+    }
+
+    // The feed does not notice every outage, e.g. in a pause.
+    Timer {
+        interval: strip.askEvery
+        repeat: true
+        running: strip.shown > 0
+        onTriggered: strip.askAgain()
+    }
+
+    readonly property Lifetime _life: Lifetime {}
+
+    // A list that waits for its end keeps archived photos: their tiles go. The photo on screen is
+    // the view's to ask about.
+    function _checkTiles() {
+        const ids = feed.photos.slice(_first, _first + shown).map(function(p) { return p.id; });
+        ids.filter(function(id) { return id !== strip.currentId; }).forEach(function(id) {
+            strip.feed.checkPhoto(id, strip._life.bind(function(err) {
+                if (err && err.kind === Errors.ErrorKind.GONE) {
+                    strip.feed.drop(id);
+                }
+            }));
+        });
     }
 
     ThumbnailQueue {
@@ -93,6 +133,15 @@ Item {
             Qt.callLater(fetch);
         }
         Component.onCompleted: Qt.callLater(fetch)
+
+        Connections {
+            target: strip
+            function onAskAgain() {
+                if (tile.uri === "") {
+                    Qt.callLater(tile.fetch);
+                }
+            }
+        }
 
         Connections {
             target: pictures

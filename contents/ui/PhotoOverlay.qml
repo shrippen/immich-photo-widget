@@ -11,15 +11,7 @@ Item {
     property alias detail: controls.detail
     property alias cornerRadius: controls.cornerRadius
 
-    signal settingsRequested()
     signal retryRequested()
-
-    Connections {
-        target: overlay.actions
-        function onSettingsRequested() {
-            overlay.settingsRequested();
-        }
-    }
 
     PhotoControls {
         id: controls
@@ -35,7 +27,7 @@ Item {
         // "Undo" first; the message stays long enough.
         visible: !controls.undoShown
         lift: controls.barSpace
-        onSettingsRequested: overlay.settingsRequested()
+        onSettingsRequested: overlay.actions.openSettings()
         onRetryRequested: overlay.retryRequested()
         onShowHiddenRequested: overlay.actions.showHidden()
     }

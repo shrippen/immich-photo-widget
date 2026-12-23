@@ -42,6 +42,9 @@ QtObject {
     // A photo that failed in an outage is worth another try.
     signal photoDue()
 
+    // The list had its turn, asked for anew or not: what is on screen may be gone at the server.
+    signal refreshed()
+
     // From here on the oldest entries leave when new ones come.
     property int maxPhotos: 1000
     property int patience: 60000
@@ -177,6 +180,7 @@ QtObject {
             if (Errors.isOutage(photoError)) {
                 photoDue();
             }
+            refreshed();
             return;
         }
         _restart(null);
@@ -204,7 +208,19 @@ QtObject {
     // A small picture of the photo, for the strip of the large view. Not logged: a missing one
     // only leaves its tile without.
     function loadSmall(assetId, callback) {
-        API.loadCover(serverUrl, apiKey, assetId, callback);
+        API.loadCover(serverUrl, apiKey, assetId, _deadline.guard(callback));
+    }
+
+    // Takes a photo the server no longer shows out of a list that was not asked for anew.
+    function drop(assetId) {
+        const left = _all.filter(function(p) { return p.id !== assetId; });
+        // Nothing left: said and tried again as for an empty list.
+        if (left.length === 0) {
+            _replace(left, null);
+            return;
+        }
+        _all = left;
+        _fillUp();
     }
 
     // callback(error): GONE when the photo was deleted or archived.
@@ -341,6 +357,7 @@ QtObject {
             _stale = false;
             _replace(batch, current);
             _fillUp();
+            refreshed();
         });
     }
 
