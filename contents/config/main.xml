@@ -15,7 +15,7 @@
             <default>slideshow</default>
         </entry>
         <entry name="slideshowInterval" type="Int">
-            <default>5</default>
+            <default>10</default>
         </entry>
         <entry name="refreshInterval" type="Int">
             <default>300</default>

@@ -24,30 +24,6 @@ msgstr "Klistra in din Immich API-nyckel här"
 msgid "Note:"
 msgstr "Obs:"
 
-msgid "View mode:"
-msgstr "Visningsläge:"
-
-msgid "Slideshow"
-msgstr "Bildspel"
-
-msgid "Daily Photo"
-msgstr "Dagens bild"
-
-msgid "Slideshow interval (s):"
-msgstr "Bildspelsintervall (s):"
-
-msgid "Daily reset hour:"
-msgstr "Daglig återställningstimme:"
-
-msgid "Refresh interval (s):"
-msgstr "Uppdateringsintervall (s):"
-
-msgid "Photo count:"
-msgstr "Antal bilder:"
-
-msgid "Use all photos (ignore count)"
-msgstr "Använd alla bilder (ignorera antal)"
-
 msgid "Order:"
 msgstr "Ordning:"
 
@@ -93,12 +69,6 @@ msgstr "Ram:"
 
 msgid "Opacity:"
 msgstr "Opacitet:"
-
-msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
-msgstr "Timme på dygnet (0–23) när dagens bild ändras. Standard är 0 (midnatt)."
-
-msgid "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed."
-msgstr "Hur ofta bildlistan hämtas om från Immich-servern. Påverkar inte bildspelets hastighet."
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Skapa en API-nyckel i Immich-gränssnittet:"
@@ -222,3 +192,51 @@ msgstr "Bara foton från dina album."
 
 msgid "Photos with certain people."
 msgstr "Foton med vissa personer."
+
+msgid "New photo: %1"
+msgstr "Nytt foto: %1"
+
+msgid "every 5 seconds"
+msgstr "var 5:e sekund"
+
+msgid "every 10 seconds"
+msgstr "var 10:e sekund"
+
+msgid "every 30 seconds"
+msgstr "var 30:e sekund"
+
+msgid "every minute"
+msgstr "varje minut"
+
+msgid "every 5 minutes"
+msgstr "var 5:e minut"
+
+msgid "every 10 minutes"
+msgstr "var 10:e minut"
+
+msgid "every hour"
+msgstr "varje timme"
+
+msgid "every day"
+msgstr "varje dag"
+
+msgid "5 seconds"
+msgstr "5 sekunder"
+
+msgid "More"
+msgstr "Mer"
+
+msgid "Number of photos:"
+msgstr "Antal foton:"
+
+msgid "All photos"
+msgstr "Alla foton"
+
+msgid "Look for new photos:"
+msgstr "Sök efter nya foton:"
+
+msgid "New photo at:"
+msgstr "Nytt foto klockan:"
+
+msgid "%1 o’clock"
+msgstr "kl. %1"

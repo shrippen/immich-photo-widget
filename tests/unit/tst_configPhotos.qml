@@ -83,18 +83,6 @@ TestCase {
         };
     }
 
-    // The view list.
-    function combo(page) {
-        return findAll(page, function(i) { return i instanceof QQC2.ComboBox; })[0];
-    }
-
-    // As a click on the row.
-    function choose(list, name) {
-        list.currentIndex = list.find(name);
-        verify(list.currentIndex >= 0, name);
-        list.activated(list.currentIndex);
-    }
-
     function card(page, kind) {
         return findAll(page, function(i) { return i.objectName === kind; })[0];
     }
@@ -220,21 +208,170 @@ TestCase {
         }
     }
 
-    function test_view_data() {
+    function slider(page) {
+        return findAll(page, function(i) { return i instanceof QQC2.Slider; })[0];
+    }
+
+    function says(page, text) {
+        return findAll(page, function(i) { return i.visible && i.text === text; }).length > 0;
+    }
+
+    function test_step_data() {
         return [
-            { tag: "slideshow", name: "Slideshow", other: "daily" },
-            { tag: "daily", name: "Daily Photo", other: "slideshow" }
+            { tag: "5 s", step: 0, mode: "slideshow", seconds: 5, says: "every 5 seconds" },
+            { tag: "10 s", step: 1, mode: "slideshow", seconds: 10, says: "every 10 seconds" },
+            { tag: "30 s", step: 2, mode: "slideshow", seconds: 30, says: "every 30 seconds" },
+            { tag: "1 min", step: 3, mode: "slideshow", seconds: 60, says: "every minute" },
+            { tag: "10 min", step: 4, mode: "slideshow", seconds: 600, says: "every 10 minutes" },
+            { tag: "1 h", step: 5, mode: "slideshow", seconds: 3600, says: "every hour" },
+            // The interval stays for the way back to the slideshow.
+            { tag: "day", step: 6, mode: "daily", seconds: 17, says: "every day" }
         ];
     }
 
-    function test_view(data) {
-        const page = openPage({ cfg_viewMode: data.other });
-        choose(combo(page), data.name);
-        compare(page.cfg_viewMode, data.tag);
+    function test_step(data) {
+        const page = openPage({ cfg_slideshowInterval: 17, cfg_viewMode: "none yet" });
+        const pace = slider(page);
+        pace.forceActiveFocus();
+        keyClick(Qt.Key_Home);
+        keyClick(Qt.Key_Left);
+        if (data.step === 0) {
+            keyClick(Qt.Key_Right);
+            keyClick(Qt.Key_Left);
+        }
+        for (let i = 0; i < data.step; i++) {
+            keyClick(Qt.Key_Right);
+        }
 
-        const again = openPage({ cfg_viewMode: data.other });
-        again.cfg_viewMode = data.tag;
-        compare(combo(again).currentText, data.name);
+        compare(page.cfg_viewMode, data.mode);
+        compare(page.cfg_slideshowInterval, data.step === 6 ? 3600 : data.seconds);
+        compare(pace.value, data.step);
+        verify(says(page, "New photo: " + data.says));
+    }
+
+    function test_storedPace_data() {
+        return [
+            { tag: "between, down", mode: "slideshow", seconds: 17, step: 1, says: "every 10 seconds" },
+            { tag: "between, up", mode: "slideshow", seconds: 25, step: 2, says: "every 30 seconds" },
+            { tag: "beyond the steps", mode: "slideshow", seconds: 9999, step: 5, says: "every hour" },
+            { tag: "below the steps", mode: "slideshow", seconds: 1, step: 0, says: "every 5 seconds" },
+            { tag: "daily", mode: "daily", seconds: 17, step: 6, says: "every day" }
+        ];
+    }
+
+    // What is stored shows as the nearest step and stays as it is.
+    function test_storedPace(data) {
+        const page = openPage({});
+        writes.target = page;
+        writes.signalName = "cfg_slideshowIntervalChanged";
+        writes.clear();
+        page.cfg_viewMode = data.mode;
+        page.cfg_slideshowInterval = data.seconds;
+        wait(50);
+
+        compare(slider(page).value, data.step);
+        verify(says(page, "New photo: " + data.says));
+        compare(page.cfg_slideshowInterval, data.seconds);
+        compare(page.cfg_viewMode, data.mode);
+        compare(writes.count, data.seconds === 10 ? 0 : 1);
+    }
+
+    // Every setting the page shows, at values it cannot show exactly: none is written.
+    function test_allStored() {
+        const stored = {
+            cfg_contentSource: "album", cfg_viewMode: "daily", cfg_slideshowInterval: 17,
+            cfg_refreshInterval: 1234, cfg_photoCount: 999, cfg_useAllPhotos: true,
+            cfg_shufflePhotos: true, cfg_dailyResetHour: 7, cfg_albumId: "a,b",
+            cfg_albumName: ["A", "B"]
+        };
+        const page = openPage(stored);
+        more(page).clicked();
+        wait(50);
+        for (const key in stored) {
+            compare(page[key], stored[key], key);
+        }
+    }
+
+    function more(page) {
+        return findAll(page, function(i) { return i instanceof QQC2.Button && i.text === "More"; })[0];
+    }
+
+    function box(page, text) {
+        return findAll(page, function(i) { return i instanceof QQC2.CheckBox && i.text === text; })[0];
+    }
+
+    // The number of photos, then the hour.
+    function spins(page) {
+        return findAll(page, function(i) { return i instanceof QQC2.SpinBox; });
+    }
+
+    function refresh(page) {
+        return findAll(page, function(i) { return i instanceof QQC2.ComboBox; })[0];
+    }
+
+    function test_more() {
+        const page = openPage({});
+        verify(!box(page, "Shuffle").visible);
+
+        more(page).forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        verify(box(page, "Shuffle").visible);
+        verify(!spins(page)[1].visible);
+
+        mouseClick(box(page, "Shuffle"));
+        compare(page.cfg_shufflePhotos, true);
+
+        mouseClick(box(page, "All photos"));
+        compare(page.cfg_useAllPhotos, true);
+        verify(!spins(page)[0].enabled);
+
+        more(page).forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Space);
+        verify(!box(page, "Shuffle").visible);
+    }
+
+    function test_count() {
+        const page = openPage({});
+        more(page).clicked();
+        const count = spins(page)[0];
+        count.forceActiveFocus();
+        keyClick(Qt.Key_Up);
+        compare(page.cfg_photoCount, 31);
+    }
+
+    function test_dailyHour() {
+        const page = openPage({ cfg_viewMode: "daily", cfg_dailyResetHour: 5 });
+        more(page).clicked();
+        const hour = spins(page)[1];
+        verify(hour.visible);
+        compare(hour.displayText, "5 o’clock");
+
+        hour.forceActiveFocus();
+        keyClick(Qt.Key_Up);
+        compare(page.cfg_dailyResetHour, 6);
+    }
+
+    function test_refresh_data() {
+        return [
+            { tag: "1 min", row: 0, seconds: 60 },
+            { tag: "5 min", row: 1, seconds: 300 },
+            { tag: "1 h", row: 2, seconds: 3600 },
+            { tag: "1 day", row: 3, seconds: 86400 }
+        ];
+    }
+
+    function test_refresh(data) {
+        const page = openPage({});
+        compare(refresh(page).currentIndex, 1);
+
+        refresh(page).currentIndex = data.row;
+        refresh(page).activated(data.row);
+        compare(page.cfg_refreshInterval, data.seconds);
+
+        const again = openPage({});
+        again.cfg_refreshInterval = data.seconds + 7;
+        compare(refresh(again).currentIndex, data.row);
+        compare(again.cfg_refreshInterval, data.seconds + 7);
     }
 
     function test_commaInName_data() {

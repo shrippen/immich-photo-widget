@@ -24,30 +24,6 @@ msgstr "Collez votre clé API Immich ici"
 msgid "Note:"
 msgstr "Remarque :"
 
-msgid "View mode:"
-msgstr "Mode d'affichage :"
-
-msgid "Slideshow"
-msgstr "Diaporama"
-
-msgid "Daily Photo"
-msgstr "Photo du jour"
-
-msgid "Slideshow interval (s):"
-msgstr "Intervalle du diaporama (s) :"
-
-msgid "Daily reset hour:"
-msgstr "Heure de réinitialisation quotidienne :"
-
-msgid "Refresh interval (s):"
-msgstr "Intervalle de rafraîchissement (s) :"
-
-msgid "Photo count:"
-msgstr "Nombre de photos :"
-
-msgid "Use all photos (ignore count)"
-msgstr "Utiliser toutes les photos (ignorer le nombre)"
-
 msgid "Order:"
 msgstr "Ordre :"
 
@@ -93,12 +69,6 @@ msgstr "Bordure :"
 
 msgid "Opacity:"
 msgstr "Opacité :"
-
-msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
-msgstr "Heure du jour (0–23) à laquelle la photo du jour change. Par défaut, 0 (minuit)."
-
-msgid "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed."
-msgstr "Fréquence de récupération de la liste de photos depuis le serveur Immich. N'affecte pas la vitesse du diaporama."
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Générez une clé API dans l’interface web d’Immich :"
@@ -222,3 +192,51 @@ msgstr "Seulement les photos de vos albums."
 
 msgid "Photos with certain people."
 msgstr "Les photos avec certaines personnes."
+
+msgid "New photo: %1"
+msgstr "Nouvelle photo : %1"
+
+msgid "every 5 seconds"
+msgstr "toutes les 5 secondes"
+
+msgid "every 10 seconds"
+msgstr "toutes les 10 secondes"
+
+msgid "every 30 seconds"
+msgstr "toutes les 30 secondes"
+
+msgid "every minute"
+msgstr "toutes les minutes"
+
+msgid "every 5 minutes"
+msgstr "toutes les 5 minutes"
+
+msgid "every 10 minutes"
+msgstr "toutes les 10 minutes"
+
+msgid "every hour"
+msgstr "toutes les heures"
+
+msgid "every day"
+msgstr "tous les jours"
+
+msgid "5 seconds"
+msgstr "5 secondes"
+
+msgid "More"
+msgstr "Plus"
+
+msgid "Number of photos:"
+msgstr "Nombre de photos :"
+
+msgid "All photos"
+msgstr "Toutes les photos"
+
+msgid "Look for new photos:"
+msgstr "Chercher de nouvelles photos :"
+
+msgid "New photo at:"
+msgstr "Nouvelle photo à :"
+
+msgid "%1 o’clock"
+msgstr "%1 h"

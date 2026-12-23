@@ -24,30 +24,6 @@ msgstr "Liitä Immich API-avain tähän"
 msgid "Note:"
 msgstr "Huomautus:"
 
-msgid "View mode:"
-msgstr "Näkymätila:"
-
-msgid "Slideshow"
-msgstr "Diaesitys"
-
-msgid "Daily Photo"
-msgstr "Päivän valokuva"
-
-msgid "Slideshow interval (s):"
-msgstr "Diaesityksen väli (s):"
-
-msgid "Daily reset hour:"
-msgstr "Päivittäinen nollausvaihe:"
-
-msgid "Refresh interval (s):"
-msgstr "Pivitysväli (s):"
-
-msgid "Photo count:"
-msgstr "Valokuvien määrä:"
-
-msgid "Use all photos (ignore count)"
-msgstr "Käytä kaikkia valokuvia (ohita määrä)"
-
 msgid "Order:"
 msgstr "Järjestys:"
 
@@ -93,12 +69,6 @@ msgstr "Reunus:"
 
 msgid "Opacity:"
 msgstr "Peittävyys:"
-
-msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
-msgstr "Päivän tunti (0–23), jolloin päivän valokuva vaihtuu. Oletus on 0 (keskiyö)."
-
-msgid "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed."
-msgstr "Kuinka usein valokuvatiedosto haetaan uudelleen Immich-palvelimelta. Ei vaikuta diaesityksen nopeuteen."
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Luo API-avain Immich-verkkokäyttöliittymässä:"
@@ -222,3 +192,51 @@ msgstr "Vain kuvat albumeistasi."
 
 msgid "Photos with certain people."
 msgstr "Kuvat, joissa on tiettyjä ihmisiä."
+
+msgid "New photo: %1"
+msgstr "Uusi kuva: %1"
+
+msgid "every 5 seconds"
+msgstr "5 sekunnin välein"
+
+msgid "every 10 seconds"
+msgstr "10 sekunnin välein"
+
+msgid "every 30 seconds"
+msgstr "30 sekunnin välein"
+
+msgid "every minute"
+msgstr "minuutin välein"
+
+msgid "every 5 minutes"
+msgstr "5 minuutin välein"
+
+msgid "every 10 minutes"
+msgstr "10 minuutin välein"
+
+msgid "every hour"
+msgstr "tunnin välein"
+
+msgid "every day"
+msgstr "joka päivä"
+
+msgid "5 seconds"
+msgstr "5 sekuntia"
+
+msgid "More"
+msgstr "Lisää"
+
+msgid "Number of photos:"
+msgstr "Kuvien määrä:"
+
+msgid "All photos"
+msgstr "Kaikki kuvat"
+
+msgid "Look for new photos:"
+msgstr "Etsi uusia kuvia:"
+
+msgid "New photo at:"
+msgstr "Uusi kuva kello:"
+
+msgid "%1 o’clock"
+msgstr "%1.00"

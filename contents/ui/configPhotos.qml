@@ -5,28 +5,19 @@ import org.kde.kirigami as Kirigami
 
 import "ErrorKinds.js" as Errors
 import "PhotoSource.js" as Source
+import "Steps.js" as Steps
 import "ViewModes.js" as Views
 
 SettingsPage {
     id: photosPage
 
-    // ------------------------------------------------------------------
-    // Sync the ComboBox when framework writes cfg_ (happens after onCompleted)
-    // ------------------------------------------------------------------
-    onCfg_viewModeChanged: {
-        viewModeCombo.currentIndex = Math.max(viewModeCombo.viewValues.indexOf(cfg_viewMode), 0);
-    }
-
-    readonly property bool isSlideshow: cfg_viewMode === Views.View.SLIDESHOW
+    readonly property bool isDaily: cfg_viewMode === Views.View.DAILY
     readonly property string choiceSetting: Source.row(cfg_contentSource).setting
     readonly property bool isAlbum:     choiceSetting === Source.Setting.ALBUM
     readonly property bool isPeople:    choiceSetting === Source.Setting.PERSON
 
-    // What the list calls each view
-    readonly property var viewNames: ({
-        [Views.View.SLIDESHOW]: i18n("Slideshow"),
-        [Views.View.DAILY]:     i18n("Daily Photo")
-    })
+    // The steps of "Look for new photos", in seconds
+    readonly property var refreshSteps: [60, 300, 3600, 86400]
 
     // ------------------------------------------------------------------
     // Helpers
@@ -128,73 +119,66 @@ SettingsPage {
 
         Kirigami.Separator { Layout.fillWidth: true }
 
-        Kirigami.FormLayout {
+        PaceSlider {
             Layout.fillWidth: true
-
-            // ── View mode ──────────────────────────────────────────────────
-            QQC2.ComboBox {
-                id: viewModeCombo
-                Kirigami.FormData.label: i18n("View mode:")
-                property var viewValues: [Views.View.SLIDESHOW, Views.View.DAILY]
-                model: viewValues.map(function(view) { return photosPage.viewNames[view]; })
-                onActivated: cfg_viewMode = viewValues[currentIndex]
+            viewMode: cfg_viewMode
+            seconds: cfg_slideshowInterval
+            onChosen: function(viewMode, seconds) {
+                cfg_viewMode = viewMode;
+                cfg_slideshowInterval = seconds;
             }
+        }
 
-            QQC2.SpinBox {
-                id: slideshowIntervalSpin
-                Kirigami.FormData.label: i18n("Slideshow interval (s):")
-                from: 1; to: 3600
-                value: cfg_slideshowInterval
-                visible: isSlideshow
-                onValueModified: cfg_slideshowInterval = value
-            }
+        Kirigami.Separator { Layout.fillWidth: true }
 
-            QQC2.SpinBox {
-                id: dailyResetHourSpin
-                Kirigami.FormData.label: i18n("Daily reset hour:")
-                from: 0; to: 23
-                value: cfg_dailyResetHour
-                visible: !isSlideshow
-                onValueModified: cfg_dailyResetHour = value
-                QQC2.ToolTip.text: i18n("Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).")
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.delay: 500
-            }
+        // ── Rarely needed ──────────────────────────────────────────────
+        Disclosure {
+            Layout.fillWidth: true
+            title: i18n("More")
 
-            Kirigami.Separator { Kirigami.FormData.isSection: true }
+            Kirigami.FormLayout {
+                Layout.fillWidth: true
 
-            // ── Photo list options ─────────────────────────────────────────
-            QQC2.SpinBox {
-                Kirigami.FormData.label: i18n("Refresh interval (s):")
-                from: 60; to: 86400
-                value: cfg_refreshInterval
-                onValueModified: cfg_refreshInterval = value
-                QQC2.ToolTip.text: i18n("How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.")
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.delay: 500
-            }
+                QQC2.CheckBox {
+                    Kirigami.FormData.label: i18n("Order:")
+                    text: i18n("Shuffle")
+                    checked: cfg_shufflePhotos
+                    onToggled: cfg_shufflePhotos = checked
+                }
 
-            QQC2.SpinBox {
-                id: photoCountSpin
-                Kirigami.FormData.label: i18n("Photo count:")
-                from: 1; to: 500
-                value: cfg_photoCount
-                enabled: !cfg_useAllPhotos
-                onValueModified: cfg_photoCount = value
-            }
+                QQC2.SpinBox {
+                    Kirigami.FormData.label: i18n("Number of photos:")
+                    from: 1; to: 500
+                    value: cfg_photoCount
+                    enabled: !cfg_useAllPhotos
+                    onValueModified: cfg_photoCount = value
+                    Accessible.name: i18n("Number of photos:")
+                }
 
-            QQC2.CheckBox {
-                Kirigami.FormData.label: ""
-                text: i18n("Use all photos (ignore count)")
-                checked: cfg_useAllPhotos
-                onToggled: cfg_useAllPhotos = checked
-            }
+                QQC2.CheckBox {
+                    Kirigami.FormData.label: ""
+                    text: i18n("All photos")
+                    checked: cfg_useAllPhotos
+                    onToggled: cfg_useAllPhotos = checked
+                }
 
-            QQC2.CheckBox {
-                Kirigami.FormData.label: i18n("Order:")
-                text: i18n("Shuffle")
-                checked: cfg_shufflePhotos
-                onToggled: cfg_shufflePhotos = checked
+                QQC2.ComboBox {
+                    Kirigami.FormData.label: i18n("Look for new photos:")
+                    model: [i18n("every minute"), i18n("every 5 minutes"), i18n("every hour"), i18n("every day")]
+                    currentIndex: Steps.nearest(photosPage.refreshSteps, cfg_refreshInterval)
+                    onActivated: cfg_refreshInterval = photosPage.refreshSteps[currentIndex]
+                    Accessible.name: i18n("Look for new photos:")
+                }
+
+                QQC2.SpinBox {
+                    Kirigami.FormData.label: i18n("New photo at:")
+                    visible: photosPage.isDaily
+                    from: 0; to: 23
+                    value: cfg_dailyResetHour
+                    textFromValue: function(value) { return i18n("%1 o’clock", value); }
+                    onValueModified: cfg_dailyResetHour = value
+                    Accessible.name: i18n("New photo at:")
+                }
             }
         }
     }

@@ -24,30 +24,6 @@ msgstr "在此粘贴您的 Immich API 密钥"
 msgid "Note:"
 msgstr "注意："
 
-msgid "View mode:"
-msgstr "视图模式："
-
-msgid "Slideshow"
-msgstr "幻灯片"
-
-msgid "Daily Photo"
-msgstr "每日照片"
-
-msgid "Slideshow interval (s):"
-msgstr "幻灯片间隔（秒）："
-
-msgid "Daily reset hour:"
-msgstr "每日重置时间："
-
-msgid "Refresh interval (s):"
-msgstr "刷新间隔（秒）："
-
-msgid "Photo count:"
-msgstr "照片数量："
-
-msgid "Use all photos (ignore count)"
-msgstr "使用所有照片（忽略数量）"
-
 msgid "Order:"
 msgstr "排序："
 
@@ -91,12 +67,6 @@ msgstr "边框："
 
 msgid "Opacity:"
 msgstr "不透明度："
-
-msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
-msgstr "每日照片更换的小时（0–23）。默认为 0（午夜）。"
-
-msgid "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed."
-msgstr "从 Immich 服务器重新获取照片列表的频率。不影响幻灯片速度。"
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "在 Immich 网页界面中生成 API 密钥："
@@ -220,3 +190,51 @@ msgstr "只显示你相册里的照片。"
 
 msgid "Photos with certain people."
 msgstr "包含特定人物的照片。"
+
+msgid "New photo: %1"
+msgstr "换新照片：%1"
+
+msgid "every 5 seconds"
+msgstr "每5秒"
+
+msgid "every 10 seconds"
+msgstr "每10秒"
+
+msgid "every 30 seconds"
+msgstr "每30秒"
+
+msgid "every minute"
+msgstr "每分钟"
+
+msgid "every 5 minutes"
+msgstr "每5分钟"
+
+msgid "every 10 minutes"
+msgstr "每10分钟"
+
+msgid "every hour"
+msgstr "每小时"
+
+msgid "every day"
+msgstr "每天"
+
+msgid "5 seconds"
+msgstr "5秒"
+
+msgid "More"
+msgstr "更多"
+
+msgid "Number of photos:"
+msgstr "照片数量："
+
+msgid "All photos"
+msgstr "所有照片"
+
+msgid "Look for new photos:"
+msgstr "检查新照片："
+
+msgid "New photo at:"
+msgstr "换新照片时间："
+
+msgid "%1 o’clock"
+msgstr "%1点"

@@ -24,30 +24,6 @@ msgstr "Immich API キーをここに貼り付けてください"
 msgid "Note:"
 msgstr "注意："
 
-msgid "View mode:"
-msgstr "表示モード："
-
-msgid "Slideshow"
-msgstr "スライドショー"
-
-msgid "Daily Photo"
-msgstr "今日の写真"
-
-msgid "Slideshow interval (s):"
-msgstr "スライドショー間隔（秒）："
-
-msgid "Daily reset hour:"
-msgstr "毎日のリセット時刻："
-
-msgid "Refresh interval (s):"
-msgstr "更新間隔（秒）："
-
-msgid "Photo count:"
-msgstr "写真数："
-
-msgid "Use all photos (ignore count)"
-msgstr "すべての写真を使用（数を無視）"
-
 msgid "Order:"
 msgstr "順序："
 
@@ -91,12 +67,6 @@ msgstr "ボーダー："
 
 msgid "Opacity:"
 msgstr "不透明度："
-
-msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
-msgstr "今日の写真が変わる時刻（0–23）。デフォルトは 0（深夜）。"
-
-msgid "How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed."
-msgstr "Immich サーバーから写真リストを再取得する頻度。スライドショーの速度には影響しません。"
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Immich ウェブインターフェースで API キーを生成してください："
@@ -220,3 +190,51 @@ msgstr "自分のアルバムの写真だけ。"
 
 msgid "Photos with certain people."
 msgstr "特定の人が写っている写真。"
+
+msgid "New photo: %1"
+msgstr "新しい写真: %1"
+
+msgid "every 5 seconds"
+msgstr "5秒ごと"
+
+msgid "every 10 seconds"
+msgstr "10秒ごと"
+
+msgid "every 30 seconds"
+msgstr "30秒ごと"
+
+msgid "every minute"
+msgstr "1分ごと"
+
+msgid "every 5 minutes"
+msgstr "5分ごと"
+
+msgid "every 10 minutes"
+msgstr "10分ごと"
+
+msgid "every hour"
+msgstr "1時間ごと"
+
+msgid "every day"
+msgstr "毎日"
+
+msgid "5 seconds"
+msgstr "5秒"
+
+msgid "More"
+msgstr "その他"
+
+msgid "Number of photos:"
+msgstr "写真の枚数:"
+
+msgid "All photos"
+msgstr "すべての写真"
+
+msgid "Look for new photos:"
+msgstr "新しい写真を確認:"
+
+msgid "New photo at:"
+msgstr "写真を切り替える時刻:"
+
+msgid "%1 o’clock"
+msgstr "%1時"
