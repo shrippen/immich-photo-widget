@@ -37,7 +37,7 @@ TestCase {
         change("");
     }
 
-    // The first answer of the server has arrived.
+    // The first photos have arrived.
     function hasLoaded(feed) {
         return feed._source !== null;
     }
