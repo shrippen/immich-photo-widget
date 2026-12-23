@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 import "../../contents/ui/PhotoSource.js" as Source
 
@@ -60,7 +61,7 @@ TestCase {
 
     function test_onlyGoneAlbum() {
         const source = open("v4", { kind: "album", ids: ["gone"] });
-        compare(answer(function(done) { Source.nextBatch(source, done); }).error.kind, API.ErrorKind.GONE);
+        compare(answer(function(done) { Source.nextBatch(source, done); }).error.kind, Errors.ErrorKind.GONE);
     }
 
     function test_recentWithoutArchive_data() { return versions(); }
@@ -98,9 +99,9 @@ TestCase {
     function test_checkKey_data() {
         return [
             { tag: "right", key: "key", kind: undefined },
-            { tag: "wrong", key: "typo", kind: API.ErrorKind.KEY },
-            { tag: "web page", server: "/web", key: "key", kind: API.ErrorKind.SERVER },
-            { tag: "nothing there", server: "/nothing", key: "key", kind: API.ErrorKind.SERVER }
+            { tag: "wrong", key: "typo", kind: Errors.ErrorKind.KEY },
+            { tag: "web page", server: "/web", key: "key", kind: Errors.ErrorKind.SERVER },
+            { tag: "nothing there", server: "/nothing", key: "key", kind: Errors.ErrorKind.SERVER }
         ];
     }
     function test_checkKey(data) {
@@ -123,9 +124,9 @@ TestCase {
 
     function test_errorKinds_data() {
         return [
-            { tag: "no server", server: "http://127.0.0.1:9", key: "key", kind: API.ErrorKind.UNREACHABLE },
-            { tag: "wrong key", server: server + "/v4", key: "typo", kind: API.ErrorKind.KEY },
-            { tag: "no rights", server: server + "/v4", key: "key-without-rights", kind: API.ErrorKind.PERMISSION }
+            { tag: "no server", server: "http://127.0.0.1:9", key: "key", kind: Errors.ErrorKind.UNREACHABLE },
+            { tag: "wrong key", server: server + "/v4", key: "typo", kind: Errors.ErrorKind.KEY },
+            { tag: "no rights", server: server + "/v4", key: "key-without-rights", kind: Errors.ErrorKind.PERMISSION }
         ];
     }
     function test_errorKinds(data) {

@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 
 // A server that fails in one way and then in another, e.g. while Immich starts again. Whatever
@@ -57,7 +58,7 @@ TestCase {
 
     function start(changes) {
         const feed = createTemporaryObject(feeds, test, Object.assign({ serverUrl: server, apiKey: "key" }, changes));
-        until(function() { return feed._source !== null || feed.error !== API.ErrorKind.NONE; });
+        until(function() { return feed._source !== null || feed.error !== Errors.ErrorKind.NONE; });
         settle(feed);
         return feed;
     }
@@ -75,10 +76,10 @@ TestCase {
     }
 
     function complete(feed, all) {
-        for (let i = 0; i < maxTurns && (idsOf(feed) !== all || feed.error !== API.ErrorKind.NONE); i++) {
+        for (let i = 0; i < maxTurns && (idsOf(feed) !== all || feed.error !== Errors.ErrorKind.NONE); i++) {
             turn(feed);
         }
-        compare(feed.error, API.ErrorKind.NONE);
+        compare(feed.error, Errors.ErrorKind.NONE);
         compare(idsOf(feed), all);
     }
 
@@ -115,12 +116,12 @@ TestCase {
                     change(outage);
                     turn(feed);
                     if (canEmpty(data, outage)) {
-                        compare(feed.error, API.ErrorKind.EMPTY, at);
+                        compare(feed.error, Errors.ErrorKind.EMPTY, at);
                         continue;
                     }
                     verify(wasEmpty || feed.photos.length > 0, at + ": no photos left");
-                    verify(feed.error !== API.ErrorKind.EMPTY, at + ": called empty");
-                    verify(feed.error !== API.ErrorKind.GONE, at + ": called gone");
+                    verify(feed.error !== Errors.ErrorKind.EMPTY, at + ": called empty");
+                    verify(feed.error !== Errors.ErrorKind.GONE, at + ": called gone");
                     if (!outage.includes("only")) {
                         compare(idsOf(feed), before, at);
                     }
@@ -140,7 +141,7 @@ TestCase {
                 const feed = start(data.changes);
                 change(second);
                 turn(feed);
-                const isEmpty = feed.error === API.ErrorKind.EMPTY;
+                const isEmpty = feed.error === Errors.ErrorKind.EMPTY;
                 verify(!isEmpty || canEmpty(data, first) || canEmpty(data, second),
                        first + " then " + second + ": called empty");
                 change("");
@@ -156,7 +157,7 @@ TestCase {
         compare(feed.photos.length, 2);
         change("fail=404&only=shared");
         turn(feed);
-        compare(feed.error, API.ErrorKind.GONE);
+        compare(feed.error, Errors.ErrorKind.GONE);
         compare(feed.photos.length, 0);
     }
 
@@ -165,7 +166,7 @@ TestCase {
         compare(feed.photos.length, 2);
         change("archived=own,daughters");
         turn(feed);
-        compare(feed.error, API.ErrorKind.EMPTY);
+        compare(feed.error, Errors.ErrorKind.EMPTY);
         compare(feed.photos.length, 0);
     }
 
@@ -176,7 +177,7 @@ TestCase {
         change("fail=404&only=shared");
         feed.refresh();
         settle(feed);
-        compare(feed.error, API.ErrorKind.GONE);
+        compare(feed.error, Errors.ErrorKind.GONE);
         compare(feed.photos.length, 0);
     }
 
@@ -188,7 +189,7 @@ TestCase {
         feed.refresh();
         feed.reachedEnd();
         settle(feed);
-        compare(feed.error, API.ErrorKind.GONE);
+        compare(feed.error, Errors.ErrorKind.GONE);
         change("archived=" + last);
         turn(feed);
         compare(feed.photos.length, 1);
@@ -201,7 +202,7 @@ TestCase {
         const all = idsOf(feed);
         change("fail=404&only=shared&once=1");
         turn(feed);
-        compare(feed.error, API.ErrorKind.NONE);
+        compare(feed.error, Errors.ErrorKind.NONE);
         compare(idsOf(feed), all);
     }
 
@@ -213,8 +214,8 @@ TestCase {
         feed.checkPhoto("own", function(err) { got.check = err.kind; });
         feed.loadPhoto("own", function(err) { got.load = err.kind; });
         until(function() { return got.check !== undefined && got.load !== undefined; });
-        compare(got.check, API.ErrorKind.SERVER);
-        compare(got.load, API.ErrorKind.SERVER);
+        compare(got.check, Errors.ErrorKind.SERVER);
+        compare(got.load, Errors.ErrorKind.SERVER);
     }
 
     // Two requests at once would mix an old list into the new one.

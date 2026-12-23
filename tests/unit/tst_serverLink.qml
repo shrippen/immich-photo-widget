@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 
 TestCase {
@@ -76,8 +77,8 @@ TestCase {
 
     function test_connectFails_data() {
         return [
-            { tag: "key", key: "nope", query: "", kind: API.ErrorKind.KEY },
-            { tag: "server", key: "key", query: "fail=500", kind: API.ErrorKind.SERVER },
+            { tag: "key", key: "nope", query: "", kind: Errors.ErrorKind.KEY },
+            { tag: "server", key: "key", query: "fail=500", kind: Errors.ErrorKind.SERVER },
         ];
     }
 
@@ -91,14 +92,14 @@ TestCase {
     function test_notStored() {
         DBus.SessionBus.isLocked = true;
         const got = connectTo(createTemporaryObject(links, test), "key");
-        compare(got.err.kind, API.ErrorKind.NOT_STORED);
+        compare(got.err.kind, Errors.ErrorKind.NOT_STORED);
     }
 
     function test_connectTooLate() {
         const link = createTemporaryObject(links, test);
         link._connecting.limit = 50;
         change("fail=late");
-        compare(connectTo(link, "key").err.kind, API.ErrorKind.UNREACHABLE);
+        compare(connectTo(link, "key").err.kind, Errors.ErrorKind.UNREACHABLE);
 
         // The late answer of the server stores nothing.
         wait(500);
@@ -124,10 +125,10 @@ TestCase {
 
     function test_listFails_data() {
         const rows = [
-            { tag: "none", key: "", locked: false, query: "", kind: API.ErrorKind.NOT_CONNECTED },
-            { tag: "locked", key: "key", locked: true, query: "", kind: API.ErrorKind.LOCKED },
-            { tag: "key", key: "nope", locked: false, query: "", kind: API.ErrorKind.KEY },
-            { tag: "server", key: "key", locked: false, query: "fail=500", kind: API.ErrorKind.SERVER },
+            { tag: "none", key: "", locked: false, query: "", kind: Errors.ErrorKind.NOT_CONNECTED },
+            { tag: "locked", key: "key", locked: true, query: "", kind: Errors.ErrorKind.LOCKED },
+            { tag: "key", key: "nope", locked: false, query: "", kind: Errors.ErrorKind.KEY },
+            { tag: "server", key: "key", locked: false, query: "fail=500", kind: Errors.ErrorKind.SERVER },
         ];
         return [].concat(...["fetchAlbums", "fetchPeople"].map(function(method) {
             return rows.map(function(row) {

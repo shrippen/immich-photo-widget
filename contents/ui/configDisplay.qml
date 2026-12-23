@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-import "ImmichApi.js" as API
+import "ErrorKinds.js" as Errors
 
 SettingsPage {
     id: displayPage
@@ -35,12 +35,12 @@ SettingsPage {
     }
 
     // What went wrong while loading albums or people
-    property string _loadError: API.ErrorKind.NONE
+    property string _loadError: Errors.ErrorKind.NONE
 
     // fetch: serverLink.fetchAlbums or serverLink.fetchPeople; accept(entry) adds one row
     function _loadList(fetch, model, accept) {
         model.clear();
-        _loadError = API.ErrorKind.NONE;
+        _loadError = Errors.ErrorKind.NONE;
         fetch(cfg_serverUrl, function(err, entries) {
             if (err) {
                 _loadError = err.kind;
@@ -172,7 +172,7 @@ SettingsPage {
         QQC2.Label {
             Layout.fillWidth: true
             Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-            visible: displayPage._loadError !== API.ErrorKind.NONE
+            visible: displayPage._loadError !== Errors.ErrorKind.NONE
             text: errorTexts.listText(displayPage._loadError)
             wrapMode: Text.Wrap
             color: Kirigami.Theme.negativeTextColor

@@ -1,0 +1,23 @@
+.pragma library
+
+// What can go wrong, from the server to the wallet and the settings.
+
+var ErrorKind = {
+    NONE: "",
+    UNREACHABLE: "unreachable",
+    KEY: "key",
+    PERMISSION: "permission",
+    GONE: "gone",
+    SERVER: "server",
+    NOT_CONNECTED: "notConnected",
+    NO_ALBUM: "noAlbum",
+    NO_PERSON: "noPerson",
+    EMPTY: "empty",
+    LOCKED: "locked",
+    NOT_STORED: "notStored"
+};
+
+// True when every other request would fail the same way.
+function stopsAll(kind) {
+    return [ErrorKind.UNREACHABLE, ErrorKind.KEY, ErrorKind.PERMISSION].includes(kind);
+}

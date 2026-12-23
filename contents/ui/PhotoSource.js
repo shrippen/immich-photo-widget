@@ -1,4 +1,5 @@
 .pragma library
+.import "ErrorKinds.js" as Errors
 .import "ImmichApi.js" as API
 
 // Turns the chosen source into batches of photos, so a library of any size stays small in
@@ -166,11 +167,11 @@ function nextBatch(source, callback) {
             if (turn !== source.turn) {
                 return;
             }
-            if (err && err.kind === API.ErrorKind.GONE && _canBeGone(source)) {
+            if (err && err.kind === Errors.ErrorKind.GONE && _canBeGone(source)) {
                 gone = err;
                 goneStreams.push(stream);
-            } else if (err && err.kind === API.ErrorKind.GONE) {
-                error = { kind: API.ErrorKind.SERVER, detail: err.detail };
+            } else if (err && err.kind === Errors.ErrorKind.GONE) {
+                error = { kind: Errors.ErrorKind.SERVER, detail: err.detail };
             } else if (err) {
                 error = err;
             } else {

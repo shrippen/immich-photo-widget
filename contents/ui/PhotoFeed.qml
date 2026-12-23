@@ -1,5 +1,6 @@
 import QtQuick
 
+import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
 import "PhotoSource.js" as Source
 
@@ -25,9 +26,9 @@ QtObject {
     // What came of it
     property var photos: []
     property bool loading: false
-    property string error: API.ErrorKind.NONE
+    property string error: Errors.ErrorKind.NONE
     // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
-    property string photoError: API.ErrorKind.NONE
+    property string photoError: Errors.ErrorKind.NONE
 
     // From here on the oldest entries leave when new ones come.
     property int maxPhotos: 1000
@@ -69,15 +70,15 @@ QtObject {
 
     function _missing() {
         if (serverUrl === "" || apiKey === "") {
-            return API.ErrorKind.NOT_CONNECTED;
+            return Errors.ErrorKind.NOT_CONNECTED;
         }
         if (kind === Source.Kind.ALBUM && ids.length === 0) {
-            return API.ErrorKind.NO_ALBUM;
+            return Errors.ErrorKind.NO_ALBUM;
         }
         if (kind === Source.Kind.PEOPLE && ids.length === 0) {
-            return API.ErrorKind.NO_PERSON;
+            return Errors.ErrorKind.NO_PERSON;
         }
-        return API.ErrorKind.NONE;
+        return Errors.ErrorKind.NONE;
     }
 
     // Starts over with the current settings.
@@ -86,10 +87,10 @@ QtObject {
         _retry.stop();
         _retry.interval = firstRetry;
         loading = false;
-        photoError = API.ErrorKind.NONE;
+        photoError = Errors.ErrorKind.NONE;
         error = _missing();
         photos = [];
-        if (error === API.ErrorKind.NONE) {
+        if (error === Errors.ErrorKind.NONE) {
             _restart(null);
         }
     }
@@ -164,14 +165,14 @@ QtObject {
                 Source.cancel(source);
                 error = err.kind;
                 _again = function() { _load(source, accept); };
-                if (error === API.ErrorKind.GONE) {
+                if (error === Errors.ErrorKind.GONE) {
                     photos = [];
                     _again = function() { _restart(null); };
                 }
                 _retry.start();
                 return;
             }
-            error = API.ErrorKind.NONE;
+            error = Errors.ErrorKind.NONE;
             _retry.interval = firstRetry;
             accept(batch);
         }));
@@ -183,7 +184,7 @@ QtObject {
 
     function _replace(batch, current) {
         if (batch.length === 0) {
-            error = API.ErrorKind.EMPTY;
+            error = Errors.ErrorKind.EMPTY;
             photos = [];
             _again = function() { _restart(null); };
             _retry.interval = longestRetry;

@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 
 TestCase {
@@ -64,22 +65,22 @@ TestCase {
         tryVerify(function() { return feed.photos.length === 2; });
         feed._source.settings.server = "http://127.0.0.1:9";
         feed.reachedEnd();
-        tryCompare(feed, "error", API.ErrorKind.UNREACHABLE);
+        tryCompare(feed, "error", Errors.ErrorKind.UNREACHABLE);
         compare(feed.photos.length, 2);
     }
 
     function test_triesAgain() {
         const feed = start({ serverUrl: "http://127.0.0.1:9" });
-        tryCompare(feed, "error", API.ErrorKind.UNREACHABLE);
+        tryCompare(feed, "error", Errors.ErrorKind.UNREACHABLE);
         const spy = createTemporaryObject(spies, test, { target: feed, signalName: "loadingChanged" });
         tryVerify(function() { return spy.count >= 2; });
     }
 
     function test_asksForWhatIsMissing_data() {
         return [
-            { tag: "no key", changes: { apiKey: "" }, kind: API.ErrorKind.NOT_CONNECTED },
-            { tag: "no album", changes: { kind: "album" }, kind: API.ErrorKind.NO_ALBUM },
-            { tag: "no person", changes: { kind: "people" }, kind: API.ErrorKind.NO_PERSON }
+            { tag: "no key", changes: { apiKey: "" }, kind: Errors.ErrorKind.NOT_CONNECTED },
+            { tag: "no album", changes: { kind: "album" }, kind: Errors.ErrorKind.NO_ALBUM },
+            { tag: "no person", changes: { kind: "people" }, kind: Errors.ErrorKind.NO_PERSON }
         ];
     }
     function test_asksForWhatIsMissing(data) {
@@ -149,7 +150,7 @@ TestCase {
         tryVerify(function() { return feed.photos.length === 250; });
         change("fail=503");
         feed.reachedEnd();
-        tryCompare(feed, "error", API.ErrorKind.SERVER);
+        tryCompare(feed, "error", Errors.ErrorKind.SERVER);
         change("");
         tryVerify(function() { return feed.photos.length === 500; });
     }
@@ -157,7 +158,7 @@ TestCase {
     // The connection hangs, e.g. after sleep.
     function test_silentServer() {
         const feed = start({ serverUrl: server.replace("v4", "silent"), patience: 300 });
-        tryCompare(feed, "error", API.ErrorKind.UNREACHABLE, 1000);
+        tryCompare(feed, "error", Errors.ErrorKind.UNREACHABLE, 1000);
     }
 
     // Nothing is dropped before it was shown.
@@ -172,28 +173,28 @@ TestCase {
     function test_comesBackAfterMissing() {
         change("fail=404");
         const feed = start({});
-        tryCompare(feed, "error", API.ErrorKind.SERVER);
+        tryCompare(feed, "error", Errors.ErrorKind.SERVER);
         change("");
         tryVerify(function() { return feed.photos.length === 2; }, 3000);
-        compare(feed.error, API.ErrorKind.NONE);
+        compare(feed.error, Errors.ErrorKind.NONE);
     }
 
     function test_goneAlbumStaysGone() {
         const feed = start({ kind: "album", ids: ["gone"], patience: 300 });
-        tryCompare(feed, "error", API.ErrorKind.GONE);
+        tryCompare(feed, "error", Errors.ErrorKind.GONE);
         // Long enough for the next tries to run into the time limit.
         wait(1500);
-        compare(feed.error, API.ErrorKind.GONE);
+        compare(feed.error, Errors.ErrorKind.GONE);
     }
 
     // A damaged photo arrives well; only the views know that it cannot be shown.
     function test_loadedIsNotShown() {
         const feed = start({});
         tryVerify(function() { return feed.photos.length === 2; });
-        feed.photoError = API.ErrorKind.SERVER;
+        feed.photoError = Errors.ErrorKind.SERVER;
         const got = { done: false };
         feed.loadPhoto("damaged-one", function() { got.done = true; });
         tryVerify(function() { return got.done; });
-        compare(feed.photoError, API.ErrorKind.SERVER);
+        compare(feed.photoError, Errors.ErrorKind.SERVER);
     }
 }

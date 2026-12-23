@@ -1,5 +1,6 @@
 import QtQuick
 
+import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
 
 /**
@@ -34,7 +35,7 @@ QtObject {
                 return;
             }
             _keys.save(server, key, function(ok) {
-                callback(ok ? null : { kind: API.ErrorKind.NOT_STORED }, null);
+                callback(ok ? null : { kind: Errors.ErrorKind.NOT_STORED }, null);
             });
         }));
     }
@@ -54,11 +55,11 @@ QtObject {
         const server = API.cleanUrl(url);
         _keys.load(server, function(ok, key) {
             if (!ok) {
-                callback({ kind: API.ErrorKind.LOCKED }, null);
+                callback({ kind: Errors.ErrorKind.LOCKED }, null);
                 return;
             }
             if (key === "") {
-                callback({ kind: API.ErrorKind.NOT_CONNECTED }, null);
+                callback({ kind: Errors.ErrorKind.NOT_CONNECTED }, null);
                 return;
             }
             fetch(server, key, _listing.guard(callback));
