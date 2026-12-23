@@ -163,6 +163,60 @@ msgstr "Ouvrir les réglages"
 msgid "Try again"
 msgstr "Réessayer"
 
+msgid "No connection"
+msgstr "Pas de connexion"
+
+msgid "Access refused"
+msgstr "Accès refusé"
+
+msgid "Not allowed"
+msgstr "Accès interdit"
+
+msgid "Selection is gone"
+msgstr "La sélection a disparu"
+
+msgid "Server problem"
+msgstr "Problème du serveur"
+
+msgid "Not connected yet"
+msgstr "Pas encore connecté"
+
+msgid "No album chosen"
+msgstr "Aucun album choisi"
+
+msgid "No person chosen"
+msgstr "Aucune personne choisie"
+
+msgid "No photos yet"
+msgstr "Pas encore de photos"
+
+msgid "Wallet locked"
+msgstr "Portefeuille verrouillé"
+
+msgid "Key not saved"
+msgstr "Clé non enregistrée"
+
+msgid "Check your internet, then the photos come back by themselves."
+msgstr "Vérifie ta connexion Internet, les photos reviendront toutes seules."
+
+msgid "Please connect again in the settings."
+msgstr "Reconnecte-toi dans les réglages."
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "Les réglages indiquent ce que la clé d’API doit pouvoir faire."
+
+msgid "Please choose something else in the settings."
+msgstr "Choisis autre chose dans les réglages."
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "Déverrouille le portefeuille KDE et réessaie."
+
+msgid "New photos appear here by themselves."
+msgstr "Les nouvelles photos apparaîtront ici toutes seules."
+
+msgid "The widget tries again by itself."
+msgstr "Le widget réessaie tout seul."
+
 msgid "The photo server does not answer. Is this computer online?"
 msgstr "Le serveur photo ne répond pas. Cet ordinateur est-il connecté à Internet ?"
 
@@ -183,12 +237,6 @@ msgstr "Choisissez un album dans les réglages."
 
 msgid "Please choose a person in the settings."
 msgstr "Choisissez une personne dans les réglages."
-
-msgid "There are no photos here yet."
-msgstr "Il n’y a pas encore de photos ici."
-
-msgid "The photo server has a problem. The widget tries again by itself."
-msgstr "Le serveur photo a un problème. Le widget réessaie tout seul."
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "Le serveur photo ne connaît pas cette clé API. Copiez-la à nouveau."
