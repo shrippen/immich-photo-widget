@@ -211,8 +211,12 @@ QtObject {
         API.loadCover(serverUrl, apiKey, assetId, _deadline.guard(callback));
     }
 
+    // This photo is about to leave the list because the server no longer shows it.
+    signal dropped(string assetId)
+
     // Takes a photo the server no longer shows out of a list that was not asked for anew.
     function drop(assetId) {
+        dropped(assetId);
         const left = _all.filter(function(p) { return p.id !== assetId; });
         // Nothing left: said and tried again as for an empty list.
         if (left.length === 0) {

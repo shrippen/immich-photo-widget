@@ -116,7 +116,6 @@ Item {
             if (!err || err.kind !== Errors.ErrorKind.GONE || isStale) {
                 return;
             }
-            slideshowView._goneId = id;
             slideshowView.feed.drop(id);
         }));
     }
@@ -178,6 +177,13 @@ Item {
 
     Connections {
         target: slideshowView.feed
+        // Whoever found out, the view or the strip: the one on screen goes, unless the user is
+        // on the way to another already.
+        function onDropped(assetId) {
+            if (assetId === fader.shownId && !fader.busy) {
+                slideshowView._goneId = assetId;
+            }
+        }
         function onPhotosChanged() {
             slideshowView._onPhotos();
         }

@@ -20,7 +20,10 @@ QtObject {
     signal photoDue()
     signal refreshed()
 
+    signal dropped(string assetId)
+
     function drop(id) {
+        dropped(id);
         photos = photos.filter(function(p) { return p.id !== id; });
     }
 

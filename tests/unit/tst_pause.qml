@@ -423,6 +423,48 @@ TestCase {
         compare(s.view.shownId, "own");
     }
 
+    // Answers about photos come when the test says so.
+    Component {
+        id: heldFeeds
+        FakeFeed {
+            property var held: []
+
+            function checkPhoto(id, callback) {
+                held.push({ id: id, answer: callback });
+            }
+        }
+    }
+
+    // The strip asks about a tile, and by the answer its photo is the one on screen.
+    function test_goneTileShown_data() {
+        return [{ tag: "paused", isPaused: true }, { tag: "running", isPaused: false }];
+    }
+
+    function test_goneTileShown(data) {
+        const settings = make(configs);
+        const feed = make(heldFeeds);
+        feed.photos = photos(["a", "b", "c", "d"]);
+        const view = make(slideshows, { feed: feed });
+        const actions = make(actionSets, { feed: feed, settings: settings, view: view });
+        until(function() { return view.shownId === "a"; });
+        make(larges, { actions: actions, feed: feed, widgetState: make(states, { feed: feed }) });
+        if (data.isPaused) {
+            actions.togglePause();
+        }
+
+        feed.refreshed();
+        const asked = feed.held.find(function(q) { return q.id === "b"; });
+        verify(asked !== undefined);
+        view.showPhoto("b");
+        until(function() { return view.shownId === "b"; });
+        asked.answer({ kind: Errors.ErrorKind.GONE });
+
+        // The one that followed it, not the start of the list.
+        until(function() { return view.shownId === "c"; });
+        verify(!isListed({ feed: feed }, "b"));
+        compare(view.paused, data.isPaused);
+    }
+
     function change(query) {
         const xhr = new XMLHttpRequest();
         xhr.open("GET", "http://127.0.0.1:18283/v4/api/change?" + query, false);
