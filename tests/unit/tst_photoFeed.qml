@@ -197,4 +197,16 @@ TestCase {
         tryVerify(function() { return got.done; });
         compare(feed.photoError, Errors.ErrorKind.SERVER);
     }
+
+    // The widget was removed while its photos were on the way.
+    function test_closedWhileLoading() {
+        failOnWarning(/TypeError|ReferenceError/);
+        change("fail=late");
+        const feed = feeds.createObject(test, { serverUrl: server, apiKey: "key" });
+        tryCompare(feed, "loading", true);
+        feed.destroy();
+
+        // Past the late answer of the server.
+        wait(500);
+    }
 }
