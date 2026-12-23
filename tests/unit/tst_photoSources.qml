@@ -64,6 +64,16 @@ TestCase {
         compare(answer(function(done) { Source.nextBatch(source, done); }).error.kind, Errors.ErrorKind.GONE);
     }
 
+    // A server whose ping leads elsewhere by now: a deleted album is still skipped.
+    function test_goneAlbumRedirected() {
+        change("redirect=http://localhost:18283");
+        const source = open("v4", { kind: "album", ids: ["gone", "second"] });
+        const got = answer(function(done) { Source.nextBatch(source, done); });
+        change("");
+        compare(got.error, null);
+        compare(got.result.map(function(a) { return a.id; }), ["other-album"]);
+    }
+
     // Fails every search for that person until the next call with "".
     function change(query) {
         answer(function(done) { API._json(server + "/v4", "", "change?" + query, null, done); });

@@ -11,12 +11,12 @@ QtObject {
     readonly property var _state: ({ isOver: false })
     Component.onDestruction: _state.isOver = true
 
-    // callback(first, second) that is not called once the owner is gone
+    // callback(first, second, third) that is not called once the owner is gone
     function bind(callback) {
         const state = _state;
-        return function(first, second) {
+        return function(first, second, third) {
             if (!state.isOver) {
-                callback(first, second);
+                callback(first, second, third);
             }
         };
     }

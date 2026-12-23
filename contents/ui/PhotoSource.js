@@ -1,6 +1,7 @@
 .pragma library
 .import "ErrorKinds.js" as Errors
 .import "ImmichApi.js" as API
+.import "Permissions.js" as Permissions
 
 // Turns the chosen source into batches of photos, so a library of any size stays small in
 // memory. A source is a list of streams, one per album or person; each batch takes the next page
@@ -36,6 +37,7 @@ var Reading = {
 //   setting       where the choice is stored; NONE: nothing to choose
 //   missing       the error while nothing is chosen
 //   canBeGone     whether the server may lose what was chosen
+//   right         what the key needs for the choice, beyond what every source needs; "": nothing
 var SOURCES = [
     {
         kind: Kind.RECENT,
@@ -43,7 +45,8 @@ var SOURCES = [
         reading: Reading.PAGES,
         setting: Setting.NONE,
         missing: Errors.ErrorKind.NONE,
-        canBeGone: false
+        canBeGone: false,
+        right: ""
     },
     {
         kind: Kind.FAVORITES,
@@ -51,7 +54,8 @@ var SOURCES = [
         reading: Reading.PAGES,
         setting: Setting.NONE,
         missing: Errors.ErrorKind.NONE,
-        canBeGone: false
+        canBeGone: false,
+        right: ""
     },
     {
         kind: Kind.RANDOM,
@@ -59,7 +63,8 @@ var SOURCES = [
         reading: Reading.RANDOM,
         setting: Setting.NONE,
         missing: Errors.ErrorKind.NONE,
-        canBeGone: false
+        canBeGone: false,
+        right: ""
     },
     {
         kind: Kind.ALBUM,
@@ -67,7 +72,8 @@ var SOURCES = [
         reading: Reading.ALBUM,
         setting: Setting.ALBUM,
         missing: Errors.ErrorKind.NO_ALBUM,
-        canBeGone: true
+        canBeGone: true,
+        right: Permissions.Right.ALBUMS
     },
     {
         kind: Kind.PEOPLE,
@@ -76,7 +82,8 @@ var SOURCES = [
         reading: Reading.PAGES,
         setting: Setting.PERSON,
         missing: Errors.ErrorKind.NO_PERSON,
-        canBeGone: true
+        canBeGone: true,
+        right: Permissions.Right.PEOPLE
     }
 ];
 

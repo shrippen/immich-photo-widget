@@ -81,27 +81,6 @@ msgstr "Generer en API-nøkkel i Immich-nettgrensesnittet:"
 msgid "Account Settings → API Keys → New API Key"
 msgstr "Kontoinnstillinger → API-nøkler → Ny API-nøkkel"
 
-msgid "Required API key permissions:"
-msgstr "Nødvendige API-nøkkelrettigheter:"
-
-msgid "• Asset — Read"
-msgstr "• Element — Lesing"
-
-msgid "• Asset — View"
-msgstr "• Element — Visning"
-
-msgid "• Album — Read  (%1)"
-msgstr "• Album — Lesing  (%1)"
-
-msgid "Album source"
-msgstr "Albumkilde"
-
-msgid "• Person — Read  (%1)"
-msgstr "• Person — Lesing  (%1)"
-
-msgid "People source"
-msgstr "Personkilde"
-
 msgid "Connect"
 msgstr "Koble til"
 
@@ -300,9 +279,6 @@ msgstr "Slik får du nøkkelen"
 msgid "Cancel"
 msgstr "Avbryt"
 
-msgid "• Asset — Update  (%1)"
-msgstr "• Ressurs — Oppdater  (%1)"
-
 msgid "Previous photo"
 msgstr "Forrige bilde"
 
@@ -398,8 +374,122 @@ msgstr "Bildetjeneren svarer ikke. Bildene kommer tilbake av seg selv."
 msgid "All photos hidden"
 msgstr "Alle bilder er skjult"
 
-msgid "You hid every photo here. The button shows them again."
-msgstr "Du har skjult alle bildene her. Knappen viser dem igjen."
-
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Nøkkelen din har ikke lov til å endre bilder. I innstillingene ser du hvilken rettighet som mangler."
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Key"
+msgstr "Nøkkel"
+
+msgid "Step %1 of %2"
+msgstr "Trinn %1 av %2"
+
+msgid "Back"
+msgstr "Tilbake"
+
+msgid "Next"
+msgstr "Neste"
+
+msgid "Done"
+msgstr "Ferdig"
+
+msgid "Type the address of your photo server."
+msgstr "Skriv inn adressen til bildeserveren din."
+
+msgid "For example: %1"
+msgstr "For eksempel: %1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "Ingen bildeserver svarer på denne adressen. Sjekk den."
+
+msgid "No photo server answers at this address. Please check it or leave out http://."
+msgstr "Ingen bildeserver svarer på denne adressen. Sjekk den, eller utelat http://."
+
+msgid "Make a key in Immich and paste it here."
+msgstr "Lag en nøkkel i Immich og lim den inn her."
+
+msgid "Paste the key here"
+msgstr "Lim inn nøkkelen her"
+
+msgid "Open Immich"
+msgstr "Åpne Immich"
+
+msgid "Tick these permissions for the key:"
+msgstr "Huk av disse tillatelsene for nøkkelen:"
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "Nøkkelen kunne ikke lagres. Lås opp KDE-lommeboken og trykk «Neste» igjen."
+
+msgid "Choose your photos, then press “Done”."
+msgstr "Velg bildene dine og trykk «Ferdig»."
+
+msgid "Choose at least one album."
+msgstr "Velg minst ett album."
+
+msgid "Choose at least one person."
+msgstr "Velg minst én person."
+
+msgid "Set up photos"
+msgstr "Sett opp bilder"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "API Keys"
+msgstr "API-nøkler"
+
+msgid "Authorized devices"
+msgstr "Autoriserte enheter"
+
+msgid "New API Key"
+msgstr "Ny API-nøkkel"
+
+msgid "find photos"
+msgstr "finne bilder"
+
+msgid "show photos"
+msgstr "vise bilder"
+
+msgid "set the heart"
+msgstr "sette hjerte"
+
+msgid "choose albums"
+msgstr "velge album"
+
+msgid "choose people"
+msgstr "velge personer"
+
+msgid "%1 (optional)"
+msgstr "%1 (valgfritt)"
+
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+msgid "The key is missing: %1"
+msgstr "Nøkkelen mangler: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1. Alt annet virker."
+
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "Ingen nøkkel er lagret for denne bildeserveren. Lim inn API-nøkkelen din."
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1. Tillat dette for nøkkelen i Immich og prøv igjen."
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, type this address: %1"
+msgstr "Bildeserveren kan bare nås ukryptert. Vil du det likevel, skriv inn denne adressen: %1"
+
+msgid "The photo server has moved. Type this address: %1"
+msgstr "Bildeserveren har flyttet. Skriv inn denne adressen: %1"
+
+msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
+msgstr "Bildeserveren har flyttet, men den nye adressen kan ikke vises her. Spør den som satte den opp."
+
+msgid "Not encrypted, which is common in your own network."
+msgstr "Ikke kryptert, noe som er vanlig i eget nett."
+
+msgid "You hid every photo here. The button shows them again."
+msgstr "Du har skjult alle bildene her. Knappen viser dem igjen."

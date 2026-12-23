@@ -50,6 +50,11 @@ CHANGES = {}
 
 # GET /v4/api/change?albums=300 puts so many in place of the two albums.
 
+# GET /v4/api/change?rights=asset.read,asset.view gives the key these rights alone; rights=none
+# leaves them out of its record, as an answer without them.
+
+# GET /v4/api/change?redirect=http://localhost:18283 sends the ping on to that computer.
+
 # The favorite marks written by the widget, until the next /change: { "own": True }
 MARKED = {}
 
@@ -193,7 +198,9 @@ class Handler(BaseHTTPRequestHandler):
         """'/v3/api/people?page=2' -> (3, 'people', {'page': '2'}); no version: answered already"""
         REQUESTS.append(self.path)
         url = urlsplit(self.path)
-        server, _, path = url.path.lstrip("/").partition("/api/")
+        folders, _, path = url.path.lstrip("/").partition("/api/")
+        # Immich may live in a folder, e.g. "/photos/v4/api/…"
+        server = folders.rpartition("/")[2]
         query = {k: v[0] for k, v in parse_qs(url.query).items()}
         if server == WEB_PAGE:
             self.answer(b"<html>Welcome</html>", mime="text/html")
@@ -201,6 +208,8 @@ class Handler(BaseHTTPRequestHandler):
             self.answer(b"", 404)
         elif server == SILENT:
             time.sleep(SILENT_SECONDS)
+        elif self.redirects(path):
+            pass
         else:
             return int(server[1:]), path, query
         return None, path, query
@@ -260,6 +269,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(WEBP, mime="image/webp")
         return self.answer(png(name), mime="image/png")
 
+    def redirects(self, path):
+        """Sends the ping on, once: the target does not send it on again."""
+        target = CHANGES.get("redirect")
+        if path != "server/ping" or not target or self.headers.get("Host") == urlsplit(target).netloc:
+            return False
+        self.send_response(302)
+        self.send_header("Location", target + self.path)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return True
+
     def do_GET(self):
         version, path, query = self.route()
         # `only=shared=true` fails for the request with this query alone.
@@ -279,7 +299,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "server/ping":
             return self.answer({"res": "pong"})
         if path == "api-keys/me":
-            return self.answer({"id": "1", "name": "widget"})
+            return self.key_record()
         if path == "albums":
             return self.answer(album_list(version, query))
         if parts[0] == "albums":
@@ -293,6 +313,13 @@ class Handler(BaseHTTPRequestHandler):
         if parts[0] == "assets":
             return self.photo(parts[1], query.get("size"))
         return self.answer({"message": "Not found"}, 404)
+
+    def key_record(self):
+        body = {"id": "1", "name": "widget"}
+        rights = CHANGES.get("rights", "all")
+        if rights != "none":
+            body["permissions"] = rights.split(",")
+        return self.answer(body)
 
     def record(self, name):
         if name.startswith("missing"):

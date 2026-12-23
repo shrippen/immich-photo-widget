@@ -57,8 +57,9 @@ TestCase {
         return page;
     }
 
-    function i18n(text, value) {
-        return text.replace("%1", value);
+    function i18n(text) {
+        const args = Array.from(arguments).slice(1);
+        return text.replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     // The page as shipped, without the row labels: only Kirigami itself can attach those.
@@ -150,6 +151,31 @@ TestCase {
         return { page: page, secret: secret, button: button };
     }
 
+    function test_nobodyAtHttp() {
+        const page = openPage();
+        urlField(page).text = "http://127.0.0.1:1";
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryVerify(function() {
+            return says(page, "No photo server answers at this address. Please check it or leave out http://.");
+        });
+    }
+
+    function test_movedPlainAway() {
+        change("redirect=http://0.0.0.0:18283");
+        const got = connectWith("key");
+        change("");
+        verify(says(got.page, "can only be reached unencrypted. If you want that anyway, type this "
+                              + "address: http://0.0.0.0:18283/v4"));
+    }
+
+    function test_movedServer() {
+        change("redirect=http://localhost:18283");
+        const got = connectWith("key");
+        change("");
+        verify(says(got.page, "The photo server has moved. Type this address: http://localhost:18283/v4"));
+    }
+
     // Whether a line of the page contains this text.
     function says(page, text) {
         return find(page, function(i) {
@@ -199,9 +225,7 @@ TestCase {
     }
 
     function guide(page) {
-        return find(page, function(i) {
-            return i instanceof QQC2.Label && i.text.includes("Required API key permissions:");
-        });
+        return find(page, function(i) { return i.objectName === "rights"; });
     }
 
     function test_state_data() {
@@ -262,7 +286,8 @@ TestCase {
     function test_refused_data() {
         return [
             { tag: "rejected", key: "typo", query: "", says: "does not know this API key" },
-            { tag: "none stored", key: "", query: "", says: "Connect to your photo server" },
+            { tag: "none stored", key: "", query: "",
+              says: "No key is stored for this photo server. Please paste your API key." },
             { tag: "right missing", key: "key", query: "fail=403", says: "may not show these photos" }
         ];
     }
@@ -331,8 +356,11 @@ TestCase {
 
         change("");
         button(page, "Check again").forceActiveFocus(Qt.TabFocusReason);
+        // The wallet waits, or the answer could be there before keyClick returns.
+        DBus.SessionBus.isHeld = true;
         keyClick(Qt.Key_Return);
         verify(says(page, "Checking the connection…"));
+        DBus.SessionBus.release();
         tryVerify(function() { return says(page, "Connected to " + host); });
         verify(!button(page, "Check again").visible);
     }
@@ -389,7 +417,8 @@ TestCase {
         verify(card(page).visible);
         verify(says(page, "Connected to " + host));
         verify(!says(page, "does not know this API key"));
-        compare(DBus.SessionBus.reads, 1);
+        // The question, and the old key read before the new one is written.
+        compare(DBus.SessionBus.reads, 2);
     }
 
     function test_change() {
@@ -470,5 +499,62 @@ TestCase {
         verify(says(page, "Connected to " + host));
         verify(says(page, "Connected. Press"));
         verify(!guide(page).visible);
+    }
+
+    // A needed right is named; only a new key helps.
+    function test_missingRight() {
+        change("rights=asset.read");
+        const page = openStored("key");
+        tryVerify(function() { return says(page, "The key is missing: asset.view (show photos)"); });
+        verify(!card(page).visible);
+    }
+
+    // Without an optional one the connection stands, with a note.
+    function test_optionalRight() {
+        change("rights=asset.read,asset.view,album.read,person.read");
+        const page = openStored("key");
+        tryVerify(function() {
+            return says(page, "The key is missing: asset.update (set the heart). Everything else works.");
+        });
+        verify(card(page).visible);
+    }
+
+    // As in the setup: at home http is found by itself, with a note.
+    function test_bareHomeAddress() {
+        const page = openPage();
+        urlField(page).text = host;
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryCompare(page, "cfg_keyRevision", 1);
+        compare(page.cfg_serverUrl, server);
+        verify(says(page, "Not encrypted, which is common in your own network."));
+    }
+
+    function test_bareAwayAddress() {
+        const page = openPage();
+        urlField(page).text = "0.0.0.0:18283/v4";
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryVerify(function() { return says(page, "type this address: http://0.0.0.0:18283/v4"); });
+        compare(page.cfg_serverUrl, "");
+        compare(page.cfg_keyRevision, 0);
+    }
+
+    // "Cancel" during an attempt: the new key is not kept.
+    function test_cancelStoresNoKey() {
+        const page = openConnected();
+        store(server, "old");
+        button(page, "Change").clicked();
+        DBus.SessionBus.isHeld = true;
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryVerify(function() { return DBus.SessionBus.held.length === 1; });
+
+        verify(button(page, "Cancel").enabled);
+        button(page, "Cancel").clicked();
+        DBus.SessionBus.release();
+        wait(500);
+        compare(page.cfg_keyRevision, 1);
+        compare(DBus.SessionBus.entries["Immich Photo Widget/" + server], "old");
     }
 }

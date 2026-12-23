@@ -29,6 +29,8 @@ SettingsPage {
     // Why it was refused, above the fields
     property string _refusal: ""
     property bool   _hasAsked: false
+    // The optional rights the stored key does not have
+    property var    _lacking: []
     // Counts the questions; the answer to an earlier one is dropped.
     property int    _turn: 0
 
@@ -44,6 +46,10 @@ SettingsPage {
         id: errorTexts
     }
 
+    RightTexts {
+        id: rightTexts
+    }
+
     function _askOnce() {
         if (_hasAsked || !_isStored) {
             return;
@@ -56,17 +62,18 @@ SettingsPage {
         const turn = ++_turn;
         _hasAsked = true;
         _check = ConnectionCard.Check.CHECKING;
-        serverLink.checkStored(cfg_serverUrl, function(err) {
+        serverLink.checkStored(cfg_serverUrl, function(err, lacking) {
             if (turn !== _turn) {
                 return;
             }
             if (!err) {
+                _lacking = lacking;
                 _check = ConnectionCard.Check.CONNECTED;
                 return;
             }
             _check = _checkOf(err.kind);
             if (_check === ConnectionCard.Check.REFUSED) {
-                _refusal = errorTexts.settingsText(err.kind);
+                _refusal = errorTexts.refusal(err);
             }
         });
     }
@@ -92,25 +99,50 @@ SettingsPage {
         _statusColor = color;
     }
 
-    // Checks the key and keeps it in the wallet. The new revision tells the widget to fetch it.
+    // Finds the server, checks the key and keeps it in the wallet.
     function _connect() {
-        const server = serverLink.cleanUrl(serverUrlField.text);
+        const typed = serverUrlField.text.trim();
         const key = apiKeyField.text.trim();
-        serverUrlField.text = server;
-        _turn++;
+        const turn = ++_turn;
         _hasAsked = true;
         _refusal = "";
         _isConnecting = true;
         _status = i18n("Connecting…");
         _statusColor = Kirigami.Theme.textColor;
-        serverLink.connectTo(server, key, function(err) {
+        if (typed.includes("://")) {
+            serverUrlField.text = serverLink.cleanUrl(typed);
+            _connectTo(serverUrlField.text, key, turn, typed);
+            return;
+        }
+
+        serverLink.findServer(typed, function(err, server) {
+            if (turn !== _turn) {
+                return;
+            }
             if (err) {
-                _finish(errorTexts.settingsText(err.kind), Kirigami.Theme.negativeTextColor);
+                _finish(errorTexts.refusal(err, typed), Kirigami.Theme.negativeTextColor);
+                return;
+            }
+            serverUrlField.text = server;
+            _connectTo(server, key, turn, typed);
+        });
+    }
+
+    // The new revision tells the widget to fetch the key.
+    function _connectTo(server, key, turn, typed) {
+        serverLink.connectTo(server, key, function(err, lacking, used) {
+            if (turn !== _turn) {
+                return;
+            }
+            if (err) {
+                _finish(errorTexts.refusal(err, typed), Kirigami.Theme.negativeTextColor);
                 return;
             }
             apiKeyField.clear();
+            _lacking = lacking;
             _check = ConnectionCard.Check.CONNECTED;
-            cfg_serverUrl = server;
+            serverUrlField.text = used;
+            cfg_serverUrl = used;
             cfg_keyRevision++;
             _isEditing = false;
             _finish(i18n("Connected. Press “OK” to see your photos."), Kirigami.Theme.positiveTextColor);
@@ -131,6 +163,9 @@ SettingsPage {
 
     // Back to the card; what was typed is forgotten.
     function _cancel() {
+        serverLink.cancel();
+        _turn++;
+        _isConnecting = false;
         _isEditing = false;
         _status = "";
         serverUrlField.text = cfg_serverUrl;
@@ -163,6 +198,25 @@ SettingsPage {
             Layout.fillWidth: true
             Layout.preferredWidth: Kirigami.Units.gridUnit * 20
             color: Kirigami.Theme.negativeTextColor
+        }
+
+        QQC2.Label {
+            visible: connectionPage._showsCard && connectionPage._lacking.length > 0
+                     && connectionPage._check === ConnectionCard.Check.CONNECTED
+            text: i18n("%1. Everything else works.", rightTexts.missing(connectionPage._lacking))
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+            color: Kirigami.Theme.neutralTextColor
+        }
+
+        QQC2.Label {
+            visible: serverLink.isPlainAtHome(cfg_serverUrl)
+            text: i18n("Not encrypted, which is common in your own network.")
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+            font: Kirigami.Theme.smallFont
         }
 
         // ── Fields ─────────────────────────────────────────────────────
@@ -202,8 +256,6 @@ SettingsPage {
                     text: i18n("Cancel")
                     icon.name: "dialog-cancel"
                     visible: connectionPage._isEditing
-                    // An attempt on its way still ends in the wallet, so it cannot be taken back.
-                    enabled: !connectionPage._isConnecting
                     onClicked: connectionPage._cancel()
                     Keys.onReturnPressed: clicked()
                     Keys.onEnterPressed: clicked()
@@ -214,6 +266,8 @@ SettingsPage {
         QQC2.Label {
             visible: _status !== ""
             text: _status
+            // May name a computer that a server redirects to.
+            textFormat: Text.PlainText
             wrapMode: Text.Wrap
             Layout.fillWidth: true
             // A long sentence wraps instead of widening the page beyond the window.
@@ -232,13 +286,10 @@ SettingsPage {
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 20
                 text: i18n("Generate an API key in the Immich web interface:") + "\n"
                     + i18n("Account Settings \u2192 API Keys \u2192 New API Key")
-                    + "\n\n"
-                    + i18n("Required API key permissions:")
-                    + "\n  " + i18n("\u2022 Asset \u2014 Read")
-                    + "\n  " + i18n("\u2022 Asset \u2014 View")
-                    + "\n  " + i18n("\u2022 Asset \u2014 Update  (%1)", i18n("Favorite"))
-                    + "\n  " + i18n("\u2022 Album \u2014 Read  (%1)", i18n("Album source"))
-                    + "\n  " + i18n("\u2022 Person \u2014 Read  (%1)", i18n("People source"))
+            }
+
+            RightsList {
+                Layout.fillWidth: true
             }
         }
     }

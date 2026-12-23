@@ -78,27 +78,6 @@ msgstr "Immich ウェブインターフェースで API キーを生成してく
 msgid "Account Settings → API Keys → New API Key"
 msgstr "アカウント設定 → API キー → 新しい API キー"
 
-msgid "Required API key permissions:"
-msgstr "必要な API キーの権限："
-
-msgid "• Asset — Read"
-msgstr "• アセット — 読み取り"
-
-msgid "• Asset — View"
-msgstr "• アセット — 表示"
-
-msgid "• Album — Read  (%1)"
-msgstr "• アルバム — 読み取り  (%1)"
-
-msgid "Album source"
-msgstr "アルバムソース"
-
-msgid "• Person — Read  (%1)"
-msgstr "• 人物 — 読み取り  (%1)"
-
-msgid "People source"
-msgstr "人物ソース"
-
 msgid "Connect"
 msgstr "接続"
 
@@ -297,9 +276,6 @@ msgstr "キーの取得方法"
 msgid "Cancel"
 msgstr "キャンセル"
 
-msgid "• Asset — Update  (%1)"
-msgstr "• アセット — 更新（%1）"
-
 msgid "Previous photo"
 msgstr "前の写真"
 
@@ -394,8 +370,122 @@ msgstr "写真サーバーが応答しません。写真は自動で戻ります
 msgid "All photos hidden"
 msgstr "すべての写真が非表示です"
 
-msgid "You hid every photo here. The button shows them again."
-msgstr "ここの写真はすべて非表示にしました。ボタンでもう一度表示できます。"
-
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "このキーでは写真を変更できません。不足している権限は設定で確認できます。"
+
+msgid "Address"
+msgstr "アドレス"
+
+msgid "Key"
+msgstr "キー"
+
+msgid "Step %1 of %2"
+msgstr "ステップ %1/%2"
+
+msgid "Back"
+msgstr "戻る"
+
+msgid "Next"
+msgstr "次へ"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "Type the address of your photo server."
+msgstr "写真サーバーのアドレスを入力してください。"
+
+msgid "For example: %1"
+msgstr "例: %1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "このアドレスでは写真サーバーが応答しません。確認してください。"
+
+msgid "No photo server answers at this address. Please check it or leave out http://."
+msgstr "このアドレスでは写真サーバーが応答しません。アドレスを確認するか、http:// を省いてください。"
+
+msgid "Make a key in Immich and paste it here."
+msgstr "Immich でキーを作成して、ここに貼り付けてください。"
+
+msgid "Paste the key here"
+msgstr "ここにキーを貼り付け"
+
+msgid "Open Immich"
+msgstr "Immich を開く"
+
+msgid "Tick these permissions for the key:"
+msgstr "キーに次の権限を選んでください:"
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "キーを保存できませんでした。KDE ウォレットのロックを解除して、もう一度「次へ」を押してください。"
+
+msgid "Choose your photos, then press “Done”."
+msgstr "写真を選んで「完了」を押してください。"
+
+msgid "Choose at least one album."
+msgstr "アルバムを 1 つ以上選んでください。"
+
+msgid "Choose at least one person."
+msgstr "人物を 1 人以上選んでください。"
+
+msgid "Set up photos"
+msgstr "写真を設定"
+
+msgid "Account"
+msgstr "アカウント"
+
+msgid "API Keys"
+msgstr "APIキー"
+
+msgid "Authorized devices"
+msgstr "認可済みデバイス"
+
+msgid "New API Key"
+msgstr "新しいAPI キー"
+
+msgid "find photos"
+msgstr "写真を探す"
+
+msgid "show photos"
+msgstr "写真を表示"
+
+msgid "set the heart"
+msgstr "ハートを付ける"
+
+msgid "choose albums"
+msgstr "アルバムを選ぶ"
+
+msgid "choose people"
+msgstr "人物を選ぶ"
+
+msgid "%1 (optional)"
+msgstr "%1（任意）"
+
+msgid "%1 (%2)"
+msgstr "%1（%2）"
+
+msgid "The key is missing: %1"
+msgstr "キーに足りない権限: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1。その他はすべて使えます。"
+
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "この写真サーバーのキーは保存されていません。API キーを貼り付けてください。"
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1。Immich でキーにこの権限を許可してから、もう一度お試しください。"
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, type this address: %1"
+msgstr "写真サーバーには暗号化なしでしか接続できません。それでもよければ、次のアドレスを入力してください：%1"
+
+msgid "The photo server has moved. Type this address: %1"
+msgstr "写真サーバーは移転しました。次のアドレスを入力してください：%1"
+
+msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
+msgstr "写真サーバーは移転しましたが、新しいアドレスはここに表示できません。サーバーを設定した人に聞いてください。"
+
+msgid "Not encrypted, which is common in your own network."
+msgstr "暗号化されていません。自宅のネットワークでは一般的です。"
+
+msgid "You hid every photo here. The button shows them again."
+msgstr "ここの写真はすべて非表示にしました。ボタンでもう一度表示できます。"
