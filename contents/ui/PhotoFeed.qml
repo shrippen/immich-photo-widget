@@ -60,6 +60,8 @@ QtObject {
     // Due for a refresh, which waits for the end of the list.
     property bool _stale: false
     property var _again: null
+    // A photo has already brought the next try forward, since the list last loaded.
+    property bool _hurried: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
 
@@ -76,10 +78,7 @@ QtObject {
 
     readonly property Timer _retry: Timer {
         interval: feed.firstRetry
-        onTriggered: {
-            interval = Math.min(interval * 2, feed.longestRetry);
-            feed._again();
-        }
+        onTriggered: feed._tryAgain()
     }
 
     readonly property Deadline _deadline: Deadline {
@@ -114,11 +113,18 @@ QtObject {
         return ids.length === 0 ? Source.row(kind).missing : Errors.ErrorKind.NONE;
     }
 
+    // The next one waits longer.
+    function _tryAgain() {
+        _retry.interval = Math.min(_retry.interval * 2, longestRetry);
+        _again();
+    }
+
     // Starts over with the current settings.
     function reload() {
         _run++;
         _retry.stop();
         _retry.interval = firstRetry;
+        _hurried = false;
         loading = false;
         photoError = Errors.ErrorKind.NONE;
         error = _missing();
@@ -174,13 +180,16 @@ QtObject {
     }
 
     // A photo could be shown: the server is back, so a list that could not reach it need not wait.
+    // Only once until the list has loaded: where just the list fails, every photo would ask for it.
     // A list the server answers with an error keeps its pace.
     function photoArrived() {
         photoError = Errors.ErrorKind.NONE;
-        if (error === Errors.ErrorKind.UNREACHABLE && _retry.running) {
-            _retry.stop();
-            _again();
+        if (_hurried || error !== Errors.ErrorKind.UNREACHABLE || !_retry.running) {
+            return;
         }
+        _hurried = true;
+        _retry.stop();
+        _tryAgain();
     }
 
     // For a photo that fails without an answer of the server, e.g. a picture that cannot be read.
@@ -291,6 +300,7 @@ QtObject {
             }
             error = Errors.ErrorKind.NONE;
             _retry.interval = firstRetry;
+            _hurried = false;
             _know(batch.filter(function(p) { return !feed._changing[p.id]; }));
             accept(batch);
             _forgetMarks();
