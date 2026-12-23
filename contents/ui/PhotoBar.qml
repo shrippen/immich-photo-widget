@@ -3,28 +3,41 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 /**
- * Back, pause, next and favorite on the photo. Seen while the mouse points at the widget or a
- * button has the keyboard focus. A narrow widget drops favorite first, then pause, then back.
+ * Back, pause, next and favorite on the photo. Seen while the mouse points at the widget, a while
+ * after a tap, or while a button has the keyboard focus; unseen it takes no click and no tap.
+ * A narrow widget drops favorite first, then pause, then back.
  */
 FocusScope {
     id: bar
 
     required property var actions
     property bool pointed: false
+    property bool covered: false
     // The width there is for the bar.
     property real room: 0
 
     readonly property real buttonSize: Kirigami.Units.iconSizes.medium + Kirigami.Units.smallSpacing * 2
     readonly property int fitting: Math.floor((room - Kirigami.Units.smallSpacing * 2) / buttonSize)
-    readonly property bool isShown: pointed || activeFocus
+    // How long a tap on the photo keeps the bar there.
+    property int revealTime: 4000
+    readonly property bool isShown: pointed || activeFocus || revealing.running
+
+    function reveal() {
+        revealing.restart();
+    }
     // A slideshow has three buttons before the favorite.
     readonly property int favoriteRank: actions.canBrowse ? 4 : 1
 
     implicitWidth: buttons.implicitWidth + Kirigami.Units.smallSpacing * 2
     implicitHeight: buttons.implicitHeight + Kirigami.Units.smallSpacing * 2
-    visible: actions.hasPhoto
+    visible: actions.hasPhoto && !covered
     // Transparent, not invisible: Tab must still reach the buttons.
     opacity: isShown ? 1 : 0
+
+    Timer {
+        id: revealing
+        interval: bar.revealTime
+    }
 
     Behavior on opacity {
         NumberAnimation {
@@ -95,5 +108,12 @@ FocusScope {
                                                : Kirigami.Theme.disabledTextColor
             onClicked: bar.actions.toggleFavorite()
         }
+    }
+
+    // Keeps touches off the unseen buttons; the first one only shows them.
+    MouseArea {
+        anchors.fill: parent
+        visible: !bar.isShown
+        onClicked: bar.reveal()
     }
 }

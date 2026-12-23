@@ -19,6 +19,8 @@ Item {
     readonly property bool busy: _pendingId !== ""
     // The picture on screen, e.g. for the small one in the panel.
     readonly property string shownSource: shownId === "" ? "" : (_frontIsA ? imageA : imageB).source
+    // The photo the view gave up on, "" after one that worked.
+    readonly property alias failedId: fader._failedId
 
     property int timeout: 30000
     property int fadeDuration: 800
@@ -31,6 +33,7 @@ Item {
     signal gaveUp()
 
     property string _pendingId: ""
+    property string _failedId: ""
     property int _request: 0
     property bool _frontIsA: true
     property int _skips: 0
@@ -71,6 +74,7 @@ Item {
     function clear() {
         _request++;
         _pendingId = "";
+        _failedId = "";
         shownId = "";
         watchdog.stop();
         fade.stop();
@@ -86,11 +90,13 @@ Item {
         _skips++;
 
         if (Errors.stopsAll(kind)) {
+            _failedId = id;
             feed.photoError = kind;
             gaveUp();
             return;
         }
         if (_skips > maxSkips || feed.photos.length === 0) {
+            _failedId = id;
             feed.photoError = Errors.ErrorKind.SERVER;
             gaveUp();
             return;
@@ -117,7 +123,8 @@ Item {
         fade.restart();
         shownId = _pendingId;
         _pendingId = "";
-        feed.photoError = Errors.ErrorKind.NONE;
+        _failedId = "";
+        feed.photoArrived();
         shown(shownId);
     }
 

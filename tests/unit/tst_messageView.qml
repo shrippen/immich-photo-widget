@@ -51,33 +51,10 @@ TestCase {
         return find(view, function(i) { return i.source === name; });
     }
 
-    SignalSpy { id: unhides; signalName: "showHiddenRequested" }
-
-    function test_allHidden() {
-        const view = show({ problem: Errors.ErrorKind.EMPTY, allHidden: true });
-        unhides.target = view;
-        unhides.clear();
-        compare(label(view, "Try again"), null);
-
-        const button = label(view, "Show hidden photos again");
-        mouseClick(button);
-        button.forceActiveFocus(Qt.TabFocusReason);
-        keyClick(Qt.Key_Return);
-
-        compare(unhides.count, 2);
-        compare(retries.count, 0);
-    }
-
-    // A lost connection is still retried, hidden photos or not.
-    function test_allHiddenOffline() {
-        const view = show({ problem: Errors.ErrorKind.UNREACHABLE, allHidden: true });
-        verify(label(view, "Try again") !== null);
-    }
-
     function test_eachProblem_data() {
         return [
             { kind: Errors.ErrorKind.UNREACHABLE, title: "No connection", icon: "network-disconnect",
-              sentence: "Check your internet, then the photos come back by themselves.", opens: false },
+              sentence: "The photo server does not answer. The photos come back by themselves.", opens: false },
             { kind: Errors.ErrorKind.KEY, title: "Access refused", icon: "dialog-password",
               sentence: "Please connect again in the settings.", opens: true },
             { kind: Errors.ErrorKind.PERMISSION, title: "Not allowed", icon: "object-locked",
@@ -113,10 +90,22 @@ TestCase {
         compare(retries.count, data.opens ? 0 : 1);
     }
 
+    function test_allHidden() {
+        const view = show({ problem: Errors.ErrorKind.ALL_HIDDEN });
+        verify(label(view, "All photos hidden"));
+        verify(label(view, "You hid every photo of this selection."));
+        verify(icon(view, "view-hidden"));
+        verify(!label(view, "Try again"));
+
+        mouseClick(label(view, "Show hidden photos again"));
+        compare(retries.count, 0);
+        compare(settings.count, 0);
+    }
+
     function test_noProblemShowsNothing() {
         const view = show({});
         verify(!label(view, "Try again").visible);
-        verify(!label(view, "No connection").visible);
+        verify(!find(view, function(i) { return i.color === view.noteBackground; }).visible);
     }
 
     function test_keys_data() {
@@ -141,7 +130,7 @@ TestCase {
     function test_smallSizes(data) {
         const view = show({ problem: Errors.ErrorKind.UNREACHABLE, width: data.w, height: data.h });
         compare(icon(view, "network-disconnect").visible, data.icon);
-        compare(label(view, "Check your internet, then the photos come back by themselves.").visible, data.sentence);
+        compare(label(view, "The photo server does not answer. The photos come back by themselves.").visible, data.sentence);
         const textOnly = data.w < view.narrowWidth;
         compare(label(view, "Try again").display === T.AbstractButton.TextOnly, textOnly);
 
@@ -155,8 +144,10 @@ TestCase {
 
     function test_noteWithPhotos_data() {
         return [
-            { tag: "unreachable", kind: Errors.ErrorKind.UNREACHABLE },
-            { tag: "server", kind: Errors.ErrorKind.SERVER }
+            { tag: "unreachable", kind: Errors.ErrorKind.UNREACHABLE, title: "No connection",
+              icon: "network-disconnect" },
+            { tag: "server", kind: Errors.ErrorKind.SERVER, title: "Server problem",
+              icon: "network-server-database" }
         ];
     }
 
@@ -168,10 +159,15 @@ TestCase {
 
         view.problem = data.kind;
         verify(corner.visible);
-        verify(label(corner, "No connection").visible);
+        verify(label(corner, data.title).visible);
+        verify(icon(corner, data.icon).visible);
         verify(!label(view, "Try again").visible);
         compare(corner.x + corner.width, view.width - 4);
         compare(corner.y + corner.height, view.height - 4);
+
+        // Nothing sticks out of the smallest widget.
+        view.width = 150;
+        tryVerify(function() { return corner.x >= 0; });
 
         view.problem = Errors.ErrorKind.NONE;
         verify(!corner.visible);

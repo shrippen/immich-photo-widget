@@ -33,6 +33,7 @@ TestCase {
     Component { id: menus; PhotoMenu {} }
     Component { id: overlays; PhotoControls { anchors.fill: parent } }
     Component { id: spies; SignalSpy {} }
+    Component { id: layers; PhotoOverlay {} }
 
     function i18n(text, value) {
         return text.replace("%1", value);
@@ -405,7 +406,7 @@ TestCase {
         const s = connectTo("v4");
         overlay = overlays.createObject(test, { actions: s.actions });
         tryCompare(s.view, "shownId", "own");
-        const undo = findChild(overlay, "undo");
+        const undo = findChild(overlay, "noticeButton");
         const text = findChild(overlay, "noticeText");
         compare(undo.parent.parent.visible, false);
 
@@ -419,10 +420,248 @@ TestCase {
 
         const note = undo.parent.parent;
         note.duration = 100;
-        s.actions.noticed(PhotoActions.Notice.NOT_ALLOWED);
-        compare(text.text, "The API key may not change photos.");
+        s.actions.noticed(PhotoActions.Notice.FAILED);
+        compare(text.text, "That did not work. Please try again later.");
         verify(!undo.visible);
         mouseMove(test, 1, test.height - 1);
         tryCompare(note, "visible", false);
+    }
+
+    function test_noticeFits_data() {
+        const out = [];
+        for (const size of [[80, 80], [150, 110], [240, 180], [480, 320]]) {
+            for (const notice of [PhotoActions.Notice.HIDDEN, PhotoActions.Notice.NOT_OWN]) {
+                const tag = size.join("x") + (notice === PhotoActions.Notice.HIDDEN ? " undo" : " text");
+                out.push({ tag: tag, width: size[0], height: size[1], notice: notice });
+            }
+        }
+        return out;
+    }
+
+    // Whether all of item lies on the area.
+    function liesIn(item, area) {
+        const at = item.mapToItem(area, 0, 0);
+        return at.x >= 0 && at.y >= 0 && at.x + item.width <= area.width + 0.5
+            && at.y + item.height <= area.height + 0.5;
+    }
+
+    function test_noticeFits(data) {
+        const s = connectTo("v4");
+        overlay = overlays.createObject(test, { actions: s.actions });
+        overlay.anchors.fill = undefined;
+        overlay.width = data.width;
+        overlay.height = data.height;
+        tryCompare(s.view, "shownId", "own");
+
+        s.actions.noticed(data.notice);
+        const undo = findChild(overlay, "noticeButton");
+        const text = findChild(overlay, "noticeText");
+        const note = undo.parent.parent;
+        const bar = findChild(overlay, "back").parent.parent;
+        wait(50);
+        verify(liesIn(note, overlay), "note " + [note.x, note.y, note.width, note.height]);
+        for (const item of [text, undo]) {
+            verify(!item.visible || liesIn(item, note), item.objectName);
+        }
+        verify(!bar.visible || note.y + note.height <= bar.y, "covers the bar");
+
+        const isUndo = data.notice === PhotoActions.Notice.HIDDEN;
+        compare(undo.visible, isUndo);
+        if (isUndo) {
+            compare(undo.Accessible.name, "Undo");
+        }
+        verify(isUndo || text.visible);
+        if (isUndo && text.visible) {
+            const apart = undo.x >= text.x + text.width || undo.y >= text.y + text.height;
+            verify(apart, "button on the text");
+        }
+        // Room for everything: nothing is left out or cut, and the bar stays.
+        if (data.width >= 480) {
+            verify(text.visible && !text.truncated && bar.visible);
+        }
+    }
+
+    function test_pauseCatchesUp_data() {
+        return [{ tag: "hide" }, { tag: "next" }];
+    }
+
+    // A pause holds the change of photos, not the fetching of a missing one.
+    function test_pauseCatchesUp(data) {
+        // Enough photos, so that the view gives up instead of coming round to the one shown.
+        const s = connectTo("v4", { kind: "favorites" });
+        s.view.intervalSeconds = 1;
+        tryCompare(s.view, "shownId", "favorite-0000");
+        s.view.togglePause();
+        change("fail=503");
+        if (data.tag === "hide") {
+            s.actions.hide();
+        } else {
+            s.view.advance();
+        }
+        tryCompare(s.feed, "photoError", Errors.ErrorKind.SERVER);
+
+        change("");
+        tryCompare(s.feed, "photoError", Errors.ErrorKind.NONE, 3000);
+        verify(s.view.shownId !== "");
+        compare(s.view.paused, true);
+        const shown = s.view.shownId;
+        wait(1300);
+        compare(s.view.shownId, shown);
+    }
+
+    // The answer to the question asked first is older than the change made since.
+    function test_lookUpKeepsChange() {
+        change("slow_record=1");
+        const s = connectTo("v4");
+        tryCompare(s.view, "shownId", "own");
+        let done;
+        s.feed.lookUp("unlisted");
+        s.feed.toggleFavorite("unlisted", function(err) { done = err; });
+        tryVerify(function() { return done !== undefined; });
+        wait(500);
+        compare(s.feed.isFavorite("unlisted"), true);
+    }
+
+    // The widget as main.qml lays it: bar and notes below the message.
+    function layered(size) {
+        const s = connectTo("v4");
+        overlay = layers.createObject(test, { actions: s.actions, width: size[0], height: size[1] });
+        overlay.problem = Qt.binding(function() {
+            return s.feed.allHidden ? Errors.ErrorKind.ALL_HIDDEN : Errors.ErrorKind.NONE;
+        });
+        overlay.hasPhoto = Qt.binding(function() { return s.view.shownId !== ""; });
+        tryCompare(s.view, "shownId", "own");
+        return s;
+    }
+
+    function textIn(item, text) {
+        if (item.text === text && item.visible) {
+            return item;
+        }
+        for (const child of item.children) {
+            const found = textIn(child, text);
+            if (found) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    function test_allHiddenMessage_data() {
+        return [{ tag: "150x110", size: [150, 110] }, { tag: "480x320", size: [480, 320] }];
+    }
+
+    function test_allHiddenMessage(data) {
+        const s = layered(data.size);
+        s.actions.hide();
+        tryCompare(s.view, "shownId", "other-album");
+        s.actions.hide();
+        tryCompare(s.feed, "allHidden", true);
+
+        // "Undo" first: the message waits.
+        const note = findChild(overlay, "noticeButton");
+        verify(note.visible);
+        compare(textIn(overlay, "All photos hidden"), null);
+        note.parent.parent.duration = 100;
+        s.actions.noticed(PhotoActions.Notice.HIDDEN);
+
+        tryVerify(function() { return textIn(overlay, "All photos hidden") !== null; });
+        const button = textIn(overlay, "Show hidden photos again");
+        verify(button !== null && liesIn(button, overlay));
+        compare(textIn(overlay, "Try again"), null);
+        mouseClick(button);
+        tryVerify(function() { return s.view.shownId !== ""; });
+        compare(s.settings.hiddenPhotos.length, 0);
+    }
+
+    function test_permissionNotice_data() {
+        return [{ tag: "80x80", size: [80, 80], takesThere: false },
+                { tag: "150x110", size: [150, 110], takesThere: false },
+                { tag: "480x320", size: [480, 320], takesThere: true }];
+    }
+
+    // It says where to look, and takes there where both fit; else the sentence is worth more.
+    function test_permissionNotice(data) {
+        const s = layered(data.size);
+        const asked = createTemporaryObject(spies, test, { target: overlay, signalName: "settingsRequested" });
+        s.actions.noticed(PhotoActions.Notice.NOT_ALLOWED);
+        const button = findChild(overlay, "noticeButton");
+        const text = findChild(overlay, "noticeText");
+        compare(text.Accessible.name,
+                "Your key may not change photos. The settings show which permission is missing.");
+        verify(text.visible);
+        verify(liesIn(button.parent.parent, overlay));
+        compare(button.visible, data.takesThere);
+        if (!data.takesThere) {
+            return;
+        }
+        verify(!text.truncated);
+        compare(button.Accessible.name, "Open settings");
+
+        mouseClick(button);
+        compare(asked.count, 1);
+        compare(button.parent.parent.visible, false);
+        compare(s.settings.hiddenPhotos.length, 0);
+    }
+
+    function tap(item) {
+        const touch = touchEvent(overlay);
+        touch.press(0, item).commit();
+        touch.release(0, item).commit();
+    }
+
+    // A finger does not point: it must not press what nobody sees.
+    function test_touchOnHiddenBar() {
+        const s = connectTo("v4");
+        overlay = overlays.createObject(test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        const pause = findChild(overlay, "pause");
+        const bar = pause.parent.parent;
+        mouseMove(test, -10, -10);
+        tryCompare(bar, "opacity", 0);
+        // A touch finds only what has been drawn.
+        verify(waitForRendering(overlay));
+
+        tap(pause);
+        compare(s.view.paused, false);
+        verify(bar.isShown);
+        tryCompare(bar, "opacity", 1);
+        tap(pause);
+        compare(s.view.paused, true);
+
+        // It leaves by itself; a tap beside it brings it back.
+        bar.revealTime = 100;
+        tap(pause);
+        tryCompare(bar, "opacity", 0);
+        tap(overlay);
+        verify(bar.isShown);
+    }
+
+    function test_cornerNoteAboveBar_data() {
+        return [{ tag: "80x80", size: [80, 80], room: false }, { tag: "300x200", size: [300, 200], room: true }];
+    }
+
+    function test_cornerNoteAboveBar(data) {
+        const s = layered(data.size);
+        overlay.problem = Errors.ErrorKind.UNREACHABLE;
+        const bar = findChild(overlay, "back").parent.parent;
+        const note = textIn(overlay, "No connection").parent.parent;
+        mouseMove(test, -10, -10);
+        tryCompare(bar, "isShown", false);
+        const below = note.mapToItem(overlay, 0, 0).y;
+
+        mouseMove(overlay, data.size[0] / 2, data.size[1] / 2);
+        tryCompare(bar, "isShown", true);
+        // Without room above the bar the note waits.
+        compare(note.opacity, data.room ? 1 : 0);
+        if (data.room) {
+            verify(note.mapToItem(overlay, 0, 0).y + note.height <= bar.mapToItem(overlay, 0, 0).y,
+                   "covers the bar");
+            verify(liesIn(note, overlay));
+        }
+
+        // Back in the corner once the bar is gone.
+        mouseMove(test, -10, -10);
+        tryVerify(function() { return note.mapToItem(overlay, 0, 0).y === below; });
     }
 }

@@ -39,6 +39,9 @@ QtObject {
     // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
     property string photoError: Errors.ErrorKind.NONE
 
+    // A photo that failed in an outage is worth another try.
+    signal photoDue()
+
     // From here on the oldest entries leave when new ones come.
     property int maxPhotos: 1000
     property int patience: 60000
@@ -52,12 +55,16 @@ QtObject {
     // What is told about photos, e.g. { "1a2b": { place: "Hamburg", … } }, and what is on its way.
     property var _infos: ({})
     property var _asked: ({})
+    // The photo asked about last, which is the one on screen; it can be in no list.
+    property string _onScreen: ""
     property var _source: null
     property int _batches: 0
     property bool _trimmed: false
     // Due for a refresh, which waits for the end of the list.
     property bool _stale: false
     property var _again: null
+    // A photo has already brought the next try forward, since the list last loaded.
+    property bool _hurried: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
 
@@ -74,10 +81,7 @@ QtObject {
 
     readonly property Timer _retry: Timer {
         interval: feed.firstRetry
-        onTriggered: {
-            interval = Math.min(interval * 2, feed.longestRetry);
-            feed._again();
-        }
+        onTriggered: feed._tryAgain()
     }
 
     readonly property Deadline _deadline: Deadline {
@@ -112,11 +116,18 @@ QtObject {
         return ids.length === 0 ? Source.row(kind).missing : Errors.ErrorKind.NONE;
     }
 
+    // The next one waits longer.
+    function _tryAgain() {
+        _retry.interval = Math.min(_retry.interval * 2, longestRetry);
+        _again();
+    }
+
     // Starts over with the current settings.
     function reload() {
         _run++;
         _retry.stop();
         _retry.interval = firstRetry;
+        _hurried = false;
         loading = false;
         photoError = Errors.ErrorKind.NONE;
         error = _missing();
@@ -131,6 +142,13 @@ QtObject {
         }
     }
 
+    // A photo lost the connection too: its next return may bring the list forward again.
+    onPhotoErrorChanged: {
+        if (Errors.isOutage(photoError)) {
+            _hurried = false;
+        }
+    }
+
     // Looks for new and archived photos. In the middle of a large library or of random photos
     // that would lose the place: there it waits for the end of the list.
     function refresh() {
@@ -140,6 +158,10 @@ QtObject {
         // With nothing to show there is no place to lose.
         if (keepsPlace && photos.length > 0 && (_source.random || _batches > 1)) {
             _stale = true;
+            // No list to tell whether the server is back: the photo finds out.
+            if (Errors.isOutage(photoError)) {
+                photoDue();
+            }
             return;
         }
         _restart(null);
@@ -169,6 +191,19 @@ QtObject {
         API.checkPhoto(serverUrl, apiKey, assetId, _log.watch(callback));
     }
 
+    // A photo could be shown: the server is back, so a list that could not reach it need not wait.
+    // Only once until the list has loaded: where just the list fails, every photo would ask for it.
+    // A list the server answers with an error keeps its pace.
+    function photoArrived() {
+        photoError = Errors.ErrorKind.NONE;
+        if (_hurried || error !== Errors.ErrorKind.UNREACHABLE || !_retry.running) {
+            return;
+        }
+        _hurried = true;
+        _retry.stop();
+        _tryAgain();
+    }
+
     // For a photo that fails without an answer of the server, e.g. a picture that cannot be read.
     function reportPhoto(error) {
         _log.report(error);
@@ -186,6 +221,7 @@ QtObject {
     // Asks once per photo for what the lists do not tell, and for the heart of a photo no list
     // has told about, e.g. the photo of the day from an older list.
     function lookUp(assetId) {
+        _onScreen = assetId;
         if (assetId === "" || assetId in _infos || _asked[assetId]) {
             return;
         }
@@ -202,8 +238,8 @@ QtObject {
             const infos = Object.assign({}, feed._infos);
             infos[assetId] = photo.info;
             feed._infos = infos;
-            // A list or a click that came meanwhile knows better.
-            if (!(assetId in feed._favorites)) {
+            // Changed meanwhile, running or done, or told by a list: this answer is older.
+            if (!feed._changing[assetId] && !(assetId in feed._favorites)) {
                 feed._know([{ id: assetId, isFavorite: photo.isFavorite }]);
             }
         }));
@@ -236,6 +272,23 @@ QtObject {
         const known = Object.assign({}, _favorites);
         list.forEach(function(p) { known[p.id] = p.isFavorite === true; });
         _favorites = known;
+    }
+
+    // Keeps marks and details of the list and of the photo on screen, not of all photos ever
+    // loaded. Both go together: lookUp() asks again for a photo without details.
+    function _forgetMarks() {
+        const kept = _all.map(function(p) { return p.id; }).concat([_onScreen]);
+        const only = function(known) {
+            const found = {};
+            kept.forEach(function(id) {
+                if (id in known) {
+                    found[id] = known[id];
+                }
+            });
+            return found;
+        };
+        _favorites = only(_favorites);
+        _infos = only(_infos);
     }
 
     // From the top. The photo on screen, if given, stays in front, so it is not cut short.
@@ -282,9 +335,21 @@ QtObject {
             }
             error = Errors.ErrorKind.NONE;
             _retry.interval = firstRetry;
+            _hurried = false;
             _know(batch.filter(function(p) { return !feed._changing[p.id]; }));
             accept(batch);
+            _forgetMarks();
+            _endOutage();
         }));
+    }
+
+    // The list is back, so what kept a photo from showing is over too.
+    function _endOutage() {
+        if (!Errors.isOutage(photoError)) {
+            return;
+        }
+        photoError = Errors.ErrorKind.NONE;
+        photoDue();
     }
 
     function _idList(list) {

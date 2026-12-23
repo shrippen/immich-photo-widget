@@ -27,6 +27,8 @@ Item {
         }
         return [_when(), _who()].filter(Boolean).join(" · ");
     }
+    // Where the text begins; above it there is only the gradient.
+    readonly property real textTop: label.y
     readonly property int namesShown: 3
     // Dark ground and light text read on every photo, whatever the theme.
     readonly property color ground: "#b0000000"

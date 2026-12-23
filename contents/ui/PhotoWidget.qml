@@ -39,21 +39,14 @@ Item {
                 anchors.centerIn: parent
                 visible: widget.isBusy && widget.widgetState.feed.photos.length === 0
             },
-            PhotoControls {
+            PhotoOverlay {
                 anchors.fill: parent
                 actions: widget.actions
                 detail: widget.detail
                 cornerRadius: photoFrame.photoRadius
-                bottomTaken: messages.noteRoom
-            },
-            MessageView {
-                id: messages
-                anchors.fill: parent
                 problem: widget.problem
                 hasPhoto: !widget.isEmpty
                 loading: widget.isBusy
-                allHidden: widget.widgetState.feed.allHidden
-                onShowHiddenRequested: widget.actions.showHidden()
                 onSettingsRequested: widget.settingsRequested()
                 onRetryRequested: widget.widgetState.retry()
             }

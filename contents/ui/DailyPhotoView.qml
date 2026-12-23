@@ -101,6 +101,10 @@ Item {
             }
             dailyView.update();
         }
+        // The photo of the day is stored already: showing it again is the retry.
+        function onPhotoDue() {
+            dailyView.update();
+        }
     }
 
     // Looks at the clock instead of waiting for midnight: a long timer stands still in sleep.

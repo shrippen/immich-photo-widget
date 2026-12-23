@@ -33,7 +33,6 @@ TestCase {
         id: feeds
         FakeFeed {
             property string chosenSource: "recent"
-            property bool allHidden: false
 
             function info(id) {
                 return id === "" ? null : { taken: "2019-06-15T1", place: "Garden", people: ["Lina"] };

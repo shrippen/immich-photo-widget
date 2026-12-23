@@ -7,7 +7,7 @@ import "ErrorKinds.js" as Errors
 
 /**
  * Says over the widget what is wrong. Photos on screen stay: only what the settings solve covers
- * them, a lost connection is just noted in the corner.
+ * them, a lost connection or a server error is just noted in the corner.
  *
  *   +----------------+      +----------------+
  *   |     (icon)     |      |                |
@@ -22,8 +22,8 @@ Item {
     property string problem: Errors.ErrorKind.NONE
     property bool hasPhoto: false
     property bool loading: false
-    // The list is empty only because every photo in it was hidden.
-    property bool allHidden: false
+    // Taken at the bottom by the buttons on the photo.
+    property real lift: 0
 
     signal settingsRequested()
     signal retryRequested()
@@ -34,17 +34,19 @@ Item {
     readonly property color noteForeground: "white"
     readonly property int narrowWidth: Kirigami.Units.gridUnit * 12
 
-    // The height the note in the corner takes from the photo's caption.
-    readonly property real noteRoom: _offline ? note.height + Kirigami.Units.smallSpacing : 0
+    // What the photo's caption has to stay clear of: the height the corner note takes at the
+    // bottom, or the message over the whole photo.
+    readonly property real noteRoom: visible && _offline && note.opacity > 0
+        ? note.height + Kirigami.Units.smallSpacing + lift : 0
+    readonly property bool covers: visible && _covers
 
     readonly property bool _needsSettings: texts.needsSettings(problem)
-    // Trying again would not help then.
-    readonly property bool _unhides: allHidden && problem === Errors.ErrorKind.EMPTY
+    readonly property bool _allHidden: problem === Errors.ErrorKind.ALL_HIDDEN
     readonly property bool _covers: problem !== Errors.ErrorKind.NONE
                                     && (_needsSettings || (!hasPhoto && !loading))
-    // Told by the state of the list or after the view gave up, never for a single broken photo.
-    readonly property bool _offline: hasPhoto && (problem === Errors.ErrorKind.UNREACHABLE
-                                                  || problem === Errors.ErrorKind.SERVER)
+    // Told by the state of the list or after the view gave up. A broken photo is skipped without
+    // it, but one without an answer for 30 s counts as a lost connection.
+    readonly property bool _offline: hasPhoto && Errors.isOutage(problem)
 
     // Too small for everything: first the icon goes, then the sentence.
     readonly property real _room: height - 2 * Kirigami.Units.smallSpacing
@@ -109,15 +111,35 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             // In a narrow widget the text needs the room of the icon and of the margins.
             width: Math.min(implicitWidth, view.width)
-            display: view.width < view.narrowWidth ? T.AbstractButton.TextOnly
-                                                   : T.AbstractButton.TextBesideIcon
+            display: {
+                // Long words would be cut: the icon says more than half a sentence.
+                if (view._allHidden && wordButton.implicitWidth > view.width) {
+                    return T.AbstractButton.IconOnly;
+                }
+                return view.width < view.narrowWidth ? T.AbstractButton.TextOnly
+                                                     : T.AbstractButton.TextBesideIcon;
+            }
             Keys.onReturnPressed: clicked()
             Keys.onEnterPressed: clicked()
-            icon.name: view._needsSettings ? "configure" : view._unhides ? "view-visible" : "view-refresh"
-            text: view._needsSettings ? i18n("Open settings")
-                : view._unhides ? i18n("Show hidden photos again") : i18n("Try again")
+            icon.name: {
+                if (view._allHidden) {
+                    return "view-visible";
+                }
+                return view._needsSettings ? "configure" : "view-refresh";
+            }
+            text: {
+                if (view._allHidden) {
+                    return i18n("Show hidden photos again");
+                }
+                return view._needsSettings ? i18n("Open settings") : i18n("Try again");
+            }
+            Accessible.name: text
+            PlasmaComponents3.ToolTip {
+                text: button.text
+                visible: button.hovered && button.display === T.AbstractButton.IconOnly
+            }
             onClicked: {
-                if (view._unhides) {
+                if (view._allHidden) {
                     view.showHiddenRequested();
                     return;
                 }
@@ -130,16 +152,27 @@ Item {
         }
     }
 
+    // What the button would need with its words.
+    PlasmaComponents3.Button {
+        id: wordButton
+        visible: false
+        text: button.text
+        icon.name: button.icon.name
+    }
+
     Rectangle {
         id: note
         anchors {
             right: parent.right
             bottom: parent.bottom
             margins: Kirigami.Units.smallSpacing
+            bottomMargin: Kirigami.Units.smallSpacing + view.lift
         }
         width: noteRow.width + 2 * Kirigami.Units.smallSpacing
         height: noteRow.height + 2 * Kirigami.Units.smallSpacing
         visible: view._offline
+        // Above the buttons; where the widget is too low for both, they go first.
+        opacity: view.lift === 0 || height + view.lift + 2 * Kirigami.Units.smallSpacing <= view.height ? 1 : 0
         radius: Kirigami.Units.cornerRadius
         color: view.noteBackground
 
@@ -152,17 +185,21 @@ Item {
             spacing: Kirigami.Units.smallSpacing
 
             Kirigami.Icon {
+                id: noteIcon
                 anchors.verticalCenter: parent.verticalCenter
                 width: Kirigami.Units.iconSizes.small
                 height: width
-                source: texts.icon(Errors.ErrorKind.UNREACHABLE)
+                source: texts.icon(view.problem)
                 isMask: true
                 color: view.noteForeground
             }
 
             PlasmaComponents3.Label {
                 id: noteText
-                text: texts.title(Errors.ErrorKind.UNREACHABLE)
+                width: Math.min(implicitWidth, view.width - noteIcon.width - noteRow.spacing
+                                               - 4 * Kirigami.Units.smallSpacing)
+                text: texts.title(view.problem)
+                wrapMode: Text.Wrap
                 color: view.noteForeground
             }
         }
