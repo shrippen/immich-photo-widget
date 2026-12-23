@@ -640,6 +640,27 @@ TestCase {
         verify(bar.isShown);
     }
 
+    // A tap on a button is use of the bar: it stays for another while.
+    function test_touchKeepsBar() {
+        const s = connectTo("v4");
+        overlay = overlays.createObject(test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        const pause = findChild(overlay, "pause");
+        const bar = pause.parent.parent;
+        mouseMove(test, -10, -10);
+        tryCompare(bar, "opacity", 0);
+        verify(waitForRendering(overlay));
+
+        bar.revealTime = 1000;
+        tap(pause);
+        tryCompare(bar, "opacity", 1);
+        wait(600);
+        tap(pause);
+        compare(s.view.paused, true);
+        wait(600);
+        verify(bar.isShown);
+    }
+
     function test_cornerNoteAboveBar_data() {
         return [{ tag: "80x80", size: [80, 80], room: false }, { tag: "300x200", size: [300, 200], room: true }];
     }

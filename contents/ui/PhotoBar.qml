@@ -54,6 +54,12 @@ FocusScope {
         focusPolicy: Qt.TabFocus
         Accessible.name: text
         Accessible.role: Accessible.Button
+        // Using the bar keeps it: a finger does not point.
+        onClicked: {
+            if (revealing.running) {
+                bar.reveal();
+            }
+        }
         Keys.onReturnPressed: button.clicked()
         Keys.onEnterPressed: button.clicked()
 
