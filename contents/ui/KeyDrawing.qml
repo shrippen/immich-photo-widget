@@ -32,14 +32,15 @@ Rectangle {
         padding: Kirigami.Units.smallSpacing
         elide: Text.ElideRight
         font: Kirigami.Theme.smallFont
+        color: isMarked ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
 
         Rectangle {
+            objectName: "mark"
             anchors.fill: parent
             z: -1
             visible: parent.isMarked
             radius: Kirigami.Units.cornerRadius
-            color: Qt.alpha(Kirigami.Theme.highlightColor, 0.3)
-            border.color: Kirigami.Theme.highlightColor
+            color: Kirigami.Theme.highlightColor
         }
     }
 
@@ -63,6 +64,7 @@ Rectangle {
         }
 
         Line {
+            objectName: "keysLine"
             text: i18n("API Keys")
             isMarked: true
         }

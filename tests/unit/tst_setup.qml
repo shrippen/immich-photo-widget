@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui"
 import "../../contents/ui/ImmichApi.js" as API
@@ -476,6 +477,15 @@ TestCase {
         verify(logged.includes("HTTP 401"));
         verify(!logged.includes("secret-typo"));
         compare(item(s, "key"), null);
+    }
+
+    // The marked rows of the drawing are filled, to show in dark themes too.
+    function test_marked() {
+        const s = open();
+        toKey(s);
+        const line = findChild(s.view, "keysLine");
+        compare(line.color, Kirigami.Theme.highlightedTextColor);
+        compare(findChild(line, "mark").color, Kirigami.Theme.highlightColor);
     }
 
     function test_keyPage() {
