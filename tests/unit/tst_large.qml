@@ -670,6 +670,20 @@ TestCase {
         wait(0);
     }
 
+    // Tiles ask a moment after they are made; by then the strip can have made them anew.
+    function test_stripTileGoneBeforeAsking() {
+        const feed = createTemporaryObject(awayFeeds, test,
+            { photos: numbered(3).map(function(id) { return { id: id }; }) });
+        failOnWarning(/ReferenceError|TypeError/);
+        const strip = createTemporaryObject(strips, test, { feed: feed });
+        compare(tiles(strip).length, 3);
+        strip.width = 0;
+        wait(50);
+        compare(feed.asks, 0);
+        strip.destroy();
+        wait(0);
+    }
+
     // A server that takes the request and never answers must not hold the strip.
     function test_smallPictureDeadline() {
         const feed = createTemporaryObject(feeds, test, {

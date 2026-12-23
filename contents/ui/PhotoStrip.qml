@@ -106,11 +106,11 @@ Item {
         readonly property bool isCurrent: pictureId === strip.currentId
         property string uri: ""
 
+        // Fetch is called a moment later; a tile gone by then must not run it.
+        readonly property Lifetime _life: Lifetime {}
+        readonly property var fetchLater: _life.bind(fetch)
+
         function fetch() {
-            // Called late: the strip can be gone by then.
-            if (!pictures) {
-                return;
-            }
             uri = pictures.uri(pictureId);
             pictures.ask(tile);
         }
@@ -130,15 +130,15 @@ Item {
         // Once all is in place: a tile about to move must not ask for its first photo.
         onPictureIdChanged: {
             uri = pictures.uri(pictureId);
-            Qt.callLater(fetch);
+            Qt.callLater(fetchLater);
         }
-        Component.onCompleted: Qt.callLater(fetch)
+        Component.onCompleted: Qt.callLater(fetchLater)
 
         Connections {
             target: strip
             function onAskAgain() {
                 if (tile.uri === "") {
-                    Qt.callLater(tile.fetch);
+                    Qt.callLater(tile.fetchLater);
                 }
             }
         }
