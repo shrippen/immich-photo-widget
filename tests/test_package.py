@@ -20,7 +20,6 @@ COPIES = {"Kante", "KantePlasma"}
 OWN_STYLE = re.compile(r'"#[0-9a-fA-F]{3,8}"|\bQt\.rgba\b|\bfont\.family\b')
 # Files that still have their own, each with why.
 OWN_STYLE_LEFT = {
-    "MessageView.qml": "ground of the corner note, changed with the messages",
     "PhotoCaption.qml": "ground of the caption, changed with the messages",
 }
 PLUGIN = json.loads((ROOT / "metadata.json").read_text(encoding="utf-8"))["KPlugin"]

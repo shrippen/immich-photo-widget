@@ -34,12 +34,7 @@ FeedCase {
 
     // The note in the corner.
     function note(message) {
-        for (const child of message.children) {
-            if (child.color === message.noteBackground) {
-                return child;
-            }
-        }
-        return null;
+        return findChild(message, "cornerNote");
     }
 
     function start(changes) {
