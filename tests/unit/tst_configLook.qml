@@ -10,7 +10,7 @@ TestCase {
     height: 800
     visible: true
 
-    SignalSpy { id: borderChanges; signalName: "cfg_noBorderChanged" }
+    SignalSpy { id: frameChanges; signalName: "cfg_frameStyleChanged" }
     SignalSpy { id: opacityChanges; signalName: "cfg_widgetOpacityChanged" }
 
     function i18n(text, value) {
@@ -29,8 +29,8 @@ TestCase {
                                               String(Qt.resolvedUrl("../../contents/ui/page.qml")));
         page.width = width;
         page.height = height;
-        borderChanges.target = page;
-        borderChanges.clear();
+        frameChanges.target = page;
+        frameChanges.clear();
         opacityChanges.target = page;
         opacityChanges.clear();
         return page;
@@ -50,8 +50,8 @@ TestCase {
         return null;
     }
 
-    function box(page) {
-        return find(page, function(i) { return i instanceof QQC2.CheckBox; });
+    function button(page, style) {
+        return find(page, function(i) { return i instanceof QQC2.RadioButton && i.objectName === style; });
     }
 
     function slider(page) {
@@ -66,27 +66,47 @@ TestCase {
     function test_stored() {
         const page = openPage();
         page.cfg_widgetOpacity = 0.5;
-        page.cfg_noBorder = true;
+        page.cfg_frameStyle = "plasma";
 
-        compare(box(page).checked, false);
+        compare(button(page, "plasma").checked, true);
+        compare(button(page, "rounded").checked, false);
         compare(slider(page).value, 0.5);
-        compare(part(page, "frame").visible, false);
+        compare(part(page, "frame").visible, true);
         compare(part(page, "photo").opacity, 0.5);
-        compare(borderChanges.count, 1);
+        compare(frameChanges.count, 1);
         compare(opacityChanges.count, 1);
     }
 
-    function test_border() {
+    function test_frames_data() {
+        return [
+            { tag: "rounded", plasma: false, mat: false },
+            { tag: "plasma", plasma: true, mat: false },
+            { tag: "passepartout", plasma: false, mat: true }
+        ];
+    }
+
+    // Each button chooses its frame, and the preview shows it.
+    function test_frames(data) {
         const page = openPage();
-        compare(box(page).checked, true);
-        verify(part(page, "frame").visible);
+        page.cfg_frameStyle = data.tag === "rounded" ? "plasma" : "rounded";
 
-        mouseClick(box(page));
-        compare(page.cfg_noBorder, true);
-        compare(part(page, "frame").visible, false);
+        mouseClick(button(page, data.tag));
+        compare(page.cfg_frameStyle, data.tag);
+        compare(part(page, "frame").visible, data.plasma);
+        compare(part(page, "mat").visible, data.mat);
+    }
 
-        mouseClick(box(page));
-        compare(page.cfg_noBorder, false);
+    function test_framesByKey() {
+        const page = openPage();
+        compare(button(page, "rounded").checked, true);
+
+        button(page, "passepartout").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Space);
+        compare(page.cfg_frameStyle, "passepartout");
+
+        button(page, "plasma").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        compare(page.cfg_frameStyle, "plasma");
     }
 
     function test_opacity() {

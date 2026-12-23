@@ -20,7 +20,7 @@ KCM.SimpleKCM {
     property bool   cfg_useAllPhotos:      false
     property double cfg_widgetOpacity:     1.0
     property var    cfg_hiddenPhotos:      []
-    property bool   cfg_noBorder:          false
+    property string cfg_frameStyle:        "rounded"
     property int    cfg_dailyResetHour:    0
 
     // cfg_*Default stubs — Plasma injects these alongside cfg_* properties
@@ -39,6 +39,6 @@ KCM.SimpleKCM {
     property bool   cfg_useAllPhotosDefault:     false
     property double cfg_widgetOpacityDefault:    1.0
     property var    cfg_hiddenPhotosDefault:     []
-    property bool   cfg_noBorderDefault:         false
+    property string cfg_frameStyleDefault:       "rounded"
     property int    cfg_dailyResetHourDefault:   0
 }

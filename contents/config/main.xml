@@ -48,8 +48,8 @@
         <entry name="hiddenPhotos" type="StringList">
             <default></default>
         </entry>
-        <entry name="noBorder" type="Bool">
-            <default>false</default>
+        <entry name="frameStyle" type="String">
+            <default>rounded</default>
         </entry>
         <entry name="widgetOpacity" type="Double">
             <default>1.0</default>

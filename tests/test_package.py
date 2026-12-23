@@ -146,6 +146,16 @@ class Package(unittest.TestCase):
         defaults = {e.get("name"): e.findtext(f"{KCFG}default") for e in entries}
         self.assertIn(defaults["contentSource"], js_values("PhotoSource.js", "Kind"))
         self.assertIn(defaults["viewMode"], js_values("ViewModes.js", "View"))
+        self.assertIn(defaults["frameStyle"], js_values("FrameStyles.js", "Frame"))
+
+    def test_no_self_binding(self):
+        # "actions: actions" reads the property itself, not the id of the same name.
+        for page in (ROOT / "contents" / "ui").glob("*.qml"):
+            with self.subTest(page=page.name):
+                code = page.read_text(encoding="utf-8")
+                ids = set(re.findall(r"\bid: (\w+)", code))
+                selves = re.findall(r"^\s*(\w+):[ \t]*\1[ \t]*$", code, re.M)
+                self.assertEqual([name for name in selves if name in ids], [])
 
     def test_pages_have_no_bare_text(self):
         for page in (ROOT / "contents" / "ui").glob("*.qml"):

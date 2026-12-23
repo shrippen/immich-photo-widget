@@ -53,9 +53,6 @@ msgid "1 person"
 msgid_plural "%1 people selected"
 msgstr[0] "已选择 %1 人"
 
-msgid "Border:"
-msgstr "边框："
-
 msgid "Opacity:"
 msgstr "不透明度："
 
@@ -206,9 +203,6 @@ msgstr "外观"
 msgid "Preview"
 msgstr "预览"
 
-msgid "Show border"
-msgstr "显示边框"
-
 msgid "What should be shown?"
 msgstr "要显示什么？"
 
@@ -343,3 +337,15 @@ msgstr "取消收藏"
 
 msgid "Only your own photos can be favorites."
 msgstr "只有你自己的照片可以收藏。"
+
+msgid "Frame:"
+msgstr "边框："
+
+msgid "Rounded corners, no frame"
+msgstr "圆角，无边框"
+
+msgid "Plasma frame"
+msgstr "Plasma 边框"
+
+msgid "Passepartout"
+msgstr "卡纸衬边"

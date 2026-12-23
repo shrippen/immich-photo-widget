@@ -55,9 +55,6 @@ msgid_plural "%1 people selected"
 msgstr[0] "1 personne"
 msgstr[1] "%1 personnes sélectionnées"
 
-msgid "Border:"
-msgstr "Bordure :"
-
 msgid "Opacity:"
 msgstr "Opacité :"
 
@@ -208,9 +205,6 @@ msgstr "Apparence"
 msgid "Preview"
 msgstr "Aperçu"
 
-msgid "Show border"
-msgstr "Afficher la bordure"
-
 msgid "What should be shown?"
 msgstr "Que faut-il afficher ?"
 
@@ -345,3 +339,15 @@ msgstr "Retirer des favoris"
 
 msgid "Only your own photos can be favorites."
 msgstr "Seules vos propres photos peuvent être des favorites."
+
+msgid "Frame:"
+msgstr "Cadre :"
+
+msgid "Rounded corners, no frame"
+msgstr "Coins arrondis, sans cadre"
+
+msgid "Plasma frame"
+msgstr "Cadre Plasma"
+
+msgid "Passepartout"
+msgstr "Passe-partout"

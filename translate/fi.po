@@ -55,9 +55,6 @@ msgid_plural "%1 people selected"
 msgstr[0] "1 henkilö"
 msgstr[1] "%1 henkilöä valittu"
 
-msgid "Border:"
-msgstr "Reunus:"
-
 msgid "Opacity:"
 msgstr "Peittävyys:"
 
@@ -208,9 +205,6 @@ msgstr "Ulkoasu"
 msgid "Preview"
 msgstr "Esikatselu"
 
-msgid "Show border"
-msgstr "Näytä kehys"
-
 msgid "What should be shown?"
 msgstr "Mitä näytetään?"
 
@@ -345,3 +339,15 @@ msgstr "Poista suosikeista"
 
 msgid "Only your own photos can be favorites."
 msgstr "Vain omat kuvasi voivat olla suosikkeja."
+
+msgid "Frame:"
+msgstr "Kehys:"
+
+msgid "Rounded corners, no frame"
+msgstr "Pyöristetyt kulmat, ei kehystä"
+
+msgid "Plasma frame"
+msgstr "Plasma-kehys"
+
+msgid "Passepartout"
+msgstr "Paspartuuri"

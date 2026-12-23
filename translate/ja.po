@@ -53,9 +53,6 @@ msgid "1 person"
 msgid_plural "%1 people selected"
 msgstr[0] "%1 人選択中"
 
-msgid "Border:"
-msgstr "ボーダー："
-
 msgid "Opacity:"
 msgstr "不透明度："
 
@@ -206,9 +203,6 @@ msgstr "外観"
 msgid "Preview"
 msgstr "プレビュー"
 
-msgid "Show border"
-msgstr "枠を表示"
-
 msgid "What should be shown?"
 msgstr "何を表示しますか？"
 
@@ -343,3 +337,15 @@ msgstr "お気に入りから削除"
 
 msgid "Only your own photos can be favorites."
 msgstr "お気に入りにできるのは自分の写真だけです。"
+
+msgid "Frame:"
+msgstr "フレーム:"
+
+msgid "Rounded corners, no frame"
+msgstr "角丸、フレームなし"
+
+msgid "Plasma frame"
+msgstr "Plasma のフレーム"
+
+msgid "Passepartout"
+msgstr "マット"

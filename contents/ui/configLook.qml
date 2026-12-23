@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
+import "FrameStyles.js" as Frames
+
 SettingsPage {
     id: lookPage
 
@@ -12,18 +14,39 @@ SettingsPage {
 
         LookPreview {
             Layout.fillWidth: true
-            isFramed: !lookPage.cfg_noBorder
+            frameStyle: lookPage.cfg_frameStyle
             photoOpacity: lookPage.cfg_widgetOpacity
         }
 
         Kirigami.FormLayout {
             Layout.fillWidth: true
 
-            QQC2.CheckBox {
-                Kirigami.FormData.label: i18n("Border:")
-                text: i18n("Show border")
-                checked: !cfg_noBorder
-                onToggled: cfg_noBorder = !checked
+            ColumnLayout {
+                id: frames
+
+                Kirigami.FormData.label: i18n("Frame:")
+                Kirigami.FormData.buddyFor: frameButtons.itemAt(0)
+                spacing: Kirigami.Units.smallSpacing
+
+                Repeater {
+                    id: frameButtons
+                    model: [
+                        { style: Frames.Frame.ROUNDED, name: i18n("Rounded corners, no frame") },
+                        { style: Frames.Frame.PLASMA, name: i18n("Plasma frame") },
+                        { style: Frames.Frame.PASSEPARTOUT, name: i18n("Passepartout") }
+                    ]
+
+                    QQC2.RadioButton {
+                        required property var modelData
+
+                        objectName: modelData.style
+                        text: modelData.name
+                        checked: cfg_frameStyle === modelData.style
+                        onToggled: cfg_frameStyle = modelData.style
+                        Keys.onReturnPressed: { toggle(); toggled(); }
+                        Keys.onEnterPressed: { toggle(); toggled(); }
+                    }
+                }
             }
 
             RowLayout {

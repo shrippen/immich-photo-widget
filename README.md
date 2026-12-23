@@ -9,7 +9,7 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - **Daily photo mode** — one photo per calendar day, resets at midnight
 - Photo sources: recent, favorites, random, albums, or by person
 - Multi-select albums and people
-- Shuffle, border, and opacity controls
+- Frames to choose: round corners, Plasma frame or passepartout; opacity and shuffle
 
 ## Requirements
 

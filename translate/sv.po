@@ -55,9 +55,6 @@ msgid_plural "%1 people selected"
 msgstr[0] "1 person"
 msgstr[1] "%1 personer valda"
 
-msgid "Border:"
-msgstr "Ram:"
-
 msgid "Opacity:"
 msgstr "Opacitet:"
 
@@ -208,9 +205,6 @@ msgstr "Utseende"
 msgid "Preview"
 msgstr "Förhandsvisning"
 
-msgid "Show border"
-msgstr "Visa ram"
-
 msgid "What should be shown?"
 msgstr "Vad ska visas?"
 
@@ -345,3 +339,15 @@ msgstr "Ta bort från favoriter"
 
 msgid "Only your own photos can be favorites."
 msgstr "Bara dina egna foton kan vara favoriter."
+
+msgid "Frame:"
+msgstr "Ram:"
+
+msgid "Rounded corners, no frame"
+msgstr "Rundade hörn, ingen ram"
+
+msgid "Plasma frame"
+msgstr "Plasmaram"
+
+msgid "Passepartout"
+msgstr "Passepartout"
