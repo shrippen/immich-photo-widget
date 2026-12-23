@@ -125,9 +125,14 @@ function _typedAddress(url) {
     return address.length <= ADDRESS_LENGTH ? address : "";
 }
 
-// The redirect leads to another computer; its `address` is told when it can be shown.
+// The redirect leads to another computer; its `address` is told when it can be shown. An http
+// address away from home is never proposed: typed in, the key would travel readable.
 function _elsewhere(answered) {
     const address = _typedAddress(answered);
+    if (address.startsWith("http://") && !isHomeAddress(address)) {
+        return { kind: Errors.ErrorKind.PLAIN_ONLY, detail: "redirected elsewhere", address: "" };
+    }
+
     const kind = address ? Errors.ErrorKind.MOVED : Errors.ErrorKind.UNREACHABLE;
     return { kind: kind, detail: "redirected elsewhere", address: address };
 }
@@ -175,9 +180,9 @@ function _askPing(server, callback) {
 function ping(server, callback) {
     _askPing(server, function(isPong, answered) {
         const target = redirectTarget(server, answered);
-        // A new address only when Immich is there, not a login page.
-        const isMoved = target.error && target.error.kind === Errors.ErrorKind.MOVED;
-        if (target.error && (isPong || !isMoved)) {
+        // What another computer is named for counts only when Immich is there, not a login page.
+        const isElsewhere = target.error && target.error.address !== undefined;
+        if (target.error && (isPong || !isElsewhere)) {
             callback(target.error);
             return;
         }

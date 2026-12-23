@@ -220,6 +220,26 @@ TestCase {
         compare(error.address || "", data.address);
     }
 
+    // Away from home an http address is never proposed: the key would travel readable there.
+    // 0.0.0.0 reaches the fake server and counts as away.
+    function test_noPlainMoveAway_data() {
+        return [{ tag: "connectTo" }, { tag: "findServer" }];
+    }
+
+    function test_noPlainMoveAway(data) {
+        change("redirect=http://0.0.0.0:18283");
+        const link = createTemporaryObject(links, test);
+        const got = answerOf(function(done) {
+            if (data.tag === "connectTo") {
+                link.connectTo(server, "key", done);
+                return;
+            }
+            link.findServer(server, done);
+        });
+        compare(got.err.kind, Errors.ErrorKind.PLAIN_ONLY);
+        compare(got.err.address || "", "");
+    }
+
     // Query and fragment are no part of it; http is named, as typing without it means https.
     function test_newHttpAddress() {
         const got = "http://other:80/immich/api/server/ping?from=a#b";
