@@ -440,6 +440,25 @@ TestCase {
         compare(page.cfg_keyRevision, 1);
     }
 
+    // A click on the guide lasts only until the state of the page changes again.
+    function test_guideFollows() {
+        const page = openPage({ cfg_serverUrl: "" });
+        const toggle = button(page, "How to get the key");
+        toggle.clicked();
+        verify(!guide(page).visible);
+
+        urlField(page).text = server;
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryCompare(page, "cfg_keyRevision", 1);
+        verify(!guide(page).visible);
+
+        button(page, "Change").clicked();
+        verify(guide(page).visible);
+        button(page, "Cancel").clicked();
+        verify(!guide(page).visible);
+    }
+
     function test_cardAfterConnect() {
         const page = openConnected();
         button(page, "Change").clicked();

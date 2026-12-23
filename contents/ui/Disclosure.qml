@@ -8,7 +8,11 @@ ColumnLayout {
     id: disclosure
 
     property string title
+    // What the page asks for; a click differs from it until this changes again.
     property bool open: false
+    // A click writes here, so the page's binding to `open` stays.
+    property bool _isOpen: open
+    onOpenChanged: _isOpen = open
     default property alias content: body.data
 
     spacing: Kirigami.Units.smallSpacing
@@ -16,8 +20,8 @@ ColumnLayout {
     QQC2.Button {
         flat: true
         text: disclosure.title
-        icon.name: disclosure.open ? "arrow-down" : "arrow-right"
-        onClicked: disclosure.open = !disclosure.open
+        icon.name: disclosure._isOpen ? "arrow-down" : "arrow-right"
+        onClicked: disclosure._isOpen = !disclosure._isOpen
         Keys.onReturnPressed: clicked()
         Keys.onEnterPressed: clicked()
     }
@@ -25,6 +29,6 @@ ColumnLayout {
     ColumnLayout {
         id: body
         Layout.fillWidth: true
-        visible: disclosure.open
+        visible: disclosure._isOpen
     }
 }
