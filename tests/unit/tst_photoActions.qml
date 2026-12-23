@@ -597,6 +597,8 @@ TestCase {
         const bar = pause.parent.parent;
         mouseMove(test, -10, -10);
         tryCompare(bar, "opacity", 0);
+        // A touch finds only what has been drawn.
+        verify(waitForRendering(overlay));
 
         tap(pause);
         compare(s.view.paused, false);
