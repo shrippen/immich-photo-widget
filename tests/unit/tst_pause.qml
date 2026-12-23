@@ -465,6 +465,23 @@ TestCase {
         compare(view.paused, data.isPaused);
     }
 
+    // The last photo was gone and is back, e.g. restored from the trash: a photo like any other.
+    function test_goneAndBack() {
+        const settings = make(configs);
+        const feed = make(feeds);
+        feed.photos = photos(["a"]);
+        const view = make(slideshows, { feed: feed });
+        until(function() { return view.shownId === "a"; });
+
+        feed.drop("a");
+        compare(view.shownId, "");
+        feed.photos = photos(["a", "b"]);
+        until(function() { return view.shownId === "a"; });
+        feed.photos = photos(["a", "b", "c"]);
+        wait(50);
+        compare(view.shownId, "a");
+    }
+
     function change(query) {
         const xhr = new XMLHttpRequest();
         xhr.open("GET", "http://127.0.0.1:18283/v4/api/change?" + query, false);

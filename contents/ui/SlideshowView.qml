@@ -126,6 +126,7 @@ Item {
         const before = _before;
         _before = photos;
         if (photos.length === 0) {
+            _goneId = "";
             fader.clear();
             return;
         }
