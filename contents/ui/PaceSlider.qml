@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
+import "Kante"
 import "Steps.js" as Steps
 import "ViewModes.js" as Views
 
@@ -40,10 +41,9 @@ ColumnLayout {
 
     spacing: Kirigami.Units.smallSpacing
 
-    Kirigami.Heading {
+    KanteSectionLabel {
         id: title
         Layout.fillWidth: true
-        level: 4
         text: i18n("New photo: %1", pace._words[pace._step])
         wrapMode: Text.Wrap
     }
@@ -66,13 +66,13 @@ ColumnLayout {
         QQC2.Label {
             Layout.fillWidth: true
             text: i18n("5 seconds")
-            opacity: 0.7
+            color: KanteStyle.mutedTextColor
             wrapMode: Text.Wrap
         }
 
         QQC2.Label {
             text: i18n("every day")
-            opacity: 0.7
+            color: KanteStyle.mutedTextColor
         }
     }
 }

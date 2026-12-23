@@ -52,10 +52,10 @@ TestCase {
     }
 
     function button(page, style) {
-        return find(page, function(i) { return i instanceof QQC2.RadioButton && i.objectName === style; });
+        return find(page, function(i) { return i instanceof QQC2.AbstractButton && i.objectName === style; });
     }
 
-    // The cut photo of the preview; a radio button has the name "rounded", too.
+    // The cut photo of the preview, the first one; a tile has the name "rounded", too.
     function photoLayer(page) {
         return find(page, function(i) { return i.objectName === "photo"; }).parent;
     }
@@ -92,7 +92,7 @@ TestCase {
         ];
     }
 
-    // Each button chooses its frame, and the preview shows it.
+    // Each tile chooses its frame, and the preview shows it.
     function test_frames(data) {
         const page = openPage();
         page.cfg_frameStyle = data.tag === "rounded" ? "plasma" : "rounded";
@@ -130,7 +130,7 @@ TestCase {
         compare(page.cfg_frameStyle, "rounded");
     }
 
-    // The preview shows what the two boxes switch on.
+    // The preview shows what the two switches switch on.
     function test_caption() {
         const page = openPage();
         const text = part(page, "caption");

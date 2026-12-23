@@ -36,6 +36,9 @@ Rectangle {
         anchors.centerIn: parent
         width: Kirigami.Units.gridUnit * 16
         height: Kirigami.Units.gridUnit * 10
+        // Smaller where there is less room, e.g. in a tile.
+        scale: Math.min(1, preview.width / (width + Kirigami.Units.gridUnit),
+                        preview.height / (height + Kirigami.Units.gridUnit))
 
         // Plasma draws this around the widget.
         Rectangle {
