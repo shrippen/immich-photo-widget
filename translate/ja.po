@@ -191,8 +191,8 @@ msgstr "写真はまだありません"
 msgid "Wallet locked"
 msgstr "ウォレットがロック中"
 
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "インターネット接続を確認してください。写真は自動で戻ります。"
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "写真サーバーが応答しません。写真は自動で戻ります。"
 
 msgid "Please connect again in the settings."
 msgstr "設定でもう一度接続してください。"

@@ -193,8 +193,8 @@ msgstr "Inga foton än"
 msgid "Wallet locked"
 msgstr "Plånboken är låst"
 
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "Kontrollera din internetanslutning, så kommer fotona tillbaka av sig själva."
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Fotoservern svarar inte. Fotona kommer tillbaka av sig själva."
 
 msgid "Please connect again in the settings."
 msgstr "Anslut igen i inställningarna."

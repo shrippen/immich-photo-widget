@@ -191,8 +191,8 @@ msgstr "还没有照片"
 msgid "Wallet locked"
 msgstr "钱包已锁定"
 
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "请检查网络，照片会自动恢复。"
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "照片服务器没有响应。照片会自动恢复。"
 
 msgid "Please connect again in the settings."
 msgstr "请在设置中重新连接。"

@@ -85,7 +85,7 @@ QtObject {
     function sentence(kind) {
         switch (kind) {
         case Errors.ErrorKind.UNREACHABLE:
-            return i18n("Check your internet, then the photos come back by themselves.");
+            return i18n("The photo server does not answer. The photos come back by themselves.");
         case Errors.ErrorKind.KEY:
             return i18n("Please connect again in the settings.");
         case Errors.ErrorKind.PERMISSION:

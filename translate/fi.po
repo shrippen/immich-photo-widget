@@ -193,8 +193,8 @@ msgstr "Ei vielä kuvia"
 msgid "Wallet locked"
 msgstr "Lompakko lukittu"
 
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "Tarkista nettiyhteytesi, niin kuvat palaavat itsestään."
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Kuvapalvelin ei vastaa. Kuvat palaavat itsestään."
 
 msgid "Please connect again in the settings."
 msgstr "Yhdistä uudelleen asetuksissa."

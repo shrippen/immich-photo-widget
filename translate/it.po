@@ -193,8 +193,8 @@ msgstr "Ancora nessuna foto"
 msgid "Wallet locked"
 msgstr "Portafoglio bloccato"
 
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "Controlla la tua connessione a Internet: le foto torneranno da sole."
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Il server delle foto non risponde. Le foto torneranno da sole."
 
 msgid "Please connect again in the settings."
 msgstr "Connettiti di nuovo nelle impostazioni."

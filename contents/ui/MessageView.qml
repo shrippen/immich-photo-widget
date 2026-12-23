@@ -7,7 +7,7 @@ import "ErrorKinds.js" as Errors
 
 /**
  * Says over the widget what is wrong. Photos on screen stay: only what the settings solve covers
- * them, a lost connection is just noted in the corner.
+ * them, a lost connection or a server error is just noted in the corner.
  *
  *   +----------------+      +----------------+
  *   |     (icon)     |      |                |
@@ -138,17 +138,21 @@ Item {
             spacing: Kirigami.Units.smallSpacing
 
             Kirigami.Icon {
+                id: noteIcon
                 anchors.verticalCenter: parent.verticalCenter
                 width: Kirigami.Units.iconSizes.small
                 height: width
-                source: texts.icon(Errors.ErrorKind.UNREACHABLE)
+                source: texts.icon(view.problem)
                 isMask: true
                 color: view.noteForeground
             }
 
             PlasmaComponents3.Label {
                 id: noteText
-                text: texts.title(Errors.ErrorKind.UNREACHABLE)
+                width: Math.min(implicitWidth, view.width - noteIcon.width - noteRow.spacing
+                                               - 4 * Kirigami.Units.smallSpacing)
+                text: texts.title(view.problem)
+                wrapMode: Text.Wrap
                 color: view.noteForeground
             }
         }

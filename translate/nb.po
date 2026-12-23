@@ -193,8 +193,8 @@ msgstr "Ingen bilder ennå"
 msgid "Wallet locked"
 msgstr "Lommeboken er låst"
 
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "Sjekk internettforbindelsen, så kommer bildene tilbake av seg selv."
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Bildetjeneren svarer ikke. Bildene kommer tilbake av seg selv."
 
 msgid "Please connect again in the settings."
 msgstr "Koble til på nytt i innstillingene."
