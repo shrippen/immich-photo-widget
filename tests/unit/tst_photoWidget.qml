@@ -1,7 +1,9 @@
 import QtQuick
 import QtTest
+import org.kde.kirigami as Kirigami
 import "../../contents/ui"
 import "../../contents/ui/Sizes.js" as Sizes
+import "../../contents/ui/ErrorKinds.js" as Errors
 
 // The frames, what each size shows, and the small photo in the panel.
 TestCase {
@@ -192,6 +194,88 @@ TestCase {
         compare(photo.height, 270 - data.side - data.bottom);
         // The photo moved in.
         compare(findChild(photo, "caption").text !== "", true);
+    }
+
+    // The widget before any photo is there.
+    function openBare(s, problem, status, width, height) {
+        s.state.error = problem;
+        s.state.status = status;
+        const widget = createTemporaryObject(widgets, test, {
+            widgetState: s.state, actions: s.actions, stage: s.stage, width: width, height: height
+        });
+        views.unshift(widget);
+        return widget;
+    }
+
+    function test_ground_data() {
+        const rows = [];
+        const states = Object.values(Errors.ErrorKind).filter(function(k) { return k !== ""; });
+        // "" is the loading widget.
+        for (const problem of states.concat([""])) {
+            for (const frame of ["rounded", "plasma", "passepartout"]) {
+                rows.push({ tag: (problem || "loading") + " " + frame, problem: problem, frame: frame });
+            }
+        }
+        return rows;
+    }
+
+    // Without a photo nothing lies bare on the wallpaper: an opaque surface in the theme's
+    // colour carries the text, whatever the opacity says. Plasma's frame and the mat bring one.
+    function test_ground(data) {
+        const s = setUpWidget({ frameStyle: data.frame, widgetOpacity: 0.3 });
+        s.feed.list([]);
+        const widget = openBare(s, data.problem, data.problem ? 1 : 0, 300, 220);
+        const ground = findChild(widget, "ground");
+        const mat = findChild(widget, "mat");
+        compare(ground.visible, data.frame === "rounded");
+        compare(mat.visible, data.frame === "passepartout");
+
+        // Plasma draws its own around the widget, see main.qml.
+        if (data.frame !== "plasma") {
+            const surface = data.frame === "rounded" ? ground : mat;
+            compare(surface.color, Kirigami.Theme.backgroundColor);
+            compare(surface.color.a, 1);
+            for (let item = surface; item !== widget; item = item.parent) {
+                compare(item.opacity, 1);
+            }
+        }
+        if (data.frame === "rounded") {
+            compare(ground.width, widget.width);
+            compare(ground.height, widget.height);
+            compare(ground.radius, ground.parent.photoRadius);
+        }
+
+        if (data.problem === "") {
+            compare(findChild(widget, "busy").visible, true);
+            return;
+        }
+        for (const name of ["heading", "sentence"]) {
+            const text = findChild(widget, name);
+            compare(text.visible, true);
+            compare(text.color, Kirigami.Theme.textColor);
+        }
+    }
+
+    // The surface stays until the first photo covers it, so nothing shines through in between.
+    function test_groundUntilCovered() {
+        const s = setUpWidget();
+        const widget = openBare(s, "", 0, 300, 220);
+        const ground = findChild(widget, "ground");
+        const busy = findChild(widget, "busy");
+        compare(ground.visible, true);
+        // The list is there, the picture not yet.
+        s.state.status = 2;
+        compare(busy.visible, true);
+
+        tryVerify(function() { return s.stage.shownSource !== ""; });
+        compare(ground.visible, true);
+        compare(ground.opacity, 1);
+        compare(busy.visible, false);
+        tryCompare(ground, "visible", false, 3000);
+
+        s.feed.list([]);
+        compare(ground.visible, true);
+        compare(ground.opacity, 1);
     }
 
     // Items below item that let what is behind them through.
