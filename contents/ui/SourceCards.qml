@@ -25,7 +25,7 @@ GridLayout {
             icon: "view-calendar", name: i18n("Recent"), text: i18n("What you took most recently.")
         },
         [Source.Kind.FAVORITES]: {
-            icon: "emblem-favorite", name: i18n("Favorites"), text: i18n("Everything with a heart.")
+            icon: "love", name: i18n("Favorites"), text: i18n("Everything with a heart.")
         },
         [Source.Kind.RANDOM]: {
             icon: "media-playlist-shuffle", name: i18n("Random"), text: i18n("A mix from all years.")
