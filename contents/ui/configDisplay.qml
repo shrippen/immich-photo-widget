@@ -4,6 +4,8 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
 import "ErrorKinds.js" as Errors
+import "PhotoSource.js" as Source
+import "ViewModes.js" as Views
 
 SettingsPage {
     id: displayPage
@@ -12,16 +14,30 @@ SettingsPage {
     // Sync ComboBoxes when framework writes cfg_ (happens after onCompleted)
     // ------------------------------------------------------------------
     onCfg_viewModeChanged: {
-        viewModeCombo.currentIndex = (cfg_viewMode === "daily") ? 1 : 0;
+        viewModeCombo.currentIndex = Math.max(viewModeCombo.viewValues.indexOf(cfg_viewMode), 0);
     }
     onCfg_contentSourceChanged: {
         var idx = sourceCombo.sourceValues.indexOf(cfg_contentSource);
         sourceCombo.currentIndex = (idx >= 0) ? idx : 0;
     }
 
-    readonly property bool isSlideshow: cfg_viewMode === "slideshow"
-    readonly property bool isAlbum:     cfg_contentSource === "album"
-    readonly property bool isPeople:    cfg_contentSource === "people"
+    readonly property bool isSlideshow: cfg_viewMode === Views.View.SLIDESHOW
+    readonly property string choiceSetting: Source.row(cfg_contentSource).setting
+    readonly property bool isAlbum:     choiceSetting === Source.Setting.ALBUM
+    readonly property bool isPeople:    choiceSetting === Source.Setting.PERSON
+
+    // What the lists call each view and each source
+    readonly property var viewNames: ({
+        [Views.View.SLIDESHOW]: i18n("Slideshow"),
+        [Views.View.DAILY]:     i18n("Daily Photo")
+    })
+    readonly property var sourceNames: ({
+        [Source.Kind.RECENT]:    i18n("Recent"),
+        [Source.Kind.FAVORITES]: i18n("Favorites"),
+        [Source.Kind.RANDOM]:    i18n("Random"),
+        [Source.Kind.ALBUM]:     i18n("Album"),
+        [Source.Kind.PEOPLE]:    i18n("People")
+    })
 
     // ------------------------------------------------------------------
     // Helpers
@@ -58,8 +74,9 @@ SettingsPage {
         QQC2.ComboBox {
             id: viewModeCombo
             Kirigami.FormData.label: i18n("View mode:")
-            model: [ i18n("Slideshow"), i18n("Daily Photo") ]
-            onActivated: cfg_viewMode = (currentIndex === 0) ? "slideshow" : "daily"
+            property var viewValues: [Views.View.SLIDESHOW, Views.View.DAILY]
+            model: viewValues.map(function(view) { return displayPage.viewNames[view]; })
+            onActivated: cfg_viewMode = viewValues[currentIndex]
         }
 
         QQC2.SpinBox {
@@ -125,11 +142,8 @@ SettingsPage {
         QQC2.ComboBox {
             id: sourceCombo
             Kirigami.FormData.label: i18n("Content source:")
-            model: [
-                i18n("Recent"), i18n("Favorites"), i18n("Random"),
-                i18n("Album"),  i18n("People")
-            ]
-            property var sourceValues: ["recent","favorites","random","album","people"]
+            property var sourceValues: Source.SOURCES.map(function(source) { return source.kind; })
+            model: sourceValues.map(function(kind) { return displayPage.sourceNames[kind]; })
             onActivated: cfg_contentSource = sourceValues[currentIndex]
         }
 

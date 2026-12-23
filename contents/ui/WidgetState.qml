@@ -4,6 +4,7 @@ import "Choice.js" as Choice
 import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
 import "PhotoSource.js" as Source
+import "ViewModes.js" as Views
 
 /**
  * The state of the widget: fetches the key, sets up the photos from the settings and says whether
@@ -42,21 +43,15 @@ QtObject {
         serverUrl: state._serverUrl
         kind: state.settings.contentSource
         ids: {
-            switch (kind) {
-            case Source.Kind.ALBUM:
-                return Choice.ids(state.settings.albumId);
-            case Source.Kind.PEOPLE:
-                return Choice.ids(state.settings.personId);
-            default:
-                return [];
-            }
+            const setting = Source.row(kind).setting;
+            return setting === Source.Setting.NONE ? [] : Choice.ids(state.settings[setting]);
         }
         count: state.settings.photoCount
         useAll: state.settings.useAllPhotos
         // The photo of the day comes from all photos, not only from the newest ones.
-        shuffle: state.settings.shufflePhotos || state.settings.viewMode !== "slideshow"
+        shuffle: state.settings.shufflePhotos || state.settings.viewMode !== Views.View.SLIDESHOW
         refreshSeconds: state.settings.refreshInterval
-        keepsPlace: state.settings.viewMode === "slideshow"
+        keepsPlace: state.settings.viewMode === Views.View.SLIDESHOW
     }
 
     // Asks for the key and the photos again.

@@ -256,4 +256,12 @@ TestCase {
         compare(state.feed.photos[0].id, "other-album");
         compare(DBus.SessionBus.reads, 1);
     }
+
+    function test_newChoice() {
+        const state = start({ contentSource: "album", albumId: "shared" });
+        tryPhotos(state);
+
+        state.settings.albumId = "second";
+        tryVerify(function() { return state.feed.photos.length === 1; });
+    }
 }

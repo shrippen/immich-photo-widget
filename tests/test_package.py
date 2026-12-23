@@ -31,6 +31,13 @@ KCFG = "{http://www.kde.org/standards/kcfg/1.0}"
 QML_TYPES = {"String": "string", "StringList": "var", "Int": "int", "Bool": "bool", "Double": "double"}
 
 
+def js_values(file, name):
+    """The strings of an enum in a script, e.g. var View = { DAILY: "daily" }."""
+    code = (ROOT / "contents" / "ui" / file).read_text(encoding="utf-8")
+    body = re.search(rf"var {name} = \{{(.*?)\}};", code, re.S).group(1)
+    return set(re.findall(r'"(\w+)"', body))
+
+
 def source_texts():
     """All texts the QML files mark for translation: (key in the catalog, has a plural)."""
     texts = set()
@@ -133,6 +140,12 @@ class Package(unittest.TestCase):
                 code = page.read_text(encoding="utf-8")
                 self.assertIn("\nSettingsPage {", code)
                 self.assertEqual(SETTING.findall(code), [])
+
+    def test_defaults_are_known(self):
+        entries = ET.parse(ROOT / "contents" / "config" / "main.xml").iter(f"{KCFG}entry")
+        defaults = {e.get("name"): e.findtext(f"{KCFG}default") for e in entries}
+        self.assertIn(defaults["contentSource"], js_values("PhotoSource.js", "Kind"))
+        self.assertIn(defaults["viewMode"], js_values("ViewModes.js", "View"))
 
     def test_pages_have_no_bare_text(self):
         for page in (ROOT / "contents" / "ui").glob("*.qml"):

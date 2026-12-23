@@ -64,6 +64,21 @@ TestCase {
         compare(answer(function(done) { Source.nextBatch(source, done); }).error.kind, Errors.ErrorKind.GONE);
     }
 
+    // Fails every search for that person until the next call with "".
+    function change(query) {
+        answer(function(done) { API._json(server + "/v4", "", "change?" + query, null, done); });
+    }
+
+    function test_gonePersonKeepsOthers() {
+        change("fail=404&only=p1");
+        compare(ids("v4", { kind: "people", ids: ["p1", "p2"] }), "other-album own");
+
+        const source = open("v4", { kind: "people", ids: ["p1"] });
+        const got = answer(function(done) { Source.nextBatch(source, done); });
+        change("");
+        compare(got.error.kind, Errors.ErrorKind.GONE);
+    }
+
     function test_recentWithoutArchive_data() { return versions(); }
     function test_recentWithoutArchive(data) {
         compare(ids(data.tag, {}), "other-album own");
