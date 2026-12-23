@@ -3,9 +3,9 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 /**
- * Back, pause, next, favorite and "large" on the photo. Seen while the mouse points at the widget, a while
- * after a tap, or while a button has the keyboard focus; unseen it takes no click and no tap.
- * A narrow widget drops "large" first, then favorite, pause and back.
+ * Back, pause, next, favorite and "large" on the photo. Seen while the mouse points at the widget,
+ * a while after a tap, or while a button has the keyboard focus; unseen it takes no click and no
+ * tap. A narrow widget drops "large" first, then favorite, pause and back.
  */
 FocusScope {
     id: bar
