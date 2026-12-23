@@ -3,10 +3,8 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-import "Kante"
-
 /** One album or person: picture, name, a line below and a check mark. A click toggles it. */
-KanteOptionTile {
+TopTile {
     id: tile
 
     // How the picture is cut: an album's cover as it is, a face round
@@ -51,10 +49,6 @@ KanteOptionTile {
     }
 
     padding: Kirigami.Units.smallSpacing * 2
-    // Kante puts the name at the foot of the tile. The room a short name leaves goes below it.
-    bottomPadding: Math.max(padding, height - topPadding - implicitContentHeight)
-    // Without that room, or height and padding would chase each other.
-    implicitHeight: implicitContentHeight + padding * 2
     // A button reads "&B" as Alt+B. A zero-width space after each "&" stops that unseen.
     text: name.replace(/&/g, "&\u200b")
     hint: subtitle

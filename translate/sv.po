@@ -15,9 +15,6 @@ msgstr "Anslutning"
 msgid "Paste your Immich API key here"
 msgstr "Klistra in din Immich API-nyckel här"
 
-msgid "Order:"
-msgstr "Ordning:"
-
 msgid "Shuffle"
 msgstr "Blanda"
 
@@ -246,17 +243,17 @@ msgstr "5 sekunder"
 msgid "More"
 msgstr "Mer"
 
-msgid "Number of photos:"
-msgstr "Antal foton:"
+msgid "Number of photos"
+msgstr "Antal foton"
 
 msgid "All photos"
 msgstr "Alla foton"
 
-msgid "Look for new photos:"
-msgstr "Sök efter nya foton:"
+msgid "Look for new photos"
+msgstr "Sök efter nya foton"
 
-msgid "New photo at:"
-msgstr "Nytt foto klockan:"
+msgid "New photo at"
+msgstr "Nytt foto klockan"
 
 msgid "%1 o’clock"
 msgstr "kl. %1"

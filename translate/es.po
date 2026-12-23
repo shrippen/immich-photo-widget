@@ -15,9 +15,6 @@ msgstr "Conexión"
 msgid "Paste your Immich API key here"
 msgstr "Pegue su clave API de Immich aquí"
 
-msgid "Order:"
-msgstr "Orden:"
-
 msgid "Shuffle"
 msgstr "Aleatorio"
 
@@ -246,17 +243,17 @@ msgstr "5 segundos"
 msgid "More"
 msgstr "Más"
 
-msgid "Number of photos:"
-msgstr "Número de fotos:"
+msgid "Number of photos"
+msgstr "Número de fotos"
 
 msgid "All photos"
 msgstr "Todas las fotos"
 
-msgid "Look for new photos:"
-msgstr "Buscar fotos nuevas:"
+msgid "Look for new photos"
+msgstr "Buscar fotos nuevas"
 
-msgid "New photo at:"
-msgstr "Foto nueva a las:"
+msgid "New photo at"
+msgstr "Foto nueva a las"
 
 msgid "%1 o’clock"
 msgstr "%1:00"

@@ -15,9 +15,6 @@ msgstr "接結"
 msgid "Paste your Immich API key here"
 msgstr "Immich API キーをここに貼り付けてください"
 
-msgid "Order:"
-msgstr "順序："
-
 msgid "Shuffle"
 msgstr "シャッフル"
 
@@ -243,17 +240,17 @@ msgstr "5秒"
 msgid "More"
 msgstr "その他"
 
-msgid "Number of photos:"
-msgstr "写真の枚数:"
+msgid "Number of photos"
+msgstr "写真の枚数"
 
 msgid "All photos"
 msgstr "すべての写真"
 
-msgid "Look for new photos:"
-msgstr "新しい写真を確認:"
+msgid "Look for new photos"
+msgstr "新しい写真を確認"
 
-msgid "New photo at:"
-msgstr "写真を切り替える時刻:"
+msgid "New photo at"
+msgstr "写真を切り替える時刻"
 
 msgid "%1 o’clock"
 msgstr "%1時"

@@ -217,7 +217,9 @@ PhotosCase {
     }
 
     function box(page, text) {
-        return findAll(page, function(i) { return i instanceof QQC2.CheckBox && i.text === text; })[0];
+        return findAll(page, function(i) {
+            return i instanceof QQC2.Switch && i.Accessible.name === text;
+        })[0];
     }
 
     // The number of photos, then the hour.

@@ -15,9 +15,6 @@ msgstr "Yhteys"
 msgid "Paste your Immich API key here"
 msgstr "Liitä Immich API-avain tähän"
 
-msgid "Order:"
-msgstr "Järjestys:"
-
 msgid "Shuffle"
 msgstr "Satunnaista"
 
@@ -246,17 +243,17 @@ msgstr "5 sekuntia"
 msgid "More"
 msgstr "Lisää"
 
-msgid "Number of photos:"
-msgstr "Kuvien määrä:"
+msgid "Number of photos"
+msgstr "Kuvien määrä"
 
 msgid "All photos"
 msgstr "Kaikki kuvat"
 
-msgid "Look for new photos:"
-msgstr "Etsi uusia kuvia:"
+msgid "Look for new photos"
+msgstr "Etsi uusia kuvia"
 
-msgid "New photo at:"
-msgstr "Uusi kuva kello:"
+msgid "New photo at"
+msgstr "Uusi kuva kello"
 
 msgid "%1 o’clock"
 msgstr "%1.00"

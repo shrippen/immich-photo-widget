@@ -15,9 +15,6 @@ msgstr "连接"
 msgid "Paste your Immich API key here"
 msgstr "在此粘贴您的 Immich API 密钥"
 
-msgid "Order:"
-msgstr "排序："
-
 msgid "Shuffle"
 msgstr "随机排列"
 
@@ -243,17 +240,17 @@ msgstr "5秒"
 msgid "More"
 msgstr "更多"
 
-msgid "Number of photos:"
-msgstr "照片数量："
+msgid "Number of photos"
+msgstr "照片数量"
 
 msgid "All photos"
 msgstr "所有照片"
 
-msgid "Look for new photos:"
-msgstr "检查新照片："
+msgid "Look for new photos"
+msgstr "检查新照片"
 
-msgid "New photo at:"
-msgstr "换新照片时间："
+msgid "New photo at"
+msgstr "换新照片时间"
 
 msgid "%1 o’clock"
 msgstr "%1点"

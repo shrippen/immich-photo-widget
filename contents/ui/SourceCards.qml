@@ -63,7 +63,7 @@ GridLayout {
         id: repeater
         model: Source.SOURCES
 
-        QQC2.AbstractButton {
+        TopTile {
             id: card
 
             required property var modelData
@@ -77,67 +77,34 @@ GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredWidth: cards._cardWidth
-            padding: Kirigami.Units.largeSpacing
-            focusPolicy: Qt.StrongFocus
+            icon.name: look.icon
+            text: look.name
+            hint: look.text
+            checked: isChosen
+            footRoom: note === "" ? 0 : noteText.implicitHeight + Kirigami.Units.smallSpacing
 
-            Accessible.role: Accessible.RadioButton
-            Accessible.name: look.name
             Accessible.description: note === "" ? look.text : look.text + " " + note
             Accessible.checkable: true
             Accessible.checked: isChosen
             Accessible.onPressAction: clicked()
 
             onClicked: cards.chosen(modelData.kind)
-            Keys.onReturnPressed: clicked()
-            Keys.onEnterPressed: clicked()
             Keys.onLeftPressed: cards._move(index, -1)
             Keys.onUpPressed: cards._move(index, -1)
             Keys.onRightPressed: cards._move(index, 1)
             Keys.onDownPressed: cards._move(index, 1)
 
-            background: Rectangle {
-                radius: Kirigami.Units.cornerRadius
-                color: card.isChosen ? Qt.alpha(Kirigami.Theme.highlightColor, 0.3)
-                                     : Kirigami.Theme.backgroundColor
-                border.width: card.visualFocus ? 2 : 1
-                border.color: card.visualFocus ? Kirigami.Theme.focusColor
-                            : card.isChosen || card.hovered ? Kirigami.Theme.highlightColor
-                            : Qt.alpha(Kirigami.Theme.textColor, 0.2)
-            }
-
-            contentItem: RowLayout {
-                spacing: Kirigami.Units.largeSpacing
-
-                Kirigami.Icon {
-                    source: card.look.icon
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-                }
-
-                ColumnLayout {
-                    spacing: 0
-
-                    QQC2.Label {
-                        Layout.fillWidth: true
-                        text: card.look.name
-                        font.bold: true
-                        wrapMode: Text.Wrap
-                    }
-
-                    QQC2.Label {
-                        Layout.fillWidth: true
-                        text: card.look.text
-                        wrapMode: Text.Wrap
-                    }
-
-                    QQC2.Label {
-                        Layout.fillWidth: true
-                        visible: card.note !== ""
-                        text: card.note
-                        wrapMode: Text.Wrap
-                        color: Kirigami.Theme.neutralTextColor
-                    }
-                }
+            // Below the hint, which Kante cuts after two lines.
+            QQC2.Label {
+                id: noteText
+                x: card.leftPadding
+                y: card.topPadding + card.implicitContentHeight + Kirigami.Units.smallSpacing
+                width: card.availableWidth
+                visible: card.note !== ""
+                text: card.note
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                color: Kirigami.Theme.neutralTextColor
             }
         }
     }
