@@ -1,6 +1,8 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/ImmichApi.js" as API
+import "../../contents/ui/PictureFormat.js" as Pictures
 
 // The large view of a photo: what opens it, its keys, its strip and its window.
 TestCase {
@@ -55,6 +57,7 @@ TestCase {
         views = [];
         wait(0);
         change("");
+        Pictures.webp.isReadable = null;
     }
 
     function keep(view) {
@@ -487,6 +490,58 @@ TestCase {
         compare(last.Accessible.name, "Photo 5 of 5");
         // At the end of the list, as a turn would.
         compare(s.feed.ends, 1);
+    }
+
+    // The paths the server was asked for.
+    function requests() {
+        const got = { paths: null };
+        API._json("http://127.0.0.1:18283/v4", "", "requests", null, function(err, paths) { got.paths = paths; });
+        tryVerify(function() { return got.paths !== null; });
+        return got.paths;
+    }
+
+    // The sizes of one photo asked for since then.
+    function sizesSince(count, id) {
+        return requests().slice(count).filter(function(p) { return p.includes("/" + id + "/"); })
+            .map(function(p) { return p.split("size=")[1]; });
+    }
+
+    function test_smallPictures_data() {
+        return [
+            { tag: "with WebP", isReadable: true, sizes: ["thumbnail"] },
+            { tag: "without", isReadable: false, sizes: ["thumbnail", "preview"] }
+        ];
+    }
+
+    function test_smallPictures(data) {
+        Pictures.webp.isReadable = data.isReadable;
+        const feed = createTemporaryObject(feeds, test, {
+            serverUrl: "http://127.0.0.1:18283/v4", apiKey: "key", kind: "favorites", count: 3
+        });
+        tryVerify(function() { return feed.photos.length === 3; });
+
+        const before = requests().length;
+        const strip = keep(createTemporaryObject(strips, test, { feed: feed }));
+        tryVerify(function() {
+            return tiles(strip).length === 3 && tiles(strip).every(function(t) { return t.uri !== ""; });
+        });
+        compare(sizesSince(before, "favorite-0001"), data.sizes);
+    }
+
+    // It only leaves its tile without: nothing for the log, nothing to tell.
+    function test_missingSmallIsQuiet() {
+        const feed = createTemporaryObject(feeds, test, {
+            serverUrl: "http://127.0.0.1:18283/v4", apiKey: "key", kind: "favorites", count: 3
+        });
+        tryVerify(function() { return feed.photos.length === 3; });
+        failOnWarning(/Immich Photo Widget/);
+        for (const id of ["missing-one", "failing-two"]) {
+            const got = { err: null };
+            feed.loadSmall(id, function(err) { got.err = err; });
+            tryVerify(function() { return got.err !== null; });
+        }
+        compare(feed.error, "");
+        compare(feed.photoError, "");
     }
 
     // ---- The window ----
