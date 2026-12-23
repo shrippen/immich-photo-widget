@@ -40,6 +40,9 @@ Item {
 
     implicitHeight: tileHeight
 
+    // The theme's accent, lighter where it would sink into the dark stage.
+    readonly property color _accent: KanteStyle.readable(KanteStyle.accentColor, KanteStyle.stageColor, 3)
+
     function _locate() {
         const at = feed.photos.findIndex(function(p) { return p.id === strip.currentId; });
         if (at >= 0) {
@@ -117,7 +120,8 @@ Item {
 
         width: strip.tileWidth
         height: strip.tileHeight
-        padding: 2
+        // The frame's room: under the picture it would not show.
+        padding: KanteStyle.lineWidth * 2
         focusPolicy: Qt.TabFocus
         Accessible.role: Accessible.Button
         Accessible.name: i18n("Photo %1 of %2", strip._first + index + 1, strip.count)
@@ -180,9 +184,9 @@ Item {
         background: Rectangle {
             color: "transparent"
             radius: Kirigami.Units.cornerRadius
-            // Thicker with the keyboard focus: both colors can be the same.
-            border.width: tile.visualFocus ? KanteStyle.lineWidth * 2 : tile.isCurrent ? KanteStyle.lineWidth : 0
-            border.color: tile.visualFocus ? KanteStyle.focusColor : KanteStyle.highlightColor
+            border.width: tile.visualFocus || tile.isCurrent ? tile.padding : 0
+            // Light for the keyboard focus, the accent for the photo on screen.
+            border.color: tile.visualFocus ? KanteStyle.stageTextColor : strip._accent
         }
     }
 

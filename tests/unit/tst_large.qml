@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/Kante"
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 import "../../contents/ui/PictureFormat.js" as Pictures
@@ -554,6 +555,32 @@ TestCase {
 
     function ids(strip) {
         return tiles(strip).map(function(t) { return t.pictureId; });
+    }
+
+    // The frames stand out on the dark ground, whatever the theme's accent, and show in full.
+    function test_stripFrames() {
+        const s = listed(["one", "two", "three"]);
+        const large = openLarge(s);
+        const strip = findChild(large, "strip");
+        tryVerify(function() { return tiles(strip).length === 3; });
+        const current = tiles(strip)[0];
+        const other = tiles(strip)[1];
+
+        function stands(tile) {
+            const frame = tile.background.border;
+            verify(KanteStyle.contrastOf(frame.color, KanteStyle.stageColor) >= 3, "" + frame.color);
+            // Under the picture it would not show.
+            verify(tile.padding >= frame.width);
+            return frame;
+        }
+        verify(stands(current).width > 0);
+        compare(other.background.border.width, 0);
+
+        other.forceActiveFocus(Qt.TabFocusReason);
+        const focused = stands(other);
+        verify(focused.width > 0);
+        // Not to be mistaken for the one on screen.
+        verify(!Qt.colorEqual(focused.color, current.background.border.color));
     }
 
     function test_stripAsksForSeenOnly() {
