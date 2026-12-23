@@ -26,6 +26,7 @@ Vorschlag: ein gemeinsamer Auswahl-Baustein für beide Listen und eine einzige S
 Beleg: `contents/ui/configDisplay.qml:55-75`, `:138-148` und `:150-160`, `:246-295` und `:298-345`; `contents/ui/main.qml:23-25`.
 
 ### 2. Jede Einstellung steht an fünf Stellen
+Behoben: #15
 Plasma übergibt jeder Einstellungsseite alle 16 Einstellungen samt Standardwert. Beide Seiten zählen sie deshalb vollständig auf, jeweils doppelt (Wert und Standardwert). Dazu kommt die eigentliche Liste der Einstellungen. Eine neue Einstellung oder ein anderer Standardwert muss an allen fünf Stellen von Hand gleich eingetragen werden.
 
 Teurer wird: jede neue Einstellung, etwa „Rahmen zur Wahl“ (Issue 4), „Themen“ und „Pause, wenn niemand hinsieht“ (Issue 5), und jede weitere Seite für „Einfache Einstellungen“ oder „Einrichtung in drei Schritten“ (Issue 3).
