@@ -10,7 +10,7 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 msgid "Connection"
-msgstr "接結"
+msgstr "接続"
 
 msgid "Paste your Immich API key here"
 msgstr "Immich API キーをここに貼り付けてください"
@@ -489,3 +489,15 @@ msgstr "暗号化されていません。自宅のネットワークでは一般
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "ここの写真はすべて非表示にしました。ボタンでもう一度表示できます。"
+
+msgid "View large"
+msgstr "大きく表示"
+
+msgid "Close"
+msgstr "閉じる"
+
+msgid "Photo %1 of %2"
+msgstr "写真 %1/%2"
+
+msgid "Photo"
+msgstr "写真"

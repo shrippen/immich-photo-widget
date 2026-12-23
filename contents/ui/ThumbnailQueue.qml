@@ -1,8 +1,9 @@
 import QtQuick
 
 /**
- * The small pictures of the tiles: a few at a time, each asked for once. A tile that left the
- * screen while it waited is passed over.
+ * The small pictures of the tiles: a few at a time. The last shown ones are kept, others load
+ * again; a tile holds its own, so none on screen goes blank. A tile that left the screen while
+ * it waited is passed over. One that did not come is asked for again when a tile asks again.
  *
  *   tile ─ask()─► _waiting ─► at most `limit` load() ─► _uris ─arrived()─► tiles
  */
@@ -12,8 +13,10 @@ QtObject {
     // load(pictureId, callback(error, dataUri))
     property var load
     readonly property int limit: 6
+    // Pictures held in memory, a few more than are seen at once: a long list would fill it.
+    readonly property int kept: 48
 
-    // pictureId -> data URI, "" when the picture did not come
+    // pictureId -> data URI of those that came; the last shown one at the end
     property var _uris: new Map()
     // Tiles with { pictureId, isPooled }
     property var _waiting: []
@@ -25,7 +28,21 @@ QtObject {
 
     // The picture if it is here already, else ""
     function uri(pictureId) {
-        return _uris.get(pictureId) || "";
+        if (!_uris.has(pictureId)) {
+            return "";
+        }
+        const found = _uris.get(pictureId);
+        _keep(pictureId, found);
+        return found;
+    }
+
+    // To the end of the line, which a Map keeps; the one longest not shown goes.
+    function _keep(pictureId, uri) {
+        _uris.delete(pictureId);
+        _uris.set(pictureId, uri);
+        if (_uris.size > kept) {
+            _uris.delete(_uris.keys().next().value);
+        }
     }
 
     function ask(tile) {
@@ -63,8 +80,10 @@ QtObject {
                 return;
             }
             loading.delete(pictureId);
-            _uris.set(pictureId, err ? "" : uri);
-            arrived(pictureId, _uris.get(pictureId));
+            if (!err) {
+                _keep(pictureId, uri);
+            }
+            arrived(pictureId, err ? "" : uri);
             _next();
         }));
     }

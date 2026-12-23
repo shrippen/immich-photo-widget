@@ -493,3 +493,15 @@ msgstr "Sin cifrar, habitual en la red propia."
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "Has ocultado aquí todas las fotos. El botón las vuelve a mostrar."
+
+msgid "View large"
+msgstr "Ver en grande"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Photo %1 of %2"
+msgstr "Foto %1 de %2"
+
+msgid "Photo"
+msgstr "Foto"

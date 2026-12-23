@@ -493,3 +493,15 @@ msgstr "Ikke kryptert, noe som er vanlig i eget nett."
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "Du har skjult alle bildene her. Knappen viser dem igjen."
+
+msgid "View large"
+msgstr "Vis stort"
+
+msgid "Close"
+msgstr "Lukk"
+
+msgid "Photo %1 of %2"
+msgstr "Bilde %1 av %2"
+
+msgid "Photo"
+msgstr "Bilde"

@@ -11,6 +11,12 @@ QtObject {
 
     readonly property list<PlasmaCore.Action> entries: [
         PlasmaCore.Action {
+            text: i18n("View large")
+            icon.name: "view-fullscreen"
+            visible: menu.actions.hasPhoto
+            onTriggered: menu.actions.showLarge()
+        },
+        PlasmaCore.Action {
             text: i18n("Next photo")
             icon.name: "media-skip-forward"
             visible: menu.actions.canBrowse

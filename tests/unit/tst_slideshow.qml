@@ -145,6 +145,45 @@ TestCase {
         }
     }
 
+    // A refresh of the newest photos drops the oldest one, which can be the paused one.
+    function pausedOnLast(ids) {
+        const s = start(ids);
+        tryCompare(s.view, "shownId", ids[0]);
+        s.view.advance();
+        tryCompare(s.view, "shownId", ids[1]);
+        s.view.togglePause();
+        return s;
+    }
+
+    function test_pauseKeepsLostPhoto() {
+        const s = pausedOnLast(["one", "two", "three"]);
+        s.feed.list(["zero", "one", "three"]);
+        wait(200);
+        compare(s.view.shownId, "two");
+        // Again: the list has lost it for a while already.
+        s.feed.list(["new", "zero", "one", "three"]);
+        wait(200);
+        compare(s.view.shownId, "two");
+        // The one that followed it comes next.
+        s.view.advance();
+        tryCompare(s.view, "shownId", "three");
+    }
+
+    function test_pauseLostPhotoBack() {
+        const s = pausedOnLast(["one", "two", "three"]);
+        s.feed.list(["zero", "one", "three"]);
+        s.view.goBack();
+        tryCompare(s.view, "shownId", "one");
+    }
+
+    function test_pauseLostThenHidden() {
+        const s = pausedOnLast(["one", "two", "three"]);
+        s.feed.list(["zero", "one", "three"]);
+        s.feed.hidden = ["two"];
+        s.feed.list(["zero", "one", "three"]);
+        tryCompare(s.view, "shownId", "three");
+    }
+
     // An archived or no longer chosen photo must not stay below the message.
     function test_emptyListClears() {
         const s = start(["one", "two"]);

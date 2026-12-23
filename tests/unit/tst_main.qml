@@ -1,7 +1,9 @@
 import QtQuick
 import QtTest
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.workspace.dbus as DBus
 import org.kde.plasma.plasmoid
+import "../../contents/ui"
 
 // main.qml itself: the size of a new widget, and which view Plasma shows at which size.
 TestCase {
@@ -41,6 +43,8 @@ TestCase {
         }
     }
 
+    Component { id: stores; KeyStore {} }
+
     function i18n(text) {
         return text;
     }
@@ -50,9 +54,9 @@ TestCase {
     }
 
     // The page as shipped, without what only Plasma itself can attach.
-    function load(formFactor) {
+    function load(formFactor, changes) {
         // Stays: the widget, destroyed after the test, still reads it.
-        Plasmoid.configuration = configs.createObject(test);
+        Plasmoid.configuration = configs.createObject(test, changes || {});
         Plasmoid.formFactor = formFactor;
 
         const request = new XMLHttpRequest();
@@ -62,7 +66,9 @@ TestCase {
 
         const code = request.responseText
             .replace(/Plasmoid\.backgroundHints:[^\n]*\n[^\n]*\n/, "")
-            .replace(/Plasmoid\.contextualActions:[^\n]*\n/, "");
+            .replace(/Plasmoid\.contextualActions:[^\n]*\n/, "")
+            .replace("PlasmoidItem {", "PlasmoidItem { property alias spiedActions: photoActions; "
+                     + "property alias spiedMenu: photoMenu; property alias spiedLarge: largeWindow");
         return createTemporaryQmlObject(code, test, String(Qt.resolvedUrl("../../contents/ui/page.qml")));
     }
 
@@ -93,6 +99,55 @@ TestCase {
     function test_panel() {
         const widget = load(PlasmaCore.Types.Horizontal);
         compare(shown(widget, 600, 500), widget.compactRepresentation);
+    }
+
+    // Also from the large view of a panel widget that was never opened.
+    function test_settingsOnce() {
+        const widget = load(PlasmaCore.Types.Horizontal);
+        const before = Plasmoid.configured;
+        widget.spiedActions.openSettings();
+        compare(Plasmoid.configured, before + 1);
+
+        const full = createTemporaryObject(widget.fullRepresentation, test, { width: 400, height: 300 });
+        verify(full);
+        widget.spiedActions.openSettings();
+        compare(Plasmoid.configured, before + 2);
+    }
+
+    // While the widget is set up (again), there is nothing to do with a photo, and the large view
+    // of the one before goes.
+    function test_setupTakesThePhoto() {
+        const server = "http://127.0.0.1:18283/v4";
+        DBus.SessionBus.reset();
+        const got = { done: false };
+        createTemporaryObject(stores, test).save(server, "key", function() { got.done = true; });
+        tryVerify(function() { return got.done; });
+
+        const widget = load(PlasmaCore.Types.Planar, { serverUrl: server, keyRevision: 1 });
+        const actions = widget.spiedActions;
+        tryVerify(function() { return actions.hasPhoto && actions.canBrowse; });
+        const full = createTemporaryObject(widget.fullRepresentation, test, { width: 400, height: 300 });
+        const content = findChild(widget.spiedLarge, "content");
+        actions.showLarge();
+        tryVerify(function() { return content.item !== null; });
+
+        Plasmoid.configuration.setupOpen = true;
+        tryVerify(function() { return content.item === null; });
+        verify(!actions.hasPhoto);
+        verify(!actions.canBrowse);
+        // "View large", "Next", "Pause", the heart and hiding
+        for (let i = 0; i < 5; i++) {
+            verify(!widget.spiedMenu.entries[i].visible, widget.spiedMenu.entries[i].text);
+        }
+        verify(!findChild(full, "next").visible);
+        mouseClick(full);
+        actions.hide();
+        wait(50);
+        compare(content.item, null);
+        compare(Plasmoid.configuration.hiddenPhotos.length, 0);
+
+        Plasmoid.configuration.setupOpen = false;
+        tryVerify(function() { return actions.hasPhoto; });
     }
 
     // The desktop gives a new widget the size of its root item.

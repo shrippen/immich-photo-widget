@@ -42,6 +42,26 @@ FeedCase {
         compare(feed.isFavorite("favorite-0000"), false);
     }
 
+    // A list asked for before the heart was pressed knows nothing of it.
+    function test_lateListKeepsHeart() {
+        const feed = start({});
+        tryVerify(function() { return feed.photos.length === 2; });
+        verify(!feed.isFavorite("own"));
+
+        change("slow_list=1");
+        feed.refresh();
+        let done = null;
+        feed.toggleFavorite("own", function(err) { done = err; });
+        tryVerify(function() { return done === null && !feed.loading; });
+        verify(feed.isFavorite("own"));
+
+        // A list asked for afterwards counts again.
+        change("");
+        feed.refresh();
+        tryCompare(feed, "loading", false);
+        verify(!feed.isFavorite("own"));
+    }
+
     function test_largeLibraryStaysSmall() {
         const feed = start({ kind: "favorites", useAll: true, maxPhotos: 400 });
         tryVerify(function() { return feed.photos.length === 250; });

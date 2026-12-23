@@ -158,7 +158,11 @@
     "The photo server has moved. Type this address: %1": "Der Fotoserver ist umgezogen. Gib diese Adresse ein: %1",
     "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up.": "Der Fotoserver ist umgezogen, die neue Adresse lässt sich hier nicht anzeigen. Frag den, der ihn eingerichtet hat.",
     "Not encrypted, which is common in your own network.": "Nicht verschlüsselt, im eigenen Netz üblich.",
-    "You hid every photo here. The button shows them again.": "Du hast hier alle Fotos versteckt. Der Knopf zeigt sie wieder."
+    "You hid every photo here. The button shows them again.": "Du hast hier alle Fotos versteckt. Der Knopf zeigt sie wieder.",
+    "View large": "Groß ansehen",
+    "Close": "Schließen",
+    "Photo %1 of %2": "Foto %1 von %2",
+    "Photo": "Foto"
   },
   "es": {
     "Connection": "Conexión",
@@ -319,7 +323,11 @@
     "The photo server has moved. Type this address: %1": "El servidor de fotos se ha mudado. Escribe esta dirección: %1",
     "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up.": "El servidor de fotos se ha mudado, pero la nueva dirección no se puede mostrar aquí. Pregunta a quien lo configuró.",
     "Not encrypted, which is common in your own network.": "Sin cifrar, habitual en la red propia.",
-    "You hid every photo here. The button shows them again.": "Has ocultado aquí todas las fotos. El botón las vuelve a mostrar."
+    "You hid every photo here. The button shows them again.": "Has ocultado aquí todas las fotos. El botón las vuelve a mostrar.",
+    "View large": "Ver en grande",
+    "Close": "Cerrar",
+    "Photo %1 of %2": "Foto %1 de %2",
+    "Photo": "Foto"
   },
   "fi": {
     "Connection": "Yhteys",
@@ -480,7 +488,11 @@
     "The photo server has moved. Type this address: %1": "Kuvapalvelin on muuttanut. Kirjoita tämä osoite: %1",
     "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up.": "Kuvapalvelin on muuttanut, mutta uutta osoitetta ei voi näyttää tässä. Kysy siltä, joka otti sen käyttöön.",
     "Not encrypted, which is common in your own network.": "Ei salattu, mikä on tavallista omassa verkossa.",
-    "You hid every photo here. The button shows them again.": "Olet piilottanut täältä kaikki kuvat. Painike näyttää ne taas."
+    "You hid every photo here. The button shows them again.": "Olet piilottanut täältä kaikki kuvat. Painike näyttää ne taas.",
+    "View large": "Näytä suurena",
+    "Close": "Sulje",
+    "Photo %1 of %2": "Kuva %1/%2",
+    "Photo": "Kuva"
   },
   "fr": {
     "Connection": "Connexion",
@@ -641,7 +653,11 @@
     "The photo server has moved. Type this address: %1": "Le serveur photo a déménagé. Saisissez cette adresse : %1",
     "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up.": "Le serveur photo a déménagé, mais sa nouvelle adresse ne peut pas être affichée ici. Demandez à la personne qui l’a installé.",
     "Not encrypted, which is common in your own network.": "Non chiffré, ce qui est courant sur son propre réseau.",
-    "You hid every photo here. The button shows them again.": "Vous avez masqué toutes les photos ici. Le bouton les réaffiche."
+    "You hid every photo here. The button shows them again.": "Vous avez masqué toutes les photos ici. Le bouton les réaffiche.",
+    "View large": "Afficher en grand",
+    "Close": "Fermer",
+    "Photo %1 of %2": "Photo %1 sur %2",
+    "Photo": "Photo"
   },
   "it": {
     "Connection": "Connessione",
@@ -802,10 +818,14 @@
     "The photo server has moved. Type this address: %1": "Il server delle foto si è spostato. Scrivi questo indirizzo: %1",
     "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up.": "Il server di foto si è spostato, ma il nuovo indirizzo non può essere mostrato qui. Chiedi a chi l’ha configurato.",
     "Not encrypted, which is common in your own network.": "Non cifrato, come è usuale nella propria rete.",
-    "You hid every photo here. The button shows them again.": "Qui hai nascosto tutte le foto. Il pulsante le mostra di nuovo."
+    "You hid every photo here. The button shows them again.": "Qui hai nascosto tutte le foto. Il pulsante le mostra di nuovo.",
+    "View large": "Guarda in grande",
+    "Close": "Chiudi",
+    "Photo %1 of %2": "Foto %1 di %2",
+    "Photo": "Foto"
   },
   "ja": {
-    "Connection": "接結",
+    "Connection": "接続",
     "Paste your Immich API key here": "Immich API キーをここに貼り付けてください",
     "Order:": "順序：",
     "Shuffle": "シャッフル",
@@ -963,7 +983,11 @@
     "The photo server has moved. Type this address: %1": "写真サーバーは移転しました。次のアドレスを入力してください：%1",
     "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up.": "写真サーバーは移転しましたが、新しいアドレスはここに表示できません。サーバーを設定した人に聞いてください。",
     "Not encrypted, which is common in your own network.": "暗号化されていません。自宅のネットワークでは一般的です。",
-    "You hid every photo here. The button shows them again.": "ここの写真はすべて非表示にしました。ボタンでもう一度表示できます。"
+    "You hid every photo here. The button shows them again.": "ここの写真はすべて非表示にしました。ボタンでもう一度表示できます。",
+    "View large": "大きく表示",
+    "Close": "閉じる",
+    "Photo %1 of %2": "写真 %1/%2",
+    "Photo": "写真"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -1124,7 +1148,11 @@
     "The photo server has moved. Type this address: %1": "Bildeserveren har flyttet. Skriv inn denne adressen: %1",
     "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up.": "Bildeserveren har flyttet, men den nye adressen kan ikke vises her. Spør den som satte den opp.",
     "Not encrypted, which is common in your own network.": "Ikke kryptert, noe som er vanlig i eget nett.",
-    "You hid every photo here. The button shows them again.": "Du har skjult alle bildene her. Knappen viser dem igjen."
+    "You hid every photo here. The button shows them again.": "Du har skjult alle bildene her. Knappen viser dem igjen.",
+    "View large": "Vis stort",
+    "Close": "Lukk",
+    "Photo %1 of %2": "Bilde %1 av %2",
+    "Photo": "Bilde"
   },
   "sv": {
     "Connection": "Anslutning",
@@ -1285,7 +1313,11 @@
     "The photo server has moved. Type this address: %1": "Fotoservern har flyttat. Skriv in den här adressen: %1",
     "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up.": "Fotoservern har flyttat, men den nya adressen kan inte visas här. Fråga den som ställde in den.",
     "Not encrypted, which is common in your own network.": "Inte krypterat, vilket är vanligt i det egna nätverket.",
-    "You hid every photo here. The button shows them again.": "Du har dolt alla foton här. Knappen visar dem igen."
+    "You hid every photo here. The button shows them again.": "Du har dolt alla foton här. Knappen visar dem igen.",
+    "View large": "Visa stort",
+    "Close": "Stäng",
+    "Photo %1 of %2": "Foto %1 av %2",
+    "Photo": "Foto"
   },
   "zh_CN": {
     "Connection": "连接",
@@ -1446,6 +1478,10 @@
     "The photo server has moved. Type this address: %1": "照片服务器已搬迁。请输入此地址：%1",
     "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up.": "照片服务器已迁移，但新地址无法在此显示。请询问安装它的人。",
     "Not encrypted, which is common in your own network.": "未加密，这在自己的网络中很常见。",
-    "You hid every photo here. The button shows them again.": "你已隐藏这里的所有照片。按按钮即可重新显示。"
+    "You hid every photo here. The button shows them again.": "你已隐藏这里的所有照片。按按钮即可重新显示。",
+    "View large": "放大查看",
+    "Close": "关闭",
+    "Photo %1 of %2": "第 %1 张，共 %2 张",
+    "Photo": "照片"
   }
 }

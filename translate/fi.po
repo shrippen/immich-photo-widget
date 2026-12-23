@@ -493,3 +493,15 @@ msgstr "Ei salattu, mikä on tavallista omassa verkossa."
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "Olet piilottanut täältä kaikki kuvat. Painike näyttää ne taas."
+
+msgid "View large"
+msgstr "Näytä suurena"
+
+msgid "Close"
+msgstr "Sulje"
+
+msgid "Photo %1 of %2"
+msgstr "Kuva %1/%2"
+
+msgid "Photo"
+msgstr "Kuva"

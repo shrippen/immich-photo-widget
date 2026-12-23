@@ -7,6 +7,7 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - **Slideshow mode** — crossfade transitions, configurable interval, pause
 - **Buttons and right-click menu** — back, pause, next, favorite, hide a photo in this widget
 - **On the photo** — month, place and people, each can be switched off
+- **Large view** — a click shows the whole photo on the full screen; Esc closes, arrows browse
 - **Daily photo mode** — one photo per calendar day, resets at midnight
 - **Any size** — small shows the photo, medium adds the date and buttons, large place and people; a small picture in a panel
 - Photo sources: recent, favorites, random, albums, or by person

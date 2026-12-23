@@ -23,9 +23,12 @@ QtObject {
     // Something to tell for a moment.
     signal noticed(int notice)
     signal settingsRequested()
+    signal largeRequested()
 
     readonly property string photoId: view ? view.shownId : ""
-    readonly property bool hasPhoto: photoId !== ""
+    // The setup has taken the widget: nothing is done with a photo then.
+    property bool isSettingUp: false
+    readonly property bool hasPhoto: photoId !== "" && !isSettingUp
     readonly property bool canBrowse: hasPhoto && view.canBrowse
     readonly property bool paused: canBrowse && view.paused
     readonly property bool isFavorite: feed.isFavorite(photoId)
@@ -47,6 +50,15 @@ QtObject {
 
     function togglePause() {
         view.togglePause();
+    }
+
+    // Jumps to this photo of the slideshow.
+    function show(id) {
+        view.showPhoto(id);
+    }
+
+    function showLarge() {
+        largeRequested();
     }
 
     function toggleFavorite() {

@@ -493,3 +493,15 @@ msgstr "Non chiffré, ce qui est courant sur son propre réseau."
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "Vous avez masqué toutes les photos ici. Le bouton les réaffiche."
+
+msgid "View large"
+msgstr "Afficher en grand"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Photo %1 of %2"
+msgstr "Photo %1 sur %2"
+
+msgid "Photo"
+msgstr "Photo"

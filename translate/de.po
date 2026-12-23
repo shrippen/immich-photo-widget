@@ -493,3 +493,15 @@ msgstr "Nicht verschlüsselt, im eigenen Netz üblich."
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "Du hast hier alle Fotos versteckt. Der Knopf zeigt sie wieder."
+
+msgid "View large"
+msgstr "Groß ansehen"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Photo %1 of %2"
+msgstr "Foto %1 von %2"
+
+msgid "Photo"
+msgstr "Foto"

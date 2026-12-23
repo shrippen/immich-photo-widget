@@ -489,3 +489,15 @@ msgstr "未加密，这在自己的网络中很常见。"
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "你已隐藏这里的所有照片。按按钮即可重新显示。"
+
+msgid "View large"
+msgstr "放大查看"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Photo %1 of %2"
+msgstr "第 %1 张，共 %2 张"
+
+msgid "Photo"
+msgstr "照片"

@@ -50,12 +50,14 @@ TestCase {
         compare(queue.asked[6], "p8");
         compare(queue.uri("p0"), "data:first");
 
-        // Neither a picture that is here nor one that did not come is asked for again.
+        // A picture that is here is not asked for again; one that did not come is.
         queue.answers[1]({ kind: "gone" }, null);
         queue.ask(tile("p0"));
-        queue.ask(tile("p1"));
         compare(queue.asked.length, 7);
         compare(queue.uri("p1"), "");
+        queue.ask(tile("p1"));
+        compare(queue.asked.length, 8);
+        compare(queue.asked[7], "p1");
     }
 
     // An answer from before reset() is dropped.

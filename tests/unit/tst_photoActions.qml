@@ -325,13 +325,14 @@ TestCase {
         const s = connectTo("v4");
         const menu = createTemporaryObject(menus, test, { actions: s.actions });
         tryCompare(s.view, "shownId", "own");
-        compare(entries(menu), ["Next photo", "Pause", "Add to favorites", "Don't show this photo again",
+        compare(entries(menu), ["View large", "Next photo", "Pause", "Add to favorites", "Don't show this photo again",
                                 "Choose photos…"]);
         s.actions.togglePause();
-        compare(entries(menu)[1], "Resume");
+        compare(entries(menu)[2], "Resume");
         s.actions.hide();
         tryCompare(s.view, "shownId", "other-album");
-        compare(entries(menu), ["Add to favorites", "Don't show this photo again", "Show hidden photos again",
+        compare(entries(menu), ["View large", "Add to favorites", "Don't show this photo again",
+                                "Show hidden photos again",
                                 "Choose photos…"]);
         s.actions.hide();
         tryCompare(s.view, "shownId", "");
@@ -342,14 +343,15 @@ TestCase {
         const s = connectTo("v4", { kind: "favorites" });
         const menu = createTemporaryObject(menus, test, { actions: s.actions });
         tryVerify(function() { return s.view.shownId !== ""; });
-        compare(entries(menu)[2], "Remove from favorites");
+        compare(entries(menu)[3], "Remove from favorites");
     }
 
     function test_menuDaily() {
         const s = connectTo("v4", {}, dailies);
         const menu = createTemporaryObject(menus, test, { actions: s.actions });
         tryVerify(function() { return s.view.shownId !== ""; });
-        compare(entries(menu), ["Add to favorites", "Don't show this photo again", "Choose photos…"]);
+        compare(entries(menu), ["View large", "Add to favorites", "Don't show this photo again",
+                                "Choose photos…"]);
     }
 
     function shownButtons(overlay) {
@@ -587,7 +589,7 @@ TestCase {
     // It says where to look, and takes there where both fit; else the sentence is worth more.
     function test_permissionNotice(data) {
         const s = layered(data.size);
-        const asked = createTemporaryObject(spies, test, { target: overlay, signalName: "settingsRequested" });
+        const asked = createTemporaryObject(spies, test, { target: s.actions, signalName: "settingsRequested" });
         s.actions.noticed(PhotoActions.Notice.NOT_ALLOWED);
         const button = findChild(overlay, "noticeButton");
         const text = findChild(overlay, "noticeText");
@@ -639,6 +641,49 @@ TestCase {
         tryCompare(bar, "opacity", 0);
         tap(overlay);
         verify(bar.isShown);
+    }
+
+    // A tap on a button is use of the bar: it stays for another while. Seen on the timer of the
+    // bar, so that no load on the computer changes the outcome.
+    function test_touchKeepsBar() {
+        const s = connectTo("v4");
+        overlay = overlays.createObject(test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        const pause = findChild(overlay, "pause");
+        const bar = pause.parent.parent;
+        mouseMove(test, -10, -10);
+        tryCompare(bar, "opacity", 0);
+        verify(waitForRendering(overlay));
+
+        // Never runs out while the test runs.
+        bar.revealTime = 3600000;
+        const timer = Array.from(bar.data).find(function(o) { return o.interval === bar.revealTime; });
+        tap(pause);
+        verify(timer.running);
+        tryCompare(bar, "opacity", 1);
+
+        const turns = createTemporaryObject(spies, test, { target: timer, signalName: "runningChanged" });
+        tap(pause);
+        compare(s.view.paused, true);
+        // Stopped and started again.
+        compare(turns.count, 2);
+        verify(timer.running);
+    }
+
+    // Without asset.read the photo of the day stays: the refusal says nothing about it.
+    function test_dailyNoRightToRead() {
+        const s = connectTo("v4", { refreshSeconds: 1 }, dailies);
+        tryVerify(function() { return s.view.shownId !== "" && s.feed.photos.length > 1; });
+        const shown = s.view.shownId;
+        change("forbidden=" + shown);
+
+        for (let turn = 0; turn < 2; turn++) {
+            // The next check is due after the refresh time.
+            wait(1100);
+            s.view.update();
+            wait(200);
+            compare(s.view.shownId, shown);
+        }
     }
 
     function test_cornerNoteAboveBar_data() {

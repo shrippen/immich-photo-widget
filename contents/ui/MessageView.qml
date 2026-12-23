@@ -7,7 +7,8 @@ import "ErrorKinds.js" as Errors
 
 /**
  * Says over the widget what is wrong. Photos on screen stay: only what the settings solve covers
- * them, a lost connection or a server error is just noted in the corner.
+ * them, a lost connection or a server error is just noted in the corner. Without a photo there is
+ * always something: the message, the running indicator, or both while it tries again.
  *
  *   +----------------+      +----------------+
  *   |     (icon)     |      |                |
@@ -22,6 +23,8 @@ Item {
     property string problem: Errors.ErrorKind.NONE
     property bool hasPhoto: false
     property bool loading: false
+    // On a ground that is not the theme's: the words get the theme's below them, photo or not.
+    property bool isBacked: false
     // Taken at the bottom by the buttons on the photo.
     property real lift: 0
 
@@ -40,13 +43,19 @@ Item {
         ? note.height + Kirigami.Units.smallSpacing + lift : 0
     readonly property bool covers: visible && _covers
 
-    readonly property bool _needsSettings: texts.needsSettings(problem)
-    readonly property bool _allHidden: problem === Errors.ErrorKind.ALL_HIDDEN
-    readonly property bool _covers: problem !== Errors.ErrorKind.NONE
-                                    && (_needsSettings || (!hasPhoto && !loading))
+    // A retry by hand empties the feed first: its message stays until the answer is there.
+    property string _retried: Errors.ErrorKind.NONE
+    readonly property string _problem: problem === Errors.ErrorKind.NONE && loading && !hasPhoto
+                                       ? _retried : problem
+
+    readonly property bool _needsSettings: texts.needsSettings(_problem)
+    readonly property bool _allHidden: _problem === Errors.ErrorKind.ALL_HIDDEN
+    readonly property bool _covers: _problem !== Errors.ErrorKind.NONE && (_needsSettings || !hasPhoto)
+    // No photo, and either on its way or without a word yet, e.g. while the first one loads.
+    readonly property bool _isBusy: !hasPhoto && (loading || !_covers)
     // Told by the state of the list or after the view gave up. A broken photo is skipped without
     // it, but one without an answer for 30 s counts as a lost connection.
-    readonly property bool _offline: hasPhoto && Errors.isOutage(problem)
+    readonly property bool _offline: hasPhoto && Errors.isOutage(_problem)
 
     // The sentence says what to do, so it stays longest: where there is too little room, first the
     // icon goes, then the heading. Each shows only without a word broken apart.
@@ -71,6 +80,15 @@ Item {
     readonly property bool _fitsNoteText: _wordsFit(noteText)
         && noteText.implicitHeight + 4 * Kirigami.Units.smallSpacing <= height
 
+    // Later: the key can arrive within the call, between two states of loading.
+    onLoadingChanged: Qt.callLater(_forgetRetried)
+
+    function _forgetRetried() {
+        if (!loading) {
+            _retried = Errors.ErrorKind.NONE;
+        }
+    }
+
     // With word wrap a text is wider than its label only where one word is. Qt gives the width
     // of the text in whole pixels, the label may have half ones.
     function _wordsFit(label) {
@@ -85,7 +103,7 @@ Item {
     Rectangle {
         anchors.fill: content
         anchors.margins: -Kirigami.Units.smallSpacing
-        visible: content.visible && view.hasPhoto
+        visible: content.visible && (view.hasPhoto || view.isBacked)
         radius: Kirigami.Units.cornerRadius
         color: Kirigami.Theme.backgroundColor
     }
@@ -108,7 +126,7 @@ Item {
             width: Math.min(Kirigami.Units.iconSizes.huge, view.width,
                             view._hasWords ? Kirigami.Units.iconSizes.huge : view._iconRoom)
             height: width
-            source: texts.icon(view.problem)
+            source: texts.icon(view._problem)
             visible: view._fitsIcon
         }
 
@@ -118,7 +136,7 @@ Item {
             width: parent.width
             level: 3
             font.weight: Font.Bold
-            text: texts.title(view.problem)
+            text: texts.title(view._problem)
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             visible: view._fitsHeading
@@ -128,7 +146,7 @@ Item {
             id: sentence
             objectName: "sentence"
             width: parent.width
-            text: texts.sentence(view.problem)
+            text: texts.sentence(view._problem)
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             visible: view._fitsSentence
@@ -182,9 +200,23 @@ Item {
                     view.settingsRequested();
                     return;
                 }
+                view._retried = view._problem;
                 view.retryRequested();
             }
         }
+    }
+
+    // In the middle; beside the button while the message stays.
+    PlasmaComponents3.BusyIndicator {
+        id: busy
+        objectName: "busy"
+        visible: view._isBusy
+        width: view._covers ? button.height
+                            : Math.min(Kirigami.Units.iconSizes.huge, view.width, view.height)
+        height: width
+        x: view._covers ? Math.min(content.x + button.x + button.width, view.width - width)
+                        : (view.width - width) / 2
+        y: view._covers ? content.y + button.y : (view.height - height) / 2
     }
 
     // What the button would need with its words.
@@ -225,7 +257,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Kirigami.Units.iconSizes.small
                 height: width
-                source: texts.icon(view.problem)
+                source: texts.icon(view._problem)
                 isMask: true
                 color: view.noteForeground
             }
@@ -236,7 +268,7 @@ Item {
                 visible: view._fitsNoteText
                 width: Math.min(implicitWidth, view.width - noteIcon.width - noteRow.spacing
                                                - 4 * Kirigami.Units.smallSpacing)
-                text: texts.title(view.problem)
+                text: texts.title(view._problem)
                 wrapMode: Text.WordWrap
                 color: view.noteForeground
             }

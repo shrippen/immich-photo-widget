@@ -139,7 +139,7 @@ QtObject {
         _withKey(API.fetchAlbums, url, _listing, callback);
     }
 
-    // callback(error, people): the named ones
+    // callback(error, people): all, also those without a name
     function fetchPeople(url, callback) {
         _withKey(API.fetchPeople, url, _listing, callback);
     }
