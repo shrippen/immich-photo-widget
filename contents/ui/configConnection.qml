@@ -111,7 +111,7 @@ SettingsPage {
         _statusColor = Kirigami.Theme.textColor;
         if (typed.includes("://")) {
             serverUrlField.text = serverLink.cleanUrl(typed);
-            _connectTo(serverUrlField.text, key, turn);
+            _connectTo(serverUrlField.text, key, turn, typed);
             return;
         }
 
@@ -120,22 +120,22 @@ SettingsPage {
                 return;
             }
             if (err) {
-                _finish(errorTexts.refusal(err), Kirigami.Theme.negativeTextColor);
+                _finish(errorTexts.refusal(err, typed), Kirigami.Theme.negativeTextColor);
                 return;
             }
             serverUrlField.text = server;
-            _connectTo(server, key, turn);
+            _connectTo(server, key, turn, typed);
         });
     }
 
     // The new revision tells the widget to fetch the key.
-    function _connectTo(server, key, turn) {
+    function _connectTo(server, key, turn, typed) {
         serverLink.connectTo(server, key, function(err, lacking, used) {
             if (turn !== _turn) {
                 return;
             }
             if (err) {
-                _finish(errorTexts.refusal(err), Kirigami.Theme.negativeTextColor);
+                _finish(errorTexts.refusal(err, typed), Kirigami.Theme.negativeTextColor);
                 return;
             }
             apiKeyField.clear();

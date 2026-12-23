@@ -473,11 +473,17 @@ msgstr "Avaimelta puuttuu: %1"
 msgid "%1. Everything else works."
 msgstr "%1. Kaikki muu toimii."
 
-msgid "No key is stored for this photo server."
-msgstr "Tälle kuvapalvelimelle ei ole tallennettu avainta."
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "Tälle kuvapalvelimelle ei ole tallennettu avainta. Liitä API-avaimesi."
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1. Salli tämä avaimelle Immichissä ja yritä uudelleen."
 
 msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
 msgstr "Kuvapalvelimeen saa yhteyden vain salaamattomana. Jos haluat sen silti, kirjoita eteen http://."
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://."
+msgstr "Kuvapalvelimeen saa yhteyden vain salaamattomana. Jos haluat sen silti, kirjoita https://:n tilalle http://."
 
 msgid "The photo server has moved. Type this address: %1"
 msgstr "Kuvapalvelin on muuttanut. Kirjoita tämä osoite: %1"

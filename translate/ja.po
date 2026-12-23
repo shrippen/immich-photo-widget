@@ -469,11 +469,17 @@ msgstr "キーに足りない権限: %1"
 msgid "%1. Everything else works."
 msgstr "%1。その他はすべて使えます。"
 
-msgid "No key is stored for this photo server."
-msgstr "この写真サーバーのキーは保存されていません。"
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "この写真サーバーのキーは保存されていません。API キーを貼り付けてください。"
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1。Immich でキーにこの権限を許可してから、もう一度お試しください。"
 
 msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
 msgstr "写真サーバーには暗号化なしでしか接続できません。それでもよければ、先頭に http:// を付けてください。"
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://."
+msgstr "写真サーバーには暗号化なしでしか接続できません。それでもよければ、https:// の代わりに http:// を入力してください。"
 
 msgid "The photo server has moved. Type this address: %1"
 msgstr "写真サーバーは移転しました。次のアドレスを入力してください：%1"

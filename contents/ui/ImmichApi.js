@@ -175,20 +175,25 @@ function _askPing(server, callback) {
     _sendOnce(request, read, function(err, word) { callback(!err && word === PONG, answered); });
 }
 
+// What the ping of `asked` means for connecting: {server: the address to use}, or {error}. A
+// redirect that the key must not follow is an error, whatever answers there.
+function pingResult(asked, answered, isPong) {
+    const target = redirectTarget(asked, answered);
+    // What another computer is named for counts only when Immich is there, not a login page.
+    const isElsewhere = target.error && target.error.address !== undefined;
+    if (target.error && (isPong || !isElsewhere)) {
+        return { error: target.error };
+    }
+    return isPong ? { server: target.server }
+                  : { error: { kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" } };
+}
+
 // For connecting. callback(error, server): whether Immich answers at this address, and the
-// address to use for it. It needs no key for that. A redirect that the key must not follow is an
-// error, whatever answers there.
+// address to use for it. It needs no key for that.
 function ping(server, callback) {
     _askPing(server, function(isPong, answered) {
-        const target = redirectTarget(server, answered);
-        // What another computer is named for counts only when Immich is there, not a login page.
-        const isElsewhere = target.error && target.error.address !== undefined;
-        if (target.error && (isPong || !isElsewhere)) {
-            callback(target.error);
-            return;
-        }
-        callback(isPong ? null : { kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" },
-                 isPong ? target.server : null);
+        const result = pingResult(server, answered, isPong);
+        callback(result.error || null, result.server || null);
     });
 }
 

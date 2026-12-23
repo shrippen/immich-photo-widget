@@ -3,6 +3,7 @@ import QtTest
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 import "../../contents/ui/Permissions.js" as Permissions
 
@@ -355,7 +356,9 @@ TestCase {
         const s = open();
         item(s, "address").text = data.address;
         next(s);
-        tryVerify(function() { return problem(s).includes("No photo server answers"); });
+        // Typed with https://, the sentence also says that at home it is often http://.
+        const says = data.tag === "https typed" ? "starts with “http://”" : "No photo server answers";
+        tryVerify(function() { return problem(s).includes(says); });
         compare(s.view.step, SetupView.Step.ADDRESS);
         compare(item(s, "address").text, data.address);
         compare(s.settings.serverUrl, "");
@@ -372,6 +375,53 @@ TestCase {
         compare(s.settings.serverUrl, "");
         compare(s.settings.keyRevision, 0);
         compare(stored(), "");
+    }
+
+    function test_serverGoneAtKey() {
+        const s = open();
+        toKey(s);
+        change("fail=503");
+        item(s, "key").text = "key";
+        next(s);
+        tryCompare(item(s, "problem"), "visible", true);
+        compare(problem(s), "No photo server answers at this address. Please check it.");
+    }
+
+    // What is wrong with the address is said where it can be typed: back in step 1.
+    function test_movedAtKey_data() {
+        return [
+            { tag: "moved", to: "http://localhost:18283", says: "Type this address: http://localhost:18283/v4" },
+            { tag: "unencrypted", to: "http://0.0.0.0:18283", says: "type this address: http://0.0.0.0:18283/v4" }
+        ];
+    }
+
+    function test_movedAtKey(data) {
+        const s = open();
+        toKey(s);
+        change("redirect=" + data.to);
+        item(s, "key").text = "key";
+        next(s);
+        reach(s, SetupView.Step.ADDRESS);
+        tryVerify(function() { return problem(s).includes(data.says); });
+        compare(item(s, "address").text, server);
+        compare(stored(), "");
+    }
+
+    // Typed with https://, so the sentence must not ask to write http:// before that. The server
+    // is made up, as the fake server has no https.
+    function test_plainAtKeyStep() {
+        const s = open();
+        const typed = "https://photos.example.org";
+        let isRedirected = false;
+        s.view._link._ping = function(url, callback) {
+            callback(isRedirected ? { kind: Errors.ErrorKind.PLAIN_ONLY } : null, url);
+        };
+        toKey(s, typed);
+        isRedirected = true;
+        item(s, "key").text = "key";
+        next(s);
+        reach(s, SetupView.Step.ADDRESS);
+        verify(problem(s).includes("write http:// instead of https://"), problem(s));
     }
 
     function test_lockedWallet() {
@@ -400,7 +450,8 @@ TestCase {
         item(s, "key").text = "key";
         next(s);
         tryCompare(item(s, "problem"), "visible", true);
-        compare(problem(s), "The key is missing: " + data.says);
+        compare(problem(s), "The key is missing: " + data.says
+                + ". Allow this for the key in Immich and try again.");
         compare(s.view.step, SetupView.Step.KEY);
         compare(s.settings.keyRevision, 0);
         compare(stored(), "");

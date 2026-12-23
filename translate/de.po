@@ -473,11 +473,17 @@ msgstr "Dem Schlüssel fehlt: %1"
 msgid "%1. Everything else works."
 msgstr "%1. Alles andere geht."
 
-msgid "No key is stored for this photo server."
-msgstr "Für diesen Fotoserver ist kein Schlüssel gespeichert."
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "Für diesen Fotoserver ist kein Schlüssel gespeichert. Bitte füge deinen API-Schlüssel ein."
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1. Erlaube das dem Schlüssel in Immich und versuche es noch einmal."
 
 msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
 msgstr "Der Fotoserver ist nur unverschlüsselt erreichbar. Willst du das trotzdem, schreib http:// davor."
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://."
+msgstr "Der Fotoserver ist nur unverschlüsselt erreichbar. Willst du das trotzdem, schreib http:// statt https://."
 
 msgid "The photo server has moved. Type this address: %1"
 msgstr "Der Fotoserver ist umgezogen. Gib diese Adresse ein: %1"

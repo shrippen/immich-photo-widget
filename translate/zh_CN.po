@@ -469,11 +469,17 @@ msgstr "密钥缺少：%1"
 msgid "%1. Everything else works."
 msgstr "%1。其他功能均可使用。"
 
-msgid "No key is stored for this photo server."
-msgstr "尚未为此照片服务器保存密钥。"
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "尚未为此照片服务器保存密钥。请粘贴您的 API 密钥。"
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1。请在 Immich 中为该密钥授予此权限，然后重试。"
 
 msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
 msgstr "只能以未加密方式连接照片服务器。如果仍要这样做，请在前面写上 http://。"
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://."
+msgstr "只能以未加密方式连接照片服务器。如果仍要这样做，请用 http:// 代替 https://。"
 
 msgid "The photo server has moved. Type this address: %1"
 msgstr "照片服务器已搬迁。请输入此地址：%1"

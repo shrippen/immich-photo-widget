@@ -24,6 +24,9 @@ QtObject {
 
     readonly property ErrorLog _log: ErrorLog {}
 
+    // The tests put servers with https in its place.
+    property var _ping: API.ping
+
     // Counts up with cancel(); the key of an earlier attempt is not kept.
     property int _attempt: 0
 
@@ -62,7 +65,7 @@ QtObject {
     // refused: the error that tells more than a later "no answer". A new address ends the search:
     // https is tried first, and what http says then must not replace it.
     function _tryUrls(urls, refused, callback) {
-        API.ping(urls[0], _connecting.guard(function(err, server) {
+        _ping(urls[0], _connecting.guard(function(err, server) {
             const isMoved = err && err.kind === Errors.ErrorKind.MOVED;
             const telling = [Errors.ErrorKind.PLAIN_ONLY, Errors.ErrorKind.MOVED, Errors.ErrorKind.MOVED_PLAIN];
             const told = err && telling.includes(err.kind) ? err : refused;
@@ -92,7 +95,7 @@ QtObject {
         const attempt = _attempt;
         const isWanted = function() { return attempt === link._attempt; };
         // First without the key: a redirect would take it along, and only Immich may get it.
-        API.ping(server, _connecting.guard(function(pingError, used) {
+        _ping(server, _connecting.guard(function(pingError, used) {
             if (pingError) {
                 done(pingError, null);
                 return;

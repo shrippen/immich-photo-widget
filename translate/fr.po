@@ -473,11 +473,17 @@ msgstr "Il manque à la clé : %1"
 msgid "%1. Everything else works."
 msgstr "%1. Tout le reste fonctionne."
 
-msgid "No key is stored for this photo server."
-msgstr "Aucune clé n’est enregistrée pour ce serveur photo."
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "Aucune clé n’est enregistrée pour ce serveur photo. Veuillez coller votre clé API."
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1. Autorisez-le pour la clé dans Immich et réessayez."
 
 msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
 msgstr "Le serveur photo n’est accessible que sans chiffrement. Si vous le voulez quand même, écrivez http:// devant."
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://."
+msgstr "Le serveur photo n’est accessible que sans chiffrement. Si vous le voulez quand même, écrivez http:// à la place de https://."
 
 msgid "The photo server has moved. Type this address: %1"
 msgstr "Le serveur photo a déménagé. Saisissez cette adresse : %1"

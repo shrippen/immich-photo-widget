@@ -110,11 +110,7 @@ Rectangle {
         _address = page.item.address.trim();
         _link.findServer(_address, _ask(function(err, server) {
             if (err) {
-                const says = [Errors.ErrorKind.PLAIN_ONLY, Errors.ErrorKind.MOVED,
-                              Errors.ErrorKind.MOVED_PLAIN];
-                _problem = says.includes(err.kind)
-                    ? errorTexts.refusal(err)
-                    : i18n("No photo server answers at this address. Please check it.");
+                _problem = errorTexts.refusal(err, _address);
                 return;
             }
             _server = server;
@@ -143,9 +139,16 @@ Rectangle {
 
     function _keyTaken(err, lacking) {
         if (err) {
+            // What is wrong with the address is mended where it can be typed.
+            const atAddress = [Errors.ErrorKind.PLAIN_ONLY, Errors.ErrorKind.MOVED,
+                               Errors.ErrorKind.MOVED_PLAIN];
+            const isAtAddress = atAddress.includes(err.kind);
+            if (isAtAddress) {
+                step = SetupView.Step.ADDRESS;
+            }
             _problem = err.kind === Errors.ErrorKind.NOT_STORED
                 ? i18n("The key could not be saved. Please unlock the KDE wallet and press “Next” again.")
-                : errorTexts.refusal(err);
+                : errorTexts.refusal(err, isAtAddress ? _address : "");
             return;
         }
         _lacking = lacking;

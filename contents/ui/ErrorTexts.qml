@@ -108,15 +108,27 @@ QtObject {
     }
 
     // Why a key or address was refused: missing rights or the new address by name.
-    // error: { kind, missing, address }
-    function refusal(error) {
+    // error: { kind, missing, address }; typed: the address as it was typed, "" where it is not in
+    // question. A sentence must not ask for what is already there.
+    function refusal(error, typed = "") {
+        const isHttps = typed.toLowerCase().startsWith("https://");
+        if (error.kind === Errors.ErrorKind.PLAIN_ONLY && isHttps) {
+            return i18n("The photo server can only be reached unencrypted. If you want that anyway, write http:// instead of https://.");
+        }
+        // Without a scheme http was tried already, with http:// it is there.
+        if (error.kind === Errors.ErrorKind.UNREACHABLE && !isHttps) {
+            return i18n("No photo server answers at this address. Please check it.");
+        }
         if (error.kind === Errors.ErrorKind.MOVED) {
             return i18n("The photo server has moved. Type this address: %1", error.address);
         }
         if (error.kind === Errors.ErrorKind.MOVED_PLAIN) {
             return i18n("The photo server has moved and can only be reached unencrypted there. If you want that anyway, type this address: %1", error.address);
         }
-        return error.missing ? _rights.missing(error.missing) : settingsText(error.kind);
+        if (error.missing) {
+            return i18n("%1. Allow this for the key in Immich and try again.", _rights.missing(error.missing));
+        }
+        return settingsText(error.kind);
     }
 
     // The same for somebody in the settings, who can correct address and key right there.
@@ -125,7 +137,7 @@ QtObject {
         case Errors.ErrorKind.PLAIN_ONLY:
             return i18n("The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.");
         case Errors.ErrorKind.NOT_CONNECTED:
-            return i18n("No key is stored for this photo server.");
+            return i18n("No key is stored for this photo server. Please paste your API key.");
         case Errors.ErrorKind.KEY:
             return i18n("The photo server does not know this API key. Please copy it again.");
         case Errors.ErrorKind.UNREACHABLE:
