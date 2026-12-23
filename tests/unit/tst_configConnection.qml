@@ -337,8 +337,11 @@ TestCase {
 
         change("");
         button(page, "Check again").forceActiveFocus(Qt.TabFocusReason);
+        // The wallet waits, or the answer could be there before keyClick returns.
+        DBus.SessionBus.isHeld = true;
         keyClick(Qt.Key_Return);
         verify(says(page, "Checking the connection…"));
+        DBus.SessionBus.release();
         tryVerify(function() { return says(page, "Connected to " + host); });
         verify(!button(page, "Check again").visible);
     }
