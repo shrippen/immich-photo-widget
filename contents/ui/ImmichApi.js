@@ -133,7 +133,8 @@ function redirectTarget(asked, answered) {
     if (!answered.endsWith(path)) {
         return { error: { kind: Errors.ErrorKind.SERVER, detail: "redirected" } };
     }
-    return { server: answered.slice(0, -path.length) };
+    // As the widget reads it from the settings: it is also the name of the key in the wallet.
+    return { server: cleanUrl(answered.slice(0, -path.length)) };
 }
 
 // callback(isPong, answered): whether Immich answers, and the last URL of the redirects

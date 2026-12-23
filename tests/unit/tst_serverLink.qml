@@ -128,6 +128,8 @@ TestCase {
             { tag: "nothing", asked: "https://nas", got: "", use: "https://nas" },
             { tag: "to https", asked: "http://nas/photos", got: "https://nas/photos" + ping,
               use: "https://nas/photos" },
+            // Stored as the widget looks it up later, or the key is never found again.
+            { tag: "to https slash", asked: "http://nas", got: "https://nas/" + ping, use: "https://nas" },
             { tag: "to https port", asked: "http://nas:2283", got: "https://nas" + ping, use: "https://nas" },
             { tag: "to http", asked: "https://nas", got: "http://nas" + ping, use: "" },
             { tag: "to http login", asked: "https://nas", got: "http://nas/login", use: "" },
