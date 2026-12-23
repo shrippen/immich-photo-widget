@@ -59,12 +59,13 @@ QtObject {
         return url.startsWith("http://") && API.isHomeAddress(url);
     }
 
-    // refused: the error that tells more than a later "no answer"
+    // refused: the error that tells more than a later "no answer". A new address ends the search:
+    // https is tried first, and what http says then must not replace it.
     function _tryUrls(urls, refused, callback) {
         API.ping(urls[0], _connecting.guard(function(err, server) {
-            const telling = [Errors.ErrorKind.PLAIN_ONLY, Errors.ErrorKind.MOVED];
-            const told = err && telling.includes(err.kind) ? err : refused;
-            if (err && urls.length > 1) {
+            const isMoved = err && err.kind === Errors.ErrorKind.MOVED;
+            const told = isMoved || (err && err.kind === Errors.ErrorKind.PLAIN_ONLY) ? err : refused;
+            if (err && !isMoved && urls.length > 1) {
                 _tryUrls(urls.slice(1), told, callback);
                 return;
             }

@@ -264,6 +264,24 @@ TestCase {
         compare(got.err.address, "http://localhost:18283/v4");
     }
 
+    // Without a scheme https is tried first, then http. A new address the first one names wins,
+    // whatever the second says. Both are http here: the fake server has no https.
+    function test_firstMoveWins_data() {
+        return [
+            { tag: "second answers", second: "http://localhost:18283/v4" },
+            { tag: "second is silent", second: "http://127.0.0.1:1" },
+            { tag: "second moved too", second: "http://127.0.0.1:18283/v3" }
+        ];
+    }
+
+    function test_firstMoveWins(data) {
+        change("redirect=http://localhost:18283");
+        const link = createTemporaryObject(links, test);
+        const got = answerOf(function(done) { link._tryUrls([server, data.second], null, done); });
+        compare(got.err && got.err.address, "http://localhost:18283/v4");
+        compare(got.result, null);
+    }
+
     // A login page at another computer is not the server's new address.
     function test_movedToNoServer() {
         change("redirect=http://localhost:18283/web?from=");
