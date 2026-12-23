@@ -24,7 +24,7 @@ GridLayout {
     }
 
     // Cards beside each other, as many as fit
-    readonly property int _cardWidth: Kirigami.Units.gridUnit * 13
+    readonly property int _cardWidth: Kirigami.Units.gridUnit * 11
     // An unknown kind, e.g. a typo in the config file, counts as recent.
     readonly property string _kind: Source.row(kind).kind
 

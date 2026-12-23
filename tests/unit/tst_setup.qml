@@ -244,6 +244,25 @@ TestCase {
         }
     }
 
+    // Two cards beside each other from 480 px, and nothing of them cut off.
+    function test_cardColumns() {
+        const s = sized(480, 400);
+        toPhotos(s);
+        wait(200);
+        const first = card(s, "recent");
+        const second = card(s, "favorites");
+        compare(second.y, first.y);
+        verify(second.x > first.x);
+
+        ["recent", "favorites", "random", "album", "people"].forEach(function(kind) {
+            verify(!isCut(card(s, kind)), kind);
+        });
+    }
+
+    function isCut(item) {
+        return item.truncated === true || Array.from(item.children).some(isCut);
+    }
+
     // Nothing of a card may be drawn outside the part that scrolls.
     function test_tileStaysInside() {
         const box = createTemporaryObject(clipped, test);
