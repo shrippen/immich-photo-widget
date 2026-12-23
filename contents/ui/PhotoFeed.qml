@@ -61,6 +61,10 @@ QtObject {
         limit: feed.patience
     }
 
+    // Apart, so photos that load do not make a failing list count as new, and the other way round.
+    readonly property ErrorLog _listLog: ErrorLog {}
+    readonly property ErrorLog _photoLog: ErrorLog {}
+
     readonly property Timer _refresh: Timer {
         interval: feed.refreshSeconds * 1000
         repeat: true
@@ -124,12 +128,12 @@ QtObject {
     }
 
     function loadPhoto(assetId, callback) {
-        API.loadPhoto(serverUrl, apiKey, assetId, callback);
+        API.loadPhoto(serverUrl, apiKey, assetId, _photoLog.watch(callback));
     }
 
     // callback(error): GONE when the photo was deleted or archived.
     function checkPhoto(assetId, callback) {
-        API.checkPhoto(serverUrl, apiKey, assetId, callback);
+        API.checkPhoto(serverUrl, apiKey, assetId, _photoLog.watch(callback));
     }
 
     // From the top. The photo on screen, if given, stays in front, so it is not cut short.
@@ -161,6 +165,7 @@ QtObject {
                 return;
             }
             loading = false;
+            _listLog.report(err);
             if (err) {
                 Source.cancel(source);
                 error = err.kind;

@@ -2,7 +2,8 @@
 .import "ErrorKinds.js" as Errors
 
 // Requests to an Immich server, v2 to v4. Every callback is callback(error, result); an error
-// is { kind: ErrorKind, detail: "HTTP 500" }.
+// is { kind: ErrorKind, detail: "HTTP 500" }. The detail goes to the system log: only fixed words
+// and status numbers, nothing the server or the user wrote.
 
 const HTTP_NONE = 0;
 const HTTP_OK_FIRST = 200;
@@ -100,7 +101,7 @@ function _sendOnce(request, read, callback) {
             result = read(xhr);
         } catch (e) {
             // E.g. the login page of a proxy instead of JSON.
-            callback({ kind: Errors.ErrorKind.SERVER, detail: e.message }, null);
+            callback({ kind: Errors.ErrorKind.SERVER, detail: "unreadable answer" }, null);
             return;
         }
         callback(null, result);
@@ -133,7 +134,7 @@ function _photoQuery(filter, size) {
 function checkPhoto(server, key, assetId, callback) {
     _json(server, key, "assets/" + assetId, null, function(err, asset) {
         if (!err && (asset.isTrashed || !_isShown(asset))) {
-            err = { kind: Errors.ErrorKind.GONE, detail: asset.visibility };
+            err = { kind: Errors.ErrorKind.GONE, detail: "photo not shown" };
         }
         callback(err, null);
     });

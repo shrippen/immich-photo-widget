@@ -22,6 +22,8 @@ QtObject {
 
     readonly property Deadline _listing: Deadline {}
 
+    readonly property ErrorLog _log: ErrorLog {}
+
     // The address as it is used, for the page to show: "photos.example.org/" -> "https://photos.example.org"
     function cleanUrl(url) {
         return API.cleanUrl(url);
@@ -29,13 +31,14 @@ QtObject {
 
     // Checks the key and keeps it in the wallet. `server` is a cleaned address.
     function connectTo(server, key, callback) {
+        const done = _log.watch(callback);
         API.checkKey(server, key, _connecting.guard(function(err) {
             if (err) {
-                callback(err, null);
+                done(err, null);
                 return;
             }
             _keys.save(server, key, function(ok) {
-                callback(ok ? null : { kind: Errors.ErrorKind.NOT_STORED }, null);
+                done(ok ? null : { kind: Errors.ErrorKind.NOT_STORED }, null);
             });
         }));
     }
@@ -53,16 +56,17 @@ QtObject {
     // fetch: API.fetchAlbums or API.fetchPeople, with the key stored for this address
     function _list(fetch, url, callback) {
         const server = API.cleanUrl(url);
+        const done = _log.watch(callback);
         _keys.load(server, function(ok, key) {
             if (!ok) {
-                callback({ kind: Errors.ErrorKind.LOCKED }, null);
+                done({ kind: Errors.ErrorKind.LOCKED }, null);
                 return;
             }
             if (key === "") {
-                callback({ kind: Errors.ErrorKind.NOT_CONNECTED }, null);
+                done({ kind: Errors.ErrorKind.NOT_CONNECTED }, null);
                 return;
             }
-            fetch(server, key, _listing.guard(callback));
+            fetch(server, key, _listing.guard(done));
         });
     }
 }
