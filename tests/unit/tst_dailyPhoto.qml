@@ -86,6 +86,52 @@ TestCase {
         verify(Store.load(run + "race", view.sourceId, Store.dayOf(new Date(), 0)).startsWith("favorite-"));
     }
 
+    Component { id: faders; PhotoFader { width: 20; height: 20 } }
+
+    function loadedFeed() {
+        const feed = realFeeds.createObject(test, { serverUrl: "http://127.0.0.1:18283/v4", apiKey: "key" });
+        tryVerify(function() { return feed.photos.length > 0; });
+        return feed;
+    }
+
+    // The view was closed while its photo was on the way.
+    function test_closedWhileShowing() {
+        failOnWarning(/TypeError|ReferenceError/);
+        const feed = loadedFeed();
+        const fader = faders.createObject(test, { feed: feed });
+        fader.show("slow-one");
+        fader.destroy();
+
+        // Past the late answer of the server.
+        wait(1000);
+        feed.destroy();
+    }
+
+    // The widget was removed while a photo was on the way.
+    function test_removedWhileLoading() {
+        failOnWarning(/TypeError|ReferenceError/);
+        const feed = loadedFeed();
+        const got = { count: 0 };
+        feed.loadPhoto("failing-one", function() { got.count++; });
+        feed.destroy();
+
+        wait(500);
+        compare(got.count, 0);
+    }
+
+    function test_closedWhileChecking() {
+        failOnWarning(/TypeError|ReferenceError/);
+        const feed = loadedFeed();
+        const source = feed.chosenSource;
+        Store.save(run + "checking", source, Store.dayOf(new Date(), 0), "own");
+        // Asks at once whether the stored photo is still there.
+        const view = views.createObject(test, { feed: feed, widgetId: run + "checking", sourceId: source });
+        view.destroy();
+
+        wait(500);
+        feed.destroy();
+    }
+
     function test_deletedPhoto() {
         Store.save(run + "deleted", "recent", Store.dayOf(new Date(), 0), "missing-photo");
         verify(start("deleted", names("a")).view.shownId.startsWith("a"));

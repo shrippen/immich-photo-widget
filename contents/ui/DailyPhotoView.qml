@@ -19,6 +19,8 @@ Item {
     property string _day: ""
     property double _checkedAt: 0
 
+    readonly property Lifetime _life: Lifetime {}
+
     // Takes a photo for today, but not the unusable one.
     function _pick(unusable) {
         const others = feed.photos.filter(function(p) { return p.id !== unusable; });
@@ -39,12 +41,12 @@ Item {
         }
 
         _checkedAt = now;
-        feed.checkPhoto(id, function(err) {
+        feed.checkPhoto(id, _life.bind(function(err) {
             const isToday = Store.load(widgetId, sourceId, _day) === id;
             if (err && err.kind === Errors.ErrorKind.GONE && isToday && feed.photos.length > 0) {
                 _pick(id);
             }
-        });
+        }));
     }
 
     // Shows the photo of today; the list may have changed since it was picked.

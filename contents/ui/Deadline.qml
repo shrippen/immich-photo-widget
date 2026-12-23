@@ -14,19 +14,16 @@ QtObject {
         }
     }
 
-    // A plain object: an answer can still read it when this one is gone with its page or widget.
-    readonly property var _owner: ({ isGone: false })
-    Component.onDestruction: _owner.isGone = true
+    readonly property Lifetime _life: Lifetime {}
 
     // Wraps callback(error, result): it is called once, at the latest with "unreachable",
     // or never when the deadline is gone before the answer.
     function guard(callback) {
         const clock = _clock.createObject(deadline, { interval: limit });
-        const owner = _owner;
         let isOpen = true;
 
         function answer(err, result) {
-            if (!isOpen || owner.isGone) {
+            if (!isOpen) {
                 return;
             }
             isOpen = false;
@@ -37,6 +34,6 @@ QtObject {
         clock.triggered.connect(function() {
             answer({ kind: Errors.ErrorKind.UNREACHABLE, detail: "timeout" }, null);
         });
-        return answer;
+        return _life.bind(answer);
     }
 }

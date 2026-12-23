@@ -19,12 +19,9 @@ QtObject {
     // So a call is repeated: this often makes more than three minutes for typing.
     readonly property int patience: 8
 
-    // A plain object: a reply can still read it when the store is gone with its page or widget.
-    readonly property var _owner: ({ isGone: false })
-    Component.onDestruction: _owner.isGone = true
+    readonly property Lifetime _life: Lifetime {}
 
     function _call(tries, member, signature, args, done, failed) {
-        const owner = _owner;
         DBus.SessionBus.asyncCall({
             service: "org.kde.kwalletd6",
             path: "/modules/kwalletd6",
@@ -32,23 +29,17 @@ QtObject {
             member: member,
             signature: signature,
             arguments: args
-        }, function(reply) {
-            if (owner.isGone) {
-                return;
-            }
+        }, _life.bind(function(reply) {
             // Numbers and texts arrive wrapped, booleans as they are.
             const value = reply.value;
             done(typeof value === "object" && value !== null ? value.value : value);
-        }, function() {
-            if (owner.isGone) {
-                return;
-            }
+        }), _life.bind(function() {
             if (tries <= 1) {
                 failed();
                 return;
             }
             _call(tries - 1, member, signature, args, done, failed);
-        });
+        }));
     }
 
     // opened(handle) or failed()
