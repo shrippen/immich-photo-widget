@@ -44,12 +44,20 @@ class Package(unittest.TestCase):
             with self.subTest(lang=lang):
                 self.assertEqual(sorted(t for t in texts if not catalog.get(t)), [])
 
-    def test_settings_have_no_bare_text(self):
-        # The widget itself (main.qml) still shows an English error page.
-        for page in (ROOT / "contents" / "ui").glob("config*.qml"):
+    def test_key_stays_in_the_wallet(self):
+        # Neither in the configuration file nor on a command line.
+        settings = (ROOT / "contents" / "config" / "main.xml").read_text(encoding="utf-8")
+        self.assertNotIn("apiKey", settings)
+        for page in (ROOT / "contents").rglob("*.qml"):
+            with self.subTest(page=page.name):
+                self.assertNotIn('"executable"', page.read_text(encoding="utf-8"))
+
+    def test_pages_have_no_bare_text(self):
+        for page in (ROOT / "contents" / "ui").glob("*.qml"):
             code = re.sub(r"//.*", "", page.read_text(encoding="utf-8"))
             texts = [json.loads(m) for m in LITERAL.findall(I18N.sub("", code))]
-            bare = [text for text in texts if WORDS.search(text)]
+            # The name also names the entry in the wallet, the same in every language.
+            bare = [text for text in texts if WORDS.search(text) and text != PLUGIN["Name"]]
             with self.subTest(page=page.name):
                 self.assertEqual(bare, [])
 

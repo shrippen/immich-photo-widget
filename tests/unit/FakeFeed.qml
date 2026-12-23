@@ -1,0 +1,32 @@
+import QtQuick
+import "../../contents/ui/ImmichApi.js" as API
+
+// A photo list by hand; the pictures come from tests/fake_immich.py.
+QtObject {
+    property var photos: []
+    property string server: "http://127.0.0.1:18283/v4"
+    property string key: "key"
+    property var asked: []
+    property int ends: 0
+    property int refreshSeconds: 0
+    property var archived: []
+    property string photoError: ""
+    property string error: ""
+
+    function list(ids) {
+        photos = ids.map(function(id) { return { id: id }; });
+    }
+
+    function loadPhoto(id, callback) {
+        asked = asked.concat([id]);
+        API.loadPhoto(server, key, id, callback);
+    }
+
+    function checkPhoto(id, callback) {
+        callback(archived.includes(id) ? { kind: API.ErrorKind.GONE } : null);
+    }
+
+    function reachedEnd() {
+        ends++;
+    }
+}

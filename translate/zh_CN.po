@@ -24,18 +24,6 @@ msgstr "API 密钥："
 msgid "Paste your Immich API key here"
 msgstr "在此粘贴您的 Immich API 密钥"
 
-msgid "Test Connection"
-msgstr "测试连接"
-
-msgid "Testing…"
-msgstr "正在测试…"
-
-msgid "Connection failed: %1"
-msgstr "连接失败：%1"
-
-msgid "Connected successfully!"
-msgstr "连接成功！"
-
 msgid "Note:"
 msgstr "注意："
 
@@ -126,18 +114,6 @@ msgstr "移除小部件边框和背景"
 msgid "Opacity:"
 msgstr "不透明度："
 
-msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
-msgstr "Immich 照片小部件\n\n右键点击 → 配置以开始。"
-
-msgid "No photos found for this source."
-msgstr "未找到此来源的照片。"
-
-msgid "No album selected. Go to Configure → Display."
-msgstr "未选择相册。请前往 配置 → 显示。"
-
-msgid "No person selected. Go to Configure → Display."
-msgstr "未选择人物。请前往 配置 → 显示。"
-
 msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
 msgstr "每日照片更换的小时（0–23）。默认为 0（午夜）。"
 
@@ -170,3 +146,66 @@ msgstr "• 人物 — 读取  (%1)"
 
 msgid "People source"
 msgstr "人物来源"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Connecting…"
+msgstr "正在连接…"
+
+msgid "Connected. Press “OK” to see your photos."
+msgstr "已连接。按“确定”即可查看照片。"
+
+msgid "Saved in the wallet"
+msgstr "已保存在密码库中"
+
+msgid "Open settings"
+msgstr "打开设置"
+
+msgid "Try again"
+msgstr "重试"
+
+msgid "The photo server does not answer. Is this computer online?"
+msgstr "照片服务器没有响应。这台电脑已连接到互联网吗？"
+
+msgid "The photo server does not accept the API key. Please connect again in the settings."
+msgstr "照片服务器不接受该 API 密钥。请在设置中重新连接。"
+
+msgid "The API key may not show these photos. The settings list the permissions it needs."
+msgstr "该 API 密钥无权显示这些照片。所需权限列在设置中。"
+
+msgid "What you chose no longer exists. Please choose something else in the settings."
+msgstr "所选内容已不存在。请在设置中选择其他内容。"
+
+msgid "Connect to your photo server in the settings to see your photos here."
+msgstr "在设置中连接照片服务器后，您的照片会显示在这里。"
+
+msgid "Please choose an album in the settings."
+msgstr "请在设置中选择一个相册。"
+
+msgid "Please choose a person in the settings."
+msgstr "请在设置中选择一个人物。"
+
+msgid "There are no photos here yet."
+msgstr "这里还没有照片。"
+
+msgid "The photo server has a problem. The widget tries again by itself."
+msgstr "照片服务器出现问题。小部件会自动重试。"
+
+msgid "The photo server does not know this API key. Please copy it again."
+msgstr "照片服务器无法识别此 API 密钥。请重新复制。"
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "无法保存 API 密钥。请解锁 KDE 密码库，然后再次按“连接”。"
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "存有 API 密钥的 KDE 密码库已锁定。请解锁后重试。"
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "此地址没有正常运行的 Immich 服务器。请检查地址。"
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "照片服务器没有响应。请检查地址。在家庭网络中，地址通常以“http://”开头。"
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "照片服务器出现问题。请稍后再试。"

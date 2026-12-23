@@ -13,6 +13,13 @@ python3 tests/fake_immich.py &
 SERVER=$!
 trap 'kill "$SERVER"' EXIT
 
+sleep 0.3
+if ! kill -0 "$SERVER" 2>/dev/null; then
+    echo "The fake server did not start: is port 18283 in use?" >&2
+    trap - EXIT
+    exit 1
+fi
+
 # Wait until the server takes connections.
 for ((i = 0; i < READY_TRIES; i++)); do
     if (exec 3<>/dev/tcp/127.0.0.1/18283) 2>/dev/null; then
@@ -21,4 +28,4 @@ for ((i = 0; i < READY_TRIES; i++)); do
     sleep 0.1
 done
 
-QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -input tests/unit
+QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs -input tests/unit

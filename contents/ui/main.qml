@@ -1,246 +1,187 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 import "ImmichApi.js" as API
+import "PhotoSource.js" as Source
 
 PlasmoidItem {
     id: root
 
-    // -----------------------------------------------------------------------
-    // State shared with child views
-    // -----------------------------------------------------------------------
-    property var photoList: []
-    property bool isLoading: false
-    property string errorMessage: ""
+    readonly property var config: Plasmoid.configuration
+    readonly property string serverUrl: API.cleanUrl(config.serverUrl)
 
-    // KConfig aliases (read-only mirrors; config object is the real source)
-    // Strip trailing slashes so URL construction never produces "//api/..."
-    readonly property string serverUrl: Plasmoid.configuration.serverUrl.replace(/\/+$/, "")
-    readonly property string apiKey:           Plasmoid.configuration.apiKey
-    readonly property string viewMode:         Plasmoid.configuration.viewMode
-    readonly property int    slideshowInterval: Plasmoid.configuration.slideshowInterval
-    readonly property int    refreshInterval:   Plasmoid.configuration.refreshInterval
-    readonly property int    photoCount:        Plasmoid.configuration.photoCount
-    readonly property string contentSource:    Plasmoid.configuration.contentSource
-    readonly property string albumId:          Plasmoid.configuration.albumId
-    readonly property string personId:         Plasmoid.configuration.personId
-    readonly property bool   shufflePhotos:    Plasmoid.configuration.shufflePhotos
-    readonly property bool   useAllPhotos:     Plasmoid.configuration.useAllPhotos
-    readonly property double widgetOpacity:    Plasmoid.configuration.widgetOpacity
-    readonly property bool   noBorder:         Plasmoid.configuration.noBorder
-    readonly property int    dailyResetHour:   Plasmoid.configuration.dailyResetHour
-
-    Plasmoid.backgroundHints: noBorder ? PlasmaCore.Types.NoBackground
-                                       : PlasmaCore.Types.DefaultBackground
+    Plasmoid.backgroundHints: config.noBorder ? PlasmaCore.Types.NoBackground
+                                              : PlasmaCore.Types.DefaultBackground
 
     preferredRepresentation: fullRepresentation
 
-    // -----------------------------------------------------------------------
-    // Full representation – the visible widget
-    // -----------------------------------------------------------------------
+    // "a,b" -> ["a", "b"]
+    function idList(text) {
+        return text.split(",").filter(function(id) { return id !== ""; });
+    }
+
+    // ---- The key comes from the wallet, never from the configuration ----
+
+    property bool waitsForKey: false
+    property bool walletLocked: false
+
+    function loadKey() {
+        const server = serverUrl;
+        walletLocked = false;
+        waitsForKey = server !== "";
+        if (!waitsForKey) {
+            return;
+        }
+
+        keyStore.load(server, function(ok, key) {
+            // The address changed meanwhile: its own key is on the way.
+            if (server !== root.serverUrl) {
+                return;
+            }
+            waitsForKey = false;
+            walletLocked = !ok;
+            photoFeed.apiKey = key;
+        });
+    }
+
+    // Later, so that several reasons at once ask for the wallet's password only once.
+    Component.onCompleted: Qt.callLater(loadKey)
+    // The key of the old server must not go to the new one.
+    onServerUrlChanged: {
+        photoFeed.apiKey = "";
+        Qt.callLater(loadKey);
+    }
+
+    Connections {
+        target: Plasmoid.configuration
+        function onKeyRevisionChanged() {
+            Qt.callLater(root.loadKey);
+        }
+    }
+
+    KeyStore {
+        id: keyStore
+    }
+
+    PhotoFeed {
+        id: photoFeed
+        serverUrl: root.serverUrl
+        kind: root.config.contentSource
+        ids: {
+            switch (kind) {
+            case Source.Kind.ALBUM:
+                return root.idList(root.config.albumId);
+            case Source.Kind.PEOPLE:
+                return root.idList(root.config.personId);
+            default:
+                return [];
+            }
+        }
+        count: root.config.photoCount
+        useAll: root.config.useAllPhotos
+        // The photo of the day comes from all photos, not only from the newest ones.
+        shuffle: root.config.shufflePhotos || root.config.viewMode !== "slideshow"
+        refreshSeconds: root.config.refreshInterval
+    }
+
+    ErrorTexts {
+        id: errorTexts
+    }
+
+    // ---- The visible widget ----
+
     fullRepresentation: Item {
-        id: widgetRoot
+        id: widget
+
+        readonly property string problem: {
+            if (root.walletLocked) {
+                return API.ErrorKind.LOCKED;
+            }
+            return photoFeed.error !== API.ErrorKind.NONE ? photoFeed.error : photoFeed.photoError;
+        }
+        readonly property bool isBusy: root.waitsForKey || photoFeed.loading
+        readonly property bool isEmpty: photoFeed.photos.length === 0 || !view.item || view.item.shownId === ""
+
         implicitWidth:  Kirigami.Units.gridUnit * 20
         implicitHeight: Kirigami.Units.gridUnit * 15
 
-        // View loader – swaps SlideshowView / DailyPhotoView on mode change
         Loader {
-            id: viewLoader
+            id: view
             anchors.fill: parent
-            opacity: root.widgetOpacity
-            source: root.viewMode === "slideshow"
-                    ? "SlideshowView.qml"
-                    : "DailyPhotoView.qml"
-            onLoaded: {
-                item.rootWidget = root;
+            opacity: root.config.widgetOpacity
+            sourceComponent: root.config.viewMode === "slideshow" ? slideshow : dailyPhoto
+        }
+
+        Component {
+            id: slideshow
+            SlideshowView {
+                feed: photoFeed
+                intervalSeconds: root.config.slideshowInterval
             }
         }
 
-        // Spinner while initially loading (no photos yet)
-        QQC2.BusyIndicator {
-            anchors.centerIn: parent
-            running: root.isLoading && root.photoList.length === 0
-            visible: running
+        Component {
+            id: dailyPhoto
+            DailyPhotoView {
+                feed: photoFeed
+                widgetId: String(Plasmoid.id)
+                sourceId: [root.serverUrl, photoFeed.kind].concat(photoFeed.ids).join(" ")
+                resetHour: root.config.dailyResetHour
+            }
         }
 
-        // Error overlay – shows full diagnostic text so no journalctl needed
+        PlasmaComponents3.BusyIndicator {
+            anchors.centerIn: parent
+            visible: widget.isBusy && photoFeed.photos.length === 0
+        }
+
+        // Keeps the message readable on a photo.
         Rectangle {
-            anchors.fill: parent
-            color: Qt.rgba(0, 0, 0, 0.75)
-            visible: root.errorMessage !== "" && !root.isLoading && root.photoList.length === 0
+            anchors.fill: message
+            anchors.margins: -Kirigami.Units.largeSpacing
+            visible: message.visible && !widget.isEmpty
+            radius: Kirigami.Units.cornerRadius
+            color: Kirigami.Theme.backgroundColor
+        }
+
+        ColumnLayout {
+            id: message
+            anchors.centerIn: parent
+            width: parent.width - Kirigami.Units.gridUnit * 2
+            spacing: Kirigami.Units.largeSpacing
+            // Photos stay on screen without a connection; what only the settings solve is told anyway.
+            visible: widget.problem !== API.ErrorKind.NONE && !root.waitsForKey
+                     && (errorTexts.needsSettings(widget.problem) || (widget.isEmpty && !widget.isBusy))
 
             PlasmaComponents3.Label {
-                anchors {
-                    fill: parent
-                    margins: Kirigami.Units.largeSpacing
-                }
-                color: "white"
+                Layout.fillWidth: true
+                text: errorTexts.text(widget.problem)
                 wrapMode: Text.Wrap
-                horizontalAlignment: Text.AlignLeft
-                font.family: "monospace"
-                font.pixelSize: 11
-                text: "Immich Photo Widget — error\n\n"
-                    + root.errorMessage + "\n\n"
-                    + "serverUrl : " + (root.serverUrl || "(empty)") + "\n"
-                    + "source    : " + root.contentSource + "\n"
-                    + "photoCount: " + root.photoCount + "\n"
-                    + "apiKey set: " + (root.apiKey !== "" ? "yes" : "NO")
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            PlasmaComponents3.Button {
+                Layout.alignment: Qt.AlignHCenter
+                visible: errorTexts.needsSettings(widget.problem)
+                icon.name: "configure"
+                text: i18n("Open settings")
+                onClicked: Plasmoid.internalAction("configure").trigger()
+            }
+
+            PlasmaComponents3.Button {
+                Layout.alignment: Qt.AlignHCenter
+                visible: !errorTexts.needsSettings(widget.problem)
+                icon.name: "view-refresh"
+                text: i18n("Try again")
+                onClicked: {
+                    root.loadKey();
+                    photoFeed.reload();
+                }
             }
         }
-
-        // "Not configured" message
-        PlasmaComponents3.Label {
-            anchors.centerIn: parent
-            width: parent.width - Kirigami.Units.largeSpacing * 4
-            visible: root.serverUrl === "" && !root.isLoading
-            text: i18n("Immich Photo Widget\n\nRight-click → Configure to get started.")
-            wrapMode: Text.Wrap
-            horizontalAlignment: Text.AlignHCenter
-        }
-    }
-
-    // -----------------------------------------------------------------------
-    // Photo fetching
-    // -----------------------------------------------------------------------
-    function fetchPhotos() {
-        if (root.serverUrl === "" || root.apiKey === "") return;
-
-        root.isLoading = true;
-        root.errorMessage = "";
-
-        var cb = function(err, assets) {
-            root.isLoading = false;
-            if (err) {
-                root.photoList = [];
-                // Store raw string — no i18n so the URL is never stripped
-                root.errorMessage = err;
-                retryTimer.start();
-                return;
-            }
-            if (!assets || assets.length === 0) {
-                root.photoList = [];
-                root.errorMessage = i18n("No photos found for this source.");
-                return;
-            }
-            retryTimer.stop();
-            root.errorMessage = "";
-            root.photoList = root.shufflePhotos ? API.fisherYates(assets) : assets;
-        };
-
-        // null count → ImmichApi paginates through all results
-        var fetchCount = root.useAllPhotos ? null : root.photoCount;
-
-        var src = root.contentSource;
-        if (src === "recent") {
-            API.fetchRecent(root.serverUrl, root.apiKey, fetchCount, cb);
-        } else if (src === "favorites") {
-            API.fetchFavorites(root.serverUrl, root.apiKey, fetchCount, cb);
-        } else if (src === "random") {
-            API.fetchRandom(root.serverUrl, root.apiKey, root.photoCount, cb);
-        } else if (src === "album") {
-            if (root.albumId === "") {
-                root.isLoading = false;
-                root.errorMessage = i18n("No album selected. Go to Configure → Display.");
-                return;
-            }
-            API.fetchAlbum(root.serverUrl, root.apiKey, root.albumId, cb);
-        } else if (src === "people") {
-            if (root.personId === "") {
-                root.isLoading = false;
-                root.errorMessage = i18n("No person selected. Go to Configure → Display.");
-                return;
-            }
-            API.fetchPerson(root.serverUrl, root.apiKey, root.personId, fetchCount, cb);
-        }
-    }
-
-    // Return a thumbnail URL directly — Immich accepts ?apiKey= as a query param,
-    // so QML Image can load it without any XHR/base64 gymnastics.
-    function loadImage(assetId, callback) {
-        if (!assetId) {
-            callback("No asset ID", null);
-            return;
-        }
-        var url = root.serverUrl + "/api/assets/" + assetId
-                  + "/thumbnail?size=preview&apiKey=" + root.apiKey;
-        callback(null, url);
-    }
-
-    // -----------------------------------------------------------------------
-    // Timers
-    // -----------------------------------------------------------------------
-
-    // Retry after a fetch error (e.g. no network yet on boot)
-    Timer {
-        id: retryTimer
-        interval: 7000
-        repeat: false
-        onTriggered: root.fetchPhotos()
-    }
-
-    // Periodic refresh of the photo list
-    Timer {
-        id: refreshTimer
-        interval: root.refreshInterval * 1000
-        repeat:  true
-        running: root.serverUrl !== "" && root.apiKey !== ""
-        onTriggered: root.fetchPhotos()
-    }
-
-    // Midnight refresh so Daily Photo advances at the correct time
-    Timer {
-        id: midnightTimer
-        repeat: false
-        onTriggered: {
-            root.fetchPhotos();
-            root._scheduleMidnightTimer();
-        }
-    }
-
-    function _scheduleMidnightTimer() {
-        var now   = new Date();
-        var reset = new Date(now);
-        reset.setHours(root.dailyResetHour, 0, 0, 0);
-        // If the reset time has already passed today, schedule for tomorrow
-        if (reset <= now) {
-            reset.setDate(reset.getDate() + 1);
-        }
-        midnightTimer.interval = reset - now;
-        midnightTimer.start();
-    }
-
-    // -----------------------------------------------------------------------
-    // React to config changes
-    // -----------------------------------------------------------------------
-    Connections {
-        target: Plasmoid.configuration
-        function onServerUrlChanged()    { root.fetchPhotos(); }
-        function onApiKeyChanged()       { root.fetchPhotos(); }
-        function onContentSourceChanged(){ root.fetchPhotos(); }
-        function onPhotoCountChanged()   { root.fetchPhotos(); }
-        function onShufflePhotosChanged()  { root.fetchPhotos(); }
-        function onUseAllPhotosChanged()   { root.fetchPhotos(); }
-        function onAlbumIdChanged()  {
-            if (root.contentSource === "album") root.fetchPhotos();
-        }
-        function onPersonIdChanged() {
-            if (root.contentSource === "people") root.fetchPhotos();
-        }
-        function onDailyResetHourChanged() { root._scheduleMidnightTimer(); }
-    }
-
-    // -----------------------------------------------------------------------
-    // Startup
-    // -----------------------------------------------------------------------
-    Component.onCompleted: {
-        if (root.serverUrl !== "" && root.apiKey !== "") {
-            root.fetchPhotos();
-        }
-        root._scheduleMidnightTimer();
     }
 }

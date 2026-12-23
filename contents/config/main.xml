@@ -7,8 +7,9 @@
         <entry name="serverUrl" type="String">
             <default></default>
         </entry>
-        <entry name="apiKey" type="String">
-            <default></default>
+        <!-- Counts up with each new API key; the key itself is in KWallet. -->
+        <entry name="keyRevision" type="Int">
+            <default>0</default>
         </entry>
         <entry name="viewMode" type="String">
             <default>slideshow</default>

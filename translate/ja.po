@@ -24,18 +24,6 @@ msgstr "API キー："
 msgid "Paste your Immich API key here"
 msgstr "Immich API キーをここに貼り付けてください"
 
-msgid "Test Connection"
-msgstr "接結テスト"
-
-msgid "Testing…"
-msgstr "テスト中…"
-
-msgid "Connection failed: %1"
-msgstr "接結失敗：%1"
-
-msgid "Connected successfully!"
-msgstr "接結成功！"
-
 msgid "Note:"
 msgstr "注意："
 
@@ -126,18 +114,6 @@ msgstr "ウィジェットのボーダーと背景を削除"
 msgid "Opacity:"
 msgstr "不透明度："
 
-msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
-msgstr "Immich フォトウィジェット\n\n右クリック → 設定して開始。"
-
-msgid "No photos found for this source."
-msgstr "このソースの写真が見つかりません。"
-
-msgid "No album selected. Go to Configure → Display."
-msgstr "アルバムが選択されていません。設定 → 表示に移動。"
-
-msgid "No person selected. Go to Configure → Display."
-msgstr "人物が選択されていません。設定 → 表示に移動。"
-
 msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
 msgstr "今日の写真が変わる時刻（0–23）。デフォルトは 0（深夜）。"
 
@@ -170,3 +146,66 @@ msgstr "• 人物 — 読み取り  (%1)"
 
 msgid "People source"
 msgstr "人物ソース"
+
+msgid "Connect"
+msgstr "接続"
+
+msgid "Connecting…"
+msgstr "接続中…"
+
+msgid "Connected. Press “OK” to see your photos."
+msgstr "接続しました。「OK」を押すと写真が表示されます。"
+
+msgid "Saved in the wallet"
+msgstr "ウォレットに保存済み"
+
+msgid "Open settings"
+msgstr "設定を開く"
+
+msgid "Try again"
+msgstr "再試行"
+
+msgid "The photo server does not answer. Is this computer online?"
+msgstr "写真サーバーが応答しません。このコンピューターはインターネットに接続されていますか?"
+
+msgid "The photo server does not accept the API key. Please connect again in the settings."
+msgstr "写真サーバーが API キーを受け付けません。設定でもう一度接続してください。"
+
+msgid "The API key may not show these photos. The settings list the permissions it needs."
+msgstr "この API キーにはこれらの写真を表示する権限がありません。必要な権限は設定に記載されています。"
+
+msgid "What you chose no longer exists. Please choose something else in the settings."
+msgstr "選択した項目はもう存在しません。設定で別のものを選んでください。"
+
+msgid "Connect to your photo server in the settings to see your photos here."
+msgstr "設定で写真サーバーに接続すると、ここに写真が表示されます。"
+
+msgid "Please choose an album in the settings."
+msgstr "設定でアルバムを選んでください。"
+
+msgid "Please choose a person in the settings."
+msgstr "設定で人物を選んでください。"
+
+msgid "There are no photos here yet."
+msgstr "ここにはまだ写真がありません。"
+
+msgid "The photo server has a problem. The widget tries again by itself."
+msgstr "写真サーバーに問題があります。ウィジェットが自動的に再試行します。"
+
+msgid "The photo server does not know this API key. Please copy it again."
+msgstr "写真サーバーはこの API キーを認識できません。もう一度コピーしてください。"
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "API キーを保存できませんでした。KDE ウォレットのロックを解除し、もう一度「接続」を押してください。"
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "API キーが入った KDE ウォレットがロックされています。ロックを解除してもう一度お試しください。"
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "このアドレスには動作中の Immich サーバーがありません。アドレスを確認してください。"
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "写真サーバーが応答しません。アドレスを確認してください。家庭内では「http://」で始まることがよくあります。"
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "写真サーバーに問題があります。しばらくしてからもう一度お試しください。"

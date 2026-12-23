@@ -36,5 +36,5 @@
         "Version": "1.0.1",
         "Website": "https://git.arianw.de/shrippen/immich-photo-widget"
     },
-    "X-Plasma-API-Minimum-Version": "6.0"
+    "X-Plasma-API-Minimum-Version": "6.2"
 }

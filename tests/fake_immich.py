@@ -7,15 +7,44 @@ Usage: fake_immich.py    (runs until it is killed)
 """
 
 import json
+import struct
+import time
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
 
 PORT = 18283
 OWN = "mother"
 PAGE_SIZE = 250
+FAVORITES = 600
+PEOPLE = 5
+PEOPLE_PAGE = 2
+EMPTY_ALBUM = "bare"
+
+KEY = "key"
+KEY_WITHOUT_RIGHTS = "key-without-rights"
+SLOW_SECONDS = 0.6
+SILENT_SECONDS = 3
+LATE = "late"
+# Without `only` nobody answers behind the proxy, not even the ping.
+AWAY = ("404", "503")
+LATE_SECONDS = 0.2
+
+# Servers that are none: a web page for every address, nothing at all, an answer that never comes.
+WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
+
+# What a test changes while the widget runs, e.g. GET /v4/api/change?archived=own&fail=503
+# `only=second` fails for that album or person alone: with 404 it is deleted. `once` ends with the
+# first failure, `fail=late` answers rightly, but too late.
+CHANGES = {}
+
+# Every path that was asked for, for the tests to look at: GET /v4/api/requests
+REQUESTS = []
 
 
-def asset(name, owner=OWN, visibility="timeline", kind="IMAGE", albums=()):
-    return {"id": name, "ownerId": owner, "visibility": visibility, "type": kind, "albums": list(albums)}
+def asset(name, owner=OWN, visibility="timeline", kind="IMAGE", albums=(), favorite=False):
+    return {"id": name, "ownerId": owner, "visibility": visibility, "type": kind,
+            "albums": list(albums), "isFavorite": favorite}
 
 
 ASSETS = [
@@ -25,6 +54,21 @@ ASSETS = [
     asset("video", kind="VIDEO", albums=["shared"]),
     asset("other-album", albums=["second"]),
 ]
+# Joins the shared album when a test sets `added`.
+LATE_ASSET = asset("late", albums=["shared"])
+FAVORITE_ASSETS = [asset(f"favorite-{n:04}", favorite=True) for n in range(FAVORITES)]
+
+
+def png(name, size=8):
+    """A small picture in a color of its own."""
+    red, green, blue = zlib.crc32(name.encode()).to_bytes(4, "big")[:3]
+    rows = (b"\0" + bytes((red, green, blue)) * size) * size
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 
 
 def matches(item, query, version):
@@ -45,49 +89,159 @@ def matches(item, query, version):
     return query.get("type") in (None, item["type"])
 
 
+def with_changes(assets):
+    """The assets as they are after /change."""
+    archived = CHANGES.get("archived", "").split(",")
+    late = [LATE_ASSET] if "added" in CHANGES else []
+    return [dict(a, visibility="archive") if a["id"] in archived else a for a in assets + late]
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def answer(self, body, status=200):
-        data = json.dumps(body).encode()
+    def answer(self, body, status=200, mime="application/json"):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
 
     def route(self):
-        """'/v3/api/albums/shared' -> (3, 'albums/shared')"""
-        version, _, path = self.path.lstrip("/").partition("/api/")
-        return int(version[1:]), path
+        """'/v3/api/people?page=2' -> (3, 'people', {'page': '2'}); no version: answered already"""
+        REQUESTS.append(self.path)
+        url = urlsplit(self.path)
+        server, _, path = url.path.lstrip("/").partition("/api/")
+        query = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if server == WEB_PAGE:
+            self.answer(b"<html>Welcome</html>", mime="text/html")
+        elif server == NOTHING:
+            self.answer(b"", 404)
+        elif server == SILENT:
+            time.sleep(SILENT_SECONDS)
+        else:
+            return int(server[1:]), path, query
+        return None, path, query
+
+    def fails(self, path, chosen):
+        """Plays the failure that a test asked for; True when that was the answer."""
+        only = CHANGES.get("only")
+        if "fail" not in CHANGES or (only and only not in path.split("/") + chosen):
+            return False
+        if path == "server/ping" and CHANGES["fail"] not in AWAY:
+            return False
+        if CHANGES["fail"] == LATE:
+            time.sleep(LATE_SECONDS)
+            return False
+        status = int(CHANGES["fail"])
+        if "once" in CHANGES:
+            CHANGES.clear()
+        self.answer({"message": "On purpose"}, status)
+        return True
+
+    def is_allowed(self, path, chosen=()):
+        """Answers 401 or 403 itself. The ping and the key's own record need no permission."""
+        if path in ("requests", "change"):
+            return True
+        if self.fails(path, list(chosen)):
+            return False
+        if path == "server/ping":
+            return True
+
+        key = self.headers.get("x-api-key")
+        if key not in (KEY, KEY_WITHOUT_RIGHTS):
+            self.answer({"message": "Invalid API key"}, 401)
+            return False
+        if key == KEY_WITHOUT_RIGHTS and path != "api-keys/me":
+            self.answer({"message": "Missing required permission"}, 403)
+            return False
+        return True
+
+    def photo(self, name):
+        """The id says what goes wrong: slow-…, missing-…, damaged-…, failing-…"""
+        if name.startswith("slow"):
+            time.sleep(SLOW_SECONDS)
+        if name.startswith("missing"):
+            return self.answer({"message": "Not found"}, 404)
+        if name.startswith("failing"):
+            return self.answer({"message": "Internal server error"}, 500)
+        if name.startswith("damaged"):
+            return self.answer(b"no picture", mime="image/jpeg")
+        return self.answer(png(name), mime="image/png")
 
     def do_GET(self):
-        version, path = self.route()
-        if path.startswith("albums/"):
-            album = path.split("/")[1]
-            body = {"id": album, "albumName": album}
-            if version < 3:
-                body["assets"] = [a for a in ASSETS if album in a["albums"]]
-            return self.answer(body)
+        version, path, query = self.route()
+        if version is None or not self.is_allowed(path):
+            return None
 
+        parts = path.split("/")
+        if path == "requests":
+            return self.answer(REQUESTS)
+        if path == "change":
+            CHANGES.clear()
+            CHANGES.update(query)
+            return self.answer({})
+        if path == "server/ping":
+            return self.answer({"res": "pong"})
+        if path == "api-keys/me":
+            return self.answer({"id": "1", "name": "widget"})
+        if path == "albums":
+            return self.answer([{"id": a, "albumName": a} for a in ("shared", "second")])
+        if parts[0] == "albums":
+            return self.album(parts[1], version)
+        if path == "people":
+            return self.people(int(query.get("page", 1)))
+        if parts[0] == "assets" and len(parts) == 2:
+            return self.record(parts[1])
+        if parts[0] == "assets":
+            return self.photo(parts[1])
         return self.answer({"message": "Not found"}, 404)
+
+    def record(self, name):
+        if name.startswith("missing"):
+            return self.answer({"message": "Not found"}, 400)
+        return self.answer(dict(with_changes([asset(name)])[0], isTrashed=False))
+
+    def album(self, name, version):
+        inside = [a for a in with_changes(ASSETS) if name in a["albums"]]
+        if not inside and name != EMPTY_ALBUM:
+            return self.answer({"message": "Not found or no album.read access"}, 400)
+
+        body = {"id": name, "albumName": name}
+        if version < 3:
+            body["assets"] = inside
+        return self.answer(body)
+
+    def people(self, page):
+        everyone = [{"id": f"p{n}", "name": "" if n == 0 else f"Person {n}"} for n in range(PEOPLE)]
+        start = (page - 1) * PEOPLE_PAGE
+        return self.answer({"people": everyone[start:start + PEOPLE_PAGE],
+                            "hasNextPage": start + PEOPLE_PAGE < PEOPLE})
 
     def do_POST(self):
-        version, path = self.route()
+        version, path, _ = self.route()
         query = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        found = [a for a in ASSETS if matches(a, query, version)]
+        chosen = query.get("albumIds", []) + query.get("personIds", [])
+        if version is None or not self.is_allowed(path, chosen):
+            return None
+
+        pool = with_changes(FAVORITE_ASSETS if query.get("isFavorite") else ASSETS)
+        found = [a for a in pool if matches(a, query, version)]
+        size = query.get("size", PAGE_SIZE)
         if path == "search/metadata":
-            size = query.get("size", PAGE_SIZE)
-            start = (query.get("page", 1) - 1) * size
-            more = len(found) > start + size
-            page = str(query.get("page", 1) + 1) if more else None
-            return self.answer({"assets": {"items": found[start:start + size], "nextPage": page}})
-
+            return self.answer({"assets": self.page(found, query, size, version)})
         if path == "search/random":
-            return self.answer(found[:query.get("size", PAGE_SIZE)])
-
+            return self.answer(found[:size])
         return self.answer({"message": "Not found"}, 404)
+
+    def page(self, found, query, size, version):
+        """v2 and v3 count pages, v4 hands out a cursor."""
+        number = int(query.get("cursor", query.get("page", 1)))
+        start = (number - 1) * size
+        following = str(number + 1) if len(found) > start + size else None
+        token = "nextCursor" if version >= 4 else "nextPage"
+        return {"items": found[start:start + size], token: following}
 
 
 if __name__ == "__main__":

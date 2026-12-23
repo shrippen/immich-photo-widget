@@ -24,18 +24,6 @@ msgstr "Clave API:"
 msgid "Paste your Immich API key here"
 msgstr "Pegue su clave API de Immich aquí"
 
-msgid "Test Connection"
-msgstr "Probar conexión"
-
-msgid "Testing…"
-msgstr "Probando…"
-
-msgid "Connection failed: %1"
-msgstr "Error de conexión: %1"
-
-msgid "Connected successfully!"
-msgstr "¡Conectado con éxito!"
-
 msgid "Note:"
 msgstr "Nota:"
 
@@ -126,18 +114,6 @@ msgstr "Eliminar borde y fondo del widget"
 msgid "Opacity:"
 msgstr "Opacidad:"
 
-msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
-msgstr "Widget de fotos Immich\n\nClic derecho → Configurar para comenzar."
-
-msgid "No photos found for this source."
-msgstr "No se encontraron fotos para esta fuente."
-
-msgid "No album selected. Go to Configure → Display."
-msgstr "No se seleccionó ningún álbum. Ir a Configurar → Pantalla."
-
-msgid "No person selected. Go to Configure → Display."
-msgstr "No se seleccionó ninguna persona. Ir a Configurar → Pantalla."
-
 msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
 msgstr "Hora del día (0–23) en que cambia la foto del día. Predeterminado es 0 (medianoche)."
 
@@ -170,3 +146,66 @@ msgstr "• Persona — Lectura  (%1)"
 
 msgid "People source"
 msgstr "Fuente de personas"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Connecting…"
+msgstr "Conectando…"
+
+msgid "Connected. Press “OK” to see your photos."
+msgstr "Conectado. Pulsa «Aceptar» para ver tus fotos."
+
+msgid "Saved in the wallet"
+msgstr "Guardada en la cartera"
+
+msgid "Open settings"
+msgstr "Abrir ajustes"
+
+msgid "Try again"
+msgstr "Reintentar"
+
+msgid "The photo server does not answer. Is this computer online?"
+msgstr "El servidor de fotos no responde. ¿Está este equipo conectado a Internet?"
+
+msgid "The photo server does not accept the API key. Please connect again in the settings."
+msgstr "El servidor de fotos no acepta la clave API. Vuelve a conectarte en los ajustes."
+
+msgid "The API key may not show these photos. The settings list the permissions it needs."
+msgstr "La clave API no tiene permiso para mostrar estas fotos. Los ajustes indican los permisos necesarios."
+
+msgid "What you chose no longer exists. Please choose something else in the settings."
+msgstr "Lo que elegiste ya no existe. Elige otra cosa en los ajustes."
+
+msgid "Connect to your photo server in the settings to see your photos here."
+msgstr "Conéctate a tu servidor de fotos en los ajustes para ver tus fotos aquí."
+
+msgid "Please choose an album in the settings."
+msgstr "Elige un álbum en los ajustes."
+
+msgid "Please choose a person in the settings."
+msgstr "Elige una persona en los ajustes."
+
+msgid "There are no photos here yet."
+msgstr "Aquí todavía no hay fotos."
+
+msgid "The photo server has a problem. The widget tries again by itself."
+msgstr "El servidor de fotos tiene un problema. El widget volverá a intentarlo solo."
+
+msgid "The photo server does not know this API key. Please copy it again."
+msgstr "El servidor de fotos no conoce esta clave API. Cópiala de nuevo."
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "No se pudo guardar la clave API. Desbloquea la cartera de KDE y pulsa «Conectar» de nuevo."
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "La cartera de KDE con la clave API está bloqueada. Desbloquéala e inténtalo de nuevo."
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "No hay ningún servidor Immich en funcionamiento en esta dirección. Compruébala."
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "El servidor de fotos no responde. Comprueba la dirección. En casa suele empezar por «http://»."
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "El servidor de fotos tiene un problema. Inténtalo más tarde."

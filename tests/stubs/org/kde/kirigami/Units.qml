@@ -1,0 +1,9 @@
+pragma Singleton
+import QtQuick
+
+// Stands in for Kirigami, so the views run without KDE.
+QtObject {
+    readonly property int gridUnit: 18
+    readonly property int smallSpacing: 4
+    readonly property int largeSpacing: 8
+}

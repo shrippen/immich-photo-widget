@@ -24,18 +24,6 @@ msgstr "API-nøkkel:"
 msgid "Paste your Immich API key here"
 msgstr "Lim inn Immich API-nøkkelen her"
 
-msgid "Test Connection"
-msgstr "Test tilkobling"
-
-msgid "Testing…"
-msgstr "Tester…"
-
-msgid "Connection failed: %1"
-msgstr "Tilkobling mislyktes: %1"
-
-msgid "Connected successfully!"
-msgstr "Tilkoblet!"
-
 msgid "Note:"
 msgstr "Merk:"
 
@@ -126,18 +114,6 @@ msgstr "Fjern widget-kant og bakgrunn"
 msgid "Opacity:"
 msgstr "Gjennomsiktighet:"
 
-msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
-msgstr "Immich-bildewidget\n\nHøyreklikk → Konfigurer for å komme i gang."
-
-msgid "No photos found for this source."
-msgstr "Ingen bilder funnet for denne kilden."
-
-msgid "No album selected. Go to Configure → Display."
-msgstr "Ingen album valgt. Gå til Konfigurer → Visning."
-
-msgid "No person selected. Go to Configure → Display."
-msgstr "Ingen person valgt. Gå til Konfigurer → Visning."
-
 msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
 msgstr "Time på dagen (0–23) da dagens bilde endres. Standard er 0 (midnatt)."
 
@@ -170,3 +146,66 @@ msgstr "• Person — Lesing  (%1)"
 
 msgid "People source"
 msgstr "Personkilde"
+
+msgid "Connect"
+msgstr "Koble til"
+
+msgid "Connecting…"
+msgstr "Kobler til…"
+
+msgid "Connected. Press “OK” to see your photos."
+msgstr "Tilkoblet. Trykk «OK» for å se bildene dine."
+
+msgid "Saved in the wallet"
+msgstr "Lagret i lommeboken"
+
+msgid "Open settings"
+msgstr "Åpne innstillinger"
+
+msgid "Try again"
+msgstr "Prøv igjen"
+
+msgid "The photo server does not answer. Is this computer online?"
+msgstr "Bildeserveren svarer ikke. Er denne datamaskinen på nett?"
+
+msgid "The photo server does not accept the API key. Please connect again in the settings."
+msgstr "Bildeserveren godtar ikke API-nøkkelen. Koble til på nytt i innstillingene."
+
+msgid "The API key may not show these photos. The settings list the permissions it needs."
+msgstr "API-nøkkelen har ikke lov til å vise disse bildene. Innstillingene viser hvilke tillatelser den trenger."
+
+msgid "What you chose no longer exists. Please choose something else in the settings."
+msgstr "Det du valgte finnes ikke lenger. Velg noe annet i innstillingene."
+
+msgid "Connect to your photo server in the settings to see your photos here."
+msgstr "Koble til bildeserveren i innstillingene for å se bildene dine her."
+
+msgid "Please choose an album in the settings."
+msgstr "Velg et album i innstillingene."
+
+msgid "Please choose a person in the settings."
+msgstr "Velg en person i innstillingene."
+
+msgid "There are no photos here yet."
+msgstr "Det er ingen bilder her ennå."
+
+msgid "The photo server has a problem. The widget tries again by itself."
+msgstr "Bildeserveren har et problem. Widgeten prøver igjen av seg selv."
+
+msgid "The photo server does not know this API key. Please copy it again."
+msgstr "Bildeserveren kjenner ikke denne API-nøkkelen. Kopier den på nytt."
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "API-nøkkelen kunne ikke lagres. Lås opp KDE-lommeboken og trykk «Koble til» på nytt."
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "KDE-lommeboken med API-nøkkelen er låst. Lås den opp og prøv igjen."
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "Det er ingen fungerende Immich-server på denne adressen. Sjekk den."
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "Bildeserveren svarer ikke. Sjekk adressen. Hjemme begynner den ofte med «http://»."
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "Bildeserveren har et problem. Prøv igjen senere."

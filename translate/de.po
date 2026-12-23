@@ -24,18 +24,6 @@ msgstr "API-Schlüssel:"
 msgid "Paste your Immich API key here"
 msgstr "Immich-API-Schlüssel hier einfügen"
 
-msgid "Test Connection"
-msgstr "Verbindung testen"
-
-msgid "Testing…"
-msgstr "Teste…"
-
-msgid "Connection failed: %1"
-msgstr "Verbindung fehlgeschlagen: %1"
-
-msgid "Connected successfully!"
-msgstr "Erfolgreich verbunden!"
-
 msgid "Note:"
 msgstr "Hinweis:"
 
@@ -126,18 +114,6 @@ msgstr "Widget-Rahmen und Hintergrund entfernen"
 msgid "Opacity:"
 msgstr "Deckkraft:"
 
-msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
-msgstr "Immich-Fotowidget\n\nRechtsklick → Konfigurieren zum Starten."
-
-msgid "No photos found for this source."
-msgstr "Keine Fotos für diese Quelle gefunden."
-
-msgid "No album selected. Go to Configure → Display."
-msgstr "Kein Album ausgewählt. Wechsel zu Konfigurieren → Anzeige."
-
-msgid "No person selected. Go to Configure → Display."
-msgstr "Keine Person ausgewählt. Wechsel zu Konfigurieren → Anzeige."
-
 msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
 msgstr "Stunde des Tages (0–23), zu der sich das Tagesfoto ändert. Standard ist 0 (Mitternacht)."
 
@@ -170,3 +146,66 @@ msgstr "• Person — Lesen  (%1)"
 
 msgid "People source"
 msgstr "Personen-Quelle"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Connecting…"
+msgstr "Verbinde…"
+
+msgid "Connected. Press “OK” to see your photos."
+msgstr "Verbunden. „OK“ drücken, dann erscheinen die Fotos."
+
+msgid "Saved in the wallet"
+msgstr "Im Passwortspeicher abgelegt"
+
+msgid "Open settings"
+msgstr "Einstellungen öffnen"
+
+msgid "Try again"
+msgstr "Nochmal versuchen"
+
+msgid "The photo server does not answer. Is this computer online?"
+msgstr "Der Fotoserver antwortet nicht. Ist dieser Computer mit dem Internet verbunden?"
+
+msgid "The photo server does not accept the API key. Please connect again in the settings."
+msgstr "Der Fotoserver nimmt den API-Schlüssel nicht an. Bitte in den Einstellungen neu verbinden."
+
+msgid "The API key may not show these photos. The settings list the permissions it needs."
+msgstr "Der API-Schlüssel darf diese Fotos nicht zeigen. Welche Rechte er braucht, steht in den Einstellungen."
+
+msgid "What you chose no longer exists. Please choose something else in the settings."
+msgstr "Die Auswahl gibt es nicht mehr. Bitte in den Einstellungen etwas anderes auswählen."
+
+msgid "Connect to your photo server in the settings to see your photos here."
+msgstr "Hier erscheinen deine Fotos, sobald in den Einstellungen der Fotoserver verbunden ist."
+
+msgid "Please choose an album in the settings."
+msgstr "Bitte in den Einstellungen ein Album auswählen."
+
+msgid "Please choose a person in the settings."
+msgstr "Bitte in den Einstellungen eine Person auswählen."
+
+msgid "There are no photos here yet."
+msgstr "Hier gibt es noch keine Fotos."
+
+msgid "The photo server has a problem. The widget tries again by itself."
+msgstr "Der Fotoserver hat ein Problem. Das Widget versucht es von selbst wieder."
+
+msgid "The photo server does not know this API key. Please copy it again."
+msgstr "Der Fotoserver kennt diesen API-Schlüssel nicht. Bitte noch einmal kopieren."
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "Der API-Schlüssel ließ sich nicht speichern. Bitte den KDE-Passwortspeicher entsperren und noch einmal „Verbinden“ drücken."
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "Der KDE-Passwortspeicher mit dem API-Schlüssel ist gesperrt. Bitte entsperren und nochmal versuchen."
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "Unter dieser Adresse läuft kein Immich-Server. Bitte die Adresse prüfen."
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "Der Fotoserver antwortet nicht. Bitte die Adresse prüfen. Im Heimnetz beginnt sie oft mit „http://“."
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "Der Fotoserver hat gerade ein Problem. Bitte später noch einmal versuchen."

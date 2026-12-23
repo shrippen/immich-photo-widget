@@ -24,18 +24,6 @@ msgstr "API-avain:"
 msgid "Paste your Immich API key here"
 msgstr "Liitä Immich API-avain tähän"
 
-msgid "Test Connection"
-msgstr "Testaa yhteys"
-
-msgid "Testing…"
-msgstr "Testataan…"
-
-msgid "Connection failed: %1"
-msgstr "Yhteys epäonnistui: %1"
-
-msgid "Connected successfully!"
-msgstr "Yhteys muodostettu!"
-
 msgid "Note:"
 msgstr "Huomautus:"
 
@@ -126,18 +114,6 @@ msgstr "Poista widgetin reunus ja tausta"
 msgid "Opacity:"
 msgstr "Peittävyys:"
 
-msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
-msgstr "Immich-kuvawidget\n\nOikea-napsauta → Määritä aloittaaksesi."
-
-msgid "No photos found for this source."
-msgstr "Ei löydy valokuvia tältä lähteeltä."
-
-msgid "No album selected. Go to Configure → Display."
-msgstr "Albumia ei valittu. Siirry Määritä → Näyttö."
-
-msgid "No person selected. Go to Configure → Display."
-msgstr "Henkilöä ei valittu. Siirry Määritä → Näyttö."
-
 msgid "Hour of day (0–23) when the daily photo changes. Default is 0 (midnight)."
 msgstr "Päivän tunti (0–23), jolloin päivän valokuva vaihtuu. Oletus on 0 (keskiyö)."
 
@@ -170,3 +146,66 @@ msgstr "• Henkilö — Lukeminen  (%1)"
 
 msgid "People source"
 msgstr "Henkilölähde"
+
+msgid "Connect"
+msgstr "Yhdistä"
+
+msgid "Connecting…"
+msgstr "Yhdistetään…"
+
+msgid "Connected. Press “OK” to see your photos."
+msgstr "Yhdistetty. Paina ”OK”, niin kuvat tulevat näkyviin."
+
+msgid "Saved in the wallet"
+msgstr "Tallennettu lompakkoon"
+
+msgid "Open settings"
+msgstr "Avaa asetukset"
+
+msgid "Try again"
+msgstr "Yritä uudelleen"
+
+msgid "The photo server does not answer. Is this computer online?"
+msgstr "Kuvapalvelin ei vastaa. Onko tämä tietokone verkossa?"
+
+msgid "The photo server does not accept the API key. Please connect again in the settings."
+msgstr "Kuvapalvelin ei hyväksy API-avainta. Yhdistä uudelleen asetuksissa."
+
+msgid "The API key may not show these photos. The settings list the permissions it needs."
+msgstr "API-avaimella ei ole oikeutta näyttää näitä kuvia. Tarvittavat oikeudet on lueteltu asetuksissa."
+
+msgid "What you chose no longer exists. Please choose something else in the settings."
+msgstr "Valintaa ei enää ole. Valitse asetuksissa jotain muuta."
+
+msgid "Connect to your photo server in the settings to see your photos here."
+msgstr "Yhdistä kuvapalvelimeesi asetuksissa, niin kuvasi näkyvät tässä."
+
+msgid "Please choose an album in the settings."
+msgstr "Valitse albumi asetuksissa."
+
+msgid "Please choose a person in the settings."
+msgstr "Valitse henkilö asetuksissa."
+
+msgid "There are no photos here yet."
+msgstr "Täällä ei ole vielä kuvia."
+
+msgid "The photo server has a problem. The widget tries again by itself."
+msgstr "Kuvapalvelimessa on ongelma. Widget yrittää itse uudelleen."
+
+msgid "The photo server does not know this API key. Please copy it again."
+msgstr "Kuvapalvelin ei tunne tätä API-avainta. Kopioi se uudelleen."
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "API-avainta ei voitu tallentaa. Avaa KDE-lompakko ja paina ”Yhdistä” uudelleen."
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "KDE-lompakko, jossa API-avain on, on lukittu. Avaa se ja yritä uudelleen."
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "Tässä osoitteessa ei ole toimivaa Immich-palvelinta. Tarkista osoite."
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "Kuvapalvelin ei vastaa. Tarkista osoite. Kotiverkossa se alkaa usein ”http://”."
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "Kuvapalvelimessa on ongelma. Yritä myöhemmin uudelleen."

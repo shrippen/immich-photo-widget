@@ -1,0 +1,36 @@
+import QtQuick
+
+import "ImmichApi.js" as API
+
+/** Requests that get no answer, e.g. because the connection broke while the computer slept. */
+QtObject {
+    id: deadline
+
+    property int limit: 60000
+
+    readonly property Component _clock: Component {
+        Timer {
+            running: true
+        }
+    }
+
+    // Wraps callback(error, result): it is called once, at the latest with "unreachable".
+    function guard(callback) {
+        const clock = _clock.createObject(deadline, { interval: limit });
+        let isOpen = true;
+
+        function answer(err, result) {
+            if (!isOpen) {
+                return;
+            }
+            isOpen = false;
+            clock.destroy();
+            callback(err, result);
+        }
+
+        clock.triggered.connect(function() {
+            answer({ kind: API.ErrorKind.UNREACHABLE, detail: "timeout" }, null);
+        });
+        return answer;
+    }
+}
