@@ -1,7 +1,7 @@
-# Swedish translation for Plasma-Immich-Gallery
+# Swedish translation for immich-photo-widget
 msgid ""
 msgstr ""
-"Project-Id-Version: Plasma-Immich-Gallery 1.0\n"
+"Project-Id-Version: immich-photo-widget 1.0\n"
 "Language: sv\n"
 "Language-Team: Swedish\n"
 "MIME-Version: 1.0\n"
@@ -126,8 +126,8 @@ msgstr "Ta bort widget-ram och bakgrund"
 msgid "Opacity:"
 msgstr "Opacitet:"
 
-msgid "Immich Gallery\n\nRight-click → Configure to get started."
-msgstr "Immich-galleri\n\nHögerklicka → Konfigurera för att komma igång."
+msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
+msgstr "Immich-fotowidget\n\nHögerklicka → Konfigurera för att komma igång."
 
 msgid "No photos found for this source."
 msgstr "Inga bilder hittade för denna källa."

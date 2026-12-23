@@ -4,7 +4,7 @@ set -eu
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
 cd "$ROOT/translate"
 
-PLUGIN_ID="com.notd.immich-gallery"
+PLUGIN_ID="io.github.shrippen.immich-photo-widget"
 DOMAIN="plasma_applet_${PLUGIN_ID}"
 
 for po in *.po; do

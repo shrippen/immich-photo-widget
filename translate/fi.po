@@ -1,7 +1,7 @@
-# Finnish translation for Plasma-Immich-Gallery
+# Finnish translation for immich-photo-widget
 msgid ""
 msgstr ""
-"Project-Id-Version: Plasma-Immich-Gallery 1.0\n"
+"Project-Id-Version: immich-photo-widget 1.0\n"
 "Language: fi\n"
 "Language-Team: Finnish\n"
 "MIME-Version: 1.0\n"
@@ -126,8 +126,8 @@ msgstr "Poista widgetin reunus ja tausta"
 msgid "Opacity:"
 msgstr "Peittävyys:"
 
-msgid "Immich Gallery\n\nRight-click → Configure to get started."
-msgstr "Immich-galleria\n\nOikea-napsauta → Määritä aloittaaksesi."
+msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
+msgstr "Immich-kuvawidget\n\nOikea-napsauta → Määritä aloittaaksesi."
 
 msgid "No photos found for this source."
 msgstr "Ei löydy valokuvia tältä lähteeltä."

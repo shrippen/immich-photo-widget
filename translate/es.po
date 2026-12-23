@@ -1,7 +1,7 @@
-# Spanish translation for Plasma-Immich-Gallery
+# Spanish translation for immich-photo-widget
 msgid ""
 msgstr ""
-"Project-Id-Version: Plasma-Immich-Gallery 1.0\n"
+"Project-Id-Version: immich-photo-widget 1.0\n"
 "Language: es\n"
 "Language-Team: Spanish\n"
 "MIME-Version: 1.0\n"
@@ -126,8 +126,8 @@ msgstr "Eliminar borde y fondo del widget"
 msgid "Opacity:"
 msgstr "Opacidad:"
 
-msgid "Immich Gallery\n\nRight-click → Configure to get started."
-msgstr "Galería Immich\n\nClic derecho → Configurar para comenzar."
+msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
+msgstr "Widget de fotos Immich\n\nClic derecho → Configurar para comenzar."
 
 msgid "No photos found for this source."
 msgstr "No se encontraron fotos para esta fuente."

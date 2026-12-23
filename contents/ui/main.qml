@@ -84,7 +84,7 @@ PlasmoidItem {
                 horizontalAlignment: Text.AlignLeft
                 font.family: "monospace"
                 font.pixelSize: 11
-                text: "Immich Gallery — error\n\n"
+                text: "Immich Photo Widget — error\n\n"
                     + root.errorMessage + "\n\n"
                     + "serverUrl : " + (root.serverUrl || "(empty)") + "\n"
                     + "source    : " + root.contentSource + "\n"
@@ -98,7 +98,7 @@ PlasmoidItem {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.largeSpacing * 4
             visible: root.serverUrl === "" && !root.isLoading
-            text: i18n("Immich Gallery\n\nRight-click → Configure to get started.")
+            text: i18n("Immich Photo Widget\n\nRight-click → Configure to get started.")
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
         }

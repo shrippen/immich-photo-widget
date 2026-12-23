@@ -31,10 +31,10 @@ if __name__ == "__main__":
     for code, tr in LANGS.items():
         team, lang, plurals = META.get(code, (code, code, "nplurals=2; plural=(n != 1);"))
         lines = [
-            f"# {team} translation for Plasma-Immich-Gallery",
+            f"# {team} translation for immich-photo-widget",
             'msgid ""',
             'msgstr ""',
-            f'"Project-Id-Version: Plasma-Immich-Gallery 1.0\\n"',
+            f'"Project-Id-Version: immich-photo-widget 1.0\\n"',
             f'"Language: {lang}\\n"',
             f'"Language-Team: {team}\\n"',
             '"MIME-Version: 1.0\\n"',

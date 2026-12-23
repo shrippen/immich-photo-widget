@@ -1,7 +1,7 @@
-# German translation for Plasma-Immich-Gallery
+# German translation for immich-photo-widget
 msgid ""
 msgstr ""
-"Project-Id-Version: Plasma-Immich-Gallery 1.0\n"
+"Project-Id-Version: immich-photo-widget 1.0\n"
 "Language: de\n"
 "Language-Team: German\n"
 "MIME-Version: 1.0\n"
@@ -126,8 +126,8 @@ msgstr "Widget-Rahmen und Hintergrund entfernen"
 msgid "Opacity:"
 msgstr "Deckkraft:"
 
-msgid "Immich Gallery\n\nRight-click → Configure to get started."
-msgstr "Immich-Galerie\n\nRechtsklick → Konfigurieren zum Starten."
+msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
+msgstr "Immich-Fotowidget\n\nRechtsklick → Konfigurieren zum Starten."
 
 msgid "No photos found for this source."
 msgstr "Keine Fotos für diese Quelle gefunden."

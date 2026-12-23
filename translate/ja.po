@@ -1,7 +1,7 @@
-# Japanese translation for Plasma-Immich-Gallery
+# Japanese translation for immich-photo-widget
 msgid ""
 msgstr ""
-"Project-Id-Version: Plasma-Immich-Gallery 1.0\n"
+"Project-Id-Version: immich-photo-widget 1.0\n"
 "Language: ja\n"
 "Language-Team: Japanese\n"
 "MIME-Version: 1.0\n"
@@ -126,8 +126,8 @@ msgstr "ウィジェットのボーダーと背景を削除"
 msgid "Opacity:"
 msgstr "不透明度："
 
-msgid "Immich Gallery\n\nRight-click → Configure to get started."
-msgstr "Immich ギャラリー\n\n右クリック → 設定して開始。"
+msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
+msgstr "Immich フォトウィジェット\n\n右クリック → 設定して開始。"
 
 msgid "No photos found for this source."
 msgstr "このソースの写真が見つかりません。"

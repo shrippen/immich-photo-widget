@@ -1,7 +1,7 @@
-# Chinese (Simplified) translation for Plasma-Immich-Gallery
+# Chinese (Simplified) translation for immich-photo-widget
 msgid ""
 msgstr ""
-"Project-Id-Version: Plasma-Immich-Gallery 1.0\n"
+"Project-Id-Version: immich-photo-widget 1.0\n"
 "Language: zh_CN\n"
 "Language-Team: Chinese (Simplified)\n"
 "MIME-Version: 1.0\n"
@@ -126,8 +126,8 @@ msgstr "移除小部件边框和背景"
 msgid "Opacity:"
 msgstr "不透明度："
 
-msgid "Immich Gallery\n\nRight-click → Configure to get started."
-msgstr "Immich 相册\n\n右键点击 → 配置以开始。"
+msgid "Immich Photo Widget\n\nRight-click → Configure to get started."
+msgstr "Immich 照片小部件\n\n右键点击 → 配置以开始。"
 
 msgid "No photos found for this source."
 msgstr "未找到此来源的照片。"

@@ -279,7 +279,7 @@ function todayString(resetHour) {
 
 function _getDb() {
     return LS.LocalStorage.openDatabaseSync(
-        "ImmichGallery", "1.0", "Immich Gallery Daily Photo", 65536
+        "ImmichPhotoWidget", "1.0", "Immich Photo Widget Daily Photo", 65536
     );
 }
 

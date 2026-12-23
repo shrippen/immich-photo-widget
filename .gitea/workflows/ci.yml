@@ -1,0 +1,25 @@
+name: CI
+
+# Structure limits, package and translation checks. The repository is private, so the checks
+# run on Gitea. Not covered here: the widget in a running Plasma session.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Structure limits
+        run: pipx run tools/structure-check.py
+
+      - name: Package and translations
+        run: python3 -m unittest discover -s tests -v
