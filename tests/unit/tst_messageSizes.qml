@@ -3,7 +3,7 @@ import QtTest
 import "../../contents/ui"
 import "../../contents/ui/ErrorKinds.js" as Errors
 
-// In a small widget nothing of a message sticks out: icon and button say it.
+// Nothing of a message sticks out of the widget, and no more of it goes than needed.
 TestCase {
     id: test
     name: "MessageSizes"
@@ -19,6 +19,16 @@ TestCase {
     }
 
     Component { id: views; MessageView {} }
+    Component {
+        id: framed
+        PhotoFrame {
+            style: "passepartout"
+            overlay: MessageView {
+                objectName: "message"
+                anchors.fill: parent
+            }
+        }
+    }
 
     // Every visible part that draws something, at any depth.
     function parts(item) {
@@ -66,18 +76,70 @@ TestCase {
         }
     }
 
-    // Small: no words but on the button, which names itself also as an icon.
-    function test_smallIsIconAndButton_data() {
+    // Words go only where they really have no room, and in this order: icon, sentence, heading.
+    function test_wordsStay_data() {
         return test_nothingSticksOut_data().filter(function(r) { return !r.hasPhoto; });
     }
 
-    function test_smallIsIconAndButton(data) {
+    function test_wordsStay(data) {
         const view = createTemporaryObject(views, test, { problem: data.kind, width: data.w, height: data.h });
+        wait(0);
+        const icon = findChild(view, "icon");
+        const heading = findChild(view, "heading");
+        const sentence = findChild(view, "sentence");
         const button = findChild(view, "button");
+        const room = data.h - 8;
+        const bare = heading.implicitHeight + button.height + 4;
+
         verify(button.visible);
         compare(button.Accessible.name, button.text);
         verify(button.text !== "");
-        verify(!findChild(view, "heading").visible);
-        verify(!findChild(view, "sentence").visible);
+        compare(heading.visible, bare <= room);
+        compare(sentence.visible, heading.visible && bare + sentence.implicitHeight + 4 <= room);
+        verify(!icon.visible || !heading.visible || sentence.visible);
+    }
+
+    // The photo area of a passepartout is smaller than its widget, but has room for words.
+    function test_passepartout_data() {
+        const rows = [];
+        for (const size of [[210, 300], [210, 160], [240, 180]]) {
+            for (const name in Errors.ErrorKind) {
+                const kind = Errors.ErrorKind[name];
+                if (kind !== Errors.ErrorKind.NONE) {
+                    rows.push({ tag: kind + " " + size.join("x"), kind: kind, w: size[0], h: size[1] });
+                }
+            }
+        }
+        return rows;
+    }
+
+    function test_passepartout(data) {
+        const frame = createTemporaryObject(framed, test, { width: data.w, height: data.h });
+        const view = findChild(frame, "message");
+        view.problem = data.kind;
+        wait(0);
+        verify(findChild(view, "heading").visible);
+        for (const item of parts(view)) {
+            const at = item.mapToItem(view, 0, 0);
+            verify(at.x >= 0 && at.y >= 0 && at.x + item.width <= view.width
+                   && at.y + item.height <= view.height, item + " " + at.x + "," + at.y);
+        }
+    }
+
+    // The corner note has its words where they fit, else its icon, which names itself.
+    function test_cornerNote_data() {
+        return [{ tag: "80x80", w: 80, h: 80, words: false }, { tag: "210x160", w: 210, h: 160, words: true }];
+    }
+
+    function test_cornerNote(data) {
+        const view = createTemporaryObject(views, test, {
+            problem: Errors.ErrorKind.UNREACHABLE, hasPhoto: true, width: data.w, height: data.h
+        });
+        wait(0);
+        const text = findChild(view, "noteText");
+        compare(text.visible, data.words);
+        compare(findChild(view, "cornerNote").Accessible.name, text.text);
+        mouseMove(view, data.w - 10, data.h - 10);
+        tryCompare(findChild(view, "noteTip"), "visible", !data.words);
     }
 }
