@@ -295,7 +295,8 @@ PhotosCase {
     function spareLines(item) {
         const last = labels(item).pop();
         const bottom = last.mapToItem(item, 0, last.height).y;
-        return (item.height - item.bottomPadding - bottom) / last.height * last.lineCount;
+        // Not bottomPadding: that takes up what a short name leaves.
+        return (item.height - item.padding - bottom) / last.height * last.lineCount;
     }
 
     // A person has no count: no line is kept free for it.
@@ -385,6 +386,21 @@ PhotosCase {
         // What is seen, without what cannot be seen
         const seen = labels(item).map(function(l) { return l.text.replace(/\u200b/g, ""); });
         compare(seen, ["R&B"]);
+    }
+
+    // Name and count stand right under the picture, also where the tile has room for two lines.
+    function test_nameUnderPicture() {
+        const page = connected("album");
+        picker(page)._rows = [{ entryId: "a", entryName: "Sea", count: 1, pictureId: "" }];
+        tryVerify(function() { return tiles(page).length === 1; });
+        const item = tiles(page)[0];
+        const picture = findAll(item, function(i) { return i.objectName === "cover"; })[0];
+        const name = labels(item)[0];
+
+        tryVerify(function() {
+            const gap = name.mapToItem(item, 0, 0).y - picture.mapToItem(item, 0, picture.height).y;
+            return gap >= 0 && gap <= 10;
+        });
     }
 
     function test_loadFails_data() {

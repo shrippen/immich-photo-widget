@@ -51,6 +51,10 @@ KanteOptionTile {
     }
 
     padding: Kirigami.Units.smallSpacing * 2
+    // Kante puts the name at the foot of the tile. The room a short name leaves goes below it.
+    bottomPadding: Math.max(padding, height - topPadding - implicitContentHeight)
+    // Without that room, or height and padding would chase each other.
+    implicitHeight: implicitContentHeight + padding * 2
     // A button reads "&B" as Alt+B. A zero-width space after each "&" stops that unseen.
     text: name.replace(/&/g, "&\u200b")
     hint: subtitle
@@ -97,6 +101,7 @@ KanteOptionTile {
     }
 
     media: Item {
+        objectName: "cover"
         Layout.fillWidth: true
         Layout.preferredHeight: tile._pictureHeight
 
