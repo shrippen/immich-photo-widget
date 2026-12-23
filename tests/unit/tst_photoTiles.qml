@@ -356,11 +356,35 @@ PhotosCase {
         picker(page)._rows = [{ entryId: "a", entryName: name, count: 1, pictureId: "" }];
         const item = tiles(page)[0];
 
-        const shown = labels(picker(page)).concat(labels(item)).filter(function(l) { return l.text === name; });
+        const shown = labels(picker(page)).concat(labels(item)).filter(function(l) {
+            // A tile's name has an unseen space after "&".
+            return l.text.replace(/\u200b/g, "") === name;
+        });
         compare(shown.length, 2);
         shown.forEach(function(label) { compare(label.textFormat, Text.PlainText); });
         compare(item.tip.contentItem.text, name);
         compare(item.tip.contentItem.textFormat, Text.PlainText);
+    }
+
+    // "&" in a name is a letter like any other: no Alt shortcut, shown as written.
+    function test_ampersandInName() {
+        const page = connected("album");
+        picker(page)._rows = ["Oma & Opa", "R&B"].map(function(name, row) {
+            return { entryId: "id" + row, entryName: name, count: -1, pictureId: "" };
+        });
+        const item = tile(page, "R&B");
+        compare(item.Accessible.name, "R&B");
+        waitForRendering(page);
+
+        keyClick(Qt.Key_B, Qt.AltModifier);
+        keyClick(Qt.Key_Space, Qt.AltModifier);
+        wait(100);
+        verify(!item.isChosen);
+        verify(!tile(page, "Oma & Opa").isChosen);
+
+        // What is seen, without what cannot be seen
+        const seen = labels(item).map(function(l) { return l.text.replace(/\u200b/g, ""); });
+        compare(seen, ["R&B"]);
     }
 
     function test_loadFails_data() {

@@ -51,7 +51,8 @@ KanteOptionTile {
     }
 
     padding: Kirigami.Units.smallSpacing * 2
-    text: name
+    // A button reads "&B" as Alt+B. A zero-width space after each "&" stops that unseen.
+    text: name.replace(/&/g, "&\u200b")
     hint: subtitle
     checkable: true
     // Several may be chosen.
@@ -59,6 +60,7 @@ KanteOptionTile {
     checked: isChosen
 
     Accessible.role: Accessible.CheckBox
+    Accessible.name: name
     Accessible.description: subtitle
     Accessible.checkable: true
     Accessible.checked: isChosen
@@ -86,7 +88,7 @@ KanteOptionTile {
         id: cut
         visible: false
         width: tile.availableWidth
-        text: tile.name
+        text: tile.text
         textFormat: Text.PlainText
         font.weight: Font.DemiBold
         wrapMode: Text.Wrap
