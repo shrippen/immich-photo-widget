@@ -10,29 +10,35 @@ QtObject {
     id: log
 
     readonly property string _name: "Immich Photo Widget"
-    // The line written last: the widget tries again and again, the journal hears of it once.
-    property string _last: ""
+    // The widget tries again and again: the same line is written only once in this time, also
+    // when something went well or failed differently in between.
+    property int repeatAfter: 3600000
+    // When each line was written last, e.g. { "…: server (HTTP 500)": 1798000000000 }
+    property var _written: ({})
 
-    // error: { kind, detail } or null after a request that went well
+    // error: { kind, detail }
     function report(error) {
-        if (!error) {
-            _last = "";
-            return;
-        }
-
         const detail = error.detail ? " (" + error.detail + ")" : "";
         const line = _name + ": " + error.kind + detail;
-        if (line === _last) {
+        const now = Date.now();
+        if (line in _written && now - _written[line] < repeatAfter) {
             return;
         }
-        _last = line;
+        _written[line] = now;
         console.warn(line);
+    }
+
+    // Every line counts as new again, e.g. after other settings.
+    function forget() {
+        _written = {};
     }
 
     // callback(error, result) that reports on the way
     function watch(callback) {
         return function(error, result) {
-            log.report(error);
+            if (error) {
+                log.report(error);
+            }
             callback(error, result);
         };
     }

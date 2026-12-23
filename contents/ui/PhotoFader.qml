@@ -100,6 +100,7 @@ Item {
             return;
         }
         if (image.status === Image.Error) {
+            feed.reportPhoto({ kind: Errors.ErrorKind.SERVER, detail: Errors.LogDetail.UNREADABLE_PICTURE });
             _fail(Errors.ErrorKind.GONE);
             return;
         }
@@ -121,7 +122,10 @@ Item {
     Timer {
         id: watchdog
         interval: fader.timeout
-        onTriggered: fader._fail(Errors.ErrorKind.UNREACHABLE)
+        onTriggered: {
+            fader.feed.reportPhoto({ kind: Errors.ErrorKind.UNREACHABLE, detail: Errors.LogDetail.TIMEOUT });
+            fader._fail(Errors.ErrorKind.UNREACHABLE);
+        }
     }
 
     // The old photo stays below at full strength: two half transparent ones would let the desktop

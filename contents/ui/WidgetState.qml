@@ -67,6 +67,7 @@ QtObject {
     property bool _walletLocked: false
 
     readonly property KeyStore _keyStore: KeyStore {}
+    readonly property ErrorLog _keyLog: ErrorLog {}
 
     function _loadKey() {
         const server = _serverUrl;
@@ -83,6 +84,9 @@ QtObject {
             }
             _waitsForKey = false;
             _walletLocked = !ok;
+            if (!ok) {
+                _keyLog.report({ kind: Errors.ErrorKind.LOCKED });
+            }
             feed.apiKey = key;
         });
     }
@@ -92,6 +96,7 @@ QtObject {
     // The key of the old server must not go to the new one.
     on_ServerUrlChanged: {
         feed.apiKey = "";
+        _keyLog.forget();
         Qt.callLater(_loadKey);
     }
 

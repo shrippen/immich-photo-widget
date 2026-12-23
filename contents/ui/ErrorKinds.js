@@ -21,3 +21,9 @@ var ErrorKind = {
 function stopsAll(kind) {
     return [ErrorKind.UNREACHABLE, ErrorKind.KEY, ErrorKind.PERMISSION].includes(kind);
 }
+
+// Words for the system log where no server answer gives them.
+var LogDetail = {
+    TIMEOUT: "timeout",
+    UNREADABLE_PICTURE: "unreadable picture"
+};

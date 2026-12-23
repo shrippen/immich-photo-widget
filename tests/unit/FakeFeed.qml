@@ -28,6 +28,9 @@ QtObject {
         callback(archived.includes(id) ? { kind: Errors.ErrorKind.GONE } : null);
     }
 
+    function reportPhoto(error) {
+    }
+
     function reachedEnd() {
         ends++;
     }
