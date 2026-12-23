@@ -581,4 +581,35 @@ TestCase {
         compare(button.parent.parent.visible, false);
         compare(s.settings.hiddenPhotos.length, 0);
     }
+
+    function tap(item) {
+        const touch = touchEvent(overlay);
+        touch.press(0, item).commit();
+        touch.release(0, item).commit();
+    }
+
+    // A finger does not point: it must not press what nobody sees.
+    function test_touchOnHiddenBar() {
+        const s = connectTo("v4");
+        overlay = overlays.createObject(test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        const pause = findChild(overlay, "pause");
+        const bar = pause.parent.parent;
+        mouseMove(test, -10, -10);
+        tryCompare(bar, "opacity", 0);
+
+        tap(pause);
+        compare(s.view.paused, false);
+        verify(bar.isShown);
+        tryCompare(bar, "opacity", 1);
+        tap(pause);
+        compare(s.view.paused, true);
+
+        // It leaves by itself; a tap beside it brings it back.
+        bar.revealTime = 100;
+        tap(pause);
+        tryCompare(bar, "opacity", 0);
+        tap(overlay);
+        verify(bar.isShown);
+    }
 }

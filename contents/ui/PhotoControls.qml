@@ -9,8 +9,16 @@ Item {
     // A note with "Undo" is on screen; nothing may cover it.
     readonly property bool undoShown: note.visible && note.offersUndo
 
+    // A finger does not point: it would leave the bar shown for good.
     HoverHandler {
         id: hover
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+    }
+
+    // Watches only, so the photo and the desktop get the tap, too.
+    TapHandler {
+        acceptedDevices: PointerDevice.TouchScreen
+        onTapped: bar.reveal()
     }
 
     PhotoBar {
