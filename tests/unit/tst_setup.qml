@@ -139,6 +139,8 @@ TestCase {
         verify(!item(s, "back").visible);
         verify(!item(s, "next").enabled);
         verify(item(s, "address").activeFocus);
+        // The example stands once, below the field.
+        compare(item(s, "address").placeholderText, "");
         compare(item(s, "steps").Accessible.name, "Step 1 of 3");
 
         item(s, "address").text = address;

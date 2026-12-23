@@ -13,8 +13,6 @@ SetupStep {
 
     signal accepted()
 
-    readonly property string _example: "photos.example.org"
-
     function focusFirst() {
         field.forceActiveFocus(Qt.TabFocusReason);
     }
@@ -26,7 +24,6 @@ SetupStep {
         objectName: "address"
         Layout.fillWidth: true
         readOnly: step.isBusy
-        placeholderText: step._example
         inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase
         onAccepted: step.accepted()
         Accessible.name: step.heading
@@ -35,7 +32,7 @@ SetupStep {
 
     PlasmaComponents3.Label {
         Layout.fillWidth: true
-        text: i18n("For example: %1", step._example)
+        text: i18n("For example: %1", "photos.example.org")
         wrapMode: Text.Wrap
     }
 }
