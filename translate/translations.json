@@ -123,7 +123,11 @@
     "The photo server does not answer. The photos come back by themselves.": "Der Fotoserver antwortet nicht. Die Fotos kommen von selbst zurück.",
     "All photos hidden": "Alle Fotos versteckt",
     "You hid every photo of this selection.": "Du hast alle Fotos dieser Auswahl versteckt.",
-    "Your key may not change photos. The settings show which permission is missing.": "Dein Schlüssel darf keine Fotos ändern. In den Einstellungen steht, welches Recht fehlt."
+    "Your key may not change photos. The settings show which permission is missing.": "Dein Schlüssel darf keine Fotos ändern. In den Einstellungen steht, welches Recht fehlt.",
+    "View large": "Groß ansehen",
+    "Close": "Schließen",
+    "Photo %1 of %2": "Foto %1 von %2",
+    "Photo": "Foto"
   },
   "es": {
     "Connection": "Conexión",
@@ -249,7 +253,11 @@
     "The photo server does not answer. The photos come back by themselves.": "El servidor de fotos no responde. Las fotos volverán solas.",
     "All photos hidden": "Todas las fotos ocultas",
     "You hid every photo of this selection.": "Has ocultado todas las fotos de esta selección.",
-    "Your key may not change photos. The settings show which permission is missing.": "Tu clave no puede cambiar fotos. En los ajustes verás qué permiso falta."
+    "Your key may not change photos. The settings show which permission is missing.": "Tu clave no puede cambiar fotos. En los ajustes verás qué permiso falta.",
+    "View large": "Ver en grande",
+    "Close": "Cerrar",
+    "Photo %1 of %2": "Foto %1 de %2",
+    "Photo": "Foto"
   },
   "fi": {
     "Connection": "Yhteys",
@@ -375,7 +383,11 @@
     "The photo server does not answer. The photos come back by themselves.": "Kuvapalvelin ei vastaa. Kuvat palaavat itsestään.",
     "All photos hidden": "Kaikki kuvat piilotettu",
     "You hid every photo of this selection.": "Olet piilottanut kaikki tämän valinnan kuvat.",
-    "Your key may not change photos. The settings show which permission is missing.": "Avaimellasi ei saa muuttaa kuvia. Asetuksissa näkyy, mikä oikeus puuttuu."
+    "Your key may not change photos. The settings show which permission is missing.": "Avaimellasi ei saa muuttaa kuvia. Asetuksissa näkyy, mikä oikeus puuttuu.",
+    "View large": "Näytä suurena",
+    "Close": "Sulje",
+    "Photo %1 of %2": "Kuva %1/%2",
+    "Photo": "Kuva"
   },
   "fr": {
     "Connection": "Connexion",
@@ -501,7 +513,11 @@
     "The photo server does not answer. The photos come back by themselves.": "Le serveur de photos ne répond pas. Les photos reviendront toutes seules.",
     "All photos hidden": "Toutes les photos sont masquées",
     "You hid every photo of this selection.": "Vous avez masqué toutes les photos de cette sélection.",
-    "Your key may not change photos. The settings show which permission is missing.": "Votre clé n’a pas le droit de modifier les photos. Les réglages indiquent l’autorisation manquante."
+    "Your key may not change photos. The settings show which permission is missing.": "Votre clé n’a pas le droit de modifier les photos. Les réglages indiquent l’autorisation manquante.",
+    "View large": "Afficher en grand",
+    "Close": "Fermer",
+    "Photo %1 of %2": "Photo %1 sur %2",
+    "Photo": "Photo"
   },
   "it": {
     "Connection": "Connessione",
@@ -627,7 +643,11 @@
     "The photo server does not answer. The photos come back by themselves.": "Il server delle foto non risponde. Le foto torneranno da sole.",
     "All photos hidden": "Tutte le foto nascoste",
     "You hid every photo of this selection.": "Hai nascosto tutte le foto di questa selezione.",
-    "Your key may not change photos. The settings show which permission is missing.": "La tua chiave non può modificare le foto. Nelle impostazioni trovi il permesso mancante."
+    "Your key may not change photos. The settings show which permission is missing.": "La tua chiave non può modificare le foto. Nelle impostazioni trovi il permesso mancante.",
+    "View large": "Guarda in grande",
+    "Close": "Chiudi",
+    "Photo %1 of %2": "Foto %1 di %2",
+    "Photo": "Foto"
   },
   "ja": {
     "Connection": "接結",
@@ -753,7 +773,11 @@
     "The photo server does not answer. The photos come back by themselves.": "写真サーバーが応答しません。写真は自動で戻ります。",
     "All photos hidden": "すべての写真が非表示です",
     "You hid every photo of this selection.": "この選択の写真をすべて非表示にしました。",
-    "Your key may not change photos. The settings show which permission is missing.": "このキーでは写真を変更できません。不足している権限は設定で確認できます。"
+    "Your key may not change photos. The settings show which permission is missing.": "このキーでは写真を変更できません。不足している権限は設定で確認できます。",
+    "View large": "大きく表示",
+    "Close": "閉じる",
+    "Photo %1 of %2": "写真 %1/%2",
+    "Photo": "写真"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -879,7 +903,11 @@
     "The photo server does not answer. The photos come back by themselves.": "Bildetjeneren svarer ikke. Bildene kommer tilbake av seg selv.",
     "All photos hidden": "Alle bilder er skjult",
     "You hid every photo of this selection.": "Du har skjult alle bildene i dette utvalget.",
-    "Your key may not change photos. The settings show which permission is missing.": "Nøkkelen din har ikke lov til å endre bilder. I innstillingene ser du hvilken rettighet som mangler."
+    "Your key may not change photos. The settings show which permission is missing.": "Nøkkelen din har ikke lov til å endre bilder. I innstillingene ser du hvilken rettighet som mangler.",
+    "View large": "Vis stort",
+    "Close": "Lukk",
+    "Photo %1 of %2": "Bilde %1 av %2",
+    "Photo": "Bilde"
   },
   "sv": {
     "Connection": "Anslutning",
@@ -1005,7 +1033,11 @@
     "The photo server does not answer. The photos come back by themselves.": "Fotoservern svarar inte. Fotona kommer tillbaka av sig själva.",
     "All photos hidden": "Alla foton dolda",
     "You hid every photo of this selection.": "Du har dolt alla foton i det här urvalet.",
-    "Your key may not change photos. The settings show which permission is missing.": "Din nyckel får inte ändra foton. I inställningarna ser du vilken behörighet som saknas."
+    "Your key may not change photos. The settings show which permission is missing.": "Din nyckel får inte ändra foton. I inställningarna ser du vilken behörighet som saknas.",
+    "View large": "Visa stort",
+    "Close": "Stäng",
+    "Photo %1 of %2": "Foto %1 av %2",
+    "Photo": "Foto"
   },
   "zh_CN": {
     "Connection": "连接",
@@ -1131,6 +1163,10 @@
     "The photo server does not answer. The photos come back by themselves.": "照片服务器没有响应。照片会自动恢复。",
     "All photos hidden": "照片已全部隐藏",
     "You hid every photo of this selection.": "你已隐藏此选择中的所有照片。",
-    "Your key may not change photos. The settings show which permission is missing.": "你的密钥无权修改照片。设置中说明了缺少哪项权限。"
+    "Your key may not change photos. The settings show which permission is missing.": "你的密钥无权修改照片。设置中说明了缺少哪项权限。",
+    "View large": "放大查看",
+    "Close": "关闭",
+    "Photo %1 of %2": "第 %1 张，共 %2 张",
+    "Photo": "照片"
   }
 }

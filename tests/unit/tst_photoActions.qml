@@ -325,13 +325,14 @@ TestCase {
         const s = connectTo("v4");
         const menu = createTemporaryObject(menus, test, { actions: s.actions });
         tryCompare(s.view, "shownId", "own");
-        compare(entries(menu), ["Next photo", "Pause", "Add to favorites", "Don't show this photo again",
+        compare(entries(menu), ["View large", "Next photo", "Pause", "Add to favorites", "Don't show this photo again",
                                 "Choose photos…"]);
         s.actions.togglePause();
-        compare(entries(menu)[1], "Resume");
+        compare(entries(menu)[2], "Resume");
         s.actions.hide();
         tryCompare(s.view, "shownId", "other-album");
-        compare(entries(menu), ["Add to favorites", "Don't show this photo again", "Show hidden photos again",
+        compare(entries(menu), ["View large", "Add to favorites", "Don't show this photo again",
+                                "Show hidden photos again",
                                 "Choose photos…"]);
         s.actions.hide();
         tryCompare(s.view, "shownId", "");
@@ -342,14 +343,15 @@ TestCase {
         const s = connectTo("v4", { kind: "favorites" });
         const menu = createTemporaryObject(menus, test, { actions: s.actions });
         tryVerify(function() { return s.view.shownId !== ""; });
-        compare(entries(menu)[2], "Remove from favorites");
+        compare(entries(menu)[3], "Remove from favorites");
     }
 
     function test_menuDaily() {
         const s = connectTo("v4", {}, dailies);
         const menu = createTemporaryObject(menus, test, { actions: s.actions });
         tryVerify(function() { return s.view.shownId !== ""; });
-        compare(entries(menu), ["Add to favorites", "Don't show this photo again", "Choose photos…"]);
+        compare(entries(menu), ["View large", "Add to favorites", "Don't show this photo again",
+                                "Choose photos…"]);
     }
 
     function shownButtons(overlay) {

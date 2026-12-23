@@ -383,3 +383,15 @@ msgstr "この選択の写真をすべて非表示にしました。"
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "このキーでは写真を変更できません。不足している権限は設定で確認できます。"
+
+msgid "View large"
+msgstr "大きく表示"
+
+msgid "Close"
+msgstr "閉じる"
+
+msgid "Photo %1 of %2"
+msgstr "写真 %1/%2"
+
+msgid "Photo"
+msgstr "写真"

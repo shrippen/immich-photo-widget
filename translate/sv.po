@@ -386,3 +386,15 @@ msgstr "Du har dolt alla foton i det här urvalet."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Din nyckel får inte ändra foton. I inställningarna ser du vilken behörighet som saknas."
+
+msgid "View large"
+msgstr "Visa stort"
+
+msgid "Close"
+msgstr "Stäng"
+
+msgid "Photo %1 of %2"
+msgstr "Foto %1 av %2"
+
+msgid "Photo"
+msgstr "Foto"

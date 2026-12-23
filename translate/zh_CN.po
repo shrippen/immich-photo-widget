@@ -383,3 +383,15 @@ msgstr "你已隐藏此选择中的所有照片。"
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "你的密钥无权修改照片。设置中说明了缺少哪项权限。"
+
+msgid "View large"
+msgstr "放大查看"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Photo %1 of %2"
+msgstr "第 %1 张，共 %2 张"
+
+msgid "Photo"
+msgstr "照片"

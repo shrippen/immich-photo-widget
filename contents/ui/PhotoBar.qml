@@ -3,9 +3,9 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 /**
- * Back, pause, next and favorite on the photo. Seen while the mouse points at the widget, a while
+ * Back, pause, next, favorite and "large" on the photo. Seen while the mouse points at the widget, a while
  * after a tap, or while a button has the keyboard focus; unseen it takes no click and no tap.
- * A narrow widget drops favorite first, then pause, then back.
+ * A narrow widget drops "large" first, then favorite, pause and back.
  */
 FocusScope {
     id: bar
@@ -13,6 +13,8 @@ FocusScope {
     required property var actions
     property bool pointed: false
     property bool covered: false
+    // False in the large view itself.
+    property bool canEnlarge: true
     // The width there is for the bar.
     property real room: 0
 
@@ -113,6 +115,14 @@ FocusScope {
             icon.color: bar.actions.isFavorite ? Kirigami.Theme.negativeTextColor
                                                : Kirigami.Theme.disabledTextColor
             onClicked: bar.actions.toggleFavorite()
+        }
+
+        BarButton {
+            objectName: "large"
+            visible: bar.canEnlarge && bar.fitting > bar.favoriteRank
+            text: i18n("View large")
+            icon.name: "view-fullscreen"
+            onClicked: bar.actions.showLarge()
         }
     }
 

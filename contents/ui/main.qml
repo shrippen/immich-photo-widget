@@ -37,6 +37,27 @@ PlasmoidItem {
 
     Plasmoid.contextualActions: photoMenu.entries
 
+    LargeWindow {
+        id: largeWindow
+        actions: photoActions
+        feed: photoState.feed
+    }
+
+    Connections {
+        target: photoActions
+        function onLargeRequested() {
+            // While the desktop is edited, a click is about the widget, not about its photo.
+            if (Plasmoid.containment?.corona?.editMode) {
+                return;
+            }
+            // In a panel the open widget would stay over the desktop.
+            if (root.isInPanel) {
+                root.expanded = false;
+            }
+            largeWindow.open(root);
+        }
+    }
+
     // Where the photos run until the full view shows them, e.g. in a closed panel widget.
     Item {
         visible: false

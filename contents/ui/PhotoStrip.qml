@@ -1,0 +1,146 @@
+import QtQuick
+import QtQuick.Templates as T
+import org.kde.kirigami as Kirigami
+
+/**
+ * The photos before and after the one on screen, small; a click jumps there. Only the tiles seen
+ * exist, so only their pictures are asked for.
+ *
+ *   [ .. ] [ .. ] [current] [ .. ] [ .. ]
+ */
+Item {
+    id: strip
+
+    required property var feed
+    // The photo on screen
+    property string currentId
+
+    signal picked(string photoId)
+
+    readonly property int most: 9
+    readonly property real tileWidth: Kirigami.Units.gridUnit * 5
+    readonly property real tileHeight: Kirigami.Units.gridUnit * 7 / 2
+
+    readonly property int count: feed.photos.length
+    // A hidden strip has no tiles, so it asks for nothing.
+    readonly property int shown: !visible ? 0 : Math.max(0, Math.min(count, most, Math.floor(
+        (width + row.spacing) / (tileWidth + row.spacing))))
+    // Where the photo on screen is; it stays while that is in no list, e.g. just hidden.
+    property int _at: 0
+    // The one on screen in the middle, but no gap at the ends of the list.
+    readonly property int _first: Math.max(0, Math.min(_at - Math.floor(shown / 2), count - shown))
+
+    implicitHeight: tileHeight
+
+    function _locate() {
+        const at = feed.photos.findIndex(function(p) { return p.id === strip.currentId; });
+        if (at >= 0) {
+            _at = at;
+        }
+    }
+
+    onCurrentIdChanged: _locate()
+    Component.onCompleted: _locate()
+
+    Connections {
+        target: strip.feed
+        function onPhotosChanged() {
+            strip._locate();
+        }
+    }
+
+    ThumbnailQueue {
+        id: pictures
+        load: function(photoId, callback) { strip.feed.loadSmall(photoId, callback); }
+    }
+
+    component Tile: T.AbstractButton {
+        id: tile
+
+        required property int index
+        readonly property var photo: strip.feed.photos[strip._first + index]
+        // For ThumbnailQueue
+        readonly property string pictureId: photo ? photo.id : ""
+        readonly property bool isCurrent: pictureId === strip.currentId
+        property string uri: ""
+
+        function fetch() {
+            // Called late: the strip can be gone by then.
+            if (!pictures) {
+                return;
+            }
+            uri = pictures.uri(pictureId);
+            pictures.ask(tile);
+        }
+
+        width: strip.tileWidth
+        height: strip.tileHeight
+        padding: 2
+        focusPolicy: Qt.TabFocus
+        Accessible.role: Accessible.Button
+        Accessible.name: i18n("Photo %1 of %2", strip._first + index + 1, strip.count)
+        Accessible.checked: isCurrent
+        Accessible.onPressAction: clicked()
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
+        onClicked: strip.picked(pictureId)
+
+        // Once all is in place: a tile about to move must not ask for its first photo.
+        onPictureIdChanged: {
+            uri = pictures.uri(pictureId);
+            Qt.callLater(fetch);
+        }
+        Component.onCompleted: Qt.callLater(fetch)
+
+        Connections {
+            target: pictures
+            function onArrived(pictureId, uri) {
+                if (pictureId === tile.pictureId) {
+                    tile.uri = uri;
+                }
+            }
+        }
+
+        contentItem: Item {
+            opacity: tile.isCurrent || tile.hovered || tile.visualFocus ? 1 : 0.6
+
+            Image {
+                id: picture
+                anchors.fill: parent
+                source: tile.uri
+                // Decoded small, for sharp screens twice the size.
+                sourceSize: Qt.size(width * 2, height * 2)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+            }
+
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: Kirigami.Units.iconSizes.medium
+                height: width
+                visible: tile.uri === ""
+                source: "image-x-generic"
+            }
+        }
+
+        background: Rectangle {
+            color: "transparent"
+            radius: Kirigami.Units.cornerRadius
+            // Thicker with the keyboard focus: both colors can be the same.
+            border.width: tile.visualFocus ? 4 : tile.isCurrent ? 2 : 0
+            border.color: tile.visualFocus ? Kirigami.Theme.focusColor : Kirigami.Theme.highlightColor
+        }
+    }
+
+    Row {
+        id: row
+        anchors.centerIn: parent
+        spacing: Kirigami.Units.smallSpacing
+
+        Repeater {
+            model: strip.shown
+            delegate: Tile {}
+        }
+    }
+}

@@ -1,0 +1,45 @@
+import QtQuick
+import QtQuick.Window
+
+/**
+ * The window of the large photo: without a frame, over the panels, on the screen of the widget.
+ * Declared once per widget, so it goes with it; its content exists only while it is open.
+ */
+Window {
+    id: window
+
+    required property var actions
+    required property var feed
+
+    // Opens on the screen of this item, or comes to the front.
+    function open(item) {
+        const name = item.Screen.name;
+        const home = Qt.application.screens.find(function(s) { return s.name === name; });
+        if (home && !visible) {
+            screen = home;
+        }
+        showFullScreen();
+        requestActivate();
+    }
+
+    flags: Qt.Window | Qt.FramelessWindowHint
+    // Not a dialog of the desktop or the panel: those would keep it below others.
+    transientParent: null
+    title: i18n("Photo")
+    color: "black"
+    visible: false
+
+    Loader {
+        id: content
+        objectName: "content"
+        anchors.fill: parent
+        active: window.visible
+        onLoaded: item.forceActiveFocus()
+
+        sourceComponent: LargePhoto {
+            actions: window.actions
+            feed: window.feed
+            onCloseRequested: window.close()
+        }
+    }
+}

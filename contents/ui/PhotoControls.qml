@@ -27,10 +27,30 @@ Item {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
     }
 
-    // Watches only, so the photo and the desktop get the tap, too.
+    function _enlarge() {
+        if (actions.hasPhoto && !covered) {
+            actions.showLarge();
+        }
+    }
+
+    // Both watch only, so the photo and the desktop get the tap, too.
+    // A click on the photo opens it large; the right button has the menu.
+    TapHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+        acceptedButtons: Qt.LeftButton
+        onTapped: controls._enlarge()
+    }
+
+    // A first touch shows the bar, the next one opens the photo.
     TapHandler {
         acceptedDevices: PointerDevice.TouchScreen
-        onTapped: bar.reveal()
+        onTapped: {
+            const isFirst = bar.visible && !bar.isShown;
+            bar.reveal();
+            if (!isFirst) {
+                controls._enlarge();
+            }
+        }
     }
 
     PhotoCaption {

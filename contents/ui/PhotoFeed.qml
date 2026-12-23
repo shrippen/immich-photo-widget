@@ -190,6 +190,11 @@ QtObject {
         API.loadPhoto(serverUrl, apiKey, assetId, _log.watch(callback));
     }
 
+    // A small picture of the photo, for the strip of the large view.
+    function loadSmall(assetId, callback) {
+        loadPhoto(assetId, callback);
+    }
+
     // callback(error): GONE when the photo was deleted or archived.
     function checkPhoto(assetId, callback) {
         API.checkPhoto(serverUrl, apiKey, assetId, _log.watch(callback));

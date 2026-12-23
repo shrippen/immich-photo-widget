@@ -386,3 +386,15 @@ msgstr "Olet piilottanut kaikki tämän valinnan kuvat."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Avaimellasi ei saa muuttaa kuvia. Asetuksissa näkyy, mikä oikeus puuttuu."
+
+msgid "View large"
+msgstr "Näytä suurena"
+
+msgid "Close"
+msgstr "Sulje"
+
+msgid "Photo %1 of %2"
+msgstr "Kuva %1/%2"
+
+msgid "Photo"
+msgstr "Kuva"

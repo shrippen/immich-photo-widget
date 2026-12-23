@@ -386,3 +386,15 @@ msgstr "Du hast alle Fotos dieser Auswahl versteckt."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Dein Schlüssel darf keine Fotos ändern. In den Einstellungen steht, welches Recht fehlt."
+
+msgid "View large"
+msgstr "Groß ansehen"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Photo %1 of %2"
+msgstr "Foto %1 von %2"
+
+msgid "Photo"
+msgstr "Foto"

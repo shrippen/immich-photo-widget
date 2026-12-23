@@ -10,6 +10,7 @@ QtObject {
     property string server: "http://127.0.0.1:18283/v4"
     property string key: "key"
     property var asked: []
+    property var askedSmall: []
     property int ends: 0
     property int refreshSeconds: 0
     property var archived: []
@@ -39,6 +40,11 @@ QtObject {
 
     function loadPhoto(id, callback) {
         asked = asked.concat([id]);
+        API.loadPhoto(server, key, id, callback);
+    }
+
+    function loadSmall(id, callback) {
+        askedSmall = askedSmall.concat([id]);
         API.loadPhoto(server, key, id, callback);
     }
 

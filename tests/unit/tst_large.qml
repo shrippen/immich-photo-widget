@@ -1,0 +1,522 @@
+import QtQuick
+import QtTest
+import "../../contents/ui"
+
+// The large view of a photo: what opens it, its keys, its strip and its window.
+TestCase {
+    id: test
+    name: "Large"
+    when: windowShown
+    width: 800
+    height: 600
+    visible: true
+
+    // Units of the stubs
+    readonly property int unit: 18
+
+    Component {
+        id: configs
+        QtObject {
+            property var hiddenPhotos: []
+            property bool showDateAndPlace: true
+            property bool showPeople: true
+        }
+    }
+    Component { id: feeds; PhotoFeed {} }
+    Component { id: fakeFeeds; FakeFeed {} }
+    Component { id: slideshows; SlideshowView { width: 200; height: 150; intervalSeconds: 3600 } }
+    Component { id: dailies; DailyPhotoView { width: 200; height: 150 } }
+    Component { id: actionSets; PhotoActions {} }
+    Component { id: menus; PhotoMenu {} }
+    Component { id: controlSets; PhotoControls { width: 360; height: 270 } }
+    Component { id: larges; LargePhoto { anchors.fill: parent; focus: true } }
+    Component { id: strips; PhotoStrip { width: 800 } }
+    Component { id: windows; LargeWindow {} }
+    Component { id: spies; SignalSpy {} }
+
+    function i18n(text) {
+        const args = Array.from(arguments).slice(1);
+        return text.replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
+    }
+
+    function i18np(one, many, count) {
+        return (count === 1 ? one : many).replace("%1", count);
+    }
+
+    // Views go first: what they look at must still be there.
+    property var views: []
+
+    function cleanup() {
+        views.forEach(function(v) {
+            if (v) {
+                v.destroy();
+            }
+        });
+        views = [];
+        wait(0);
+        change("");
+    }
+
+    function keep(view) {
+        views.unshift(view);
+        return view;
+    }
+
+    function change(query) {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", "http://127.0.0.1:18283/v4/api/change?" + query, false);
+        xhr.send();
+    }
+
+    // Actions over a view over this feed.
+    function setUp(feed, viewType, settings) {
+        const view = keep(createTemporaryObject(viewType || slideshows, test, viewType === dailies
+            ? { feed: feed, widgetId: "large" + Math.random(), sourceId: feed.listSource }
+            : { feed: feed }));
+        const actions = createTemporaryObject(actionSets, test,
+                                              { feed: feed, settings: settings, view: view });
+        tryVerify(function() { return view.shownId !== ""; });
+        return { feed: feed, view: view, settings: settings, actions: actions };
+    }
+
+    // Photos by hand.
+    function listed(ids, viewType) {
+        const settings = createTemporaryObject(configs, test);
+        const feed = createTemporaryObject(fakeFeeds, test);
+        const all = ids.map(function(id) { return { id: id }; });
+        feed.hidden = Qt.binding(function() { return settings.hiddenPhotos; });
+        feed.photos = Qt.binding(function() {
+            return all.filter(function(p) { return !settings.hiddenPhotos.includes(p.id); });
+        });
+        return setUp(feed, viewType, settings);
+    }
+
+    // The real feed: favorite-0000 and on, so the heart can be changed.
+    function connected() {
+        const settings = createTemporaryObject(configs, test);
+        const feed = createTemporaryObject(feeds, test, {
+            serverUrl: "http://127.0.0.1:18283/v4", apiKey: "key", kind: "favorites", count: 5
+        });
+        feed.hidden = Qt.binding(function() { return settings.hiddenPhotos; });
+        tryVerify(function() { return feed.photos.length === 5; });
+        return setUp(feed, slideshows, settings);
+    }
+
+    function openLarge(s) {
+        const large = keep(createTemporaryObject(larges, test, { actions: s.actions, feed: s.feed }));
+        large.forceActiveFocus();
+        verify(waitForRendering(large));
+        s.closes = createTemporaryObject(spies, test, { target: large, signalName: "closeRequested" });
+        return large;
+    }
+
+    function controlsFor(s, size) {
+        const controls = keep(createTemporaryObject(controlSets, test,
+            Object.assign({ actions: s.actions }, size || {})));
+        verify(waitForRendering(controls));
+        s.opened = createTemporaryObject(spies, test, { target: s.actions, signalName: "largeRequested" });
+        return controls;
+    }
+
+    function tap(item) {
+        const touch = touchEvent(item);
+        touch.press(0, item).commit();
+        touch.release(0, item).commit();
+    }
+
+    // ---- What opens it ----
+
+    function test_leftClickOnly() {
+        const s = listed(["one", "two"]);
+        const controls = controlsFor(s);
+        mouseClick(controls, 180, 40, Qt.RightButton);
+        mouseClick(controls, 180, 40, Qt.MiddleButton);
+        compare(s.opened.count, 0);
+        mouseClick(controls, 180, 40);
+        compare(s.opened.count, 1);
+    }
+
+    function test_buttonsDoNotOpen() {
+        const s = listed(["one", "two"]);
+        const controls = controlsFor(s);
+        mouseMove(controls, 180, 40);
+        mouseClick(findChild(controls, "next"));
+        tryCompare(s.view, "shownId", "two");
+        compare(s.opened.count, 0);
+        mouseClick(findChild(controls, "large"));
+        compare(s.opened.count, 1);
+    }
+
+    // A drag moves the widget or its desktop; it is no click.
+    function test_dragDoesNotOpen() {
+        const s = listed(["one"]);
+        const controls = controlsFor(s);
+        mouseDrag(controls, 100, 40, 120, 80);
+        compare(s.opened.count, 0);
+    }
+
+    function test_firstTouchShowsBar() {
+        const s = listed(["one", "two"]);
+        const controls = controlsFor(s);
+        mouseMove(test, test.width - 1, test.height - 1);
+        const bar = findChild(controls, "next").parent.parent;
+        tryCompare(bar, "opacity", 0);
+
+        // On an unseen button, too.
+        tap(findChild(controls, "next"));
+        compare(s.opened.count, 0);
+        compare(s.view.shownId, "one");
+        verify(bar.isShown);
+        tryCompare(bar, "opacity", 1);
+
+        tap(controls);
+        compare(s.opened.count, 1);
+    }
+
+    function test_smallTouchOpensAtOnce() {
+        const s = listed(["one"]);
+        const controls = controlsFor(s, { width: 100, height: 80, detail: "photo" });
+        tap(controls);
+        compare(s.opened.count, 1);
+    }
+
+    function test_nothingToOpen() {
+        const s = listed(["one"]);
+        const controls = controlsFor(s);
+        controls.covered = true;
+        mouseClick(controls, 180, 40);
+        compare(s.opened.count, 0);
+    }
+
+    function test_menuEntry() {
+        const s = listed(["one"]);
+        const menu = createTemporaryObject(menus, test, { actions: s.actions });
+        const spy = createTemporaryObject(spies, test, { target: s.actions, signalName: "largeRequested" });
+        compare(menu.entries[0].text, "View large");
+        verify(menu.entries[0].visible);
+        menu.entries[0].trigger();
+        compare(spy.count, 1);
+    }
+
+    // "Large" is the first to go in a narrow widget.
+    function test_narrowBar_data() {
+        return [{ tag: "all five", room: 208, large: true, favorite: true },
+                { tag: "four", room: 207, large: false, favorite: true },
+                { tag: "three", room: 160, large: false, favorite: false }];
+    }
+
+    function test_narrowBar(data) {
+        const s = listed(["one", "two"]);
+        const controls = controlsFor(s);
+        const bar = findChild(controls, "next").parent.parent;
+        bar.room = data.room;
+        compare(findChild(controls, "large").visible, data.large);
+        compare(findChild(controls, "favorite").visible, data.favorite);
+    }
+
+    // ---- Keys ----
+
+    function test_browseKeys() {
+        const s = connected();
+        openLarge(s);
+        keyClick(Qt.Key_Right);
+        tryCompare(s.view, "shownId", "favorite-0001");
+        keyClick(Qt.Key_Left);
+        tryCompare(s.view, "shownId", "favorite-0000");
+        keyClick(Qt.Key_Space);
+        compare(s.view.paused, true);
+        keyClick(Qt.Key_Space);
+        compare(s.view.paused, false);
+        keyClick(Qt.Key_Escape);
+        compare(s.closes.count, 1);
+    }
+
+    function test_heartAndHideKeys() {
+        const s = connected();
+        const large = openLarge(s);
+        tryVerify(function() { return s.actions.isFavorite; });
+        keyClick(Qt.Key_H);
+        compare(s.actions.isFavorite, false);
+
+        keyClick(Qt.Key_Delete);
+        compare(s.settings.hiddenPhotos.length, 1);
+        tryCompare(s.view, "shownId", "favorite-0001");
+        const undo = findChild(large, "noticeButton");
+        verify(undo.visible);
+        compare(undo.text, "Undo");
+        mouseClick(undo);
+        tryCompare(s.view, "shownId", "favorite-0000");
+        compare(s.settings.hiddenPhotos.length, 0);
+        compare(s.closes.count, 0);
+    }
+
+    // With Ctrl they belong to others, e.g. a shortcut of the desktop.
+    function test_modifiedKeys() {
+        const s = listed(["one", "two"]);
+        openLarge(s);
+        keyClick(Qt.Key_Right, Qt.ControlModifier);
+        keyClick(Qt.Key_Delete, Qt.ControlModifier);
+        wait(100);
+        compare(s.view.shownId, "one");
+        compare(s.settings.hiddenPhotos.length, 0);
+    }
+
+    function test_tabThroughButtons() {
+        const s = listed(["one", "two", "three"]);
+        const large = openLarge(s);
+        const reached = [];
+        for (let i = 0; i < 12; i++) {
+            keyClick(Qt.Key_Tab);
+            const item = large.Window.window.activeFocusItem;
+            reached.push(item.objectName || item.Accessible.name);
+            verify(item.Accessible.name !== "");
+        }
+        for (const name of ["back", "pause", "next", "favorite", "close", "Photo 1 of 3", "Photo 3 of 3"]) {
+            verify(reached.includes(name), name + " not in " + reached.join());
+        }
+        verify(!reached.includes("large"));
+        // The buttons come before the strip.
+        compare(reached[0], "back");
+    }
+
+    function test_keysOnButtons() {
+        const s = listed(["one", "two", "three"]);
+        const large = openLarge(s);
+        findChild(large, "next").forceActiveFocus(Qt.TabFocusReason);
+        // Space presses the button; it does not pause.
+        keyClick(Qt.Key_Space);
+        tryCompare(s.view, "shownId", "two");
+        keyClick(Qt.Key_Return);
+        tryCompare(s.view, "shownId", "three");
+        compare(s.view.paused, false);
+
+        findChild(large, "close").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        compare(s.closes.count, 1);
+    }
+
+    // ---- One state with the widget ----
+
+    function test_sameViewNoSecondLoad() {
+        const s = listed(["one", "two"]);
+        const large = openLarge(s);
+        const picture = findChild(large, "largePhoto");
+        compare(picture.source.toString(), s.view.shownSource.toString());
+        compare(picture.fillMode, Image.PreserveAspectFit);
+        compare(s.feed.asked.length, 1);
+
+        keyClick(Qt.Key_Right);
+        tryCompare(s.view, "shownId", "two");
+        compare(picture.source.toString(), s.view.shownSource.toString());
+        compare(s.feed.asked.length, 2);
+    }
+
+    function test_slideshowGoesOn() {
+        const s = listed(["one", "two"]);
+        s.view.intervalSeconds = 1;
+        openLarge(s);
+        compare(s.view.paused, false);
+        tryCompare(s.view, "shownId", "two", 3000);
+    }
+
+    function test_photoOfTheDay() {
+        const s = listed(["one", "two"], dailies);
+        const large = openLarge(s);
+        const id = s.view.shownId;
+        verify(!findChild(large, "strip").visible);
+        verify(!findChild(large, "next").visible);
+        verify(findChild(large, "favorite").visible);
+        keyClick(Qt.Key_Right);
+        keyClick(Qt.Key_Space);
+        wait(100);
+        compare(s.view.shownId, id);
+        compare(s.feed.askedSmall.length, 0);
+    }
+
+    function test_hideLastCloses() {
+        const s = listed(["one"]);
+        const large = openLarge(s);
+        const note = findChild(large, "noticeButton").parent.parent;
+        note.duration = 300;
+        keyClick(Qt.Key_Delete);
+        // "Undo" first.
+        wait(100);
+        compare(s.closes.count, 0);
+        tryCompare(s.closes, "count", 1);
+    }
+
+    function test_emptiedCloses() {
+        const s = listed(["one"]);
+        openLarge(s);
+        s.feed.photos = [];
+        tryCompare(s.closes, "count", 1);
+    }
+
+    // ---- What leaves while nothing moves ----
+
+    function test_fades() {
+        const s = listed(["one", "two", "three"]);
+        const large = openLarge(s);
+        const chrome = findChild(large, "chrome");
+        const sleeper = findChild(large, "sleeper");
+        verify(large.isAwake);
+        compare(large.idleTime, 3000);
+        // Longer than the fade, which the test waits for.
+        large.idleTime = 800;
+        large.wake();
+        tryCompare(chrome, "opacity", 0);
+        verify(sleeper.visible);
+        compare(sleeper.cursorShape, Qt.BlankCursor);
+
+        mouseMove(large, 100, 100);
+        verify(large.isAwake);
+        tryCompare(chrome, "opacity", 1);
+        verify(!sleeper.visible);
+
+        tryCompare(chrome, "opacity", 0);
+        keyClick(Qt.Key_Shift);
+        verify(large.isAwake);
+    }
+
+    // What nobody sees must not be pressed.
+    function test_touchWhileFaded() {
+        const s = listed(["one", "two"]);
+        const large = openLarge(s);
+        large.idleTime = 200;
+        large.wake();
+        tryCompare(findChild(large, "chrome"), "opacity", 0);
+        tap(findChild(large, "close"));
+        compare(s.closes.count, 0);
+        verify(large.isAwake);
+        verify(waitForRendering(large));
+        tap(findChild(large, "close"));
+        compare(s.closes.count, 1);
+    }
+
+    function test_keyboardFocusStays() {
+        const s = listed(["one", "two"]);
+        const large = openLarge(s);
+        large.idleTime = 100;
+        keyClick(Qt.Key_Tab);
+        wait(300);
+        verify(large.isAwake);
+    }
+
+    // ---- The strip ----
+
+    function numbered(count) {
+        const ids = [];
+        for (let i = 0; i < count; i++) {
+            ids.push("photo-" + i);
+        }
+        return ids;
+    }
+
+    function tiles(strip) {
+        const found = [];
+        function collect(item) {
+            if (item.pictureId !== undefined) {
+                found.push(item);
+            }
+            for (const child of item.children) {
+                collect(child);
+            }
+        }
+        collect(strip);
+        return found;
+    }
+
+    function ids(strip) {
+        return tiles(strip).map(function(t) { return t.pictureId; });
+    }
+
+    function test_stripAsksForSeenOnly() {
+        const s = listed(numbered(40));
+        const large = openLarge(s);
+        const strip = findChild(large, "strip");
+        // 800 wide: eight tiles
+        compare(strip.shown, 8);
+        tryVerify(function() { return s.feed.askedSmall.length === 8; });
+        compare(ids(strip), numbered(8));
+
+        // Far into the list: the photo on screen is in the middle, nothing between is asked for.
+        s.actions.show("photo-20");
+        tryCompare(s.view, "shownId", "photo-20");
+        tryVerify(function() { return s.feed.askedSmall.length === 16; });
+        compare(ids(strip), numbered(24).slice(16));
+
+        // One step on, one new tile.
+        s.actions.next();
+        tryCompare(s.view, "shownId", "photo-21");
+        tryVerify(function() { return s.feed.askedSmall.length === 17; });
+        compare(ids(strip), numbered(25).slice(17));
+    }
+
+    // Answers only when the test says so.
+    Component {
+        id: slowFeeds
+        QtObject {
+            property var photos: []
+            property var waiting: []
+            function loadSmall(id, callback) {
+                waiting.push(callback);
+            }
+        }
+    }
+
+    function test_stripSixAtATime() {
+        const slow = createTemporaryObject(slowFeeds, test,
+            { photos: numbered(40).map(function(id) { return { id: id }; }) });
+        const strip = keep(createTemporaryObject(strips, test, { feed: slow }));
+        tryCompare(slow.waiting, "length", 6);
+        wait(100);
+        compare(slow.waiting.length, 6);
+        slow.waiting.shift()(null, "data:,");
+        tryCompare(slow.waiting, "length", 6);
+    }
+
+    function test_stripClickJumps() {
+        const s = listed(numbered(5));
+        const large = openLarge(s);
+        const strip = findChild(large, "strip");
+        const last = tiles(strip)[4];
+        verify(tiles(strip)[0].isCurrent);
+        mouseClick(last);
+        tryCompare(s.view, "shownId", "photo-4");
+        verify(last.isCurrent);
+        compare(last.Accessible.name, "Photo 5 of 5");
+        // At the end of the list, as a turn would.
+        compare(s.feed.ends, 1);
+    }
+
+    // ---- The window ----
+
+    function test_window() {
+        const s = listed(["one", "two"]);
+        const window = createTemporaryObject(windows, test, { actions: s.actions, feed: s.feed });
+        const content = findChild(window, "content");
+        verify(!window.visible);
+        compare(content.item, null);
+        compare(window.title, "Photo");
+        verify(window.flags & Qt.FramelessWindowHint);
+        compare(window.transientParent, null);
+
+        window.open(test);
+        verify(window.visible);
+        compare(window.visibility, Window.FullScreen);
+        const large = content.item;
+        verify(large !== null);
+        // Once per widget: opening again changes nothing.
+        window.open(test);
+        compare(content.item, large);
+
+        large.closeRequested();
+        tryCompare(window, "visible", false);
+        tryCompare(content, "item", null);
+        compare(s.view.shownId, "one");
+
+        window.open(test);
+        verify(content.item !== null);
+        window.close();
+    }
+}

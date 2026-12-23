@@ -386,3 +386,15 @@ msgstr "Du har skjult alle bildene i dette utvalget."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "Nøkkelen din har ikke lov til å endre bilder. I innstillingene ser du hvilken rettighet som mangler."
+
+msgid "View large"
+msgstr "Vis stort"
+
+msgid "Close"
+msgstr "Lukk"
+
+msgid "Photo %1 of %2"
+msgstr "Bilde %1 av %2"
+
+msgid "Photo"
+msgstr "Bilde"

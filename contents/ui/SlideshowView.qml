@@ -32,6 +32,10 @@ Item {
         _isLost = false;
         fader.resetSkips();
         fader.show(id);
+        // A jump to the end asks for more, as a turn does.
+        if (at === feed.photos.length - 1) {
+            feed.reachedEnd();
+        }
     }
 
     // The next turn counts from now; restart() alone would end a pause.

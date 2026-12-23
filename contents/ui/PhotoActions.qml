@@ -23,6 +23,7 @@ QtObject {
     // Something to tell for a moment.
     signal noticed(int notice)
     signal settingsRequested()
+    signal largeRequested()
 
     readonly property string photoId: view ? view.shownId : ""
     readonly property bool hasPhoto: photoId !== ""
@@ -47,6 +48,15 @@ QtObject {
 
     function togglePause() {
         view.togglePause();
+    }
+
+    // Jumps to this photo of the slideshow.
+    function show(id) {
+        view.showPhoto(id);
+    }
+
+    function showLarge() {
+        largeRequested();
     }
 
     function toggleFavorite() {

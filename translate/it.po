@@ -386,3 +386,15 @@ msgstr "Hai nascosto tutte le foto di questa selezione."
 
 msgid "Your key may not change photos. The settings show which permission is missing."
 msgstr "La tua chiave non può modificare le foto. Nelle impostazioni trovi il permesso mancante."
+
+msgid "View large"
+msgstr "Guarda in grande"
+
+msgid "Close"
+msgstr "Chiudi"
+
+msgid "Photo %1 of %2"
+msgstr "Foto %1 di %2"
+
+msgid "Photo"
+msgstr "Foto"
