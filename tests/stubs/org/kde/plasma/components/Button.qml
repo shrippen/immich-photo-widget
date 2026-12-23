@@ -1,3 +1,4 @@
-import QtQuick.Controls as QQC2
+import QtQuick.Controls
 
-QQC2.Button {}
+// Stands in for the Plasma button.
+Button {}

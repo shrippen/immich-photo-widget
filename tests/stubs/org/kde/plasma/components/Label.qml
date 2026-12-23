@@ -1,3 +1,3 @@
-import QtQuick.Controls as QQC2
+import QtQuick.Controls
 
-QQC2.Label {}
+Label {}

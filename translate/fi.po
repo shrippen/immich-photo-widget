@@ -163,6 +163,60 @@ msgstr "Avaa asetukset"
 msgid "Try again"
 msgstr "Yritä uudelleen"
 
+msgid "No connection"
+msgstr "Ei yhteyttä"
+
+msgid "Access refused"
+msgstr "Pääsy estetty"
+
+msgid "Not allowed"
+msgstr "Ei käyttöoikeutta"
+
+msgid "Selection is gone"
+msgstr "Valintaa ei enää ole"
+
+msgid "Server problem"
+msgstr "Palvelimen ongelma"
+
+msgid "Not connected yet"
+msgstr "Ei vielä yhdistetty"
+
+msgid "No album chosen"
+msgstr "Albumia ei ole valittu"
+
+msgid "No person chosen"
+msgstr "Henkilöä ei ole valittu"
+
+msgid "No photos yet"
+msgstr "Ei vielä kuvia"
+
+msgid "Wallet locked"
+msgstr "Lompakko lukittu"
+
+msgid "Key not saved"
+msgstr "Avainta ei tallennettu"
+
+msgid "Check your internet, then the photos come back by themselves."
+msgstr "Tarkista nettiyhteytesi, niin kuvat palaavat itsestään."
+
+msgid "Please connect again in the settings."
+msgstr "Yhdistä uudelleen asetuksissa."
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "Asetuksissa kerrotaan, mitä API-avaimella pitää saada tehdä."
+
+msgid "Please choose something else in the settings."
+msgstr "Valitse asetuksissa jotain muuta."
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "Avaa KDE-lompakko ja yritä uudelleen."
+
+msgid "New photos appear here by themselves."
+msgstr "Uudet kuvat ilmestyvät tähän itsestään."
+
+msgid "The widget tries again by itself."
+msgstr "Sovelma yrittää itse uudelleen."
+
 msgid "The photo server does not answer. Is this computer online?"
 msgstr "Kuvapalvelin ei vastaa. Onko tämä tietokone verkossa?"
 
@@ -183,12 +237,6 @@ msgstr "Valitse albumi asetuksissa."
 
 msgid "Please choose a person in the settings."
 msgstr "Valitse henkilö asetuksissa."
-
-msgid "There are no photos here yet."
-msgstr "Täällä ei ole vielä kuvia."
-
-msgid "The photo server has a problem. The widget tries again by itself."
-msgstr "Kuvapalvelimessa on ongelma. Widget yrittää itse uudelleen."
 
 msgid "The photo server does not know this API key. Please copy it again."
 msgstr "Kuvapalvelin ei tunne tätä API-avainta. Kopioi se uudelleen."
