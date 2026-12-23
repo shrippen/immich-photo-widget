@@ -136,12 +136,6 @@ msgstr "Aún no hay fotos"
 msgid "Wallet locked"
 msgstr "Cartera bloqueada"
 
-msgid "Key not saved"
-msgstr "Clave no guardada"
-
-msgid "Check your internet, then the photos come back by themselves."
-msgstr "Comprueba tu internet y las fotos volverán solas."
-
 msgid "Please connect again in the settings."
 msgstr "Vuelve a conectar en los ajustes."
 
@@ -168,9 +162,6 @@ msgstr "El servidor de fotos no acepta la clave API. Vuelve a conectarte en los 
 
 msgid "The API key may not show these photos. The settings list the permissions it needs."
 msgstr "La clave API no tiene permiso para mostrar estas fotos. Los ajustes indican los permisos necesarios."
-
-msgid "What you chose no longer exists. Please choose something else in the settings."
-msgstr "Lo que elegiste ya no existe. Elige otra cosa en los ajustes."
 
 msgid "Connect to your photo server in the settings to see your photos here."
 msgstr "Conéctate a tu servidor de fotos en los ajustes para ver tus fotos aquí."
@@ -325,9 +316,6 @@ msgstr "Volver a mostrar las fotos ocultas"
 msgid "Choose photos…"
 msgstr "Elegir fotos…"
 
-msgid "The API key may not change photos."
-msgstr "La clave API no puede cambiar fotos."
-
 msgid "That did not work. Please try again later."
 msgstr "No ha funcionado. Inténtalo de nuevo más tarde."
 
@@ -354,3 +342,15 @@ msgstr "%1 no responde en este momento."
 
 msgid "Check again"
 msgstr "Comprobar de nuevo"
+
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "El servidor de fotos no responde. Las fotos volverán solas."
+
+msgid "All photos hidden"
+msgstr "Todas las fotos ocultas"
+
+msgid "You hid every photo of this selection."
+msgstr "Has ocultado todas las fotos de esta selección."
+
+msgid "Your key may not change photos. The settings show which permission is missing."
+msgstr "Tu clave no puede cambiar fotos. En los ajustes verás qué permiso falta."

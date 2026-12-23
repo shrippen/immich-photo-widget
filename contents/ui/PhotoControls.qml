@@ -6,9 +6,22 @@ Item {
     id: controls
 
     required property var actions
+    // A note with "Undo" is on screen; nothing may cover it.
+    readonly property bool undoShown: note.visible && note.offersUndo
 
+    // What the bar takes at the bottom while it is seen.
+    readonly property real barSpace: bar.visible && bar.isShown ? bar.height + Kirigami.Units.largeSpacing : 0
+
+    // A finger does not point: it would leave the bar shown for good.
     HoverHandler {
         id: hover
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+    }
+
+    // Watches only, so the photo and the desktop get the tap, too.
+    TapHandler {
+        acceptedDevices: PointerDevice.TouchScreen
+        onTapped: bar.reveal()
     }
 
     PhotoBar {

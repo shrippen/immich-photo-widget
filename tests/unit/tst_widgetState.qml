@@ -260,6 +260,13 @@ TestCase {
         compare(DBus.SessionBus.reads, 1);
     }
 
+    function test_allHidden() {
+        const state = start({ hiddenPhotos: ["own", "other-album"] });
+        tryStatus(state, WidgetState.Status.FAILED, Errors.ErrorKind.ALL_HIDDEN);
+        state.settings.hiddenPhotos = [];
+        tryPhotos(state);
+    }
+
     function test_newChoice() {
         const state = start({ contentSource: "album", albumId: "shared" });
         tryPhotos(state);

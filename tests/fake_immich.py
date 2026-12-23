@@ -31,8 +31,10 @@ KEY_READ_ONLY = "key-read-only"
 SLOW_SECONDS = 0.6
 SILENT_SECONDS = 3
 LATE = "late"
+# No answer at all, as without a network.
+DROP = "drop"
 # Without `only` nobody answers behind the proxy, not even the ping.
-AWAY = ("404", "503")
+AWAY = ("404", "503", DROP)
 LATE_SECONDS = 0.2
 
 # Servers that are none: a web page for every address, nothing at all, an answer that never comes.
@@ -40,7 +42,7 @@ WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
 
 # What a test changes while the widget runs, e.g. GET /v4/api/change?archived=own&fail=503
 # `only=second` fails for that album or person alone: with 404 it is deleted. `once` ends with the
-# first failure, `fail=late` answers rightly, but too late.
+# first failure, `fail=late` answers rightly, but too late, `fail=drop` not at all.
 CHANGES = {}
 
 # The favorite marks written by the widget, until the next /change: { "own": True }
@@ -143,6 +145,9 @@ class Handler(BaseHTTPRequestHandler):
         if CHANGES["fail"] == LATE:
             time.sleep(LATE_SECONDS)
             return False
+        if CHANGES["fail"] == DROP:
+            self.close_connection = True
+            return True
         status = int(CHANGES["fail"])
         if "once" in CHANGES:
             CHANGES.clear()
@@ -213,7 +218,11 @@ class Handler(BaseHTTPRequestHandler):
     def record(self, name):
         if name.startswith("missing"):
             return self.answer({"message": "Not found"}, 400)
-        return self.answer(dict(with_changes([asset(name)])[0], isTrashed=False))
+        found = dict(with_changes([asset(name)])[0], isTrashed=False)
+        # Read before a change, answered after it.
+        if "slow_record" in CHANGES:
+            time.sleep(LATE_SECONDS)
+        return self.answer(found)
 
     def do_PUT(self):
         self.mark(lambda version: version < 4)
