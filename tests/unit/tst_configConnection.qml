@@ -286,7 +286,7 @@ TestCase {
     function test_refused_data() {
         return [
             { tag: "rejected", key: "typo", query: "", says: "does not know this API key" },
-            { tag: "none stored", key: "", query: "", 
+            { tag: "none stored", key: "", query: "",
               says: "No key is stored for this photo server. Please paste your API key." },
             { tag: "right missing", key: "key", query: "fail=403", says: "may not show these photos" }
         ];
