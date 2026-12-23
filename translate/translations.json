@@ -154,7 +154,7 @@
     "%1. Everything else works.": "%1. Alles andere geht.",
     "No key is stored for this photo server.": "Für diesen Fotoserver ist kein Schlüssel gespeichert.",
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Der Fotoserver ist nur unverschlüsselt erreichbar. Willst du das trotzdem, schreib http:// davor.",
-    "The photo server has a new address: %1. Type it in above.": "Der Fotoserver hat eine neue Adresse: %1. Trag sie oben ein.",
+    "The photo server has moved. Type this address: %1": "Der Fotoserver ist umgezogen. Gib diese Adresse ein: %1",
     "Not encrypted, which is common in your own network.": "Nicht verschlüsselt, im eigenen Netz üblich."
   },
   "es": {
@@ -312,7 +312,7 @@
     "%1. Everything else works.": "%1. Todo lo demás funciona.",
     "No key is stored for this photo server.": "No hay ninguna clave guardada para este servidor de fotos.",
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "El servidor de fotos solo es accesible sin cifrar. Si aun así lo quieres, escribe http:// delante.",
-    "The photo server has a new address: %1. Type it in above.": "El servidor de fotos tiene una dirección nueva: %1. Escríbela arriba.",
+    "The photo server has moved. Type this address: %1": "El servidor de fotos se ha mudado. Escribe esta dirección: %1",
     "Not encrypted, which is common in your own network.": "Sin cifrar, habitual en la red propia."
   },
   "fi": {
@@ -470,7 +470,7 @@
     "%1. Everything else works.": "%1. Kaikki muu toimii.",
     "No key is stored for this photo server.": "Tälle kuvapalvelimelle ei ole tallennettu avainta.",
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Kuvapalvelimeen saa yhteyden vain salaamattomana. Jos haluat sen silti, kirjoita eteen http://.",
-    "The photo server has a new address: %1. Type it in above.": "Kuvapalvelimella on uusi osoite: %1. Kirjoita se yllä olevaan kenttään.",
+    "The photo server has moved. Type this address: %1": "Kuvapalvelin on muuttanut. Kirjoita tämä osoite: %1",
     "Not encrypted, which is common in your own network.": "Ei salattu, mikä on tavallista omassa verkossa."
   },
   "fr": {
@@ -628,7 +628,7 @@
     "%1. Everything else works.": "%1. Tout le reste fonctionne.",
     "No key is stored for this photo server.": "Aucune clé n’est enregistrée pour ce serveur photo.",
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Le serveur photo n’est accessible que sans chiffrement. Si vous le voulez quand même, écrivez http:// devant.",
-    "The photo server has a new address: %1. Type it in above.": "Le serveur photo a une nouvelle adresse : %1. Saisissez-la ci-dessus.",
+    "The photo server has moved. Type this address: %1": "Le serveur photo a déménagé. Saisissez cette adresse : %1",
     "Not encrypted, which is common in your own network.": "Non chiffré, ce qui est courant sur son propre réseau."
   },
   "it": {
@@ -786,7 +786,7 @@
     "%1. Everything else works.": "%1. Tutto il resto funziona.",
     "No key is stored for this photo server.": "Per questo server di foto non è salvata alcuna chiave.",
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Il server di foto è raggiungibile solo senza cifratura. Se lo vuoi comunque, scrivi http:// davanti.",
-    "The photo server has a new address: %1. Type it in above.": "Il server delle foto ha un nuovo indirizzo: %1. Scrivilo sopra.",
+    "The photo server has moved. Type this address: %1": "Il server delle foto si è spostato. Scrivi questo indirizzo: %1",
     "Not encrypted, which is common in your own network.": "Non cifrato, come è usuale nella propria rete."
   },
   "ja": {
@@ -944,7 +944,7 @@
     "%1. Everything else works.": "%1。その他はすべて使えます。",
     "No key is stored for this photo server.": "この写真サーバーのキーは保存されていません。",
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "写真サーバーには暗号化なしでしか接続できません。それでもよければ、先頭に http:// を付けてください。",
-    "The photo server has a new address: %1. Type it in above.": "写真サーバーのアドレスが変わりました：%1。上の欄に入力してください。",
+    "The photo server has moved. Type this address: %1": "写真サーバーは移転しました。次のアドレスを入力してください：%1",
     "Not encrypted, which is common in your own network.": "暗号化されていません。自宅のネットワークでは一般的です。"
   },
   "nb": {
@@ -1102,7 +1102,7 @@
     "%1. Everything else works.": "%1. Alt annet virker.",
     "No key is stored for this photo server.": "Ingen nøkkel er lagret for denne bildeserveren.",
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Bildeserveren kan bare nås ukryptert. Vil du det likevel, skriv http:// foran.",
-    "The photo server has a new address: %1. Type it in above.": "Bildeserveren har en ny adresse: %1. Skriv den inn over.",
+    "The photo server has moved. Type this address: %1": "Bildeserveren har flyttet. Skriv inn denne adressen: %1",
     "Not encrypted, which is common in your own network.": "Ikke kryptert, noe som er vanlig i eget nett."
   },
   "sv": {
@@ -1260,7 +1260,7 @@
     "%1. Everything else works.": "%1. Allt annat fungerar.",
     "No key is stored for this photo server.": "Ingen nyckel är sparad för den här fotoservern.",
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Fotoservern kan bara nås okrypterat. Vill du det ändå, skriv http:// framför.",
-    "The photo server has a new address: %1. Type it in above.": "Fotoservern har en ny adress: %1. Skriv in den ovanför.",
+    "The photo server has moved. Type this address: %1": "Fotoservern har flyttat. Skriv in den här adressen: %1",
     "Not encrypted, which is common in your own network.": "Inte krypterat, vilket är vanligt i det egna nätverket."
   },
   "zh_CN": {
@@ -1418,7 +1418,7 @@
     "%1. Everything else works.": "%1。其他功能均可使用。",
     "No key is stored for this photo server.": "尚未为此照片服务器保存密钥。",
     "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "只能以未加密方式连接照片服务器。如果仍要这样做，请在前面写上 http://。",
-    "The photo server has a new address: %1. Type it in above.": "照片服务器的地址已更改：%1。请在上方输入。",
+    "The photo server has moved. Type this address: %1": "照片服务器已搬迁。请输入此地址：%1",
     "Not encrypted, which is common in your own network.": "未加密，这在自己的网络中很常见。"
   }
 }

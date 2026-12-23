@@ -479,8 +479,8 @@ msgstr "Aucune clé n’est enregistrée pour ce serveur photo."
 msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
 msgstr "Le serveur photo n’est accessible que sans chiffrement. Si vous le voulez quand même, écrivez http:// devant."
 
-msgid "The photo server has a new address: %1. Type it in above."
-msgstr "Le serveur photo a une nouvelle adresse : %1. Saisissez-la ci-dessus."
+msgid "The photo server has moved. Type this address: %1"
+msgstr "Le serveur photo a déménagé. Saisissez cette adresse : %1"
 
 msgid "Not encrypted, which is common in your own network."
 msgstr "Non chiffré, ce qui est courant sur son propre réseau."

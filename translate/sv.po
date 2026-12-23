@@ -479,8 +479,8 @@ msgstr "Ingen nyckel är sparad för den här fotoservern."
 msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
 msgstr "Fotoservern kan bara nås okrypterat. Vill du det ändå, skriv http:// framför."
 
-msgid "The photo server has a new address: %1. Type it in above."
-msgstr "Fotoservern har en ny adress: %1. Skriv in den ovanför."
+msgid "The photo server has moved. Type this address: %1"
+msgstr "Fotoservern har flyttat. Skriv in den här adressen: %1"
 
 msgid "Not encrypted, which is common in your own network."
 msgstr "Inte krypterat, vilket är vanligt i det egna nätverket."

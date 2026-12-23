@@ -111,7 +111,7 @@ QtObject {
     // error: { kind, missing, address }
     function refusal(error) {
         if (error.kind === Errors.ErrorKind.MOVED) {
-            return i18n("The photo server has a new address: %1. Type it in above.", error.address);
+            return i18n("The photo server has moved. Type this address: %1", error.address);
         }
         return error.missing ? _rights.missing(error.missing) : settingsText(error.kind);
     }

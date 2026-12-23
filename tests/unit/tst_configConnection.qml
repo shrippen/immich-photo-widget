@@ -155,7 +155,7 @@ TestCase {
         change("redirect=http://localhost:18283");
         const got = connectWith("key");
         change("");
-        verify(says(got.page, "The photo server has a new address: http://localhost:18283/v4. Type it in above."));
+        verify(says(got.page, "The photo server has moved. Type this address: http://localhost:18283/v4"));
     }
 
     // Whether a line of the page contains this text.
