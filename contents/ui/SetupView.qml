@@ -100,7 +100,9 @@ Rectangle {
         _address = page.item.address.trim();
         _link.findServer(_address, _ask(function(err, server) {
             if (err) {
-                _problem = i18n("No photo server answers at this address. Please check it.");
+                _problem = err.kind === Errors.ErrorKind.PLAIN_ONLY
+                    ? errorTexts.settingsText(err.kind)
+                    : i18n("No photo server answers at this address. Please check it.");
                 return;
             }
             _server = server;
@@ -306,6 +308,7 @@ Rectangle {
             problem: setup._problem
             isBusy: setup._isBusy
             isKept: setup._isKept
+            isPlain: setup._link.isPlainAtHome(setup._server)
             stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
             onAccepted: setup.next()
         }

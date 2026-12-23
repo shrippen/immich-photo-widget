@@ -45,10 +45,55 @@ function serverUrls(text) {
     return url === "" || text.includes("://") ? [url] : [url, url.replace(/^https:/, "http:")];
 }
 
-// callback(error): whether Immich answers at this address
+const HOME_SUFFIX = /\.(local|lan|home|home\.arpa|internal|fritz\.box)$/;
+// 10/8, 127/8, 169.254/16, 172.16/12 and 192.168/16
+const HOME_IPV4 = /^(10|127|169\.254|172\.(1[6-9]|2\d|3[01])|192\.168)\./;
+// loopback, unique local (fc00::/7) and link local (fe80::/10)
+const HOME_IPV6 = /^(::1$|f[cd][0-9a-f]{2}:|fe[89ab][0-9a-f]:)/i;
+
+// Whether an address is in one's own network, e.g. "nas:2283", "192.168.1.2" or
+// "photos.fritz.box". In doubt it is not: there the key never goes over http by itself.
+function isHomeAddress(text) {
+    const authority = text.trim().replace(/^[a-z]+:\/\//i, "").split(/[\/?#\\]/)[0];
+    const bracketed = authority.match(/^\[([0-9a-f:.]+)\](:\d+)?$/i);
+    if (bracketed) {
+        return HOME_IPV6.test(bracketed[1]);
+    }
+    // Plain names only: "nas@example.org" or an encoded dot lead elsewhere than they look.
+    const plain = authority.match(/^([a-z0-9_.-]+)(:\d+)?$/i);
+    if (!plain) {
+        return false;
+    }
+
+    const host = plain[1].toLowerCase().replace(/\.$/, "");
+    if (/^(\d+\.){3}\d+$/.test(host)) {
+        return HOME_IPV4.test(host);
+    }
+    if (!host.includes(".")) {
+        // Not an address written as one number.
+        return !/^(\d+|0x[0-9a-f]+)$/.test(host);
+    }
+    return HOME_SUFFIX.test(host);
+}
+
+// Whether a request for https ended at http.
+function isDowngrade(asked, answered) {
+    return asked.startsWith("https:") && answered.startsWith("http:");
+}
+
+// callback(error): whether Immich answers at this address. It needs no key for that.
 function ping(server, callback) {
-    _ping(server, function(isUp) {
-        callback(isUp ? null : { kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" });
+    const request = { server: server, key: "", path: "server/ping", accept: "application/json" };
+    const read = function(xhr) {
+        return { word: JSON.parse(xhr.responseText).res, url: String(xhr.responseURL) };
+    };
+    _sendOnce(request, read, function(err, answer) {
+        if (err || answer.word !== PONG) {
+            callback({ kind: Errors.ErrorKind.UNREACHABLE, detail: "no pong" });
+            return;
+        }
+        callback(isDowngrade(server, answer.url)
+                 ? { kind: Errors.ErrorKind.PLAIN_ONLY, detail: "redirected to http" } : null);
     });
 }
 
@@ -94,12 +139,9 @@ function _send(request, read, callback) {
     });
 }
 
-// callback(isUp): whether Immich itself answers; it needs no key for that.
+// callback(isUp): whether Immich itself answers
 function _ping(server, callback) {
-    const request = { server: server, key: "", path: "server/ping", accept: "application/json" };
-    _sendOnce(request, function(xhr) { return JSON.parse(xhr.responseText).res; }, function(err, answer) {
-        callback(!err && answer === PONG);
-    });
+    ping(server, function(err) { callback(!err); });
 }
 
 // read(xhr) turns the answer into the result.

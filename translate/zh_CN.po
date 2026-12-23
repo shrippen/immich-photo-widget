@@ -471,3 +471,9 @@ msgstr "%1。其他功能均可使用。"
 
 msgid "No key is stored for this photo server."
 msgstr "尚未为此照片服务器保存密钥。"
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
+msgstr "只能以未加密方式连接照片服务器。如果仍要这样做，请在前面写上 http://。"
+
+msgid "Not encrypted, which is common in your own network."
+msgstr "未加密，这在自己的网络中很常见。"

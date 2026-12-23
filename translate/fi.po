@@ -475,3 +475,9 @@ msgstr "%1. Kaikki muu toimii."
 
 msgid "No key is stored for this photo server."
 msgstr "Tälle kuvapalvelimelle ei ole tallennettu avainta."
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
+msgstr "Kuvapalvelimeen saa yhteyden vain salaamattomana. Jos haluat sen silti, kirjoita eteen http://."
+
+msgid "Not encrypted, which is common in your own network."
+msgstr "Ei salattu, mikä on tavallista omassa verkossa."

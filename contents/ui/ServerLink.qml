@@ -36,18 +36,34 @@ QtObject {
         return API.cleanUrl(url);
     }
 
-    // The server behind what was typed. callback(error, address), e.g. "http://nas:2283"
+    // The server behind what was typed. Without a scheme https, then http, which counts only in
+    // one's own network. callback(error, address), e.g. "http://nas:2283"
     function findServer(text, callback) {
-        _tryUrls(API.serverUrls(text), _log.watch(callback));
-    }
-
-    function _tryUrls(urls, callback) {
-        API.ping(urls[0], _connecting.guard(function(err) {
-            if (err && urls.length > 1) {
-                _tryUrls(urls.slice(1), callback);
+        const urls = API.serverUrls(text);
+        const done = _log.watch(callback);
+        _tryUrls(urls, null, function(err, server) {
+            if (!err && server !== urls[0] && !API.isHomeAddress(server)) {
+                done({ kind: Errors.ErrorKind.PLAIN_ONLY, detail: Errors.LogDetail.NO_HTTPS }, null);
                 return;
             }
-            callback(err, err ? null : urls[0]);
+            done(err, server);
+        });
+    }
+
+    // Whether the key travels readable to this address, within one's own network.
+    function isPlainAtHome(url) {
+        return url.startsWith("http://") && API.isHomeAddress(url);
+    }
+
+    // refused: the error that tells more than a later "no answer"
+    function _tryUrls(urls, refused, callback) {
+        API.ping(urls[0], _connecting.guard(function(err) {
+            const told = err && err.kind === Errors.ErrorKind.PLAIN_ONLY ? err : refused;
+            if (err && urls.length > 1) {
+                _tryUrls(urls.slice(1), told, callback);
+                return;
+            }
+            callback(err ? told || err : null, err ? null : urls[0]);
         }));
     }
 
@@ -65,6 +81,17 @@ QtObject {
     function connectTo(server, key, callback) {
         _turnTo(server);
         const done = _log.watch(callback);
+        // First without the key: a redirect to http would take it along.
+        API.ping(server, _connecting.guard(function(pingError) {
+            if (pingError && pingError.kind === Errors.ErrorKind.PLAIN_ONLY) {
+                done(pingError, null);
+                return;
+            }
+            _checkAndSave(server, key, done);
+        }));
+    }
+
+    function _checkAndSave(server, key, done) {
         API.checkKey(server, key, _connecting.guard(function(err, lacking) {
             if (err) {
                 done(err, null);

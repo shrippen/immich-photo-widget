@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 import org.kde.plasma.extras as PlasmaExtras
 
@@ -11,6 +12,8 @@ SetupStep {
     property bool isBusy: false
     // A key is saved already, the field may stay empty.
     property bool isKept: false
+    // The server is at home and reached over http.
+    property bool isPlain: false
     readonly property alias key: field.text
     readonly property bool isFilled: field.text.trim() !== "" || isKept
 
@@ -24,6 +27,15 @@ SetupStep {
     }
 
     heading: i18n("Make a key in Immich and paste it here.")
+
+    PlasmaComponents3.Label {
+        objectName: "plainNote"
+        Layout.fillWidth: true
+        visible: step.isPlain
+        text: i18n("Not encrypted, which is common in your own network.")
+        wrapMode: Text.Wrap
+        font: Kirigami.Theme.smallFont
+    }
 
     PlasmaExtras.PasswordField {
         id: field

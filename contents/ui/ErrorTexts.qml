@@ -115,6 +115,8 @@ QtObject {
     // The same for somebody in the settings, who can correct address and key right there.
     function settingsText(kind) {
         switch (kind) {
+        case Errors.ErrorKind.PLAIN_ONLY:
+            return i18n("The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.");
         case Errors.ErrorKind.NOT_CONNECTED:
             return i18n("No key is stored for this photo server.");
         case Errors.ErrorKind.KEY:

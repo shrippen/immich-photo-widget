@@ -99,17 +99,34 @@ SettingsPage {
         _statusColor = color;
     }
 
-    // Checks the key and keeps it in the wallet. The new revision tells the widget to fetch it.
+    // Finds the server, checks the key and keeps it in the wallet.
     function _connect() {
-        const server = serverLink.cleanUrl(serverUrlField.text);
+        const typed = serverUrlField.text.trim();
         const key = apiKeyField.text.trim();
-        serverUrlField.text = server;
         _turn++;
         _hasAsked = true;
         _refusal = "";
         _isConnecting = true;
         _status = i18n("Connecting…");
         _statusColor = Kirigami.Theme.textColor;
+        if (typed.includes("://")) {
+            serverUrlField.text = serverLink.cleanUrl(typed);
+            _connectTo(serverUrlField.text, key);
+            return;
+        }
+
+        serverLink.findServer(typed, function(err, server) {
+            if (err) {
+                _finish(errorTexts.refusal(err), Kirigami.Theme.negativeTextColor);
+                return;
+            }
+            serverUrlField.text = server;
+            _connectTo(server, key);
+        });
+    }
+
+    // The new revision tells the widget to fetch the key.
+    function _connectTo(server, key) {
         serverLink.connectTo(server, key, function(err, lacking) {
             if (err) {
                 _finish(errorTexts.refusal(err), Kirigami.Theme.negativeTextColor);
@@ -181,6 +198,15 @@ SettingsPage {
             Layout.fillWidth: true
             Layout.preferredWidth: Kirigami.Units.gridUnit * 20
             color: Kirigami.Theme.neutralTextColor
+        }
+
+        QQC2.Label {
+            visible: serverLink.isPlainAtHome(cfg_serverUrl)
+            text: i18n("Not encrypted, which is common in your own network.")
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+            font: Kirigami.Theme.smallFont
         }
 
         // ── Fields ─────────────────────────────────────────────────────

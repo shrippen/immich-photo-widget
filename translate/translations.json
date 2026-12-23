@@ -152,7 +152,9 @@
     "%1 (%2)": "%1 (%2)",
     "The key is missing: %1": "Dem Schlüssel fehlt: %1",
     "%1. Everything else works.": "%1. Alles andere geht.",
-    "No key is stored for this photo server.": "Für diesen Fotoserver ist kein Schlüssel gespeichert."
+    "No key is stored for this photo server.": "Für diesen Fotoserver ist kein Schlüssel gespeichert.",
+    "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Der Fotoserver ist nur unverschlüsselt erreichbar. Willst du das trotzdem, schreib http:// davor.",
+    "Not encrypted, which is common in your own network.": "Nicht verschlüsselt, im eigenen Netz üblich."
   },
   "es": {
     "Connection": "Conexión",
@@ -307,7 +309,9 @@
     "%1 (%2)": "%1 (%2)",
     "The key is missing: %1": "A la clave le falta: %1",
     "%1. Everything else works.": "%1. Todo lo demás funciona.",
-    "No key is stored for this photo server.": "No hay ninguna clave guardada para este servidor de fotos."
+    "No key is stored for this photo server.": "No hay ninguna clave guardada para este servidor de fotos.",
+    "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "El servidor de fotos solo es accesible sin cifrar. Si aun así lo quieres, escribe http:// delante.",
+    "Not encrypted, which is common in your own network.": "Sin cifrar, habitual en la red propia."
   },
   "fi": {
     "Connection": "Yhteys",
@@ -462,7 +466,9 @@
     "%1 (%2)": "%1 (%2)",
     "The key is missing: %1": "Avaimelta puuttuu: %1",
     "%1. Everything else works.": "%1. Kaikki muu toimii.",
-    "No key is stored for this photo server.": "Tälle kuvapalvelimelle ei ole tallennettu avainta."
+    "No key is stored for this photo server.": "Tälle kuvapalvelimelle ei ole tallennettu avainta.",
+    "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Kuvapalvelimeen saa yhteyden vain salaamattomana. Jos haluat sen silti, kirjoita eteen http://.",
+    "Not encrypted, which is common in your own network.": "Ei salattu, mikä on tavallista omassa verkossa."
   },
   "fr": {
     "Connection": "Connexion",
@@ -617,7 +623,9 @@
     "%1 (%2)": "%1 (%2)",
     "The key is missing: %1": "Il manque à la clé : %1",
     "%1. Everything else works.": "%1. Tout le reste fonctionne.",
-    "No key is stored for this photo server.": "Aucune clé n’est enregistrée pour ce serveur photo."
+    "No key is stored for this photo server.": "Aucune clé n’est enregistrée pour ce serveur photo.",
+    "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Le serveur photo n’est accessible que sans chiffrement. Si vous le voulez quand même, écrivez http:// devant.",
+    "Not encrypted, which is common in your own network.": "Non chiffré, ce qui est courant sur son propre réseau."
   },
   "it": {
     "Connection": "Connessione",
@@ -772,7 +780,9 @@
     "%1 (%2)": "%1 (%2)",
     "The key is missing: %1": "Alla chiave manca: %1",
     "%1. Everything else works.": "%1. Tutto il resto funziona.",
-    "No key is stored for this photo server.": "Per questo server di foto non è salvata alcuna chiave."
+    "No key is stored for this photo server.": "Per questo server di foto non è salvata alcuna chiave.",
+    "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Il server di foto è raggiungibile solo senza cifratura. Se lo vuoi comunque, scrivi http:// davanti.",
+    "Not encrypted, which is common in your own network.": "Non cifrato, come è usuale nella propria rete."
   },
   "ja": {
     "Connection": "接結",
@@ -927,7 +937,9 @@
     "%1 (%2)": "%1（%2）",
     "The key is missing: %1": "キーに足りない権限: %1",
     "%1. Everything else works.": "%1。その他はすべて使えます。",
-    "No key is stored for this photo server.": "この写真サーバーのキーは保存されていません。"
+    "No key is stored for this photo server.": "この写真サーバーのキーは保存されていません。",
+    "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "写真サーバーには暗号化なしでしか接続できません。それでもよければ、先頭に http:// を付けてください。",
+    "Not encrypted, which is common in your own network.": "暗号化されていません。自宅のネットワークでは一般的です。"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -1082,7 +1094,9 @@
     "%1 (%2)": "%1 (%2)",
     "The key is missing: %1": "Nøkkelen mangler: %1",
     "%1. Everything else works.": "%1. Alt annet virker.",
-    "No key is stored for this photo server.": "Ingen nøkkel er lagret for denne bildeserveren."
+    "No key is stored for this photo server.": "Ingen nøkkel er lagret for denne bildeserveren.",
+    "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Bildeserveren kan bare nås ukryptert. Vil du det likevel, skriv http:// foran.",
+    "Not encrypted, which is common in your own network.": "Ikke kryptert, noe som er vanlig i eget nett."
   },
   "sv": {
     "Connection": "Anslutning",
@@ -1237,7 +1251,9 @@
     "%1 (%2)": "%1 (%2)",
     "The key is missing: %1": "Nyckeln saknar: %1",
     "%1. Everything else works.": "%1. Allt annat fungerar.",
-    "No key is stored for this photo server.": "Ingen nyckel är sparad för den här fotoservern."
+    "No key is stored for this photo server.": "Ingen nyckel är sparad för den här fotoservern.",
+    "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "Fotoservern kan bara nås okrypterat. Vill du det ändå, skriv http:// framför.",
+    "Not encrypted, which is common in your own network.": "Inte krypterat, vilket är vanligt i det egna nätverket."
   },
   "zh_CN": {
     "Connection": "连接",
@@ -1392,6 +1408,8 @@
     "%1 (%2)": "%1（%2）",
     "The key is missing: %1": "密钥缺少：%1",
     "%1. Everything else works.": "%1。其他功能均可使用。",
-    "No key is stored for this photo server.": "尚未为此照片服务器保存密钥。"
+    "No key is stored for this photo server.": "尚未为此照片服务器保存密钥。",
+    "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it.": "只能以未加密方式连接照片服务器。如果仍要这样做，请在前面写上 http://。",
+    "Not encrypted, which is common in your own network.": "未加密，这在自己的网络中很常见。"
   }
 }

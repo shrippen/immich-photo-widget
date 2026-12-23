@@ -488,4 +488,25 @@ TestCase {
         });
         verify(card(page).visible);
     }
+
+    // As in the setup: at home http is found by itself, with a note.
+    function test_bareHomeAddress() {
+        const page = openPage();
+        urlField(page).text = host;
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryCompare(page, "cfg_keyRevision", 1);
+        compare(page.cfg_serverUrl, server);
+        verify(says(page, "Not encrypted, which is common in your own network."));
+    }
+
+    function test_bareAwayAddress() {
+        const page = openPage();
+        urlField(page).text = "0.0.0.0:18283/v4";
+        find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
+        button(page, "Connect").clicked();
+        tryVerify(function() { return says(page, "write http:// before it"); });
+        compare(page.cfg_serverUrl, "");
+        compare(page.cfg_keyRevision, 0);
+    }
 }

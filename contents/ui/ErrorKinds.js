@@ -16,7 +16,9 @@ var ErrorKind = {
     EMPTY: "empty",
     ALL_HIDDEN: "allHidden",
     LOCKED: "locked",
-    NOT_STORED: "notStored"
+    NOT_STORED: "notStored",
+    // Only http answers, away from home: the key would travel readable.
+    PLAIN_ONLY: "plainOnly"
 };
 
 // True when every other request would fail the same way.
@@ -32,6 +34,7 @@ function isOutage(kind) {
 // Words for the system log where no server answer gives them.
 var LogDetail = {
     TIMEOUT: "timeout",
+    NO_HTTPS: "no answer over https",
     UNREADABLE_PICTURE: "unreadable picture",
     NO_WEBP: "picture format webp not supported, install qt6-imageformats"
 };

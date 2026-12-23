@@ -475,3 +475,9 @@ msgstr "%1. Alles andere geht."
 
 msgid "No key is stored for this photo server."
 msgstr "Für diesen Fotoserver ist kein Schlüssel gespeichert."
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, write http:// before it."
+msgstr "Der Fotoserver ist nur unverschlüsselt erreichbar. Willst du das trotzdem, schreib http:// davor."
+
+msgid "Not encrypted, which is common in your own network."
+msgstr "Nicht verschlüsselt, im eigenen Netz üblich."
