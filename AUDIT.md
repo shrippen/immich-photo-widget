@@ -16,6 +16,7 @@ Die Strukturprüfung meldet keinen Verstoß. Sie misst Funktionen, aber nicht di
 ## Funde
 
 ### 1. Die Auswahl der Alben und die der Menschen sind zweimal fast gleich gebaut
+Behoben: #14
 Liste, Zusammenfassung, Knopf „Laden“ und das An- und Abwählen gibt es je einmal für Alben und für Menschen. Das Zerlegen der gespeicherten Auswahl steht sogar dreimal im Code. Kennungen und Namen liegen außerdem in zwei getrennten Texten, die nur über die Reihenfolge zusammengehören, und das Komma trennt die Einträge. Enthält ein Name selbst ein Komma, verrutscht die Zuordnung: Aus „Oslo, 2024“ wird in der Anzeige „Oslo“. Wählt man danach „Rom“ dazu und „Oslo, 2024“ ab, steht dort „ 2024“ statt „Rom“. Nachgestellt ist das mit den kopierten Code-Zeilen, nicht im laufenden Plasma. Welche Fotos erscheinen, ändert sich dadurch nicht.
 
 Teurer wird: „Alben und Menschen mit Bild wählen“ und „Große Knöpfe, Tastatur, Vorlesen“ (Issue 3), weil jede Änderung zweimal nötig ist; ebenso „Quellen mischen“ (Issue 5).

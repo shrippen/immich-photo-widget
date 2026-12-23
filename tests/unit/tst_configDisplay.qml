@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtTest
+import org.kde.plasma.workspace.dbus as DBus
+import "../../contents/ui"
 
 TestCase {
     id: test
@@ -9,6 +11,14 @@ TestCase {
     width: 400
     height: 800
     visible: true
+
+    readonly property string server: "http://127.0.0.1:18283/v4"
+
+    Component { id: stores; KeyStore {} }
+
+    function init() {
+        DBus.SessionBus.reset();
+    }
 
     function i18n(text, value) {
         return text.replace("%1", value);
@@ -54,11 +64,10 @@ TestCase {
     }
 
     // Puts rows into the visible list, as "Load" does, and returns the way to click one.
-    function fill(page, idRole, nameRole, names) {
-        const list = findAll(page, function(i) { return i instanceof ListView; })
-            [idRole === "aId" ? 0 : 1];
+    function fill(page, which, names) {
+        const list = findAll(page, function(i) { return i instanceof ListView; })[which];
         names.forEach(function(name, row) {
-            list.model.append({ [idRole]: "id" + row, [nameRole]: name });
+            list.model.append({ entryId: "id" + row, entryName: name });
         });
         tryCompare(list, "count", names.length);
 
@@ -70,14 +79,14 @@ TestCase {
 
     function test_commaInName_data() {
         return [
-            { tag: "album", source: "album", idRole: "aId", nameRole: "aName", cfg: "cfg_albumName" },
-            { tag: "person", source: "people", idRole: "pId", nameRole: "pName", cfg: "cfg_personName" },
+            { tag: "album", source: "album", list: 0, cfg: "cfg_albumName" },
+            { tag: "person", source: "people", list: 1, cfg: "cfg_personName" },
         ];
     }
 
     function test_commaInName(data) {
         const page = openPage({ cfg_contentSource: data.source });
-        const click = fill(page, data.idRole, data.nameRole, ["Oslo, 2024", "Rome"]);
+        const click = fill(page, data.list, ["Oslo, 2024", "Rome"]);
 
         click("Oslo, 2024");
         compare(summary(page), "Oslo, 2024");
@@ -86,5 +95,28 @@ TestCase {
         click("Oslo, 2024");
         compare(summary(page), "Rome");
         compare(page[data.cfg], ["Rome"]);
+    }
+
+    function test_load_data() {
+        return [
+            { tag: "album", source: "album", list: 0, rows: 2, summary: "shared" },
+            // The fifth has no name, so it is not offered.
+            { tag: "person", source: "people", list: 1, rows: 4, summary: "Person 1" },
+        ];
+    }
+
+    function test_load(data) {
+        const got = { ok: null };
+        createTemporaryObject(stores, test).save(server, "key", function(ok) { got.ok = ok; });
+        tryVerify(function() { return got.ok; });
+
+        const page = openPage({ cfg_contentSource: data.source, cfg_serverUrl: server });
+        findAll(page, function(i) { return i.visible && i.text === "Load"; })[0].clicked();
+
+        const list = findAll(page, function(i) { return i instanceof ListView; })[data.list];
+        tryCompare(list, "count", data.rows);
+        list.forceLayout();
+        list.itemAtIndex(0).clicked();
+        compare(summary(page), data.summary);
     }
 }

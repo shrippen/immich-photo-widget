@@ -50,31 +50,6 @@ KCM.SimpleKCM {
     property int    cfg_dailyResetHourDefault:   0
 
     // ------------------------------------------------------------------
-    // Local multi-select state (arrays, synced from cfg_ values)
-    // ------------------------------------------------------------------
-    property var _albumIds:   []
-    property var _albumNames: []
-    property var _personIds:  []
-    property var _personNames: []
-
-    onCfg_albumIdChanged: {
-        _albumIds = cfg_albumId
-            ? cfg_albumId.split(",").filter(function(s) { return s !== ""; })
-            : [];
-    }
-    onCfg_albumNameChanged: {
-        _albumNames = cfg_albumName.slice();
-    }
-    onCfg_personIdChanged: {
-        _personIds = cfg_personId
-            ? cfg_personId.split(",").filter(function(s) { return s !== ""; })
-            : [];
-    }
-    onCfg_personNameChanged: {
-        _personNames = cfg_personName.slice();
-    }
-
-    // ------------------------------------------------------------------
     // Sync ComboBoxes when framework writes cfg_ (happens after onCompleted)
     // ------------------------------------------------------------------
     onCfg_viewModeChanged: {
@@ -88,10 +63,6 @@ KCM.SimpleKCM {
     readonly property bool isSlideshow: cfg_viewMode === "slideshow"
     readonly property bool isAlbum:     cfg_contentSource === "album"
     readonly property bool isPeople:    cfg_contentSource === "people"
-
-    // Picker models
-    ListModel { id: albumModel }
-    ListModel { id: personModel }
 
     // ------------------------------------------------------------------
     // Helpers
@@ -133,30 +104,6 @@ KCM.SimpleKCM {
                 entries.forEach(accept);
             }));
         });
-    }
-
-    function _toggleAlbum(aId, aName) {
-        var idx   = _albumIds.indexOf(aId);
-        var ids   = _albumIds.slice();
-        var names = _albumNames.slice();
-        if (idx >= 0) { ids.splice(idx, 1); names.splice(idx, 1); }
-        else          { ids.push(aId);      names.push(aName);     }
-        _albumIds   = ids;
-        _albumNames = names;
-        cfg_albumId   = ids.join(",");
-        cfg_albumName = names;
-    }
-
-    function _togglePerson(pId, pName) {
-        var idx   = _personIds.indexOf(pId);
-        var ids   = _personIds.slice();
-        var names = _personNames.slice();
-        if (idx >= 0) { ids.splice(idx, 1); names.splice(idx, 1); }
-        else          { ids.push(pId);      names.push(pName);     }
-        _personIds   = ids;
-        _personNames = names;
-        cfg_personId   = ids.join(",");
-        cfg_personName = names;
     }
 
     // ------------------------------------------------------------------
@@ -243,105 +190,39 @@ KCM.SimpleKCM {
         }
 
         // ── Album multi-picker ─────────────────────────────────────────
-        ColumnLayout {
+        ChoicePicker {
             Kirigami.FormData.label: i18n("Albums:")
             visible: isAlbum
-            spacing: Kirigami.Units.smallSpacing
-            Layout.fillWidth: true
-
-            // Summary line
-            RowLayout {
-                Layout.fillWidth: true
-
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    text: _albumIds.length === 0
-                          ? i18n("No albums selected")
-                          : _albumIds.length === 1
-                            ? (_albumNames[0] || i18n("1 album"))
-                            : i18n("%1 albums selected", _albumIds.length)
-                    elide: Text.ElideRight
-                }
-
-                QQC2.Button {
-                    text: i18n("Load")
-                    icon.name: "view-refresh"
-                    onClicked: displayPage._loadList(API.fetchAlbums, albumModel, function(album) {
-                        albumModel.append({ aId: album.id, aName: album.albumName || i18n("Unnamed Album") });
-                    })
-                }
+            idText: cfg_albumId
+            names: cfg_albumName
+            noneText: i18n("No albums selected")
+            oneText: i18n("1 album")
+            manyText: i18n("%1 albums selected", chosenCount)
+            onChosen: function(idText, names) {
+                cfg_albumId = idText;
+                cfg_albumName = names;
             }
-
-            // Multi-select list (shown after loading)
-            QQC2.ScrollView {
-                visible: albumModel.count > 0
-                Layout.fillWidth: true
-                implicitHeight: Math.min(albumModel.count * Kirigami.Units.gridUnit * 2.5, 250)
-                clip: true
-
-                ListView {
-                    model: albumModel
-                    delegate: QQC2.CheckDelegate {
-                        width: ListView.view.width
-                        text: model.aName
-                        // checkable:false keeps the binding alive — clicking won't
-                        // auto-toggle; we manage the state manually in onClicked.
-                        checkable: false
-                        checked: _albumIds.indexOf(model.aId) >= 0
-                        onClicked: _toggleAlbum(model.aId, model.aName)
-                    }
-                }
-            }
+            onLoadRequested: displayPage._loadList(API.fetchAlbums, entries, function(album) {
+                entries.append({ entryId: album.id, entryName: album.albumName || i18n("Unnamed Album") });
+            })
         }
 
         // ── People multi-picker ────────────────────────────────────────
-        ColumnLayout {
+        ChoicePicker {
             Kirigami.FormData.label: i18n("People:")
             visible: isPeople
-            spacing: Kirigami.Units.smallSpacing
-            Layout.fillWidth: true
-
-            // Summary line
-            RowLayout {
-                Layout.fillWidth: true
-
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    text: _personIds.length === 0
-                          ? i18n("No people selected")
-                          : _personIds.length === 1
-                            ? (_personNames[0] || i18n("1 person"))
-                            : i18n("%1 people selected", _personIds.length)
-                    elide: Text.ElideRight
-                }
-
-                QQC2.Button {
-                    text: i18n("Load")
-                    icon.name: "view-refresh"
-                    onClicked: displayPage._loadList(API.fetchPeople, personModel, function(person) {
-                        personModel.append({ pId: person.id, pName: person.name });
-                    })
-                }
+            idText: cfg_personId
+            names: cfg_personName
+            noneText: i18n("No people selected")
+            oneText: i18n("1 person")
+            manyText: i18n("%1 people selected", chosenCount)
+            onChosen: function(idText, names) {
+                cfg_personId = idText;
+                cfg_personName = names;
             }
-
-            // Multi-select list (shown after loading)
-            QQC2.ScrollView {
-                visible: personModel.count > 0
-                Layout.fillWidth: true
-                implicitHeight: Math.min(personModel.count * Kirigami.Units.gridUnit * 2.5, 250)
-                clip: true
-
-                ListView {
-                    model: personModel
-                    delegate: QQC2.CheckDelegate {
-                        width: ListView.view.width
-                        text: model.pName
-                        checkable: false
-                        checked: _personIds.indexOf(model.pId) >= 0
-                        onClicked: _togglePerson(model.pId, model.pName)
-                    }
-                }
-            }
+            onLoadRequested: displayPage._loadList(API.fetchPeople, entries, function(person) {
+                entries.append({ entryId: person.id, entryName: person.name });
+            })
         }
 
         QQC2.Label {

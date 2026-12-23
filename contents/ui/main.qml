@@ -5,6 +5,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Choice.js" as Choice
 import "ImmichApi.js" as API
 import "PhotoSource.js" as Source
 
@@ -18,11 +19,6 @@ PlasmoidItem {
                                               : PlasmaCore.Types.DefaultBackground
 
     preferredRepresentation: fullRepresentation
-
-    // "a,b" -> ["a", "b"]
-    function idList(text) {
-        return text.split(",").filter(function(id) { return id !== ""; });
-    }
 
     // ---- The key comes from the wallet, never from the configuration ----
 
@@ -74,9 +70,9 @@ PlasmoidItem {
         ids: {
             switch (kind) {
             case Source.Kind.ALBUM:
-                return root.idList(root.config.albumId);
+                return Choice.ids(root.config.albumId);
             case Source.Kind.PEOPLE:
-                return root.idList(root.config.personId);
+                return Choice.ids(root.config.personId);
             default:
                 return [];
             }
