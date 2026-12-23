@@ -168,7 +168,8 @@ Item {
             Accessible.description: sentence.text
             PlasmaComponents3.ToolTip {
                 objectName: "buttonTip"
-                text: sentence.visible ? button.text : heading.text + ". " + sentence.text
+                text: sentence.visible ? button.text
+                                       : heading.text + ". " + sentence.text + "\n" + button.text
                 visible: button.hovered
                          && (!sentence.visible || button.display === T.AbstractButton.IconOnly)
             }

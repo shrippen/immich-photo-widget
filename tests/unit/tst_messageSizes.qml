@@ -140,7 +140,7 @@ TestCase {
         mouseMove(button);
         const tip = findChild(view, "buttonTip");
         tryCompare(tip, "visible", true);
-        verify(tip.text.includes(sentence.text));
+        compare(tip.text, findChild(view, "heading").text + ". " + sentence.text + "\n" + button.text);
     }
 
     Component { id: views; MessageView {} }
