@@ -1,6 +1,5 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 import "Sizes.js" as Sizes
 
@@ -33,22 +32,16 @@ Item {
             anchors.fill: parent
         }
 
-        overlay: [
-            PlasmaComponents3.BusyIndicator {
-                anchors.centerIn: parent
-                visible: widget.isBusy && widget.widgetState.feed.photos.length === 0
-            },
-            PhotoOverlay {
-                anchors.fill: parent
-                actions: widget.actions
-                detail: widget.detail
-                cornerRadius: photoFrame.photoRadius
-                problem: widget.problem
-                hasPhoto: !widget.isEmpty
-                loading: widget.isBusy
-                onRetryRequested: widget.widgetState.retry()
-            }
-        ]
+        overlay: PhotoOverlay {
+            anchors.fill: parent
+            actions: widget.actions
+            detail: widget.detail
+            cornerRadius: photoFrame.photoRadius
+            problem: widget.problem
+            hasPhoto: !widget.isEmpty
+            loading: widget.isBusy
+            onRetryRequested: widget.widgetState.retry()
+        }
     }
 
     Component.onCompleted: stage.parent = place

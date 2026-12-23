@@ -7,7 +7,8 @@ import "ErrorKinds.js" as Errors
 
 /**
  * Says over the widget what is wrong. Photos on screen stay: only what the settings solve covers
- * them, a lost connection or a server error is just noted in the corner.
+ * them, a lost connection or a server error is just noted in the corner. Without a photo there is
+ * always something: the message, the running indicator, or both while it tries again.
  *
  *   +----------------+      +----------------+
  *   |     (icon)     |      |                |
@@ -42,13 +43,19 @@ Item {
         ? note.height + Kirigami.Units.smallSpacing + lift : 0
     readonly property bool covers: visible && _covers
 
-    readonly property bool _needsSettings: texts.needsSettings(problem)
-    readonly property bool _allHidden: problem === Errors.ErrorKind.ALL_HIDDEN
-    readonly property bool _covers: problem !== Errors.ErrorKind.NONE
-                                    && (_needsSettings || (!hasPhoto && !loading))
+    // A retry by hand empties the feed first: its message stays until the answer is there.
+    property string _retried: Errors.ErrorKind.NONE
+    readonly property string _problem: problem === Errors.ErrorKind.NONE && loading && !hasPhoto
+                                       ? _retried : problem
+
+    readonly property bool _needsSettings: texts.needsSettings(_problem)
+    readonly property bool _allHidden: _problem === Errors.ErrorKind.ALL_HIDDEN
+    readonly property bool _covers: _problem !== Errors.ErrorKind.NONE && (_needsSettings || !hasPhoto)
+    // No photo, and either on its way or without a word yet, e.g. while the first one loads.
+    readonly property bool _isBusy: !hasPhoto && (loading || !_covers)
     // Told by the state of the list or after the view gave up. A broken photo is skipped without
     // it, but one without an answer for 30 s counts as a lost connection.
-    readonly property bool _offline: hasPhoto && Errors.isOutage(problem)
+    readonly property bool _offline: hasPhoto && Errors.isOutage(_problem)
 
     // Too low for everything, the words stay as long as they can: first the icon goes, then the
     // sentence, then the heading, and the icon comes back where there is room.
@@ -64,6 +71,15 @@ Item {
     // Whole words only, else the corner note is its icon.
     readonly property bool _fitsNoteText: noteText.contentWidth <= noteText.width
         && noteText.implicitHeight + 4 * Kirigami.Units.smallSpacing <= height
+
+    // Later: the key can arrive within the call, between two states of loading.
+    onLoadingChanged: Qt.callLater(_forgetRetried)
+
+    function _forgetRetried() {
+        if (!loading) {
+            _retried = Errors.ErrorKind.NONE;
+        }
+    }
 
     ErrorTexts {
         id: texts
@@ -95,7 +111,7 @@ Item {
             width: view._fitsHeading ? Kirigami.Units.iconSizes.huge
                                      : Math.min(Kirigami.Units.iconSizes.huge, view._iconRoom)
             height: width
-            source: texts.icon(view.problem)
+            source: texts.icon(view._problem)
             visible: view._fitsIcon
         }
 
@@ -105,7 +121,7 @@ Item {
             width: parent.width
             level: 3
             font.weight: Font.Bold
-            text: texts.title(view.problem)
+            text: texts.title(view._problem)
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
             visible: view._fitsHeading
@@ -115,7 +131,7 @@ Item {
             id: sentence
             objectName: "sentence"
             width: parent.width
-            text: texts.sentence(view.problem)
+            text: texts.sentence(view._problem)
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
             visible: view._fitsSentence
@@ -163,9 +179,23 @@ Item {
                     view.settingsRequested();
                     return;
                 }
+                view._retried = view._problem;
                 view.retryRequested();
             }
         }
+    }
+
+    // In the middle; beside the button while the message stays.
+    PlasmaComponents3.BusyIndicator {
+        id: busy
+        objectName: "busy"
+        visible: view._isBusy
+        width: view._covers ? button.height
+                            : Math.min(Kirigami.Units.iconSizes.huge, view.width, view.height)
+        height: width
+        x: view._covers ? Math.min(content.x + button.x + button.width, view.width - width)
+                        : (view.width - width) / 2
+        y: view._covers ? content.y + button.y : (view.height - height) / 2
     }
 
     // What the button would need with its words.
@@ -206,7 +236,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Kirigami.Units.iconSizes.small
                 height: width
-                source: texts.icon(view.problem)
+                source: texts.icon(view._problem)
                 isMask: true
                 color: view.noteForeground
             }
@@ -217,7 +247,7 @@ Item {
                 visible: view._fitsNoteText
                 width: Math.min(implicitWidth, view.width - noteIcon.width - noteRow.spacing
                                                - 4 * Kirigami.Units.smallSpacing)
-                text: texts.title(view.problem)
+                text: texts.title(view._problem)
                 wrapMode: Text.WordWrap
                 color: view.noteForeground
             }

@@ -30,9 +30,10 @@ FocusScope {
 
     // Without movement the buttons and the pointer leave after this long.
     property int idleTime: 3000
-    // A button with the keyboard focus keeps them, and so does a message over everything.
+    // A button with the keyboard focus keeps them, and so do a message over everything and a
+    // missing photo: the way out must be seen.
     readonly property bool isAwake: idle.running || chrome.activeFocus || close.activeFocus
-                                    || message.covers
+                                    || message.covers || !message.hasPhoto
 
     // Almost black, whatever the theme: the photo counts.
     readonly property color ground: "#101010"
