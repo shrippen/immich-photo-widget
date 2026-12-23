@@ -8,6 +8,7 @@ QtObject {
     readonly property int largeSpacing: 8
     readonly property int cornerRadius: 5
     readonly property int longDuration: 200
+    readonly property int toolTipDelay: 700
     readonly property QtObject iconSizes: QtObject {
         readonly property int small: 16
         readonly property int medium: 32
