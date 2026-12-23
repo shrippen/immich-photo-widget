@@ -31,11 +31,14 @@ SetupStep {
 
     heading: i18n("Make a key in Immich and paste it here.")
 
-    KanteCallout {
+    // A hint, not a message: as a callout it pushes the field out of a small widget.
+    PlasmaComponents3.Label {
         objectName: "plainNote"
         Layout.fillWidth: true
         visible: step.isPlain
         text: i18n("Not encrypted, which is common in your own network.")
+        wrapMode: Text.Wrap
+        font: Kirigami.Theme.smallFont
     }
 
     PlasmaExtras.PasswordField {
