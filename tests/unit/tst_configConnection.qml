@@ -61,7 +61,7 @@ TestCase {
         return find(page, function(i) { return i instanceof QQC2.TextField && i.echoMode !== TextInput.Password; });
     }
 
-    // What Plasma writes shows in the field, what is typed reaches Plasma.
+    // What Plasma writes shows in the field; typing alone stores nothing.
     function test_serverUrl() {
         const page = openPage();
         const field = urlField(page);
@@ -72,8 +72,9 @@ TestCase {
         field.forceActiveFocus();
         field.selectAll();
         keyClick(Qt.Key_B);
-        compare(page.cfg_serverUrl, "b");
-        compare(urlChanges.count, 2);
+        compare(field.text, "b");
+        compare(page.cfg_serverUrl, "https://a.example");
+        compare(urlChanges.count, 1);
 
         page.cfg_serverUrl = "https://c.example";
         compare(field.text, "https://c.example");
@@ -87,8 +88,9 @@ TestCase {
 
         find(page, function(i) { return i.text === "Connect"; }).clicked();
         compare(field.text, server);
-        compare(page.cfg_serverUrl, server);
+        compare(page.cfg_serverUrl, "");
         tryCompare(page, "cfg_keyRevision", 1);
+        compare(page.cfg_serverUrl, server);
 
         // The field still follows after the page tidied the address.
         page.cfg_serverUrl = "https://c.example";
@@ -137,6 +139,7 @@ TestCase {
         const got = connectWith(data.key);
         verify(says(got.page, data.says));
         compare(got.secret.text, data.key);
+        compare(got.page.cfg_serverUrl, "");
         compare(got.page.cfg_keyRevision, 0);
         verify(got.button.enabled);
     }
@@ -201,9 +204,31 @@ TestCase {
         urlField(page).forceActiveFocus();
         keyClick(Qt.Key_B);
 
-        compare(page.cfg_serverUrl, "b");
+        compare(page.cfg_serverUrl, "");
         verify(!card(page).visible);
         verify(urlField(page).visible);
+        // There is nothing to go back to.
+        verify(!button(page, "Cancel").visible);
+    }
+
+    // "Cancel" goes back to the card and forgets what was typed.
+    function test_cancel() {
+        const page = openPage({ cfg_serverUrl: "https://photos.example.org", cfg_keyRevision: 1 });
+        urlChanges.clear();
+        button(page, "Change").clicked();
+        urlField(page).text = "https://other.example";
+        const secret = find(page, function(i) { return i.echoMode === TextInput.Password; });
+        secret.text = "typed";
+
+        button(page, "Cancel").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+
+        verify(card(page).visible);
+        verify(says(page, "Connected to photos.example.org"));
+        compare(urlField(page).text, "https://photos.example.org");
+        compare(secret.text, "");
+        compare(urlChanges.count, 0);
+        compare(page.cfg_keyRevision, 1);
     }
 
     function test_cardAfterConnect() {

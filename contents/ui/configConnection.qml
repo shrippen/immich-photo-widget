@@ -6,13 +6,14 @@ import org.kde.kirigami as Kirigami
 SettingsPage {
     id: connectionPage
 
-    // The address field and its setting follow each other: Plasma writes the one, typing the other.
+    // The field shows the stored address. The setting changes only once connecting worked, so it
+    // never names a server without a key.
     onCfg_serverUrlChanged: serverUrlField.text = cfg_serverUrl
 
     property string _status: ""
     property color  _statusColor: Kirigami.Theme.textColor
     property bool   _isConnecting: false
-    // The person is at the fields: after "Change", or once they type an address.
+    // At the fields although connected: after "Change".
     property bool   _isEditing: false
 
     // Shows what is stored: an address, and a key saved at some time. Nothing is asked here.
@@ -47,6 +48,7 @@ SettingsPage {
                 return;
             }
             apiKeyField.clear();
+            cfg_serverUrl = server;
             cfg_keyRevision++;
             _isEditing = false;
             _finish(i18n("Connected. Press “OK” to see your photos."), Kirigami.Theme.positiveTextColor);
@@ -62,6 +64,14 @@ SettingsPage {
         _isEditing = true;
         _status = "";
         serverUrlField.forceActiveFocus(Qt.TabFocusReason);
+    }
+
+    // Back to the card; what was typed is forgotten.
+    function _cancel() {
+        _isEditing = false;
+        _status = "";
+        serverUrlField.text = cfg_serverUrl;
+        apiKeyField.clear();
     }
 
     ColumnLayout {
@@ -116,8 +126,6 @@ SettingsPage {
 
             QQC2.TextField {
                 id: serverUrlField
-                onTextChanged: connectionPage.cfg_serverUrl = text
-                onTextEdited: connectionPage._isEditing = true
                 Kirigami.FormData.label: i18n("Address:")
                 placeholderText: "https://photos.example.com"
                 inputMethodHints: Qt.ImhUrlCharactersOnly
@@ -140,6 +148,17 @@ SettingsPage {
                     icon.name: "network-connect"
                     enabled: serverUrlField.text !== "" && apiKeyField.text !== "" && !connectionPage._isConnecting
                     onClicked: connectionPage._connect()
+                    Keys.onReturnPressed: clicked()
+                    Keys.onEnterPressed: clicked()
+                }
+
+                QQC2.Button {
+                    text: i18n("Cancel")
+                    icon.name: "dialog-cancel"
+                    visible: connectionPage._isEditing
+                    // An attempt on its way still ends in the wallet, so it cannot be taken back.
+                    enabled: !connectionPage._isConnecting
+                    onClicked: connectionPage._cancel()
                     Keys.onReturnPressed: clicked()
                     Keys.onEnterPressed: clicked()
                 }

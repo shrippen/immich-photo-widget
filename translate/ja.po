@@ -244,3 +244,6 @@ msgstr "変更"
 
 msgid "How to get the key"
 msgstr "キーの取得方法"
+
+msgid "Cancel"
+msgstr "キャンセル"

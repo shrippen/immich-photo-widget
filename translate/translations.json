@@ -77,7 +77,8 @@
     "Key:": "Schlüssel:",
     "Connected to %1": "Verbunden mit %1",
     "Change": "Ändern",
-    "How to get the key": "So bekommst du den Schlüssel"
+    "How to get the key": "So bekommst du den Schlüssel",
+    "Cancel": "Abbrechen"
   },
   "es": {
     "Connection": "Conexión",
@@ -157,7 +158,8 @@
     "Key:": "Clave:",
     "Connected to %1": "Conectado a %1",
     "Change": "Cambiar",
-    "How to get the key": "Cómo obtener la clave"
+    "How to get the key": "Cómo obtener la clave",
+    "Cancel": "Cancelar"
   },
   "fi": {
     "Connection": "Yhteys",
@@ -237,7 +239,8 @@
     "Key:": "Avain:",
     "Connected to %1": "Yhdistetty: %1",
     "Change": "Muuta",
-    "How to get the key": "Näin saat avaimen"
+    "How to get the key": "Näin saat avaimen",
+    "Cancel": "Peruuta"
   },
   "fr": {
     "Connection": "Connexion",
@@ -317,7 +320,8 @@
     "Key:": "Clé :",
     "Connected to %1": "Connecté à %1",
     "Change": "Modifier",
-    "How to get the key": "Comment obtenir la clé"
+    "How to get the key": "Comment obtenir la clé",
+    "Cancel": "Annuler"
   },
   "it": {
     "Connection": "Connessione",
@@ -397,7 +401,8 @@
     "Key:": "Chiave:",
     "Connected to %1": "Connesso a %1",
     "Change": "Cambia",
-    "How to get the key": "Come ottenere la chiave"
+    "How to get the key": "Come ottenere la chiave",
+    "Cancel": "Annulla"
   },
   "ja": {
     "Connection": "接結",
@@ -477,7 +482,8 @@
     "Key:": "キー:",
     "Connected to %1": "%1 に接続済み",
     "Change": "変更",
-    "How to get the key": "キーの取得方法"
+    "How to get the key": "キーの取得方法",
+    "Cancel": "キャンセル"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -557,7 +563,8 @@
     "Key:": "Nøkkel:",
     "Connected to %1": "Koblet til %1",
     "Change": "Endre",
-    "How to get the key": "Slik får du nøkkelen"
+    "How to get the key": "Slik får du nøkkelen",
+    "Cancel": "Avbryt"
   },
   "sv": {
     "Connection": "Anslutning",
@@ -637,7 +644,8 @@
     "Key:": "Nyckel:",
     "Connected to %1": "Ansluten till %1",
     "Change": "Ändra",
-    "How to get the key": "Så får du nyckeln"
+    "How to get the key": "Så får du nyckeln",
+    "Cancel": "Avbryt"
   },
   "zh_CN": {
     "Connection": "连接",
@@ -717,6 +725,7 @@
     "Key:": "密钥：",
     "Connected to %1": "已连接到 %1",
     "Change": "更改",
-    "How to get the key": "如何获取密钥"
+    "How to get the key": "如何获取密钥",
+    "Cancel": "取消"
   }
 }

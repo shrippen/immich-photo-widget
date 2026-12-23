@@ -246,3 +246,6 @@ msgstr "Ändern"
 
 msgid "How to get the key"
 msgstr "So bekommst du den Schlüssel"
+
+msgid "Cancel"
+msgstr "Abbrechen"

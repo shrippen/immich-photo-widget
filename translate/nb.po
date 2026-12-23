@@ -246,3 +246,6 @@ msgstr "Endre"
 
 msgid "How to get the key"
 msgstr "Slik får du nøkkelen"
+
+msgid "Cancel"
+msgstr "Avbryt"

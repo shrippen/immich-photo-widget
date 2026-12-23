@@ -244,3 +244,6 @@ msgstr "更改"
 
 msgid "How to get the key"
 msgstr "如何获取密钥"
+
+msgid "Cancel"
+msgstr "取消"
