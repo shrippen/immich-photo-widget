@@ -248,8 +248,14 @@ Rectangle {
         }
     }
 
-    // What has the focus is scrolled into view.
+    // What has the focus is scrolled into view, as little as needed.
     function _reveal() {
+        // Before the first layout there is nothing to scroll by; it would push the step's
+        // first words out of view.
+        if (view.height <= 0) {
+            return;
+        }
+
         const item = Window.activeFocusItem;
         for (let up = item; up; up = up.parent) {
             if (up === view.contentItem) {
@@ -289,12 +295,15 @@ Rectangle {
 
         Flickable {
             id: view
+            objectName: "view"
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             contentWidth: width
             contentHeight: page.height
             boundsBehavior: Flickable.StopAtBounds
+            // The first layout, or a resized window
+            onHeightChanged: Qt.callLater(setup._reveal)
 
             PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
                 id: scrollBar

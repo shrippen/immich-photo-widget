@@ -147,6 +147,66 @@ TestCase {
         compare(findChild(item(s, "steps"), "step2").Accessible.name, "Step 3 of 3: Photos, upcoming");
     }
 
+    // Wholly inside the part of the step that shows.
+    function isSeen(s, name) {
+        const view = item(s, "view");
+        const thing = item(s, name);
+        const top = thing.mapToItem(view, 0, 0).y;
+        return thing.visible && top >= -0.5 && top + thing.height <= view.height + 0.5;
+    }
+
+    function sized(width, height) {
+        const s = open();
+        s.view.width = width;
+        s.view.height = height;
+        return s;
+    }
+
+    function sizes() {
+        return [
+            { tag: "360x270", width: 360, height: 270 },
+            { tag: "360x300", width: 360, height: 300 },
+            { tag: "480x400", width: 480, height: 400 }
+        ];
+    }
+
+    function test_beginsAtTop_data() {
+        return sizes();
+    }
+
+    // The sentence that says what to do and the field to do it in, both, at every step.
+    function test_beginsAtTop(data) {
+        const s = sized(data.width, data.height);
+        item(s, "address").text = server;
+        keyClick(Qt.Key_Return);
+        reach(s, SetupView.Step.KEY);
+        wait(200);
+        verify(item(s, "plainNote").visible);
+        compare(item(s, "view").contentY, 0);
+        verify(isSeen(s, "stepHeading"));
+        verify(isSeen(s, "key"));
+    }
+
+    function test_beginsAtOnce_data() {
+        return sizes();
+    }
+
+    // As where the step is there before the first layout, e.g. in a widget that just opened.
+    function test_beginsAtOnce(data) {
+        const settings = createTemporaryObject(configs, test);
+        const view = createTemporaryObject(views, test, { settings: settings, width: 0, height: 0 });
+        const s = { view: view, settings: settings };
+        s.view._server = server;
+        s.view.step = SetupView.Step.KEY;
+        wait(50);
+        s.view.width = data.width;
+        s.view.height = data.height;
+        wait(200);
+        compare(item(s, "view").contentY, 0);
+        verify(isSeen(s, "stepHeading"));
+        verify(isSeen(s, "key"));
+    }
+
     function test_walk_data() {
         return [{ tag: "v2" }, { tag: "v3" }, { tag: "v4" }];
     }
