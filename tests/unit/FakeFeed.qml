@@ -15,6 +15,12 @@ QtObject {
     property string photoError: ""
     property string error: ""
 
+    signal photoDue()
+
+    function photoArrived() {
+        photoError = "";
+    }
+
     function list(ids) {
         photos = ids.map(function(id) { return { id: id }; });
     }

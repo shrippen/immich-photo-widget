@@ -35,8 +35,7 @@ Item {
     readonly property bool _covers: problem !== Errors.ErrorKind.NONE
                                     && (_needsSettings || (!hasPhoto && !loading))
     // Told by the state of the list or after the view gave up, never for a single broken photo.
-    readonly property bool _offline: hasPhoto && (problem === Errors.ErrorKind.UNREACHABLE
-                                                  || problem === Errors.ErrorKind.SERVER)
+    readonly property bool _offline: hasPhoto && Errors.isOutage(problem)
 
     // Too small for everything: first the icon goes, then the sentence.
     readonly property real _room: height - 2 * Kirigami.Units.smallSpacing

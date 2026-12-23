@@ -32,6 +32,9 @@ QtObject {
     // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
     property string photoError: Errors.ErrorKind.NONE
 
+    // A photo that failed in an outage is worth another try.
+    signal photoDue()
+
     // From here on the oldest entries leave when new ones come.
     property int maxPhotos: 1000
     property int patience: 60000
@@ -109,6 +112,10 @@ QtObject {
         }
         if (keepsPlace && (_source.random || _batches > 1)) {
             _stale = true;
+            // No list to tell whether the server is back: the photo finds out.
+            if (Errors.isOutage(photoError)) {
+                photoDue();
+            }
             return;
         }
         _restart(null);
@@ -136,6 +143,16 @@ QtObject {
     // callback(error): GONE when the photo was deleted or archived.
     function checkPhoto(assetId, callback) {
         API.checkPhoto(serverUrl, apiKey, assetId, _log.watch(callback));
+    }
+
+    // A photo could be shown: the server is back, so a list that could not reach it need not wait.
+    // A list the server answers with an error keeps its pace.
+    function photoArrived() {
+        photoError = Errors.ErrorKind.NONE;
+        if (error === Errors.ErrorKind.UNREACHABLE && _retry.running) {
+            _retry.stop();
+            _again();
+        }
     }
 
     // For a photo that fails without an answer of the server, e.g. a picture that cannot be read.
@@ -187,7 +204,17 @@ QtObject {
             error = Errors.ErrorKind.NONE;
             _retry.interval = firstRetry;
             accept(batch);
+            _endOutage();
         }));
+    }
+
+    // The list is back, so what kept a photo from showing is over too.
+    function _endOutage() {
+        if (!Errors.isOutage(photoError)) {
+            return;
+        }
+        photoError = Errors.ErrorKind.NONE;
+        photoDue();
     }
 
     function _idList(list) {
