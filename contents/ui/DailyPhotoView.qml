@@ -52,6 +52,10 @@ Item {
         if (feed.photos.length === 0 || fader.busy) {
             return;
         }
+        // Still the list of the source before: its photo must not be stored for the new one.
+        if (feed.listSource !== sourceId) {
+            return;
+        }
 
         fader.resetSkips();
         _day = Store.dayOf(new Date(), resetHour);

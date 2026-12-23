@@ -60,8 +60,30 @@ TestCase {
     function test_otherSource() {
         const s = start("source", names("a"));
         s.view.sourceId = "album";
+        s.feed.listSource = "album";
         s.feed.list(names("b"));
         tryVerify(function() { return s.view.shownId.startsWith("b"); });
+    }
+
+    Component { id: realFeeds; PhotoFeed {} }
+
+    // The view hears of a new source before the feed has emptied its list.
+    function test_oldListNewSource() {
+        const feed = createTemporaryObject(realFeeds, test, {
+            serverUrl: "http://127.0.0.1:18283/v4", apiKey: "key"
+        });
+        tryVerify(function() { return feed.photos.length > 0; });
+        const view = createTemporaryObject(views, test, {
+            feed: feed, widgetId: run + "race", sourceId: feed.serverUrl + " recent"
+        });
+        tryVerify(function() { return view.shownId !== ""; });
+
+        // This order, as if the view's binding came first.
+        view.sourceId = feed.serverUrl + " favorites";
+        feed.kind = "favorites";
+
+        tryVerify(function() { return view.shownId.startsWith("favorite-"); });
+        verify(Store.load(run + "race", view.sourceId, Store.dayOf(new Date(), 0)).startsWith("favorite-"));
     }
 
     function test_deletedPhoto() {
@@ -143,6 +165,7 @@ TestCase {
         const s = start("key", ["a1"]);
         s.feed.key = "typo";
         s.view.sourceId = "album";
+        s.feed.listSource = "album";
         s.feed.list(["a2"]);
         tryCompare(s.feed, "photoError", Errors.ErrorKind.KEY);
         s.feed.key = "key";

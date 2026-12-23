@@ -25,6 +25,8 @@ QtObject {
 
     // What came of it
     property var photos: []
+    // The source the photos are of; it lags behind chosenSource until the list is emptied.
+    property string listSource: ""
     property bool loading: false
     property string error: Errors.ErrorKind.NONE
     // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
@@ -44,6 +46,9 @@ QtObject {
     property var _again: null
     // Answers of an earlier configuration are dropped.
     property int _run: 0
+
+    // Names what to show, e.g. "https://photos.example.org album 1a2b"
+    readonly property string chosenSource: [serverUrl, kind].concat(ids).join(" ")
 
     readonly property string _settings: JSON.stringify(
         [serverUrl, apiKey, kind, ids, count, useAll, shuffle])
@@ -87,6 +92,7 @@ QtObject {
         loading = false;
         photoError = Errors.ErrorKind.NONE;
         error = _missing();
+        listSource = chosenSource;
         photos = [];
         if (error === Errors.ErrorKind.NONE) {
             _restart(null);
