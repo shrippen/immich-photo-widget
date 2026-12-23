@@ -83,9 +83,9 @@ TestCase {
         };
     }
 
-    // The view list, then the source list.
-    function combo(page, which) {
-        return findAll(page, function(i) { return i instanceof QQC2.ComboBox; })[which];
+    // The view list.
+    function combo(page) {
+        return findAll(page, function(i) { return i instanceof QQC2.ComboBox; })[0];
     }
 
     // As a click on the row.
@@ -93,6 +93,17 @@ TestCase {
         list.currentIndex = list.find(name);
         verify(list.currentIndex >= 0, name);
         list.activated(list.currentIndex);
+    }
+
+    function card(page, kind) {
+        return findAll(page, function(i) { return i.objectName === kind; })[0];
+    }
+
+    // The kinds of the cards that show as chosen.
+    function chosenCards(page) {
+        return Source.SOURCES.map(function(s) { return s.kind; }).filter(function(kind) {
+            return card(page, kind).isChosen;
+        }).join();
     }
 
     // The empty-choice text of each picker on screen.
@@ -104,43 +115,109 @@ TestCase {
 
     function test_source_data() {
         return [
-            { tag: "recent", name: "Recent", pickers: "" },
-            { tag: "favorites", name: "Favorites", pickers: "" },
-            { tag: "random", name: "Random", pickers: "" },
-            { tag: "album", name: "Album", pickers: "No albums selected" },
-            { tag: "people", name: "People", pickers: "No people selected" }
+            { tag: "recent", pickers: "" },
+            { tag: "favorites", pickers: "" },
+            { tag: "random", pickers: "" },
+            { tag: "album", pickers: "No albums selected" },
+            { tag: "people", pickers: "No people selected" }
         ];
     }
 
     function test_source(data) {
         const page = openPage({ cfg_contentSource: "none yet" });
-        choose(combo(page, 1), data.name);
+        mouseClick(card(page, data.tag));
         compare(page.cfg_contentSource, data.tag);
         compare(pickers(page), data.pickers);
 
-        // The stored value comes back as the same row.
+        // The stored value comes back as the same card.
         const again = openPage({ cfg_contentSource: data.tag });
-        compare(combo(again, 1).currentText, data.name);
+        compare(chosenCards(again), data.tag);
     }
 
-    // A new row in the table needs a name here, and a new id a row.
+    // A new row in the table needs a card here, and a new id a row.
     function test_everySource() {
         compare(Source.SOURCES.map(function(s) { return s.kind; }).sort(),
                 Object.values(Source.Kind).sort());
 
         const page = openPage({ cfg_contentSource: "none yet" });
-        const list = combo(page, 1);
-        compare(list.count, Source.SOURCES.length);
+        compare(chosenCards(page), Source.Kind.RECENT);
 
         const names = new Set();
-        Source.SOURCES.forEach(function(source, row) {
-            verify(list.textAt(row) !== "", source.kind);
-            names.add(list.textAt(row));
-            list.currentIndex = row;
-            list.activated(row);
-            compare(page.cfg_contentSource, source.kind);
+        const icons = new Set();
+        Source.SOURCES.forEach(function(source) {
+            const look = card(page, source.kind).look;
+            verify(look.name !== "" && look.text !== "", source.kind);
+            names.add(look.name);
+            icons.add(look.icon);
         });
         compare(names.size, Source.SOURCES.length);
+        compare(icons.size, Source.SOURCES.length);
+    }
+
+    function test_cardKeys_data() {
+        return [
+            { tag: "space", from: "favorites", key: Qt.Key_Space, to: "favorites" },
+            { tag: "return", from: "favorites", key: Qt.Key_Return, to: "favorites" },
+            { tag: "enter", from: "favorites", key: Qt.Key_Enter, to: "favorites" },
+            { tag: "right", from: "favorites", key: Qt.Key_Right, to: "random" },
+            { tag: "down", from: "favorites", key: Qt.Key_Down, to: "random" },
+            { tag: "left", from: "favorites", key: Qt.Key_Left, to: "recent" },
+            { tag: "up over the start", from: "recent", key: Qt.Key_Up, to: "people" },
+            { tag: "right over the end", from: "people", key: Qt.Key_Right, to: "recent" }
+        ];
+    }
+
+    function test_cardKeys(data) {
+        const page = openPage({ cfg_contentSource: "album" });
+        card(page, data.from).forceActiveFocus(Qt.TabFocusReason);
+        keyClick(data.key);
+
+        compare(page.cfg_contentSource, data.to);
+        compare(chosenCards(page), data.to);
+        verify(card(page, data.to).activeFocus);
+    }
+
+    function test_cardTab() {
+        const page = openPage({ cfg_contentSource: "album" });
+        card(page, "recent").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Tab);
+
+        verify(card(page, "favorites").activeFocus);
+        compare(page.cfg_contentSource, "album");
+    }
+
+    SignalSpy { id: writes }
+
+    // Opening writes nothing: Plasma would offer "Apply" without a change.
+    function test_opensQuiet_data() {
+        return Object.values(Source.Kind).concat("a typo").map(function(kind) { return { tag: kind }; });
+    }
+
+    function test_opensQuiet(data) {
+        const page = openPage({});
+        writes.target = page;
+        writes.signalName = "cfg_contentSourceChanged";
+        writes.clear();
+
+        // As Plasma writes it
+        page.cfg_contentSource = data.tag;
+        wait(50);
+        compare(page.cfg_contentSource, data.tag);
+        compare(writes.count, data.tag === "recent" ? 0 : 1);
+    }
+
+    // Long texts wrap instead of widening the page.
+    function test_narrow() {
+        const page = openPage({});
+        page.width = 300;
+        const grid = card(page, "recent").parent;
+        tryCompare(grid, "columns", 1);
+        page.width = 600;
+        tryCompare(grid, "columns", 2);
+        for (const source of Source.SOURCES) {
+            const item = card(page, source.kind);
+            verify(item.mapToItem(page, item.width, 0).x <= 600, source.kind);
+        }
     }
 
     function test_view_data() {
@@ -152,12 +229,12 @@ TestCase {
 
     function test_view(data) {
         const page = openPage({ cfg_viewMode: data.other });
-        choose(combo(page, 0), data.name);
+        choose(combo(page), data.name);
         compare(page.cfg_viewMode, data.tag);
 
         const again = openPage({ cfg_viewMode: data.other });
         again.cfg_viewMode = data.tag;
-        compare(combo(again, 0).currentText, data.name);
+        compare(combo(again).currentText, data.name);
     }
 
     function test_commaInName_data() {

@@ -54,9 +54,6 @@ msgstr "Järjestys:"
 msgid "Shuffle"
 msgstr "Satunnaista"
 
-msgid "Content source:"
-msgstr "Sisällön lähde:"
-
 msgid "Recent"
 msgstr "Viimeisimmät"
 
@@ -66,14 +63,8 @@ msgstr "Suosikit"
 msgid "Random"
 msgstr "Satunnainen"
 
-msgid "Album"
-msgstr "Albumi"
-
 msgid "People"
 msgstr "Henkilöt"
-
-msgid "Albums:"
-msgstr "Albumit:"
 
 msgid "No albums selected"
 msgstr "Albumia ei valittu"
@@ -88,9 +79,6 @@ msgstr "Lataa"
 
 msgid "Unnamed Album"
 msgstr "Nimetön albumi"
-
-msgid "People:"
-msgstr "Henkilöt:"
 
 msgid "No people selected"
 msgstr "Henkilöitä ei valittu"
@@ -213,3 +201,24 @@ msgstr "Esikatselu"
 
 msgid "Show border"
 msgstr "Näytä kehys"
+
+msgid "What should be shown?"
+msgstr "Mitä näytetään?"
+
+msgid "Albums"
+msgstr "Albumit"
+
+msgid "What you took most recently."
+msgstr "Viimeksi ottamasi kuvat."
+
+msgid "Everything with a heart."
+msgstr "Kaikki, joissa on sydän."
+
+msgid "A mix from all years."
+msgstr "Sekoitus kaikilta vuosilta."
+
+msgid "Only photos from your albums."
+msgstr "Vain kuvat albumeistasi."
+
+msgid "Photos with certain people."
+msgstr "Kuvat, joissa on tiettyjä ihmisiä."

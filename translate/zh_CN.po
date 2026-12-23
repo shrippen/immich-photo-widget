@@ -54,9 +54,6 @@ msgstr "排序："
 msgid "Shuffle"
 msgstr "随机排列"
 
-msgid "Content source:"
-msgstr "内容来源："
-
 msgid "Recent"
 msgstr "最近"
 
@@ -66,14 +63,8 @@ msgstr "收藏"
 msgid "Random"
 msgstr "随机"
 
-msgid "Album"
-msgstr "相册"
-
 msgid "People"
 msgstr "人物"
-
-msgid "Albums:"
-msgstr "相册："
 
 msgid "No albums selected"
 msgstr "未选择相册"
@@ -87,9 +78,6 @@ msgstr "加载"
 
 msgid "Unnamed Album"
 msgstr "未命名相册"
-
-msgid "People:"
-msgstr "人物："
 
 msgid "No people selected"
 msgstr "未选择人物"
@@ -211,3 +199,24 @@ msgstr "预览"
 
 msgid "Show border"
 msgstr "显示边框"
+
+msgid "What should be shown?"
+msgstr "要显示什么？"
+
+msgid "Albums"
+msgstr "相册"
+
+msgid "What you took most recently."
+msgstr "你最近拍摄的照片。"
+
+msgid "Everything with a heart."
+msgstr "所有点了爱心的照片。"
+
+msgid "A mix from all years."
+msgstr "从所有年份中随机挑选。"
+
+msgid "Only photos from your albums."
+msgstr "只显示你相册里的照片。"
+
+msgid "Photos with certain people."
+msgstr "包含特定人物的照片。"

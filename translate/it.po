@@ -54,9 +54,6 @@ msgstr "Ordine:"
 msgid "Shuffle"
 msgstr "Casuale"
 
-msgid "Content source:"
-msgstr "Fonte del contenuto:"
-
 msgid "Recent"
 msgstr "Recenti"
 
@@ -66,14 +63,8 @@ msgstr "Preferiti"
 msgid "Random"
 msgstr "Casuale"
 
-msgid "Album"
-msgstr "Album"
-
 msgid "People"
 msgstr "Persone"
-
-msgid "Albums:"
-msgstr "Album:"
 
 msgid "No albums selected"
 msgstr "Nessun album selezionato"
@@ -88,9 +79,6 @@ msgstr "Carica"
 
 msgid "Unnamed Album"
 msgstr "Album senza nome"
-
-msgid "People:"
-msgstr "Persone:"
 
 msgid "No people selected"
 msgstr "Nessuna persona selezionata"
@@ -213,3 +201,24 @@ msgstr "Anteprima"
 
 msgid "Show border"
 msgstr "Mostra bordo"
+
+msgid "What should be shown?"
+msgstr "Cosa vuoi vedere?"
+
+msgid "Albums"
+msgstr "Album"
+
+msgid "What you took most recently."
+msgstr "Le foto più recenti che hai scattato."
+
+msgid "Everything with a heart."
+msgstr "Tutto ciò che ha un cuore."
+
+msgid "A mix from all years."
+msgstr "Un mix di tutti gli anni."
+
+msgid "Only photos from your albums."
+msgstr "Solo foto dai tuoi album."
+
+msgid "Photos with certain people."
+msgstr "Foto con determinate persone."

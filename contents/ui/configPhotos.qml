@@ -11,14 +11,10 @@ SettingsPage {
     id: photosPage
 
     // ------------------------------------------------------------------
-    // Sync ComboBoxes when framework writes cfg_ (happens after onCompleted)
+    // Sync the ComboBox when framework writes cfg_ (happens after onCompleted)
     // ------------------------------------------------------------------
     onCfg_viewModeChanged: {
         viewModeCombo.currentIndex = Math.max(viewModeCombo.viewValues.indexOf(cfg_viewMode), 0);
-    }
-    onCfg_contentSourceChanged: {
-        var idx = sourceCombo.sourceValues.indexOf(cfg_contentSource);
-        sourceCombo.currentIndex = (idx >= 0) ? idx : 0;
     }
 
     readonly property bool isSlideshow: cfg_viewMode === Views.View.SLIDESHOW
@@ -26,17 +22,10 @@ SettingsPage {
     readonly property bool isAlbum:     choiceSetting === Source.Setting.ALBUM
     readonly property bool isPeople:    choiceSetting === Source.Setting.PERSON
 
-    // What the lists call each view and each source
+    // What the list calls each view
     readonly property var viewNames: ({
         [Views.View.SLIDESHOW]: i18n("Slideshow"),
         [Views.View.DAILY]:     i18n("Daily Photo")
-    })
-    readonly property var sourceNames: ({
-        [Source.Kind.RECENT]:    i18n("Recent"),
-        [Source.Kind.FAVORITES]: i18n("Favorites"),
-        [Source.Kind.RANDOM]:    i18n("Random"),
-        [Source.Kind.ALBUM]:     i18n("Album"),
-        [Source.Kind.PEOPLE]:    i18n("People")
     })
 
     // ------------------------------------------------------------------
@@ -77,89 +66,27 @@ SettingsPage {
     }
 
     // ------------------------------------------------------------------
-    Kirigami.FormLayout {
-        anchors.fill: parent
+    ColumnLayout {
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+        spacing: Kirigami.Units.largeSpacing
 
-        // ── View mode ──────────────────────────────────────────────────
-        QQC2.ComboBox {
-            id: viewModeCombo
-            Kirigami.FormData.label: i18n("View mode:")
-            property var viewValues: [Views.View.SLIDESHOW, Views.View.DAILY]
-            model: viewValues.map(function(view) { return photosPage.viewNames[view]; })
-            onActivated: cfg_viewMode = viewValues[currentIndex]
+        Kirigami.Heading {
+            Layout.fillWidth: true
+            level: 2
+            text: i18n("What should be shown?")
+            wrapMode: Text.Wrap
         }
 
-        QQC2.SpinBox {
-            id: slideshowIntervalSpin
-            Kirigami.FormData.label: i18n("Slideshow interval (s):")
-            from: 1; to: 3600
-            value: cfg_slideshowInterval
-            visible: isSlideshow
-            onValueModified: cfg_slideshowInterval = value
-        }
-
-        QQC2.SpinBox {
-            id: dailyResetHourSpin
-            Kirigami.FormData.label: i18n("Daily reset hour:")
-            from: 0; to: 23
-            value: cfg_dailyResetHour
-            visible: !isSlideshow
-            onValueModified: cfg_dailyResetHour = value
-            QQC2.ToolTip.text: i18n("Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: 500
-        }
-
-        Kirigami.Separator { Kirigami.FormData.isSection: true }
-
-        // ── Photo list options ─────────────────────────────────────────
-        QQC2.SpinBox {
-            Kirigami.FormData.label: i18n("Refresh interval (s):")
-            from: 60; to: 86400
-            value: cfg_refreshInterval
-            onValueModified: cfg_refreshInterval = value
-            QQC2.ToolTip.text: i18n("How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.delay: 500
-        }
-
-        QQC2.SpinBox {
-            id: photoCountSpin
-            Kirigami.FormData.label: i18n("Photo count:")
-            from: 1; to: 500
-            value: cfg_photoCount
-            enabled: !cfg_useAllPhotos
-            onValueModified: cfg_photoCount = value
-        }
-
-        QQC2.CheckBox {
-            Kirigami.FormData.label: ""
-            text: i18n("Use all photos (ignore count)")
-            checked: cfg_useAllPhotos
-            onToggled: cfg_useAllPhotos = checked
-        }
-
-        QQC2.CheckBox {
-            Kirigami.FormData.label: i18n("Order:")
-            text: i18n("Shuffle")
-            checked: cfg_shufflePhotos
-            onToggled: cfg_shufflePhotos = checked
-        }
-
-        Kirigami.Separator { Kirigami.FormData.isSection: true }
-
-        // ── Content source ─────────────────────────────────────────────
-        QQC2.ComboBox {
-            id: sourceCombo
-            Kirigami.FormData.label: i18n("Content source:")
-            property var sourceValues: Source.SOURCES.map(function(source) { return source.kind; })
-            model: sourceValues.map(function(kind) { return photosPage.sourceNames[kind]; })
-            onActivated: cfg_contentSource = sourceValues[currentIndex]
+        SourceCards {
+            Layout.fillWidth: true
+            kind: cfg_contentSource
+            onChosen: function(kind) {
+                cfg_contentSource = kind;
+            }
         }
 
         // ── Album multi-picker ─────────────────────────────────────────
         ChoicePicker {
-            Kirigami.FormData.label: i18n("Albums:")
             visible: isAlbum
             idText: cfg_albumId
             names: cfg_albumName
@@ -176,7 +103,6 @@ SettingsPage {
 
         // ── People multi-picker ────────────────────────────────────────
         ChoicePicker {
-            Kirigami.FormData.label: i18n("People:")
             visible: isPeople
             idText: cfg_personId
             names: cfg_personName
@@ -200,5 +126,76 @@ SettingsPage {
             color: Kirigami.Theme.negativeTextColor
         }
 
+        Kirigami.Separator { Layout.fillWidth: true }
+
+        Kirigami.FormLayout {
+            Layout.fillWidth: true
+
+            // ── View mode ──────────────────────────────────────────────────
+            QQC2.ComboBox {
+                id: viewModeCombo
+                Kirigami.FormData.label: i18n("View mode:")
+                property var viewValues: [Views.View.SLIDESHOW, Views.View.DAILY]
+                model: viewValues.map(function(view) { return photosPage.viewNames[view]; })
+                onActivated: cfg_viewMode = viewValues[currentIndex]
+            }
+
+            QQC2.SpinBox {
+                id: slideshowIntervalSpin
+                Kirigami.FormData.label: i18n("Slideshow interval (s):")
+                from: 1; to: 3600
+                value: cfg_slideshowInterval
+                visible: isSlideshow
+                onValueModified: cfg_slideshowInterval = value
+            }
+
+            QQC2.SpinBox {
+                id: dailyResetHourSpin
+                Kirigami.FormData.label: i18n("Daily reset hour:")
+                from: 0; to: 23
+                value: cfg_dailyResetHour
+                visible: !isSlideshow
+                onValueModified: cfg_dailyResetHour = value
+                QQC2.ToolTip.text: i18n("Hour of day (0–23) when the daily photo changes. Default is 0 (midnight).")
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: 500
+            }
+
+            Kirigami.Separator { Kirigami.FormData.isSection: true }
+
+            // ── Photo list options ─────────────────────────────────────────
+            QQC2.SpinBox {
+                Kirigami.FormData.label: i18n("Refresh interval (s):")
+                from: 60; to: 86400
+                value: cfg_refreshInterval
+                onValueModified: cfg_refreshInterval = value
+                QQC2.ToolTip.text: i18n("How often to re-fetch the photo list from your Immich server. Does not affect the slideshow speed.")
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: 500
+            }
+
+            QQC2.SpinBox {
+                id: photoCountSpin
+                Kirigami.FormData.label: i18n("Photo count:")
+                from: 1; to: 500
+                value: cfg_photoCount
+                enabled: !cfg_useAllPhotos
+                onValueModified: cfg_photoCount = value
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: ""
+                text: i18n("Use all photos (ignore count)")
+                checked: cfg_useAllPhotos
+                onToggled: cfg_useAllPhotos = checked
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18n("Order:")
+                text: i18n("Shuffle")
+                checked: cfg_shufflePhotos
+                onToggled: cfg_shufflePhotos = checked
+            }
+        }
     }
 }

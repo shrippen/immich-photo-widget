@@ -54,9 +54,6 @@ msgstr "Rekkefølge:"
 msgid "Shuffle"
 msgstr "Bland"
 
-msgid "Content source:"
-msgstr "Innholdskilde:"
-
 msgid "Recent"
 msgstr "Nylige"
 
@@ -66,14 +63,8 @@ msgstr "Favoritter"
 msgid "Random"
 msgstr "Tilfeldig"
 
-msgid "Album"
-msgstr "Album"
-
 msgid "People"
 msgstr "Personer"
-
-msgid "Albums:"
-msgstr "Album:"
 
 msgid "No albums selected"
 msgstr "Ingen album valgt"
@@ -88,9 +79,6 @@ msgstr "Last"
 
 msgid "Unnamed Album"
 msgstr "Album uten navn"
-
-msgid "People:"
-msgstr "Personer:"
 
 msgid "No people selected"
 msgstr "Ingen personer valgt"
@@ -213,3 +201,24 @@ msgstr "Forhåndsvisning"
 
 msgid "Show border"
 msgstr "Vis ramme"
+
+msgid "What should be shown?"
+msgstr "Hva skal vises?"
+
+msgid "Albums"
+msgstr "Album"
+
+msgid "What you took most recently."
+msgstr "Det du sist har tatt bilde av."
+
+msgid "Everything with a heart."
+msgstr "Alt med et hjerte."
+
+msgid "A mix from all years."
+msgstr "En blanding fra alle år."
+
+msgid "Only photos from your albums."
+msgstr "Bare bilder fra albumene dine."
+
+msgid "Photos with certain people."
+msgstr "Bilder med bestemte personer."

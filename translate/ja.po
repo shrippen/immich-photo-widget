@@ -54,9 +54,6 @@ msgstr "順序："
 msgid "Shuffle"
 msgstr "シャッフル"
 
-msgid "Content source:"
-msgstr "コンテンツソース："
-
 msgid "Recent"
 msgstr "最近"
 
@@ -66,14 +63,8 @@ msgstr "お気に入り"
 msgid "Random"
 msgstr "ランダム"
 
-msgid "Album"
-msgstr "アルバム"
-
 msgid "People"
 msgstr "人物"
-
-msgid "Albums:"
-msgstr "アルバム："
 
 msgid "No albums selected"
 msgstr "アルバムが選択されていません"
@@ -87,9 +78,6 @@ msgstr "読み込み"
 
 msgid "Unnamed Album"
 msgstr "名のないアルバム"
-
-msgid "People:"
-msgstr "人物："
 
 msgid "No people selected"
 msgstr "人物が選択されていません"
@@ -211,3 +199,24 @@ msgstr "プレビュー"
 
 msgid "Show border"
 msgstr "枠を表示"
+
+msgid "What should be shown?"
+msgstr "何を表示しますか？"
+
+msgid "Albums"
+msgstr "アルバム"
+
+msgid "What you took most recently."
+msgstr "最近撮った写真。"
+
+msgid "Everything with a heart."
+msgstr "ハートを付けた写真すべて。"
+
+msgid "A mix from all years."
+msgstr "すべての年からランダムに。"
+
+msgid "Only photos from your albums."
+msgstr "自分のアルバムの写真だけ。"
+
+msgid "Photos with certain people."
+msgstr "特定の人が写っている写真。"
