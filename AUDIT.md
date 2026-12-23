@@ -34,6 +34,7 @@ Vorschlag: eine gemeinsame Grundseite mit dieser Aufzählung, auf der alle Einst
 Beleg: `contents/config/main.xml:7-55`, `contents/ui/configGeneral.qml:15-48`, `contents/ui/configDisplay.qml:15-50`.
 
 ### 3. Was bei einem kaputten Foto passiert, ist in beiden Ansichten getrennt festgelegt
+Behoben: #11
 Diashow und Tagesfoto enthalten dieselbe Regel: bis zu zehn kaputte Fotos überspringen, bei fehlender Verbindung oder falschem Schlüssel warten, danach die passende Meldung setzen. Zähler, Grenze und Wahl der Meldung stehen in beiden Dateien. Die Meldung wird zudem von beiden Ansichten und von der Fotoliste geschrieben.
 
 Teurer wird: „Fotos auch ohne Internet“ (Issue 3), weil sich genau diese Regel ändert; außerdem jede neue Ansicht wie „Zwei Hochformate nebeneinander“ (Issue 4).

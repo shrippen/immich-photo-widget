@@ -26,7 +26,7 @@ QtObject {
     property var photos: []
     property bool loading: false
     property string error: API.ErrorKind.NONE
-    // Why no photo can be shown although the list is there. Only the views know: they set it.
+    // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
     property string photoError: API.ErrorKind.NONE
 
     // From here on the oldest entries leave when new ones come.

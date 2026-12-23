@@ -75,6 +75,22 @@ TestCase {
         verify(start("failing", ["failing-photo", "a1", "a2"]).view.shownId.startsWith("a"));
     }
 
+    // Gives up after a few broken photos; each update tries as many again.
+    function test_onlyBrokenPhotosEnd() {
+        const feed = createTemporaryObject(feeds, test);
+        feed.list(["missing-one", "missing-two"]);
+        const view = createTemporaryObject(views, test, {
+            feed: feed, widgetId: run + "broken", sourceId: "recent"
+        });
+        tryCompare(feed, "photoError", API.ErrorKind.SERVER);
+        wait(200);
+        compare(feed.asked.length, 11);
+        view.update();
+        tryVerify(function() { return feed.asked.length === 22; });
+        wait(200);
+        compare(feed.asked.length, 22);
+    }
+
     function test_archivedPhoto() {
         const s = start("archived", names("a"));
         const first = s.view.shownId;
