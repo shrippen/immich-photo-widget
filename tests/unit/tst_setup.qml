@@ -140,6 +140,13 @@ TestCase {
         return findChild(s.view, kind);
     }
 
+    // The screen reader hears each step with its number.
+    function test_stepNames() {
+        const s = open();
+        compare(findChild(item(s, "steps"), "step0").Accessible.name, "Step 1 of 3: Address, current");
+        compare(findChild(item(s, "steps"), "step2").Accessible.name, "Step 3 of 3: Photos, upcoming");
+    }
+
     function test_walk_data() {
         return [{ tag: "v2" }, { tag: "v3" }, { tag: "v4" }];
     }

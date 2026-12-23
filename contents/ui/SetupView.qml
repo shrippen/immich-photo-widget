@@ -281,7 +281,8 @@ Rectangle {
             Layout.maximumWidth: implicitWidth
             model: setup._names
             current: setup.step
-            stepText: i18n("Step %1 of %2")
+            // Kante fills in the numbers of each step itself.
+            stepText: i18n("Step %1 of %2", "%1", "%2")
             stateNames: ({ done: i18n("done"), current: i18n("current"), upcoming: i18n("upcoming") })
             Accessible.name: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
         }
