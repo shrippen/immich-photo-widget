@@ -203,6 +203,12 @@ QtObject {
         return Store.photos(_widget);
     }
 
+    // What is kept about a photo, or null.
+    function info(assetId) {
+        const known = _known[assetId];
+        return known && known.info ? JSON.parse(known.info) : null;
+    }
+
     // info or favorite: null while unknown
     function tell(assetId, info, favorite) {
         if (_shown !== null && _shown.id === assetId) {

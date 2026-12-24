@@ -14,6 +14,8 @@ QtObject {
             return i18n("set the heart");
         case Permissions.Right.ALBUMS:
             return i18n("choose albums");
+        case Permissions.Right.FACES:
+            return i18n("keep faces in the picture");
         default:
             return i18n("choose people");
         }
