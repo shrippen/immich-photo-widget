@@ -5,7 +5,9 @@ import "../../contents/ui/ImmichApi.js" as API
 
 // Photos of a pair leave the list: by state, which one, how, and whether the view is held.
 //
-//   list   broad-0  tall-1  broad-2  tall-3  broad-4  broad-5        pair: tall-1 + tall-3
+//   MIDDLE  broad-0  tall-1  broad-2  tall-3  broad-4  broad-5        pair: tall-1 + tall-3
+//   FRONT   tall-1   tall-3  broad-2  broad-4  broad-5
+//   END     broad-0  broad-2 broad-4  tall-1   tall-3
 TestCase {
     id: test
     when: windowShown
@@ -15,8 +17,17 @@ TestCase {
 
     readonly property string leftId: "tall-1"
     readonly property string rightId: "tall-3"
-    readonly property var allIds: ["broad-0", leftId, "broad-2", rightId, "broad-4", "broad-5"]
+    // ids: the list. walk: what is seen from the start on, stepping `how`, before the pair comes.
+    readonly property var layouts: [
+        { ids: ["broad-0", leftId, "broad-2", rightId, "broad-4", "broad-5"], how: "advance",
+          walk: ["broad-0"] },
+        { ids: [leftId, rightId, "broad-2", "broad-4", "broad-5"], how: "goBack",
+          walk: [leftId + "+" + rightId, "broad-5"] },
+        { ids: ["broad-0", "broad-2", "broad-4", leftId, rightId], how: "advance",
+          walk: ["broad-0", "broad-2", "broad-4"] }
+    ]
 
+    enum Layout { MIDDLE, FRONT, END }
     enum State { PAIR, LEFT_READ, RIGHT_READ, LARGE_LEFT, LARGE_RIGHT }
 
     Component {
@@ -66,8 +77,10 @@ TestCase {
     }
 
     function expect(view, expected, when) {
-        tryVerify(function() { return seen(view) === expected; }, 3000,
-                  when + ": " + expected + ", not " + seen(view));
+        for (let i = 0; i < 300 && seen(view) !== expected; i++) {
+            wait(10);
+        }
+        compare(seen(view), expected, when);
     }
 
     // Images of the view that are read.
@@ -87,21 +100,41 @@ TestCase {
         return { feed: feed, view: view };
     }
 
-    function enter(state) {
-        const made = make(allIds);
+    function fader(view) {
+        return Array.from(view.children).find(function(c) { return c.hasOwnProperty("fadeDuration"); });
+    }
+
+    // The photos the fade holds, loaded or on their way.
+    function held(view) {
+        return fader(view).loaded().concat(fader(view).coming());
+    }
+
+    function walk(view, expected, how) {
+        expected.forEach(function(photo, at) {
+            if (at > 0) {
+                view[how]();
+            }
+            expect(view, photo, "walk");
+        });
+    }
+
+    function enter(state, layout) {
+        const place = layouts[layout];
+        const made = make(place.ids);
         const feed = made.feed;
         const view = made.view;
-        expect(view, "broad-0", "start");
+        walk(view, place.walk, place.how);
+        const before = place.walk[place.walk.length - 1];
 
         const isLoading = state === LeaveCase.State.LEFT_READ || state === LeaveCase.State.RIGHT_READ;
         if (isLoading) {
-            feed.holding = [state === LeaveCase.State.LEFT_READ ? rightId : leftId];
-            // The first photo has faded in and left the memory.
+            // The photo before has faded in and what was below it has left the memory.
             tryCompare(view, "isCovering", true);
             tryVerify(function() { return readCount(view) === 1; });
+            feed.holding = [state === LeaveCase.State.LEFT_READ ? rightId : leftId];
             view.advance();
             tryVerify(function() { return readCount(view) === 2; });
-            compare(seen(view), "broad-0");
+            compare(seen(view), before);
             return { feed: feed, view: view };
         }
 
@@ -131,18 +164,19 @@ TestCase {
 
     // Rows: each way of leaving, running, paused and resting. rule(which, isKept) tells what is
     // expected: [seen, after Next, after Back, then after closing: seen, after Next, after Back]
-    function rows(state, rule) {
+    // `kept` names what is merely unlisted but held: it is seen still, `which` is "none" then.
+    function rows(state, rule, layout = LeaveCase.Layout.MIDDLE) {
         const found = [];
         ["left", "right", "both"].forEach(function(which) {
             ["list", "drop", "hidden"].forEach(function(how) {
                 ["running", "paused", "resting"].forEach(function(mode) {
                     // Merely no longer listed, a held photo stays.
                     const isKept = how === "list" && mode !== "running";
-                    const expected = rule(isKept ? "none" : which, how);
+                    const expected = rule(isKept ? "none" : which, how, isKept ? which : "");
                     const steps = expected.length > 3 ? ["next", "back", "close next", "close back"]
                                                       : ["next", "back"];
                     steps.forEach(function(then) {
-                        found.push({ tag: [which, how, mode, then].join(", "), state: state, which: which,
+                        found.push({ tag: [which, how, mode, then].join(", "), state: state, layout: layout, which: which,
                                      how: how, mode: mode, then: then, expected: expected });
                     });
                 });
@@ -152,7 +186,7 @@ TestCase {
     }
 
     function check(data) {
-        const s = enter(data.state);
+        const s = enter(data.state, data.layout);
         s.view.paused = data.mode === "paused";
         s.view.isResting = data.mode === "resting";
         const ids = { left: [leftId], right: [rightId], both: [leftId, rightId] }[data.which];
@@ -162,6 +196,8 @@ TestCase {
         const isClosing = data.then.startsWith("close");
         const isBack = data.then.endsWith("back");
         expect(s.view, data.expected[0], "left");
+        const isKept = data.how === "list" && data.mode !== "running";
+        compare(held(s.view).filter(function(id) { return !isKept && ids.includes(id); }), []);
         // Nothing comes late.
         wait(20);
         compare(seen(s.view), data.expected[0]);

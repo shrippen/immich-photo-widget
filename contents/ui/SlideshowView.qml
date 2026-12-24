@@ -150,9 +150,11 @@ Item {
             return;
         }
         _step = step;
-        // Forward from a lost photo, its follower is next, unless that one is on screen already.
+        // Forward from a lost photo, its follower is next, unless that one is on screen already,
+        // alone or beside another.
         const at = _place.index;
-        const isNext = _place.isLost && step > 0 && feed.photos[at].id !== fader.shownId;
+        const onScreen = [fader.shownId, fader.partnerId];
+        const isNext = _place.isLost && step > 0 && !onScreen.includes(feed.photos[at].id);
         const next = _ownPlace((at + (isNext ? 0 : step) + count) % count, step) % count;
         _show(feed.photos[next].id);
         _askAtEnd();
@@ -203,7 +205,8 @@ Item {
 
     // Where the list and the fader are brought together, after a new list, a removed or a hidden
     // photo, and nowhere else. For each photo it holds, loaded or on its way, it is asked whether
-    // it stays; then one thing follows: nothing, the rest stands alone, or another photo comes.
+    // it stays, and what does not leaves the fader at once; then one thing follows: nothing, the
+    // rest stands alone, or another photo comes.
     function _onPhotos() {
         const before = _before;
         const gone = _gone;
@@ -225,9 +228,7 @@ Item {
         // Seen alone, it is followed by the list, not by the one loaded beside it.
         const isScreenLeft = kept.length === 0 || _isSingle && !kept.includes(fader.shownId);
         const isToVanish = isScreenLeft && loaded.some(isOut);
-        if (!isScreenLeft) {
-            fader.keep(kept);
-        }
+        fader.keep(kept);
         if (coming.length > 0) {
             _onTheWay(coming, stays, isToVanish);
             return;

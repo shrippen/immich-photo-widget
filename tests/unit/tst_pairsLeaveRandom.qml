@@ -1,0 +1,110 @@
+import QtQuick
+
+// Anything in any order, from a fixed start: after each step the fade holds no photo that had to
+// go. Only the old picture may stand alone until the next one is there.
+LeaveCase {
+    name: "PairsLeaveRandom"
+
+    readonly property var pool: ["tall-1", "tall-2", "broad-3", "tall-4", "broad-5", "tall-6",
+                                 "tall-7", "broad-8"]
+    readonly property int steps: 700
+
+    property int state: 0
+
+    // The same numbers on every run.
+    function random(count) {
+        state = (state * 75 + 74) % 65537;
+        return state % count;
+    }
+
+    function pick(list) {
+        return list[random(list.length)];
+    }
+
+    // Some of the pool that may still be listed, at least two, in another order now and then.
+    function newList(dropped, hidden) {
+        const rest = pool.filter(function(id) { return !dropped.includes(id) && !hidden.includes(id); });
+        const list = rest.filter(function() { return random(4) > 0; });
+        if (random(3) === 0 && list.length > 1) {
+            list.push(list.shift());
+        }
+        return list.length > 1 ? list : rest;
+    }
+
+    function test_anyOrder_data() {
+        return [1, 2, 3].map(function(start) { return { tag: "start " + start, start: start }; });
+    }
+
+    function test_anyOrder(data) {
+        state = data.start;
+        const made = make(pool);
+        const feed = made.feed;
+        const view = made.view;
+        let dropped = [];
+        let hidden = [];
+        let banned = [];
+        const done = [];
+
+        // What has to go after a change of the list.
+        const judge = function() {
+            const listed = feed.photos.map(function(p) { return p.id; });
+            const isHeld = view.paused || view.isResting;
+            banned = pool.filter(function(id) {
+                if (dropped.includes(id) || hidden.includes(id)) {
+                    return true;
+                }
+                return !listed.includes(id) && (!isHeld || banned.includes(id));
+            });
+        };
+
+        const actions = {
+            next: function() { view.advance(); },
+            back: function() { view.goBack(); },
+            large: function() { view.isEnlarged = !view.isEnlarged; },
+            popup: function() { view.isAreaSeen = !view.isAreaSeen; },
+            pause: function() { view.paused = !view.paused; },
+            rest: function() { view.isResting = !view.isResting; },
+            jump: function() {
+                const other = view.partnerId || pick(feed.photos).id;
+                view.showPhoto(other);
+            },
+            list: function() {
+                feed.photos = photos(newList(dropped, hidden));
+                judge();
+            },
+            drop: function() {
+                if (dropped.length >= 3) {
+                    dropped = [];
+                    return;
+                }
+                const id = random(2) && view.shownId || pick(feed.photos).id;
+                dropped = dropped.concat([id]);
+                feed.drop(id);
+                judge();
+            },
+            hide: function() {
+                hidden = hidden.length < 2 ? hidden.concat([random(2) && view.shownId || pick(pool)]) : [];
+                feed.hidden = hidden;
+                feed.photos = photos(newList(dropped, hidden));
+                judge();
+            }
+        };
+        const names = Object.keys(actions).concat(["next", "large", "large", "list"]);
+
+        for (let step = 0; step < steps; step++) {
+            const name = pick(names);
+            const wasEmpty = feed.photos.length === 0;
+            done.push(name);
+            if (!wasEmpty || name === "list") {
+                actions[name]();
+            }
+            // Sometimes the next step finds the photos still on their way.
+            wait([0, 0, 5, 40][random(4)]);
+
+            const log = "step " + step + " (" + done.slice(-8).join(" ") + "): ";
+            compare(held(view).filter(function(id) { return banned.includes(id); }), [], log + "held");
+            verify(!banned.includes(view.partnerId), log + "beside: " + view.partnerId);
+            verify(!banned.includes(view.shownId) || view.partnerId === "", log + "paired: " + seen(view));
+        }
+    }
+}

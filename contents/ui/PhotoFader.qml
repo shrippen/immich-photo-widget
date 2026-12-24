@@ -172,17 +172,25 @@ Item {
         return busy ? _coming.filter(function(p) { return !p.isBroken; }).map(function(p) { return p.id; }) : [];
     }
 
-    // Of the loaded ones only these stay, at once and without a fade; none of them: nothing done,
-    // see vacate().
+    // Of the loaded ones only these stay, the others leave the memory at once. The one on screen,
+    // where it is none of them and none takes over (isSingle), stays there alone and no longer
+    // loaded until another one comes; vacate() takes it off.
     function keep(ids) {
-        const left = _ids.map(function(id) { return ids.includes(id) ? id : ""; });
-        if (!left.some(Boolean) || left.join() === _ids.join()) {
-            return;
+        // While fading, the photo before lies below, and it may be one that has to go.
+        if (fade.running) {
+            fade.stop();
+            _front.opacity = 1;
+            _isCovering = true;
+            _empty(_back);
         }
-        _ids = left;
-        pick(left.includes(shownId) ? shownId : left.find(Boolean));
+        const left = _ids.map(function(id) { return ids.includes(id) ? id : ""; });
+        const next = left.includes(shownId) ? shownId : !isSingle && left.find(Boolean);
+        _ids = next ? left : ["", ""];
+        if (next) {
+            pick(next);
+        }
         [_front, _front.other].forEach(function(image, slot) {
-            if (left[slot] === "") {
+            if (_ids[slot] === "" && (next || image !== fader._lead)) {
                 image.source = "";
             }
         });
@@ -214,11 +222,7 @@ Item {
         shownId = "";
         _ids = ["", ""];
         _isCovering = false;
-        // While fading, the old photo lies below the new one; nothing of one on its way is there.
-        if (fade.running) {
-            fade.stop();
-            _empty(_back);
-        }
+        fade.stop();
         _empty(_front);
     }
 
