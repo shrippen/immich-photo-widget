@@ -61,17 +61,36 @@ FeedCase {
         compare(verified(watch, all), "d,e,a,b,c");
     }
 
-    function test_unreachableOrRefusedEndsIt_data() {
-        return [{ tag: "drop", change: "fail=drop" }, { tag: "key", change: "fail=401" }];
-    }
-
-    function test_unreachableOrRefusedEndsIt(data) {
+    function test_refusedKeyEndsIt() {
         const watch = createTemporaryObject(watches, test);
-        change(data.change);
-        // Qt itself sends a dropped request again.
-        verify(verified(watch, ["a", "b"]).split(",").every(function(id) { return id === "a"; }));
+        change("fail=401");
+        compare(verified(watch, ["a", "b"]), "a");
         change("");
         compare(verified(watch, ["a", "b"]), "a,b");
+    }
+
+    // Qt itself sends a dropped request again.
+    function once(asked) {
+        return asked.split(",").filter(function(id, i, all) { return id !== all[i - 1]; }).join();
+    }
+
+    // The connection breaks for one photo alone, every time.
+    function test_oneConnectionBreaks() {
+        const watch = createTemporaryObject(watches, test);
+        change("fail=drop&only=a");
+        compare(once(verified(watch, ["a", "b", "c"])), "a,b,c");
+        // Asked again, after the others.
+        compare(once(verified(watch, ["a", "d"])), "d,a");
+    }
+
+    // Without a connection at all, three failures end the round.
+    function test_noConnectionEndsIt() {
+        const watch = createTemporaryObject(watches, test);
+        const all = ["a", "b", "c", "d", "e"];
+        change("fail=drop");
+        compare(once(verified(watch, all)), "a,b,c");
+        change("");
+        compare(verified(watch, all), "d,e,a,b,c");
     }
 
     // A new list during a round: what is missing only now is asked, too.

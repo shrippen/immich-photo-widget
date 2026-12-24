@@ -145,17 +145,17 @@ QtObject {
         }));
     }
 
-    // False when the round ends: without the server or the key nothing more is learned, and what
-    // was not asked waits for the next list.
+    // False when the round ends: with a refused key nothing more is learned, and after some
+    // failures in a row the server is hardly there. What was not asked waits for the next list.
     function _learn(id, err, gone) {
         const kind = err ? err.kind : Errors.ErrorKind.NONE;
-        const isSlow = kind === Errors.ErrorKind.UNREACHABLE && err.detail === Errors.LogDetail.TIMEOUT;
-        if (kind === Errors.ErrorKind.KEY || kind === Errors.ErrorKind.UNREACHABLE && !isSlow) {
+        if (kind === Errors.ErrorKind.KEY) {
             return false;
         }
 
         _unsure = _unsure.filter(function(other) { return other !== id; });
-        if (kind === Errors.ErrorKind.SERVER || isSlow) {
+        // One photo alone may fail every time, also by breaking the connection.
+        if (Errors.isOutage(kind)) {
             _failed[id] = true;
             return ++_failures < maxFailures;
         }
