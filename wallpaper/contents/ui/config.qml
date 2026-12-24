@@ -176,7 +176,8 @@ ColumnLayout {
     Loader {
         objectName: "setupLoader"
         Layout.fillWidth: true
-        Layout.preferredHeight: Kirigami.Units.gridUnit * 28
+        // So its buttons show in Plasma's window at its first size.
+        Layout.preferredHeight: Kirigami.Units.gridUnit * 20
         visible: page._isSettingUp
         active: page._isSettingUp
         sourceComponent: SetupView {
