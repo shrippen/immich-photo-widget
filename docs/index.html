@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Scripts only from this site and the visitor counter, none written into the page: put them in a file. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://shrippen.github.io https://um.arianw.de; worker-src 'self' https://shrippen.github.io blob:; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Immich Photo Widget — Your photos on the Plasma desktop</title>
+<meta name="description" content="A KDE Plasma 6 desktop widget that shows photos from your own Immich server.">
+<meta property="og:title" content="Immich Photo Widget — Your photos on the Plasma desktop">
+<meta property="og:description" content="A KDE Plasma 6 desktop widget that shows photos from your own Immich server.">
+<meta property="og:image" content="https://shrippen.github.io/immich-photo-widget/social-preview.png">
+<meta property="og:url" content="https://shrippen.github.io/immich-photo-widget/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<!-- Umami tracker: mandatory on every landing page, same tag and ID everywhere, do not change -->
+<script defer src="https://um.arianw.de/script.js" data-website-id="056d39ee-6a9d-4b14-9902-5a1ac399df08"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://shrippen.github.io/v1/shrippen.css">
+<script src="https://shrippen.github.io/v1/shrippen.js"></script>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-inner">
+  <a class="nav-brand" href="#"><img src="icon.svg" alt=""><span lang="en">Immich Photo Widget</span><span lang="de">Immich-Fotowidget</span></a>
+  <div class="nav-links">
+    <a href="#features"><span lang="en">Features</span><span lang="de">Funktionen</span></a><a href="#setup"><span lang="en">Setup</span><span lang="de">Einrichtung</span></a><a href="#pictures"><span lang="en">Pictures</span><span lang="de">Bilder</span></a><a href="#install"><span lang="en">Install</span><span lang="de">Installation</span></a><a href="#faq"><span lang="en">FAQ</span><span lang="de">FAQ</span></a><a href="#changes"><span lang="en">Changes</span><span lang="de">Änderungen</span></a><a class="nav-hl" href="https://github.com/shrippen/immich-photo-widget">GitHub</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </div>
+  </div>
+</div></nav>
+
+<header class="hero">
+  <img class="hero-wm" src="icon-mono.svg" alt="" aria-hidden="true">
+  <div class="hero-main">
+    <h1 lang="en" style="--title-size:clamp(3.5rem,11vw,9rem);--title-size-narrow:clamp(3rem,21vw,9rem)">Immich <br class="split">Photo <br class="split">Widget</h1>
+    <h1 lang="de" style="--title-size:clamp(3rem,9.6vw,8.2rem);--title-size-narrow:clamp(2.2rem,13vw,7rem)">Immich-<br class="split">Foto<br class="split">widget</h1>
+    <p lang="en" class="tagline">Photos from your own Immich server on the Plasma desktop, as a slideshow or one photo a day.</p><p lang="de" class="tagline">Fotos von deinem eigenen Immich-Server auf dem Plasma-Desktop, als Diashow oder ein Foto am Tag.</p>
+  </div>
+
+  <div class="hero-side">
+    <div class="install-card">
+      <label>Installation</label>
+      <p lang="en" class="install-note">Download the <code>.plasmoid</code> file and install it from the desktop. Needs KDE Plasma 6.2 or later.</p><p lang="de" class="install-note">Lade die Datei <code>.plasmoid</code> herunter und installiere sie vom Desktop aus. Braucht KDE Plasma 6.2 oder neuer.</p>
+      <div class="install-links">
+        <a class="btn btn-primary" href="https://github.com/shrippen/immich-photo-widget/releases/latest">Download</a>
+        <a class="btn btn-ghost" href="https://github.com/shrippen/immich-photo-widget">GitHub</a>
+      </div>
+    </div>
+
+    <div class="hero-shot"><img lang="en" src="shots/desktop-en.webp" alt="The widget showing a photo on a Plasma desktop"><img lang="de" src="shots/desktop-de.webp" alt="Das Widget zeigt ein Foto auf einem Plasma-Desktop"></div>
+  </div>
+</header>
+
+<main>
+
+<div class="section"><div class="callout callout-warn"><span lang="en"><strong>Note:</strong> This is a young version, built with AI assistance. So far it has been tested only with a simulated Immich server. The widget is independent and not affiliated with Immich.</span><span lang="de"><strong>Hinweis:</strong> Das ist eine junge Version, mit KI-Unterstützung gebaut. Bisher wurde sie nur mit einem nachgebauten Immich-Server geprüft. Das Widget ist unabhängig und gehört nicht zu Immich.</span></div></div>
+
+<section class="features" id="features">
+  <div class="feat" data-tier="red">
+    <span class="feat-tag"><span lang="en">Slideshow</span><span lang="de">Diashow</span></span>
+    <h3 lang="en">Slideshow or one a day</h3><h3 lang="de">Diashow oder ein Foto am Tag</h3>
+    <p lang="en">Photos change with a soft fade, or once a day at an hour you choose.</p><p lang="de">Die Fotos wechseln mit weicher Überblendung, oder einmal am Tag zu einer Uhrzeit deiner Wahl.</p>
+  </div>
+  <div class="feat" data-tier="yellow">
+    <span class="feat-tag"><span lang="en">Selection</span><span lang="de">Auswahl</span></span>
+    <h3 lang="en">Your choice of photos</h3><h3 lang="de">Du wählst die Fotos</h3>
+    <p lang="en">Recent photos, favorites, random ones, albums or people. Albums and people are picked by their picture.</p><p lang="de">Neueste, Lieblingsfotos, Zufall, Alben oder Menschen. Alben und Menschen wählst du nach ihrem Bild.</p>
+  </div>
+  <div class="feat" data-tier="blue">
+    <span class="feat-tag"><span lang="en">On the photo</span><span lang="de">Auf dem Foto</span></span>
+    <h3 lang="en">When, where, who</h3><h3 lang="de">Wann, wo, wer</h3>
+    <p lang="en">Month, place and people on the photo. Date with place, and people, can be switched off.</p><p lang="de">Monat, Ort und Menschen auf dem Foto. Datum mit Ort und Menschen lassen sich ausschalten.</p>
+  </div>
+  <div class="feat" data-tier="red">
+    <span class="feat-tag"><span lang="en">Large view</span><span lang="de">Große Ansicht</span></span>
+    <h3 lang="en">One click, full screen</h3><h3 lang="de">Ein Klick, ganzer Bildschirm</h3>
+    <p lang="en">A click shows the whole photo. Arrow keys browse, Esc closes.</p><p lang="de">Ein Klick zeigt das ganze Foto. Mit den Pfeiltasten blätterst du, Esc schließt.</p>
+  </div>
+  <div class="feat" data-tier="yellow">
+    <span class="feat-tag"><span lang="en">Size</span><span lang="de">Größe</span></span>
+    <h3 lang="en">Small or large</h3><h3 lang="de">Klein oder groß</h3>
+    <p lang="en">Small shows the photo, medium adds date and buttons, large place and people. In a panel it is a small picture.</p><p lang="de">Klein zeigt das Foto, mittel zusätzlich Datum und Knöpfe, groß auch Ort und Menschen. In der Leiste ist es ein kleines Bild.</p>
+  </div>
+  <div class="feat" data-tier="blue">
+    <span class="feat-tag"><span lang="en">Look</span><span lang="de">Aussehen</span></span>
+    <h3 lang="en">Fits your desktop</h3><h3 lang="de">Passt zu deinem Desktop</h3>
+    <p lang="en">Round corners, Plasma frame or passepartout, with the colors of your Plasma theme.</p><p lang="de">Runde Ecken, Plasma-Rahmen oder Passepartout, in den Farben deines Plasma-Designs.</p>
+  </div>
+</section>
+
+<section class="section" id="setup">
+  <h2 lang="en">Set up in three steps</h2><h2 lang="de">In drei Schritten eingerichtet</h2>
+  <p lang="en">A new widget leads you through it.</p><p lang="de">Ein neues Widget führt dich durch.</p>
+  <ol lang="en" class="steps"><li><strong>Address</strong>: type the address of your photo server, for example <code>https://immich.example.com</code>.</li><li><strong>Key</strong>: make a key in Immich under Account → API Keys and paste it into the widget.</li><li><strong>Photos</strong>: choose what you want to see, then press “Done”.</li></ol><ol lang="de" class="steps"><li><strong>Adresse</strong>: Gib die Adresse deines Fotoservers ein, zum Beispiel <code>https://immich.example.com</code>.</li><li><strong>Schlüssel</strong>: Erstelle in Immich unter Mein Konto → API-Schlüssel einen Schlüssel und füge ihn im Widget ein.</li><li><strong>Fotos</strong>: Wähle, was du sehen willst, und drücke „Fertig“.</li></ol>
+</section>
+
+<div id="pictures">
+<section class="showcase">
+  <div class="showcase-text">
+    <span class="showcase-tag"><span lang="en">Large view</span><span lang="de">Große Ansicht</span></span>
+    <h2 lang="en">The whole photo</h2><h2 lang="de">Das ganze Foto</h2>
+    <p lang="en">Click a photo to see it on the full screen, with a strip to browse.</p><p lang="de">Klick auf ein Foto, und du siehst es auf dem ganzen Bildschirm, mit einer Leiste zum Blättern.</p>
+  </div>
+  <figure><img lang="en" src="shots/large-en.webp" alt="A photo from Immich on the full screen with a strip to browse" loading="lazy"><img lang="de" src="shots/large-de.webp" alt="Ein Foto aus Immich auf dem ganzen Bildschirm mit einer Leiste zum Blättern" loading="lazy">
+    <figcaption><span lang="en">Large view</span><span lang="de">Große Ansicht</span></figcaption></figure>
+</section>
+<section class="showcase rev">
+  <div class="showcase-text">
+    <span class="showcase-tag"><span lang="en">Setup</span><span lang="de">Einrichtung</span></span>
+    <h2 lang="en">Set up in the widget</h2><h2 lang="de">Einrichten im Widget</h2>
+    <p lang="en">Each step says what is missing. The key is checked before it is kept.</p><p lang="de">Jeder Schritt sagt, was fehlt. Der Schlüssel wird geprüft, bevor er gespeichert wird.</p>
+  </div>
+  <figure class="native"><img lang="en" src="shots/setup-en.webp" alt="The setup in the widget, step by step" loading="lazy"><img lang="de" src="shots/setup-de.webp" alt="Die Einrichtung im Widget, Schritt für Schritt" loading="lazy">
+    <figcaption><span lang="en">Setup</span><span lang="de">Einrichtung</span></figcaption></figure>
+</section>
+<section class="showcase">
+  <div class="showcase-text">
+    <span class="showcase-tag"><span lang="en">Settings</span><span lang="de">Einstellungen</span></span>
+    <h2 lang="en">What to show</h2><h2 lang="de">Was zu sehen ist</h2>
+    <p lang="en">Choose the source and how often the photo changes.</p><p lang="de">Wähle die Quelle und wie oft das Foto wechselt.</p>
+  </div>
+  <figure class="native"><img lang="en" src="shots/photos-en.webp" alt="Settings: choosing which photos to show" loading="lazy"><img lang="de" src="shots/photos-de.webp" alt="Einstellungen: welche Fotos zu sehen sind" loading="lazy">
+    <figcaption><span lang="en">Settings: Photos</span><span lang="de">Einstellungen: Fotos</span></figcaption></figure>
+</section>
+<section class="showcase rev">
+  <div class="showcase-text">
+    <span class="showcase-tag"><span lang="en">Settings</span><span lang="de">Einstellungen</span></span>
+    <h2 lang="en">How it looks</h2><h2 lang="de">Wie es aussieht</h2>
+    <p lang="en">Choose the frame and how opaque the widget is.</p><p lang="de">Wähle den Rahmen und die Deckkraft.</p>
+  </div>
+  <figure class="native"><img lang="en" src="shots/look-en.webp" alt="Settings: frame and opacity of the widget" loading="lazy"><img lang="de" src="shots/look-de.webp" alt="Einstellungen: Rahmen und Deckkraft des Widgets" loading="lazy">
+    <figcaption><span lang="en">Settings: Look</span><span lang="de">Einstellungen: Aussehen</span></figcaption></figure>
+</section>
+</div>
+
+<section class="section" id="install">
+  <h2>Installation</h2>
+  <ol lang="en" class="steps"><li>Download the <code>.plasmoid</code> file from the latest release.</li><li>On the desktop choose <strong>Add or Manage Widgets → Get New Widgets → Install Widget From Local File</strong> and pick the file.</li><li>Add <strong>Immich Photo Widget</strong> to the desktop or a panel.</li></ol><ol lang="de" class="steps"><li>Lade die Datei <code>.plasmoid</code> aus dem neuesten Release herunter.</li><li>Wähle auf dem Desktop <strong>Miniprogramme hinzufügen oder verwalten → Neue Miniprogramme holen → Miniprogramm aus lokaler Datei installieren</strong> und dann die Datei.</li><li>Füge das <strong>Immich-Fotowidget</strong> zum Desktop oder zur Leiste hinzu.</li></ol>
+  <p lang="en">Or in a terminal:</p><p lang="de">Oder im Terminal:</p>
+  <div class="codeblock"><span class="k">kpackagetool6</span> -t Plasma/Applet -i io.github.shrippen.immich-photo-widget-0.1.0.plasmoid</div>
+</section>
+
+<section class="section">
+  <h2 lang="en">Requirements</h2><h2 lang="de">Voraussetzungen</h2>
+  <ul lang="en"><li>KDE Plasma 6.2 or later</li><li>KWallet, which keeps the key (part of KDE)</li><li>A running Immich server (version 2 to 4)</li><li>An API key from Immich with <code>asset.read</code> and <code>asset.view</code></li><li>Optional for the key: <code>asset.update</code> (heart), <code>album.read</code> (albums), <code>person.read</code> (people)</li><li>Recommended for WebP pictures: <code>qt6-imageformats</code> (Fedora: <code>qt6-qtimageformats</code>, Debian and Ubuntu: <code>qt6-image-formats-plugins</code>)</li></ul><ul lang="de"><li>KDE Plasma 6.2 oder neuer</li><li>KWallet, der den Schlüssel aufbewahrt (Teil von KDE)</li><li>Ein laufender Immich-Server (Version 2 bis 4)</li><li>Ein API-Schlüssel aus Immich mit <code>asset.read</code> und <code>asset.view</code></li><li>Freiwillig für den Schlüssel: <code>asset.update</code> (Herz), <code>album.read</code> (Alben), <code>person.read</code> (Menschen)</li><li>Empfohlen für WebP-Bilder: <code>qt6-imageformats</code> (Fedora: <code>qt6-qtimageformats</code>, Debian und Ubuntu: <code>qt6-image-formats-plugins</code>)</li></ul>
+</section>
+
+<section class="section" id="faq">
+  <h2 lang="en">Questions</h2><h2 lang="de">Fragen</h2>
+  <div class="faq">
+    <details><summary><span lang="en">Where is my key kept?</span><span lang="de">Wo liegt mein Schlüssel?</span></summary><div><p lang="en">In KWallet, the password store of KDE. It is never written into a file.</p><p lang="de">In KWallet, dem Passwortspeicher von KDE. Er wird nie in eine Datei geschrieben.</p></div></details>
+    <details><summary><span lang="en">Does the widget change my photos?</span><span lang="de">Ändert das Widget meine Fotos?</span></summary><div><p lang="en">Only the heart changes something in Immich: it sets or removes the favorite. “Don’t show this photo again” applies to this widget only.</p><p lang="de">Nur das Herz ändert etwas in Immich: Es setzt oder entfernt den Favoriten. „Dieses Foto nicht mehr zeigen“ gilt nur für dieses Widget.</p></div></details>
+    <details><summary><span lang="en">Which photos can it show?</span><span lang="de">Welche Quellen gibt es?</span></summary><div><p lang="en">Recent photos, favorites, random ones, albums and people. Several albums or people can be chosen.</p><p lang="de">Neueste, Lieblingsfotos, Zufall, Alben und Menschen. Du kannst mehrere Alben oder Menschen wählen.</p></div></details>
+    <details><summary><span lang="en">What happens without a connection?</span><span lang="de">Was passiert ohne Verbindung?</span></summary><div><p lang="en">The widget shows the photo it has loaded. After a restart it needs the server.</p><p lang="de">Das Widget zeigt das zuletzt geladene Foto. Nach einem Neustart braucht es den Server.</p></div></details>
+  </div>
+</section>
+
+<section class="section" id="changes">
+  <h2 lang="en">Changes</h2><h2 lang="de">Änderungen</h2>
+  <ol class="changelog">
+    <li class="release" id="v0.1.0">
+      <div class="release-head"><b class="release-version">0.1.0</b><time datetime="2026-12-24"><span lang="en">24 Dec 2026</span><span lang="de">24. Dez. 2026</span></time></div>
+      <div class="release-body">
+        <p class="release-lead"><span lang="en">The first version: photos from your own Immich server on the Plasma desktop, set up in three steps and usable without technical knowledge.</span><span lang="de">Die erste Version: Fotos vom eigenen Immich-Server auf dem Plasma-Desktop, in drei Schritten eingerichtet und ohne Technikwissen zu benutzen.</span></p>
+        <div class="release-group" data-kind="new"><h3><span lang="en">New</span><span lang="de">Neu</span></h3><ul>
+          <li><span lang="en">Set up right in the widget: address, key, photos. Each step says what is missing, and the key is checked before it is kept.</span><span lang="de">Einrichten direkt im Widget: Adresse, Schlüssel, Fotos. Jeder Schritt sagt, was fehlt, und der Schlüssel wird geprüft, bevor er gespeichert wird.</span></li>
+          <li><span lang="en">The key goes to KWallet, never into a file.</span><span lang="de">Der Schlüssel liegt in KWallet, nie in einer Datei.</span></li>
+          <li><span lang="en">Slideshow with a soft fade, or one photo a day.</span><span lang="de">Diashow mit weicher Überblendung oder ein Foto am Tag.</span></li>
+          <li><span lang="en">Choose what to show: recent photos, favorites, random ones, albums or people. Albums and people are picked by their picture.</span><span lang="de">Wählen, was zu sehen ist: neue Fotos, Favoriten, zufällige, Alben oder Menschen. Alben und Menschen wählt man nach ihrem Bild.</span></li>
+          <li><span lang="en">On the photo: date and place, and the people; both can be switched off.</span><span lang="de">Auf dem Foto: Datum und Ort sowie die Menschen, beides lässt sich ausschalten.</span></li>
+          <li><span lang="en">Buttons on the photo: back, pause, next, favorite, large view. "Don't show this photo again" is in the right-click menu.</span><span lang="de">Knöpfe auf dem Foto: Zurück, Pause, Weiter, Herz, große Ansicht. „Dieses Foto nicht mehr zeigen“ steht im Rechtsklick-Menü.</span></li>
+          <li><span lang="en">A click shows the photo on the full screen, with a strip to browse.</span><span lang="de">Ein Klick zeigt das Foto auf dem ganzen Bildschirm, mit einer Leiste zum Blättern.</span></li>
+          <li><span lang="en">Frames: round corners, Plasma frame or passepartout.</span><span lang="de">Rahmen: runde Ecken, Plasma-Rahmen oder Passepartout.</span></li>
+          <li><span lang="en">Everything works by keyboard, too, and is named for screen readers.</span><span lang="de">Alles geht auch mit der Tastatur und ist für Bildschirmleser benannt.</span></li>
+          <li><span lang="en">When no photo can be shown, one plain sentence says why, with a button that helps.</span><span lang="de">Lässt sich kein Foto zeigen, sagt ein einfacher Satz, warum, mit einem Knopf, der hilft.</span></li>
+          <li><span lang="en">German, English, Spanish, Finnish, French, Italian, Japanese, Norwegian, Swedish and Chinese.</span><span lang="de">Deutsch, Englisch, Spanisch, Finnisch, Französisch, Italienisch, Japanisch, Norwegisch, Schwedisch und Chinesisch.</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="note"><h3><span lang="en">Note</span><span lang="de">Hinweis</span></h3><ul>
+          <li><span lang="en">Needs Plasma 6.2 or later and an API key from Immich. Made for Immich 2 to 4, but so far tested only with a simulated server, not yet with a real one.</span><span lang="de">Braucht Plasma 6.2 oder neuer und einen API-Schlüssel aus Immich. Gemacht für Immich 2 bis 4, bisher aber nur mit einem nachgebauten Server geprüft, noch nicht mit einem echten.</span></li>
+          <li><span lang="en">For WebP pictures it needs <code>qt6-imageformats</code> (Fedora: <code>qt6-qtimageformats</code>, Debian and Ubuntu: <code>qt6-image-formats-plugins</code>); without it, such photos are skipped.</span><span lang="de">Für WebP-Bilder braucht es <code>qt6-imageformats</code> (Fedora: <code>qt6-qtimageformats</code>, Debian und Ubuntu: <code>qt6-image-formats-plugins</code>); ohne das Paket werden solche Fotos übersprungen.</span></li>
+          <li><span lang="en">Without a connection the widget shows the photo it has loaded; after a restart it needs the server.</span><span lang="de">Ohne Verbindung zeigt das Widget das zuletzt geladene Foto; nach einem Neustart braucht es den Server.</span></li>
+          <li><span lang="en">It continues Plasma-Immich-Gallery by NotDonnovan under a new id: remove the old widget, set up this one, and delete the old key in Immich, for the old widget kept it readable in a file.</span><span lang="de">Es setzt Plasma-Immich-Gallery von NotDonnovan unter neuer Kennung fort: altes Widget entfernen, dieses einrichten und den alten Schlüssel in Immich löschen, denn das alte Widget hatte ihn lesbar in einer Datei.</span></li>
+        </ul></div>
+        <a class="release-notes" href="https://github.com/shrippen/immich-photo-widget/releases/tag/v0.1.0"><span lang="en">Release 0.1.0 on GitHub →</span><span lang="de">Release 0.1.0 auf GitHub →</span></a>
+      </div>
+    </li>
+  </ol>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <img src="icon.svg" alt="">
+      <div><span class="foot-name"><span lang="en">Immich Photo Widget</span><span lang="de">Immich-Fotowidget</span></span>
+        <span class="foot-tag"><span lang="en">Your photos on the Plasma desktop</span><span lang="de">Deine Fotos auf dem Plasma-Desktop</span></span></div>
+    </div>
+    <nav class="foot-cols" aria-label="Footer">
+      <div><h4><span lang="en">Project</span><span lang="de">Projekt</span></h4><a href="#features"><span lang="en">Features</span><span lang="de">Funktionen</span></a><a href="#setup"><span lang="en">Setup</span><span lang="de">Einrichtung</span></a><a href="#pictures"><span lang="en">Pictures</span><span lang="de">Bilder</span></a><a href="#install"><span lang="en">Install</span><span lang="de">Installation</span></a><a href="#faq"><span lang="en">FAQ</span><span lang="de">FAQ</span></a><a href="#changes"><span lang="en">Changes</span><span lang="de">Änderungen</span></a></div>
+      <div><h4><span lang="en">Source</span><span lang="de">Quelltext</span></h4><a href="https://github.com/shrippen/immich-photo-widget">GitHub</a><a href="https://github.com/shrippen/immich-photo-widget/issues">Issues</a><a href="https://github.com/shrippen/immich-photo-widget/releases">Releases</a></div>
+    </nav>
+  </div>
+  <div class="foot-meta"><p>GPL-2.0-or-later · shrippen · <a href="#changes">v0.1.0</a> · <a href="https://github.com/NotDonnovan/Plasma-Immich-Gallery"><span lang="en">based on Plasma-Immich-Gallery by NotDonnovan</span><span lang="de">basiert auf Plasma-Immich-Gallery von NotDonnovan</span></a></p></div>
+</footer>
+
+</body>
+</html>

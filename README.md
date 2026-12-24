@@ -2,6 +2,8 @@
 
 A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://immich.app) photo server.
 
+**Website:** https://shrippen.github.io/immich-photo-widget/
+
 ## Features
 
 - **Slideshow mode** — crossfade transitions, configurable interval, pause
