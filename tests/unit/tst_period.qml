@@ -123,7 +123,7 @@ FeedServerCase {
         compare(list.photos[0].id, "many-0000");
     }
 
-    // The bounds of a mix move on with the days: a large source begins anew.
+    // The bounds of a mix move on with the days: a source begins anew.
     function test_newDay() {
         change("many=12&taken=" + dated(12, 1));
         const mix = Mix.open({ server: server, key: "key", kind: "recent favorites", ids: [],
@@ -132,9 +132,10 @@ FeedServerCase {
             return got.photos.filter(function(p) { return p.from === "recent"; })[0].id;
         };
         compare(recent(batch(mix)), "many-0000");
-        compare(recent(batch(mix)), "many-0004");
-        mix.parts[0].day = "2000-01-01";
+        change("many=12&archived=many-0000&taken=" + dated(12, 1));
         compare(recent(batch(mix)), "many-0000");
+        mix.parts[0].day = "2000-01-01";
+        compare(recent(batch(mix)), "many-0001");
     }
 
     function test_nothing_data() {

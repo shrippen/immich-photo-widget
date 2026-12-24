@@ -240,7 +240,7 @@ function _sizeOf(source, settings) {
 // settings: { server, key, kind, ids, count (null: all photos), shuffle, hidden (ids, optional),
 //             period and inSeason (optional), see Period,
 //             seed (optional): picks the years of a season, the same for the same seed and day,
-//             slots (optional, Period.slots()): shared, to bound the requests of a season,
+//             slots (optional, Period.slots(most)): bounds the requests of a season at a time,
 //             guard (optional, guard(callback)): a deadline for each of those, merge (optional) }
 function open(settings) {
     const source = row(settings.kind);
@@ -280,6 +280,12 @@ function cancel(source) {
 
 function hasMore(source) {
     return source.streams.some(function(s) { return !s.done; });
+}
+
+// Whether a list of so many batches is left in place until its end: a new one would lose the
+// place in a large library or among random photos.
+function isUnderWay(source, batches) {
+    return source.random || batches > 1;
 }
 
 // Streams change only when a batch arrived.

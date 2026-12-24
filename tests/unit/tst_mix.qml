@@ -94,7 +94,7 @@ FeedServerCase {
         compare(Mix.canonical("album recent"), "recent album");
     }
 
-    // A large one goes on where it was, a small one begins again; both give as much.
+    // A fixed number is a list which goes round, also in a large source.
     function test_rounds() {
         change("many=20");
         const mix = source("recent album", { ids: ["album:second"] });
@@ -104,8 +104,8 @@ FeedServerCase {
         const recent = first.photos.filter(function(p) { return p.from === "recent"; });
         compare(names(recent), ["many-0000", "many-0001", "many-0002", "many-0003"]);
         const second = batch(mix);
-        compare(names(second.photos.filter(function(p) { return p.from === "recent"; })),
-                ["many-0004", "many-0005", "many-0006", "many-0007"]);
+        compare(names(second.photos.filter(function(p) { return p.from === "recent"; })), names(recent));
+        compare(second.photos.length, first.photos.length);
     }
 
     function test_spread() {
@@ -202,10 +202,9 @@ FeedServerCase {
         const first = names(list.photos);
         list.reachedEnd();
         tryVerify(function() { return !list.loading; });
-        // The next round in place of the last, with the photo on screen in front.
-        compare(list.photos[0].id, first[first.length - 1]);
-        verify(names(list.photos).includes("many-0004"));
-        verify(names(list.photos).includes("other-album"));
+        // The next round has the same photos, so the list stays as it is.
+        compare(names(list.photos), first);
+        verify(first.includes("other-album"));
     }
 
     // The photo of the day: first one of the sources, then one of its photos.

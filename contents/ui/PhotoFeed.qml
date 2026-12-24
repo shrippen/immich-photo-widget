@@ -98,8 +98,6 @@ QtObject {
         onLooked: feed.isOutdated()
     }
     property var _source: null
-    // Shared by all requests for a season
-    readonly property var _slots: Mix.slots()
     property int _batches: 0
     property bool _trimmed: false
     // Due for a refresh, which waits for the end of the list.
@@ -259,7 +257,7 @@ QtObject {
             return;
         }
         // With nothing to show there is no place to lose.
-        if (keepsPlace && photos.length > 0 && (_source.random || _batches > 1)) {
+        if (keepsPlace && photos.length > 0 && Mix.isUnderWay(_source, _batches)) {
             _stale = true;
             // No list to tell whether the server is back: the photo finds out.
             if (Errors.isOutage(photoError)) {
@@ -370,6 +368,9 @@ QtObject {
     function drop(assetId) {
         dropped(assetId);
         _keeper.forget([assetId]);
+        if (_source) {
+            Mix.drop(_source, assetId);
+        }
         // Only kept photos on screen so far: the list is not empty, it is not there.
         if (_keeper.standIn !== null && _all.length === 0) {
             return;
@@ -477,7 +478,6 @@ QtObject {
             period: period,
             inSeason: inSeason,
             seed: widgetId,
-            slots: _slots,
             guard: function(callback) { return feed._deadline.guard(callback); },
             later: function(ms, callback) { feed._deadline.later(ms, callback); },
             retryMs: longestRetry

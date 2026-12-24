@@ -92,9 +92,9 @@ function ordered(slices, seed) {
     return places.map(function(p) { return p.slice; });
 }
 
-// Slots for the requests of a season, shared by all which should keep to the limit together
-function slots() {
-    return { busy: 0, waiting: [] };
+// Slots for the requests of a season: at most `most` of them at a time
+function slots(most = YEARS_PER_BATCH) {
+    return { most: most, busy: 0, waiting: [] };
 }
 
 // Runs task(release) once a slot is free.
@@ -104,7 +104,7 @@ function queue(slots, task) {
 }
 
 function _drain(slots) {
-    while (slots.busy < YEARS_PER_BATCH && slots.waiting.length > 0) {
+    while (slots.busy < slots.most && slots.waiting.length > 0) {
         slots.busy++;
         slots.waiting.shift()(function() {
             slots.busy--;

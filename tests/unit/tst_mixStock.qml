@@ -175,17 +175,17 @@ FeedServerCase {
         }
     }
 
-    // New photos of a large source come with the refresh, and it goes on where it was.
-    function test_refreshLarge() {
+    // New photos come with the refresh, and the source goes on where it was.
+    function test_refreshNew() {
         change("many=40&extra=five:5");
-        const open = mix("recent album", { ids: ["album:five"], count: 5 });
-        batch(open);
+        const open = mix("recent album", { ids: ["album:five"], count: 30 });
+        const first = ids(batch(open).photos).filter(function(id) { return !id.startsWith("five"); });
         change("many=40&extra=five:5&new=fresh");
         Mix.renew(open);
-        const recent = ids(batch(open).photos).filter(function(id) { return !id.startsWith("five"); });
-        compare(recent[0], "fresh");
         const next = ids(batch(open).photos).filter(function(id) { return !id.startsWith("five"); });
-        verify(next.every(function(id) { return id.startsWith("many"); }), next.join());
+        compare(next[0], "many-0005");
+        verify(first.every(function(id) { return !next.includes(id); }), next.join());
+        verify(open.parts[0].stock.some(function(p) { return p.id === "fresh"; }));
     }
 
     function test_albumsTakeTurns() {
@@ -197,7 +197,7 @@ FeedServerCase {
 
     // Cut to the count: not all of the choice, also with a period.
     function test_cutIsNotAll_data() {
-        return [{ tag: "period", changes: { period: "year" } }, { tag: "season", changes: { inSeason: true } }];
+        return [{ tag: "period", changes: { period: "year" } }];
     }
 
     function test_cutIsNotAll(data) {

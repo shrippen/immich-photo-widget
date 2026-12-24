@@ -8,7 +8,7 @@
 // A mix goes in rounds. Each source gives the same share of a round, as much as the smallest one
 // has (at least MIN_SHARE, at most the count), spread evenly. A round waits for no slow source.
 //
-//   recent (large)  r1 r2 r3 r4 r5 | r6 ...
+//   recent (30)     r1 r2 r3 r4 r5 | r6 ...
 //   album  (5)      a1 a2 a3 a4 a5 | a1 ...
 //   round           r1 a1 r2 a2 r3 a3 r4 a4 r5 a5
 
@@ -16,7 +16,7 @@
 const ALL_SHARE = 50;
 // Else a source with one photo would bring it every other time.
 var MIN_SHARE = 5;
-// The most pages one source reads for one round, e.g. where all of them are hidden
+// The most batches one source reads for one round, e.g. where all of them are hidden
 const MAX_FILLS = 5;
 // How long a round waits for a source once another has something to show
 const GRACE_MS = 2000;
@@ -24,11 +24,6 @@ const GRACE_MS = 2000;
 const RETRY_MS = 300000;
 // Before an id of a mix, e.g. "album:1a2b"
 const PREFIX = /^[a-z]+:/;
-
-// Shared by the sources of one widget, see PhotoSource.open
-function slots() {
-    return Period.slots();
-}
 
 // The setting as the widget names it, e.g. "album recent" -> "recent album"
 function canonical(text) {
@@ -119,8 +114,20 @@ function cancel(source) {
     source.parts.forEach(Pool.cancel);
 }
 
+// A photo which is gone or archived leaves the stock of every source.
+function drop(source, assetId) {
+    if (isMix(source)) {
+        source.parts.forEach(function(part) { Pool.drop(part, assetId); });
+    }
+}
+
 function hasMore(source) {
     return isMix(source) ? source.parts.length > 0 : Source.hasMore(source);
+}
+
+// See PhotoSource; a mix counts as random.
+function isUnderWay(source, batches) {
+    return Source.isUnderWay(source, batches);
 }
 
 function isComplete(source) {
@@ -186,8 +193,12 @@ function _ask(source, part, isShort) {
     };
     if (part.isStale) {
         part.isBusy = true;
-        Pool.renew(part, isDone);
-    } else if (isShort && !Pool.isWhole(part) && part.fills < MAX_FILLS) {
+        // Still stale after a failure: asked again after a while.
+        Pool.renew(part, function(err) {
+            part.isStale = !!err;
+            isDone(err);
+        });
+    } else if (isShort && !part.isRead && part.fills < MAX_FILLS) {
         part.isBusy = true;
         part.fills++;
         Pool.fetch(part, isDone);
