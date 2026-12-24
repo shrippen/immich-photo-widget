@@ -134,19 +134,6 @@ TestCase {
         compare(got.error?.kind, data.kind);
     }
 
-    function test_cleanUrl_data() {
-        return [
-            { tag: "slash", typed: " https://photos.example.org/ ", url: "https://photos.example.org" },
-            { tag: "no scheme", typed: "photos.example.org", url: "https://photos.example.org" },
-            { tag: "port", typed: "nas:2283", url: "https://nas:2283" },
-            { tag: "http", typed: "http://nas:2283", url: "http://nas:2283" },
-            { tag: "empty", typed: " ", url: "" }
-        ];
-    }
-    function test_cleanUrl(data) {
-        compare(API.cleanUrl(data.typed), data.url);
-    }
-
     function test_errorKinds_data() {
         return [
             { tag: "no server", server: "http://127.0.0.1:9", key: "key", kind: Errors.ErrorKind.UNREACHABLE },

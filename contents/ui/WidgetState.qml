@@ -1,8 +1,8 @@
 import QtQuick
 
+import "Addresses.js" as Addresses
 import "Choice.js" as Choice
 import "ErrorKinds.js" as Errors
-import "ImmichApi.js" as API
 import "PhotoSource.js" as Source
 import "ViewModes.js" as Views
 
@@ -74,7 +74,7 @@ QtObject {
 
     // ---- The key comes from the wallet, never from the configuration ----
 
-    readonly property string _serverUrl: API.cleanUrl(settings.serverUrl)
+    readonly property string _serverUrl: Addresses.cleanUrl(settings.serverUrl)
     property bool _waitsForKey: false
     property bool _walletLocked: false
 

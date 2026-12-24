@@ -4,6 +4,7 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
 import "Kante"
+import "Addresses.js" as Addresses
 import "ErrorKinds.js" as Errors
 
 SettingsPage {
@@ -203,11 +204,6 @@ SettingsPage {
         });
     }
 
-    // "https://photos.example.org/" -> "photos.example.org"
-    function _hostText(url) {
-        return url.replace(/^[a-z]+:\/\//i, "").replace(/\/+$/, "");
-    }
-
     function _change() {
         connectFlow.drop();
         _isEditing = true;
@@ -238,7 +234,7 @@ SettingsPage {
             visible: connectionPage._showsCard
             Layout.fillWidth: true
             check: connectionPage._check
-            host: connectionPage._hostText(cfg_serverUrl)
+            host: Addresses.shownAddress(cfg_serverUrl)
             onChangeRequested: connectionPage._change()
             onRetryRequested: connectionPage._ask()
         }

@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import "../../contents/ui"
 import "../../contents/ui/ErrorKinds.js" as Errors
-import "../../contents/ui/ImmichApi.js" as API
+import "../../contents/ui/Addresses.js" as Addresses
 
 // Every way the address step can end, for every way to type the address: a named address connects
 // as it stands, none is named where no Immich answers, and no sentence leads in circles. The
@@ -66,7 +66,7 @@ TestCase {
         const found = { isDone: false, isPong: false, err: null, server: "" };
         link._ping = function(url, callback) {
             const got = answer(world, url + path);
-            const result = API.pingResult(url, got.answered, got.isPong);
+            const result = Addresses.pingResult(url, got.answered, got.isPong);
             found.isPong = found.isPong || got.isPong;
             callback(result.error || null, result.server || null);
         };
@@ -96,7 +96,7 @@ TestCase {
 
     // The two sentences that name an address, and which one is right for it.
     function checkNamed(sentence, address) {
-        const isPlain = address.startsWith("http://") && !API.isHomeAddress(address);
+        const isPlain = address.startsWith("http://") && !Addresses.isHomeAddress(address);
         const start = isPlain ? "The photo server can only be reached unencrypted."
                               : "The photo server has moved.";
         verify(sentence.startsWith(start) && sentence.endsWith(": " + address), sentence);
@@ -180,7 +180,7 @@ TestCase {
             if (url === inName && "@?#\\".includes(data.mark) || "?#".includes(data.mark)) {
                 continue;
             }
-            const error = API.consentError(url, "");
+            const error = Addresses.consentError(url, "");
             compare(error.address, "", url);
             verify(createTemporaryObject(texts, test).refusal(error).includes("cannot be shown here"));
         }
@@ -201,7 +201,7 @@ TestCase {
 
     function test_folder(data) {
         const answered = written("https://nas.lan/" + data.typed + path);
-        const address = API.consentError(answered, "").address;
+        const address = Addresses.consentError(answered, "").address;
         compare(address, data.shown ? "nas.lan/" + data.shown : "");
         if (data.shown) {
             compare(written("https://" + address + path), answered);
@@ -220,7 +220,7 @@ TestCase {
         link._ping = function(url, callback) {
             const isPong = url.startsWith("http:");
             const answered = isPong ? written(url + path) : "";
-            const result = API.pingResult(url, answered, isPong);
+            const result = Addresses.pingResult(url, answered, isPong);
             callback(result.error || null, result.server || null);
         };
         let got = null;
@@ -251,7 +251,7 @@ TestCase {
             const found = find(world, typed);
             if (!found.err) {
                 // Unencrypted and away only when the user wrote http:// himself.
-                const isPlain = found.server.startsWith("http:") && !API.isHomeAddress(found.server);
+                const isPlain = found.server.startsWith("http:") && !Addresses.isHomeAddress(found.server);
                 verify(!isPlain || typed.startsWith("http://"), "plain by itself: " + found.server);
                 return true;
             }
@@ -280,8 +280,8 @@ TestCase {
 
     function test_addressStep(data) {
         if (data.world.name) {
-            compare(API.isHomeAddress(data.world.name), data.world.isHome);
-            compare(API.isHomeAddress("http://" + written("http://" + data.world.name)
+            compare(Addresses.isHomeAddress(data.world.name), data.world.isHome);
+            compare(Addresses.isHomeAddress("http://" + written("http://" + data.world.name)
                                       .slice(7).replace(/\/$/, "")), data.world.isHome);
         }
         const host = data.world.host + data.world.port;
