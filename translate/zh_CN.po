@@ -252,9 +252,6 @@ msgstr "检查新照片"
 msgid "New photo at"
 msgstr "换新照片时间"
 
-msgid "%1 o’clock"
-msgstr "%1点"
-
 msgid "Address:"
 msgstr "地址："
 
@@ -284,9 +281,6 @@ msgstr "暂停"
 
 msgid "Resume"
 msgstr "继续"
-
-msgid "Favorite"
-msgstr "收藏"
 
 msgid "Don't show this photo again"
 msgstr "不再显示这张照片"
@@ -339,6 +333,12 @@ msgstr "%1，%2"
 msgid "MMMM yyyy"
 msgstr "yyyy年M月"
 
+msgid "%1. %2"
+msgstr "%1。%2"
+
+msgid "%1%"
+msgstr "%1%"
+
 msgid "%1 and %2"
 msgstr "%1和%2"
 
@@ -363,6 +363,9 @@ msgstr "重新检查"
 
 msgid "The photo server does not answer. The photos come back by themselves."
 msgstr "照片服务器没有响应。照片会自动恢复。"
+
+msgid "The API key was changed, so the photos kept here were removed. New ones come once the photo server answers."
+msgstr "API 密钥已更改，因此保存的照片已删除。照片服务器响应后会有新照片。"
 
 msgid "All photos hidden"
 msgstr "照片已全部隐藏"

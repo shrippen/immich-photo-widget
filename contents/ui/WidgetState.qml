@@ -17,6 +17,8 @@ QtObject {
 
     // Has the properties of Plasmoid.configuration.
     required property var settings
+    // Tells the kept photos of several widgets apart.
+    property string widgetId: ""
 
     // LOADING: waits for the key or for photos. FAILED: nothing on its way, and something is wrong.
     enum Status { LOADING, FAILED, READY }
@@ -48,6 +50,7 @@ QtObject {
                                       || settings.setupOpen === true
 
     readonly property PhotoFeed feed: PhotoFeed {
+        widgetId: state.widgetId
         serverUrl: state._serverUrl
         kind: state.settings.contentSource
         ids: {
@@ -92,10 +95,12 @@ QtObject {
                 return;
             }
             _walletLocked = !ok;
-            if (!ok) {
+            if (ok) {
+                feed.keyLoaded(key);
+            } else {
                 _keyLog.report({ kind: Errors.ErrorKind.LOCKED });
+                feed.apiKey = key;
             }
-            feed.apiKey = key;
             // After the list, which starts over later: until then it still says “not connected”,
             // and a frame could show that.
             Qt.callLater(_endWait, server);

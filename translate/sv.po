@@ -255,9 +255,6 @@ msgstr "Sök efter nya foton"
 msgid "New photo at"
 msgstr "Nytt foto klockan"
 
-msgid "%1 o’clock"
-msgstr "kl. %1"
-
 msgid "Address:"
 msgstr "Adress:"
 
@@ -287,9 +284,6 @@ msgstr "Pausa"
 
 msgid "Resume"
 msgstr "Fortsätt"
-
-msgid "Favorite"
-msgstr "Favoritfoto"
 
 msgid "Don't show this photo again"
 msgstr "Visa inte det här fotot igen"
@@ -342,6 +336,12 @@ msgstr "%1, %2"
 msgid "MMMM yyyy"
 msgstr "MMMM yyyy"
 
+msgid "%1. %2"
+msgstr "%1. %2"
+
+msgid "%1%"
+msgstr "%1 %"
+
 msgid "%1 and %2"
 msgstr "%1 och %2"
 
@@ -367,6 +367,9 @@ msgstr "Kontrollera igen"
 
 msgid "The photo server does not answer. The photos come back by themselves."
 msgstr "Fotoservern svarar inte. Fotona kommer tillbaka av sig själva."
+
+msgid "The API key was changed, so the photos kept here were removed. New ones come once the photo server answers."
+msgstr "API-nyckeln har ändrats, därför har de sparade fotona tagits bort. Nya kommer när fotoservern svarar."
 
 msgid "All photos hidden"
 msgstr "Alla foton dolda"

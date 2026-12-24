@@ -1,0 +1,535 @@
+# Ukrainian translation for immich-photo-widget
+msgid ""
+msgstr ""
+"Project-Id-Version: immich-photo-widget 1.0\n"
+"Language: uk\n"
+"Language-Team: Ukrainian\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Connection"
+msgstr "З’єднання"
+
+msgid "Paste your Immich API key here"
+msgstr "Вставте сюди ключ API Immich"
+
+msgid "Shuffle"
+msgstr "Перемішати"
+
+msgid "Recent"
+msgstr "Нещодавні"
+
+msgid "Favorites"
+msgstr "Улюблені"
+
+msgid "Random"
+msgstr "Випадкові"
+
+msgid "People"
+msgstr "Люди"
+
+msgid "No albums selected"
+msgstr "Альбоми не вибрано"
+
+msgid "1 album"
+msgid_plural "%1 albums selected"
+msgstr[0] "Вибрано %1 альбом"
+msgstr[1] "Вибрано %1 альбоми"
+msgstr[2] "Вибрано %1 альбомів"
+
+msgid "Unnamed Album"
+msgstr "Альбом без назви"
+
+msgid "No longer there"
+msgstr "Більше не існує"
+
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] "%1 елемент"
+msgstr[1] "%1 елементи"
+msgstr[2] "%1 елементів"
+
+msgid "Connect to your photo server first: choose “%1” on the left."
+msgstr "Спочатку з’єднайтеся зі своїм фотосервером: виберіть ліворуч «%1»."
+
+msgid "There are no albums here yet."
+msgstr "Тут ще немає альбомів."
+
+msgid "People appear here once you have given them a name in Immich."
+msgstr "Люди з’являться тут, коли ви дасте їм імена в Immich."
+
+msgid "Nothing found."
+msgstr "Нічого не знайдено."
+
+msgid "No people selected"
+msgstr "Нікого не вибрано"
+
+msgid "1 person"
+msgid_plural "%1 people selected"
+msgstr[0] "Вибрано %1 людину"
+msgstr[1] "Вибрано %1 людини"
+msgstr[2] "Вибрано %1 людей"
+
+msgid "Opacity"
+msgstr "Непрозорість"
+
+msgid "Generate an API key in the Immich web interface:"
+msgstr "Створіть ключ API у вебінтерфейсі Immich:"
+
+msgid "Account Settings → API Keys → New API Key"
+msgstr "Налаштування облікового запису → Ключі API → Новий ключ API"
+
+msgid "Connect"
+msgstr "З’єднатися"
+
+msgid "Connecting…"
+msgstr "З’єднання…"
+
+msgid "Connected. Press “OK” to see your photos."
+msgstr "З’єднано. Натисніть «Гаразд», щоб побачити свої фото."
+
+msgid "Saved in the wallet"
+msgstr "Збережено в торбинці"
+
+msgid "Open settings"
+msgstr "Відкрити параметри"
+
+msgid "Try again"
+msgstr "Спробувати ще раз"
+
+msgid "No connection"
+msgstr "Немає з’єднання"
+
+msgid "Access refused"
+msgstr "У доступі відмовлено"
+
+msgid "Not allowed"
+msgstr "Немає дозволу"
+
+msgid "Selection is gone"
+msgstr "Вибраного більше немає"
+
+msgid "Server problem"
+msgstr "Проблема на сервері"
+
+msgid "Not connected yet"
+msgstr "Ще не з’єднано"
+
+msgid "No album chosen"
+msgstr "Альбом не вибрано"
+
+msgid "No person chosen"
+msgstr "Людину не вибрано"
+
+msgid "No photos yet"
+msgstr "Фото ще немає"
+
+msgid "Wallet locked"
+msgstr "Торбинку заблоковано"
+
+msgid "Please connect again in the settings."
+msgstr "З’єднайтеся знову в параметрах."
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "У параметрах указано, що має дозволяти ключ API."
+
+msgid "Please choose something else in the settings."
+msgstr "Виберіть щось інше в параметрах."
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "Розблокуйте торбинку KDE і спробуйте ще раз."
+
+msgid "New photos appear here by themselves."
+msgstr "Нові фото з’являться тут самі."
+
+msgid "The widget tries again by itself."
+msgstr "Віджет сам спробує ще раз."
+
+msgid "The photo server does not answer. Is this computer online?"
+msgstr "Фотосервер не відповідає. Чи є на цьому комп’ютері інтернет?"
+
+msgid "The photo server does not accept the API key. Please connect again in the settings."
+msgstr "Фотосервер не приймає ключ API. З’єднайтеся знову в параметрах."
+
+msgid "The API key may not show these photos. The settings list the permissions it needs."
+msgstr "Цьому ключу API не можна показувати ці фото. Потрібні дозволи вказано в параметрах."
+
+msgid "Connect to your photo server in the settings to see your photos here."
+msgstr "З’єднайтеся зі своїм фотосервером у параметрах, щоб бачити тут свої фото."
+
+msgid "Please choose an album in the settings."
+msgstr "Виберіть альбом у параметрах."
+
+msgid "Please choose a person in the settings."
+msgstr "Виберіть людину в параметрах."
+
+msgid "The photo server does not know this API key. Please copy it again."
+msgstr "Фотосервер не знає цього ключа API. Скопіюйте його ще раз."
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "Не вдалося зберегти ключ API. Розблокуйте торбинку KDE і знову натисніть «З’єднатися»."
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "Торбинку KDE з ключем API заблоковано. Розблокуйте її і спробуйте ще раз."
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "За цією адресою немає працездатного сервера Immich. Перевірте адресу."
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "Фотосервер не відповідає. Перевірте адресу. У домашній мережі вона часто починається з «http://»."
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "На фотосервері проблема. Спробуйте пізніше."
+
+msgid "Photos"
+msgstr "Фото"
+
+msgid "Look"
+msgstr "Вигляд"
+
+msgid "Preview"
+msgstr "Попередній перегляд"
+
+msgid "What should be shown?"
+msgstr "Що показувати?"
+
+msgid "Albums"
+msgstr "Альбоми"
+
+msgid "What you took most recently."
+msgstr "Те, що ви зняли нещодавно."
+
+msgid "Everything with a heart."
+msgstr "Усе, позначене сердечком."
+
+msgid "A mix from all years."
+msgstr "Суміш за всі роки."
+
+msgid "Only photos from your albums."
+msgstr "Лише фото з ваших альбомів."
+
+msgid "Photos with certain people."
+msgstr "Фото з певними людьми."
+
+msgid "New photo: %1"
+msgstr "Нове фото: %1"
+
+msgid "every 5 seconds"
+msgstr "кожні 5 секунд"
+
+msgid "every 10 seconds"
+msgstr "кожні 10 секунд"
+
+msgid "every 30 seconds"
+msgstr "кожні 30 секунд"
+
+msgid "every minute"
+msgstr "щохвилини"
+
+msgid "every 5 minutes"
+msgstr "кожні 5 хвилин"
+
+msgid "every 10 minutes"
+msgstr "кожні 10 хвилин"
+
+msgid "every hour"
+msgstr "щогодини"
+
+msgid "every day"
+msgstr "щодня"
+
+msgid "5 seconds"
+msgstr "5 секунд"
+
+msgid "More"
+msgstr "Більше"
+
+msgid "Number of photos"
+msgstr "Кількість фото"
+
+msgid "All photos"
+msgstr "Усі фото"
+
+msgid "Look for new photos"
+msgstr "Шукати нові фото"
+
+msgid "New photo at"
+msgstr "Нове фото о"
+
+msgid "Address:"
+msgstr "Адреса:"
+
+msgid "Key:"
+msgstr "Ключ:"
+
+msgid "Connected to %1"
+msgstr "З’єднано з %1"
+
+msgid "Change"
+msgstr "Змінити"
+
+msgid "How to get the key"
+msgstr "Як отримати ключ"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Previous photo"
+msgstr "Попереднє фото"
+
+msgid "Next photo"
+msgstr "Наступне фото"
+
+msgid "Pause"
+msgstr "Пауза"
+
+msgid "Resume"
+msgstr "Продовжити"
+
+msgid "Don't show this photo again"
+msgstr "Більше не показувати це фото"
+
+msgid "Show hidden photos again"
+msgstr "Знову показувати приховані фото"
+
+msgid "Choose photos…"
+msgstr "Вибрати фото…"
+
+msgid "That did not work. Please try again later."
+msgstr "Не вийшло. Спробуйте пізніше."
+
+msgid "This photo is no longer shown."
+msgstr "Це фото більше не показується."
+
+msgid "Undo"
+msgstr "Вернути"
+
+msgid "Add to favorites"
+msgstr "Додати до улюблених"
+
+msgid "Remove from favorites"
+msgstr "Вилучити з улюблених"
+
+msgid "Only your own photos can be favorites."
+msgstr "До улюблених можна додати лише свої фото."
+
+msgid "Frame"
+msgstr "Рамка"
+
+msgid "Rounded corners, no frame"
+msgstr "Заокруглені кути, без рамки"
+
+msgid "Plasma frame"
+msgstr "Рамка Плазми"
+
+msgid "Passepartout"
+msgstr "Паспарту"
+
+msgid "On the photo"
+msgstr "На фото"
+
+msgid "Date and place"
+msgstr "Дата й місце"
+
+msgid "%1, %2"
+msgstr "%1, %2"
+
+msgid "MMMM yyyy"
+msgstr "MMMM yyyy"
+
+msgid "%1. %2"
+msgstr "%1. %2"
+
+msgid "%1%"
+msgstr "%1%"
+
+msgid "%1 and %2"
+msgstr "%1 і %2"
+
+msgid "%1, %2 and %3"
+msgstr "%1, %2 і %3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2 та ще %1"
+msgstr[1] "%2 та ще %1"
+msgstr[2] "%2 та ще %1"
+
+msgid "Show photo"
+msgstr "Показати фото"
+
+msgid "Checking the connection…"
+msgstr "Перевірка з’єднання…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 зараз не відповідає."
+
+msgid "Check again"
+msgstr "Перевірити ще раз"
+
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Фотосервер не відповідає. Фото повернуться самі."
+
+msgid "The API key was changed, so the photos kept here were removed. New ones come once the photo server answers."
+msgstr "Ключ API змінено, тому збережені тут фото вилучено. Нові з’являться, щойно фотосервер відповість."
+
+msgid "All photos hidden"
+msgstr "Усі фото приховано"
+
+msgid "Your key may not change photos. The settings show which permission is missing."
+msgstr "Вашому ключу не можна змінювати фото. У параметрах видно, якого дозволу бракує."
+
+msgid "Address"
+msgstr "Адреса"
+
+msgid "Key"
+msgstr "Ключ"
+
+msgid "Step %1 of %2"
+msgstr "Крок %1 з %2"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Next"
+msgstr "Далі"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "Type the address of your photo server."
+msgstr "Введіть адресу свого фотосервера."
+
+msgid "For example: %1"
+msgstr "Наприклад: %1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "За цією адресою не відповідає жоден фотосервер. Перевірте адресу."
+
+msgid "No photo server answers at this address. Please check it or leave out http://."
+msgstr "За цією адресою не відповідає жоден фотосервер. Перевірте адресу або приберіть http://."
+
+msgid "Make a key in Immich and paste it here."
+msgstr "Створіть ключ в Immich і вставте його сюди."
+
+msgid "Paste the key here"
+msgstr "Вставте ключ сюди"
+
+msgid "Open Immich"
+msgstr "Відкрити Immich"
+
+msgid "Tick these permissions for the key:"
+msgstr "Позначте для ключа ці дозволи:"
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "Не вдалося зберегти ключ. Розблокуйте торбинку KDE і знову натисніть «Далі»."
+
+msgid "Choose your photos, then press “Done”."
+msgstr "Виберіть фото і натисніть «Готово»."
+
+msgid "Choose at least one album."
+msgstr "Виберіть принаймні один альбом."
+
+msgid "Choose at least one person."
+msgstr "Виберіть принаймні одну людину."
+
+msgid "Set up photos"
+msgstr "Налаштувати фото"
+
+msgid "Account"
+msgstr "Обліковий запис"
+
+msgid "API Keys"
+msgstr "Ключі API"
+
+msgid "Authorized devices"
+msgstr "Авторизовані пристрої"
+
+msgid "New API Key"
+msgstr "Новий ключ API"
+
+msgid "find photos"
+msgstr "пошук фото"
+
+msgid "show photos"
+msgstr "показ фото"
+
+msgid "set the heart"
+msgstr "позначення сердечком"
+
+msgid "choose albums"
+msgstr "вибір альбомів"
+
+msgid "choose people"
+msgstr "вибір людей"
+
+msgid "%1 (optional)"
+msgstr "%1 (необов’язково)"
+
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+msgid "The key is missing: %1"
+msgstr "Ключу бракує: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1. Усе інше працює."
+
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "Для цього фотосервера немає збереженого ключа. Вставте свій ключ API."
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1. Дозвольте це для ключа в Immich і спробуйте ще раз."
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, type this address: %1"
+msgstr "Фотосервер доступний лише без шифрування. Якщо ви все одно цього хочете, введіть цю адресу: %1"
+
+msgid "The photo server has moved. Type this address: %1"
+msgstr "Фотосервер переїхав. Введіть цю адресу: %1"
+
+msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
+msgstr "Фотосервер переїхав, але нову адресу тут показати не можна. Запитайте того, хто його налаштовував."
+
+msgid "Not encrypted, which is common in your own network."
+msgstr "Без шифрування, що звично у власній мережі."
+
+msgid "You hid every photo here. The button shows them again."
+msgstr "Ви приховали тут усі фото. Кнопка поверне їх."
+
+msgid "View large"
+msgstr "Переглянути великим"
+
+msgid "Close"
+msgstr "Закрити"
+
+msgid "Photo %1 of %2"
+msgstr "Фото %1 з %2"
+
+msgid "Photo"
+msgstr "Фото"
+
+msgid "done"
+msgstr "готово"
+
+msgid "current"
+msgstr "поточний"
+
+msgid "upcoming"
+msgstr "попереду"
+
+msgid "On this day"
+msgstr "Цього дня"
+
+msgid "Photos from this day in earlier years."
+msgstr "Фото, зняті цього дня в минулі роки."
+
+msgid "show photos from earlier years"
+msgstr "показ фото минулих років"
+
+msgid "%1 year ago"
+msgid_plural "%1 years ago"
+msgstr[0] "%1 рік тому"
+msgstr[1] "%1 роки тому"
+msgstr[2] "%1 років тому"

@@ -33,6 +33,8 @@ Rectangle {
         Layout.fillWidth: true
         padding: Kirigami.Units.smallSpacing
         elide: Text.ElideRight
+        // Set, so it mirrors with the sketch: English words would stay left beside the indented one.
+        horizontalAlignment: Text.AlignLeft
         font: KanteStyle.smallFont
         color: isMarked ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
 

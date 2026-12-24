@@ -80,7 +80,9 @@ Item {
         const names = info.people;
         const rest = names.length - namesShown;
         if (rest > 0) {
-            return i18np("%2 and %1 other", "%2 and %1 others", rest, names.slice(0, namesShown).join(", "));
+            const shown = names.slice(0, namesShown)
+                .reduce(function(list, name) { return i18n("%1, %2", list, name); });
+            return i18np("%2 and %1 other", "%2 and %1 others", rest, shown);
         }
         switch (names.length) {
         case 3:

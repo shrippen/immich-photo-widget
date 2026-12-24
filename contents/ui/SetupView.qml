@@ -429,7 +429,7 @@ Rectangle {
                     objectName: "back"
                     visible: setup.step !== SetupView.Step.ADDRESS
                     text: i18n("Back")
-                    icon.name: "go-previous"
+                    icon.name: mirrored ? "go-next" : "go-previous"
                     onClicked: setup.back()
                 }
 
@@ -448,7 +448,8 @@ Rectangle {
                 KantePlasmaButton {
                     objectName: "next"
                     text: setup.step === SetupView.Step.PHOTOS ? i18n("Done") : i18n("Next")
-                    icon.name: setup.step === SetupView.Step.PHOTOS ? "dialog-ok-apply" : "go-next"
+                    icon.name: setup.step === SetupView.Step.PHOTOS ? "dialog-ok-apply"
+                               : mirrored ? "go-previous" : "go-next"
                     enabled: setup._canGoOn
                     onClicked: setup.next()
                 }

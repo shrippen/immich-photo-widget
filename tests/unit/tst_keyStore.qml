@@ -37,6 +37,19 @@ TestCase {
         compare(load("https://b.example").key, "it's $b");
     }
 
+    // Only the very key that was there counts as the same.
+    function test_saysWhetherTheKeyIsOther() {
+        const changes = [];
+        ["key a", "key a", "key b"].forEach(function(key) {
+            createTemporaryObject(stores, test).save("https://a.example", key, function(ok, change) {
+                changes.push(change);
+            });
+            tryVerify(function() { return load("https://a.example").key === key; });
+        });
+        tryCompare(changes, "length", 3);
+        compare(changes.join(), [KeyStore.Change.OTHER, KeyStore.Change.SAME, KeyStore.Change.OTHER].join());
+    }
+
     function test_noKeyYet() {
         const got = load("https://a.example");
         verify(got.ok);

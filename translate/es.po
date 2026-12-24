@@ -255,9 +255,6 @@ msgstr "Buscar fotos nuevas"
 msgid "New photo at"
 msgstr "Foto nueva a las"
 
-msgid "%1 o’clock"
-msgstr "%1:00"
-
 msgid "Address:"
 msgstr "Dirección:"
 
@@ -287,9 +284,6 @@ msgstr "Pausar"
 
 msgid "Resume"
 msgstr "Continuar"
-
-msgid "Favorite"
-msgstr "Foto favorita"
 
 msgid "Don't show this photo again"
 msgstr "No volver a mostrar esta foto"
@@ -342,6 +336,12 @@ msgstr "%1, %2"
 msgid "MMMM yyyy"
 msgstr "MMMM 'de' yyyy"
 
+msgid "%1. %2"
+msgstr "%1. %2"
+
+msgid "%1%"
+msgstr "%1 %"
+
 msgid "%1 and %2"
 msgstr "%1 y %2"
 
@@ -367,6 +367,9 @@ msgstr "Comprobar de nuevo"
 
 msgid "The photo server does not answer. The photos come back by themselves."
 msgstr "El servidor de fotos no responde. Las fotos volverán solas."
+
+msgid "The API key was changed, so the photos kept here were removed. New ones come once the photo server answers."
+msgstr "La clave API ha cambiado, por eso se han eliminado las fotos guardadas. Llegarán nuevas cuando responda el servidor de fotos."
 
 msgid "All photos hidden"
 msgstr "Todas las fotos ocultas"

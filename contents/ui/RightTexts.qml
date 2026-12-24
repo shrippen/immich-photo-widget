@@ -23,7 +23,8 @@ QtObject {
 
     // e.g. "asset.view (show photos), album.read (choose albums)"
     function named(rights) {
-        return rights.map(function(right) { return i18n("%1 (%2)", right, purpose(right)); }).join(", ");
+        const each = rights.map(function(right) { return i18n("%1 (%2)", right, purpose(right)); });
+        return each.length === 0 ? "" : each.reduce(function(list, one) { return i18n("%1, %2", list, one); });
     }
 
     function missing(rights) {

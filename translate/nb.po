@@ -255,9 +255,6 @@ msgstr "Se etter nye bilder"
 msgid "New photo at"
 msgstr "Nytt bilde klokken"
 
-msgid "%1 o’clock"
-msgstr "kl. %1"
-
 msgid "Address:"
 msgstr "Adresse:"
 
@@ -287,9 +284,6 @@ msgstr "Pause"
 
 msgid "Resume"
 msgstr "Fortsett"
-
-msgid "Favorite"
-msgstr "Favorittbilde"
 
 msgid "Don't show this photo again"
 msgstr "Ikke vis dette bildet igjen"
@@ -342,6 +336,12 @@ msgstr "%1, %2"
 msgid "MMMM yyyy"
 msgstr "MMMM yyyy"
 
+msgid "%1. %2"
+msgstr "%1. %2"
+
+msgid "%1%"
+msgstr "%1 %"
+
 msgid "%1 and %2"
 msgstr "%1 og %2"
 
@@ -367,6 +367,9 @@ msgstr "Sjekk igjen"
 
 msgid "The photo server does not answer. The photos come back by themselves."
 msgstr "Bildetjeneren svarer ikke. Bildene kommer tilbake av seg selv."
+
+msgid "The API key was changed, so the photos kept here were removed. New ones come once the photo server answers."
+msgstr "API-nøkkelen er endret, derfor er de lagrede bildene fjernet. Nye kommer når bildetjeneren svarer."
 
 msgid "All photos hidden"
 msgstr "Alle bilder er skjult"

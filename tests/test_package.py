@@ -34,6 +34,13 @@ I18N = re.compile(rf'\bi18n(?:cp\({QUOTED},{QUOTED},{QUOTED}|[cp]\({QUOTED},{QUO
 LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 WORDS = re.compile(r"[A-Za-z]{2,}\W* \W*[A-Za-z]{2,}")
 
+# A text given to the person or the screen reader as it is, e.g. text: "Close". Addresses are
+# the same in every language.
+SHOWN = re.compile(r'(?:(?<![\w.])(?:text|title|heading|placeholderText)|\bAccessible\.(?:name|description))'
+                   r':\s*"(?![^"]*://)[^"]*[A-Za-z]')
+# Marks between two texts that another language writes its own way, e.g. ", " or "%".
+OWN_MARKS = re.compile(r'\.join\("[^"]*[,.][^"]*"\)|\+\s*"(?:\. |, |%)"')
+
 # A setting declared by a page, e.g. property int cfg_photoCount: 30
 SETTING = re.compile(r"\bproperty\s+(\w+)\s+(cfg_\w+)")
 KCFG = "{http://www.kde.org/standards/kcfg/1.0}"
@@ -63,6 +70,19 @@ def source_texts():
             key = "\x04".join(parts[:2]) if "c" in function[4:] else parts[0]
             texts.add((key, function.endswith("p")))
     return texts
+
+
+def translations():
+    return json.loads((ROOT / "translate" / "translations.json").read_text(encoding="utf-8"))
+
+
+def placeholders(text):
+    return sorted(re.findall(r"%\d", text))
+
+
+def only_one(catalog, form):
+    """Whether this plural form of the language is used for the number 1 alone."""
+    return [n for n in range(200) if catalog.plural(n) == form] == [1]
 
 
 def missing(catalog, texts):
@@ -100,6 +120,52 @@ class Package(unittest.TestCase):
             with self.subTest(lang=lang):
                 self.assertEqual(missing(catalog, texts), [])
 
+    def test_source_is_in_the_json(self):
+        # Every language has every text, and no text that nothing uses.
+        keys = {key.split("\x04")[-1] for key, _ in source_texts()}
+        for lang, texts in translations().items():
+            with self.subTest(lang=lang):
+                self.assertEqual(set(texts) ^ keys, set())
+
+    def test_no_hidden_call(self):
+        # A text built at run time would not be found above.
+        for page in own_files("*.qml"):
+            with self.subTest(page=page.name):
+                code = re.sub(r"(?m)^\s*//.*", "", page.read_text(encoding="utf-8"))
+                self.assertEqual(len(re.findall(r"\bi18n[cp]*\(", code)), len(I18N.findall(code)))
+
+    def test_placeholders_match(self):
+        for lang, texts in translations().items():
+            catalog = gettext.translation(DOMAIN, LOCALE, [lang])
+            for source, text in texts.items():
+                with self.subTest(lang=lang, text=source):
+                    self.check_placeholders(catalog, source, text)
+
+    def check_placeholders(self, catalog, source, text):
+        if not isinstance(text, dict):
+            self.assertEqual(placeholders(text), placeholders(source))
+            return
+
+        wanted = placeholders(text["plural"])
+        for n, form in enumerate(text["forms"]):
+            found = placeholders(form)
+            # "1 album" may leave the number out, unless the form also stands for 0 or 21.
+            if only_one(catalog, n) and "%1" not in found:
+                found = sorted(found + ["%1"])
+            self.assertEqual(found, wanted, form)
+
+    def test_catalogs_are_built(self):
+        # gen.py and build.sh ran after the last change of the JSON.
+        for lang, texts in translations().items():
+            catalog = gettext.translation(DOMAIN, LOCALE, [lang])
+            for source, text in texts.items():
+                with self.subTest(lang=lang, text=source):
+                    if isinstance(text, dict):
+                        built = [catalog._catalog.get((source, n)) for n in range(len(text["forms"]))]
+                        self.assertEqual(built, text["forms"])
+                        continue
+                    self.assertEqual(catalog._catalog.get(source), text)
+
     def test_german_plurals(self):
         german = gettext.translation(DOMAIN, LOCALE, ["de"])
         for one, many, words in (("1 album", "%1 albums selected", ("1 Album", "%1 Alben ausgewählt")),
@@ -125,9 +191,9 @@ class Package(unittest.TestCase):
             return run, list(Path(folder).glob("*.po"))
 
     def test_unknown_language_stops(self):
-        run, written = self.generate({"de": {"Load": "Laden"}, "pl": {"Load": "Wczytaj"}})
+        run, written = self.generate({"de": {"Load": "Laden"}, "xx": {"Load": "Wczytaj"}})
         self.assertNotEqual(run.returncode, 0)
-        self.assertIn("no plural rule for 'pl'", run.stderr)
+        self.assertIn("no plural rule for 'xx'", run.stderr)
         self.assertEqual(written, [])
 
     def test_wrong_form_count_stops(self):
@@ -180,12 +246,19 @@ class Package(unittest.TestCase):
 
     def test_pages_have_no_bare_text(self):
         for page in (ROOT / "contents" / "ui").glob("*.qml"):
-            code = re.sub(r"//.*", "", page.read_text(encoding="utf-8"))
+            code = re.sub(r"(?m)^\s*//.*", "", page.read_text(encoding="utf-8"))
             texts = [json.loads(m) for m in LITERAL.findall(I18N.sub("", code))]
             # The name also names the entry in the wallet, the same in every language.
             bare = [text for text in texts if WORDS.search(text) and text != PLUGIN["Name"]]
             with self.subTest(page=page.name):
                 self.assertEqual(bare, [])
+
+    def test_no_fixed_english(self):
+        # One word is a text too, and marks between texts belong to the language.
+        for page in own_files("*.qml"):
+            with self.subTest(page=page.name):
+                code = page.read_text(encoding="utf-8")
+                self.assertEqual(SHOWN.findall(code) + OWN_MARKS.findall(code), [])
 
     def test_no_own_colours_or_fonts(self):
         offending = {f.name for f in own_files("*") if f.suffix in (".qml", ".js")

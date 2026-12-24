@@ -15,7 +15,8 @@ TestCase {
     visible: true
 
     function i18n(text) {
-        return text;
+        const args = Array.from(arguments).slice(1);
+        return (text).replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     Component { id: views; MessageView { width: test.width; height: test.height } }

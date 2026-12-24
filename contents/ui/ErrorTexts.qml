@@ -107,6 +107,11 @@ QtObject {
         }
     }
 
+    // In place of the sentence of an outage, where a new key took the kept photos.
+    function lostToNewKey() {
+        return i18n("The API key was changed, so the photos kept here were removed. New ones come once the photo server answers.");
+    }
+
     // Why a key or address was refused: missing rights or the new address by name.
     // error: { kind, missing, address }; typed: the address as it was typed, "" where it is not in
     // question. A sentence must not ask for what is already there.

@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui/ImmichApi.js" as API
+import "../../contents/ui/Database.js" as Database
 
 // Base of the tests of PhotoFeed. Only this file knows the inside of the feed and switches the
 // fake server: a rebuilt feed changes the tests here alone.
@@ -18,10 +19,27 @@ TestCase {
         verify(isDone());
     }
 
+    // Each test starts without kept photos: they outlive it.
+    function init() {
+        Database.run(function(tx) {
+            tx.executeSql("DROP TABLE IF EXISTS widget_photo");
+        });
+    }
+
     // Changes the server while the widget runs; "" sets it back.
     function change(query) {
         const got = { done: false };
-        API._json(server, "", "change?" + query, null, function() { got.done = true; });
+        // A change can be lost in the failure it ends, e.g. right after "drop": then once more.
+        const send = function() {
+            API._json(server, "", "change?" + query, null, function(err) {
+                if (err) {
+                    send();
+                    return;
+                }
+                got.done = true;
+            });
+        };
+        send();
         until(function() { return got.done; });
     }
 

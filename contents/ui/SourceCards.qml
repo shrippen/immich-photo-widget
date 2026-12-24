@@ -49,6 +49,9 @@ GridLayout {
         }
     })
 
+    // The arrow that leads on: to the left where the cards stand right to left.
+    readonly property int _rightward: cards.LayoutMirroring.enabled ? -1 : 1
+
     // offset: -1 the card before, 1 the card after, around the ends
     function _move(from, offset) {
         const count = Source.SOURCES.length;
@@ -92,9 +95,9 @@ GridLayout {
             Accessible.onPressAction: clicked()
 
             onClicked: cards.chosen(modelData.kind)
-            Keys.onLeftPressed: cards._move(index, -1)
+            Keys.onLeftPressed: cards._move(index, -cards._rightward)
             Keys.onUpPressed: cards._move(index, -1)
-            Keys.onRightPressed: cards._move(index, 1)
+            Keys.onRightPressed: cards._move(index, cards._rightward)
             Keys.onDownPressed: cards._move(index, 1)
 
             // Below the hint, which Kante cuts after two lines.
