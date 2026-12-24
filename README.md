@@ -34,6 +34,10 @@ cd immich-photo-widget/
 kpackagetool6 --install ./ --type Plasma/Applet
 ```
 
+`scripts/package-plasmoid.sh` packs it into one file, `dist/….plasmoid`, to pass on. Install that
+file the same way, or on the desktop with **Add or Manage Widgets → Get New Widgets → Install Widget
+From Local File**.
+
 ## Configuration
 
 A new widget leads through it in three steps: address, key, photos. Later, the settings page
