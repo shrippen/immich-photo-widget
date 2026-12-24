@@ -170,9 +170,13 @@ Item {
     function _following(before, left, step) {
         const way = step < 0 ? before.slice().reverse() : before;
         const at = way.findIndex(function(p) { return p.id === left; });
-        // Lost before: _index is its follower already.
-        const from = at < 0 ? _index - 1 : at;
-        const order = way.slice(from + 1).concat(way.slice(0, from + 1));
+        // A new list may have lost `left` before: then the one on screen tells the place.
+        const from = at >= 0 ? at : way.findIndex(function(p) { return p.id === fader.shownId; });
+        // Without either, _index is the follower of `left` already, so with step -1 the one
+        // before _index is next. That is counted from the other end in the reversed list.
+        const lost = step < 0 ? before.length - 1 - _index : _index - 1;
+        const start = from >= 0 ? from : lost;
+        const order = way.slice(start + 1).concat(way.slice(0, start + 1));
         const ids = feed.photos.map(function(p) { return p.id; });
         const next = order.find(function(p) { return ids.includes(p.id); });
         return next ? ids.indexOf(next.id) : 0;
@@ -187,6 +191,8 @@ Item {
 
     function _goOn(before, left, step) {
         const ids = feed.photos.map(function(p) { return p.id; });
+        // A failure on the way there goes on the same way.
+        _step = step;
         _index = _following(before, left, step);
         _isLost = false;
         fader.resetSkips();

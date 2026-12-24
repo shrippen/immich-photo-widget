@@ -12,12 +12,14 @@ SettingsPage {
     // The field shows the stored address. The setting changes only once connecting worked, so it
     // never names a server without a key.
     onCfg_serverUrlChanged: {
-        serverUrlField.text = cfg_serverUrl;
+        _showFields();
         Qt.callLater(_askOnce);
     }
     // Plasma writes the settings one by one, so the question waits until both are there.
     onCfg_keyRevisionChanged: Qt.callLater(_askOnce)
     Component.onCompleted: Qt.callLater(_askOnce)
+    // Later, once address and revision are both there
+    onConnectionTaken: Qt.callLater(_showStored)
 
     property string _status: ""
     property int    _statusKind: KanteCallout.Kind.Info
@@ -56,6 +58,36 @@ SettingsPage {
             return;
         }
         _ask();
+    }
+
+    // Address and key in the fields belong together: never one replaced without the other, or a
+    // typed key would go to an address it was not typed for. A running attempt keeps both.
+    function _showFields() {
+        if (_isConnecting) {
+            return;
+        }
+        serverUrlField.text = cfg_serverUrl;
+        apiKeyField.clear();
+    }
+
+    // The widget connected meanwhile: show that, not what was found before. A running attempt of
+    // the user's goes on; its outcome is newer. Should it fail, the fields stay as they are, and
+    // "Cancel" leads to the new connection, asked anew.
+    function _showStored() {
+        if (_isConnecting) {
+            _isEditing = true;
+            _check = ConnectionCard.Check.CHECKING;
+            return;
+        }
+        _showFields();
+        _turn++;
+        _isEditing = false;
+        _status = "";
+        _refusal = "";
+        _lacking = [];
+        _check = ConnectionCard.Check.CHECKING;
+        _hasAsked = false;
+        _askOnce();
     }
 
     // Asks the server with the stored key. Writes no setting.
@@ -169,8 +201,7 @@ SettingsPage {
         _isConnecting = false;
         _isEditing = false;
         _status = "";
-        serverUrlField.text = cfg_serverUrl;
-        apiKeyField.clear();
+        _showFields();
 
         // "Change" dropped the question before its answer.
         if (_check === ConnectionCard.Check.CHECKING) {
