@@ -25,6 +25,7 @@ Vorschlag: Der Baustein zwischen Oberfläche und Server bekommt eine gemeinsame 
 Beleg: `contents/ui/configConnection.qml:176-227`; `contents/ui/SetupView.qml:131-190`; gemeinsamer Ort: `contents/ui/ServerLink.qml:47-130`.
 
 ### 2. Die Fotoliste führt auch Buch über Herzen und Angaben zu jedem Foto
+Behoben: #NR
 Beim letzten Audit hatte diese Datei 217 Zeilen und eine Aufgabe: Fotos laden und auffrischen. Heute sind es 462 Zeilen. Dazugekommen ist, welches Foto ein Herz hat, welche Änderung gerade läuft und was über Datum, Ort und Menschen bekannt ist, samt eigenem Wiederholen nach Fehlern. Die Datei gehört zu den am häufigsten geänderten des Widgets.
 
 Teurer wird: „Fotos ohne Internet“, das gerade entsteht, und jede neue Angabe zu einem Foto. Wer am Laden arbeitet, muss die Herzen mitlesen und umgekehrt.
