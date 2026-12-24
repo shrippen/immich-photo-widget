@@ -658,3 +658,9 @@ msgstr "照片服务器的图片搜索暂时没有响应。系统会自动重试
 
 msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
 msgstr "每个来源出现次数相同。每轮张数与最少的来源相同，至少 %1 张。"
+
+msgid "Don't show the left photo again"
+msgstr "不再显示左侧照片"
+
+msgid "Don't show the right photo again"
+msgstr "不再显示右侧照片"

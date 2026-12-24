@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 
 import "ErrorKinds.js" as Errors
@@ -134,15 +135,25 @@ Item {
         isResting: restWatch.isResting
     }
 
-    PhotoCaption {
-        anchors {
-            left: parent.left
-            right: parent.right
-            bottom: parent.bottom
-        }
-        info: photos.hasPhoto ? photos.actions.info : null
+    // Date and place, below each of two photos, which PhotoFader lays out so.
+    component Caption: PhotoCaption {
+        anchors.bottom: parent.bottom
+        width: photos.actions.isPair ? (photos.width - Kirigami.Units.smallSpacing) / 2 : photos.width
+        lines: photos.actions.isPair ? PhotoCaption.Lines.ONE : PhotoCaption.Lines.WRAPPED
         showDateAndPlace: photos.settings.showDateAndPlace
         showPeople: false
         bottomRoom: photos._free.height > 0 ? Math.max(0, photos.height - photos._free.y - photos._free.height) : 0
+    }
+
+    Caption {
+        anchors.left: parent.left
+        info: photos.hasPhoto ? photos.actions.info : null
+    }
+
+    Caption {
+        objectName: "secondCaption"
+        anchors.right: parent.right
+        visible: photos.actions.isPair
+        info: photos.actions.isPair ? photos.actions.partnerInfo : null
     }
 }

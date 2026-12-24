@@ -668,3 +668,9 @@ msgstr "Wyszukiwanie obrazów na serwerze zdjęć teraz nie odpowiada. Próba zo
 
 msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
 msgstr "Każde źródło pojawia się równie często. W rundzie tyle, ile ma najmniejsze, co najmniej %1."
+
+msgid "Don't show the left photo again"
+msgstr "Nie pokazuj więcej lewego zdjęcia"
+
+msgid "Don't show the right photo again"
+msgstr "Nie pokazuj więcej prawego zdjęcia"

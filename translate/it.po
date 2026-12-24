@@ -663,3 +663,9 @@ msgstr "La ricerca immagini del tuo server di foto ora non risponde. Si riprova 
 
 msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
 msgstr "Ognuna compare con la stessa frequenza. A ogni giro tante quante ne ha la più piccola, almeno %1."
+
+msgid "Don't show the left photo again"
+msgstr "Non mostrare più la foto a sinistra"
+
+msgid "Don't show the right photo again"
+msgstr "Non mostrare più la foto a destra"

@@ -273,6 +273,13 @@ Rectangle {
             delete kept[name];
         }
         _choice = kept;
+        if (picks !== SetupView.Picks.AT_ONCE || _known === "") {
+            return;
+        }
+        // Stored as they were picked, so they go from there, too.
+        for (const name of Source.Pick.ALBUM.settings.concat(Source.Pick.PERSON.settings)) {
+            settings[name] = typeof settings[name] === "string" ? "" : [];
+        }
     }
 
     Connections {

@@ -663,3 +663,9 @@ msgstr "Die Bildsuche deines Fotoservers antwortet gerade nicht. Es wird von sel
 
 msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
 msgstr "Alle kommen gleich oft dran. Pro Runde so viele, wie die kleinste hat, mindestens %1."
+
+msgid "Don't show the left photo again"
+msgstr "Linkes Foto nicht mehr zeigen"
+
+msgid "Don't show the right photo again"
+msgstr "Rechtes Foto nicht mehr zeigen"

@@ -20,6 +20,7 @@ WallpaperItem {
     readonly property var _photos: photos.item
     readonly property var _actions: _photos ? _photos.actions : null
     readonly property bool _hasPhoto: _photos !== null && _photos.hasPhoto
+    readonly property bool _isPair: _actions !== null && _actions.isPair
     // Said over the photo, too.
     readonly property bool _mustTell: _photos !== null && _photos.needsSettings
     // The splash screen of the login waits for the first photo, but not for long.
@@ -38,8 +39,21 @@ WallpaperItem {
         PlasmaCore.Action {
             text: i18n("Don't show this photo again")
             icon.name: "view-hidden"
-            visible: root._actions !== null && root._actions.hasPhoto
+            visible: root._actions !== null && root._actions.hasPhoto && !root._isPair
             onTriggered: root._actions.hide()
+        },
+        // With two side by side, "this photo" would not say which one.
+        PlasmaCore.Action {
+            text: i18n("Don't show the left photo again")
+            icon.name: "view-hidden"
+            visible: root._isPair
+            onTriggered: root._actions.hide(root._actions.photoId)
+        },
+        PlasmaCore.Action {
+            text: i18n("Don't show the right photo again")
+            icon.name: "view-hidden"
+            visible: root._isPair
+            onTriggered: root._actions.hide(root._actions.partnerId)
         },
         PlasmaCore.Action {
             text: i18n("Show hidden photos again")

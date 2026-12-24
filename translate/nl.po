@@ -663,3 +663,9 @@ msgstr "De beeldzoekfunctie van je fotoserver antwoordt nu niet. Het wordt vanze
 
 msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
 msgstr "Elk komt even vaak aan bod. Per ronde zoveel als de kleinste heeft, minstens %1."
+
+msgid "Don't show the left photo again"
+msgstr "De linkerfoto niet meer tonen"
+
+msgid "Don't show the right photo again"
+msgstr "De rechterfoto niet meer tonen"

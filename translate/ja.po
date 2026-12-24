@@ -658,3 +658,9 @@ msgstr "写真サーバーの画像検索が今は応答しません。自動で
 
 msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
 msgstr "どれも同じ回数で表示します。1 回につき、いちばん少ないものの枚数ずつ、最低 %1 枚です。"
+
+msgid "Don't show the left photo again"
+msgstr "左の写真を今後表示しない"
+
+msgid "Don't show the right photo again"
+msgstr "右の写真を今後表示しない"

@@ -668,3 +668,9 @@ msgstr "Пошук за зображеннями на вашому фотосе�
 
 msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
 msgstr "Усі показуються однаково часто. За коло стільки, скільки в найменшому, але не менше %1."
+
+msgid "Don't show the left photo again"
+msgstr "Більше не показувати ліве фото"
+
+msgid "Don't show the right photo again"
+msgstr "Більше не показувати праве фото"

@@ -25,8 +25,10 @@ English part of `CHANGELOG.md`.
 > - Recent photos, favorites, random ones, albums, people or themes; soft fade between photos
 > - Heads are not cut off; upright photos are shown whole on a soft background
 > - Date and place on the photo, if you like
+> - Two upright photos side by side on a wide screen
 > - Right-click: next photo, or don't show this one again
-> - Rests while a window is full screen or the screen is locked
+> - Rests while a window is full screen or the screen is locked; on battery, if you like
+> - All photos of your choice, or only the newest few
 > - Keeps some photos for times without a connection
 > - The API key is kept in KWallet, never in a file; the same one as the Immich Photo Widget's
 > - No photos on the lock screen

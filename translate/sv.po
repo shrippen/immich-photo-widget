@@ -663,3 +663,9 @@ msgstr "Bildsökningen på din fotoserver svarar inte just nu. Det görs nya fö
 
 msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
 msgstr "Alla kommer lika ofta. Per omgång så många som den minsta har, minst %1."
+
+msgid "Don't show the left photo again"
+msgstr "Visa inte den vänstra bilden igen"
+
+msgid "Don't show the right photo again"
+msgstr "Visa inte den högra bilden igen"

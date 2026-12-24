@@ -663,3 +663,9 @@ msgstr "Kuvapalvelimesi kuvahaku ei juuri nyt vastaa. Sitä yritetään uudellee
 
 msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
 msgstr "Kaikki tulevat yhtä usein. Kierrosta kohden niin monta kuin pienimmässä on, vähintään %1."
+
+msgid "Don't show the left photo again"
+msgstr "Älä näytä vasenta kuvaa enää"
+
+msgid "Don't show the right photo again"
+msgstr "Älä näytä oikeaa kuvaa enää"

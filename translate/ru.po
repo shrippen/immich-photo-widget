@@ -668,3 +668,9 @@ msgstr "Поиск по картинкам на вашем фотосервер�
 
 msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
 msgstr "Все показываются одинаково часто. За круг столько, сколько в самом маленьком, но не меньше %1."
+
+msgid "Don't show the left photo again"
+msgstr "Больше не показывать левое фото"
+
+msgid "Don't show the right photo again"
+msgstr "Больше не показывать правое фото"

@@ -457,4 +457,95 @@ TestCase {
         verify(item(p, "choices").visible);
         compare(p.cfg_serverUrl, server);
     }
+
+    // ---- Two portraits side by side ----
+
+    // The album "posed" has two portraits, "tall-a" and "turned-c", and a landscape one.
+    function pair(changes) {
+        const w = connected(Object.assign({ contentSource: "album", albumId: "posed" }, changes || {}));
+        w.view.height = 360;
+        tryVerify(function() { return shows(w) && w.view._actions.isPair; });
+        return w;
+    }
+
+    function test_hideOneOfTwo_data() {
+        return [
+            { tag: "left", side: "left", hidden: "tall-a", stays: "turned-c" },
+            { tag: "right", side: "right", hidden: "turned-c", stays: "tall-a" }
+        ];
+    }
+
+    // With two, "this photo" would not say which one is meant.
+    function test_hideOneOfTwo(data) {
+        const w = pair();
+        verify(!action(w, "Don't show this photo again").visible);
+        const hide = action(w, "Don't show the " + data.side + " photo again");
+        verify(hide && hide.visible);
+        hide.trigger();
+        compare(JSON.stringify(w.settings.hiddenPhotos), JSON.stringify([data.hidden]));
+        tryVerify(function() { return w.view._actions.photoId === data.stays && !w.view._actions.isPair; });
+        verify(!hide.visible);
+        verify(action(w, "Don't show this photo again").visible);
+    }
+
+    // Each of the two has its own date and place, below it.
+    function test_captionsOfTwo() {
+        const w = pair({ showDateAndPlace: true });
+        const first = findChild(w.view, "caption");
+        const second = findChild(w.view, "secondCaption");
+        verify(second !== null);
+        tryVerify(function() { return first.text !== "" && second.visible && second.text !== ""; });
+        verify(first.width < w.view.width / 2);
+        verify(second.mapToItem(w.view, 0, 0).x > w.view.width / 2);
+
+        w.settings.showDateAndPlace = false;
+        compare(first.text, "");
+        compare(second.text, "");
+    }
+
+    // ---- Another server ----
+
+    function chosenOnPage() {
+        const p = connectedPage();
+        p.cfg_contentSource = "album people";
+        p.cfg_albumId = "shared";
+        p.cfg_albumName = ["shared"];
+        p.cfg_personId = "p-Lina";
+        p.cfg_personName = ["Lina"];
+        return p;
+    }
+
+    function picks(p) {
+        return [p.cfg_albumId, p.cfg_albumName.length, p.cfg_personId, p.cfg_personName.length].join("|");
+    }
+
+    function test_otherServerDropsPicks_data() {
+        return [
+            { tag: "new key", key: "key", isStored: false },
+            { tag: "key in the wallet", key: "", isStored: true }
+        ];
+    }
+
+    // Albums and people belong to their server.
+    function test_otherServerDropsPicks(data) {
+        const other = server.replace("v4", "v3");
+        const p = chosenOnPage();
+        if (data.isStored) {
+            store(other);
+        }
+        changeTo(p, other, data.key);
+        item(p, "next").clicked();
+        tryVerify(function() { return item(p, "favorites") !== null; });
+        compare(picks(p), "|0||0");
+        compare(p.cfg_contentSource, "album people");
+    }
+
+    // Typed another way, it is the same server.
+    function test_sameServerKeepsPicks() {
+        const p = chosenOnPage();
+        changeTo(p, server.replace("http://", "") + "/", "key");
+        item(p, "next").clicked();
+        tryVerify(function() { return item(p, "favorites") !== null; });
+        compare(picks(p), "shared|1|p-Lina|1");
+    }
 }
