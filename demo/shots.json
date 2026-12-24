@@ -1,0 +1,32 @@
+{
+  "kind": "command",
+  "start": "demo/shots.sh",
+  "timeout": 120,
+  "shots": [
+    {
+      "name": "desktop",
+      "size": [1280, 800],
+      "widgets": [
+        { "photo": "lighthouse", "x": 60, "y": 60, "width": 720, "height": 480, "bar": true },
+        { "photo": "poppies", "x": 840, "y": 60, "width": 380, "height": 480, "frame": "passepartout" },
+        { "photo": "breakfast", "x": 60, "y": 590, "width": 240, "height": 160 },
+        { "photo": "cabin", "x": 350, "y": 590, "width": 430, "height": 160 },
+        { "photo": "harbour", "x": 840, "y": 590, "width": 380, "height": 160 }
+      ]
+    },
+    { "name": "large", "size": [1280, 800], "large": "lake" },
+    { "name": "setup", "size": [500, 520], "setup": "KEY" },
+    {
+      "name": "photos",
+      "size": [720, 620],
+      "page": "configPhotos",
+      "values": { "cfg_contentSource": "people", "cfg_personId": "mara,theo", "cfg_personName": ["Mara", "Theo"] }
+    },
+    {
+      "name": "look",
+      "size": [720, 620],
+      "page": "configLook",
+      "values": { "cfg_frameStyle": "passepartout" }
+    }
+  ]
+}
