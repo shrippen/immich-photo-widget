@@ -26,14 +26,22 @@ QtObject {
     readonly property int longestPause: 30000
     // A server that accepts but says nothing is as good as away.
     readonly property int silentAfter: 5000
-    // How often the same kept photos are asked about.
+    // How often a kept photo that is missing and still there is asked about again.
     readonly property int verifyEvery: 24 * 60 * 60 * 1000
+    // So many failures in a row end a round.
+    readonly property int maxFailures: 3
 
     property bool _isAsking: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
+    // The kept photos still to ask about, the one asked about, and failures in a row.
     property var _unsure: []
-    property double _verifiedAt: 0
+    property string _askedNow: ""
+    property int _failures: 0
+    // When a photo was last found to be there, e.g. { "1a2b": 1798000000000 }, and which ones
+    // got no clear answer.
+    property var _foundAt: ({})
+    property var _failed: ({})
 
     readonly property Deadline _deadline: Deadline {
         limit: watch.silentAfter
@@ -72,7 +80,9 @@ QtObject {
         _run++;
         _isAsking = false;
         _unsure = [];
-        _verifiedAt = 0;
+        _askedNow = "";
+        _foundAt = {};
+        _failed = {};
         _silence.stop();
         restart();
     }
@@ -93,15 +103,28 @@ QtObject {
         }));
     }
 
-    // Asks about these one after the other, at most once a day; gone(id) for each that is not
-    // shown any more.
-    function verify(assetIds, gone) {
-        if (_unsure.length > 0 || Date.now() - _verifiedAt < verifyEvery) {
-            return;
+    // Kept photos after a list: `listed` are those it names, `missing` those it does not. The
+    // missing ones are asked about one after the other; gone(id) for each not shown any more. A
+    // photo is asked again only a day later, or at once after a list has named it in between.
+    function verify(missing, listed, gone) {
+        listed.forEach(function(id) {
+            delete watch._foundAt[id];
+            delete watch._failed[id];
+        });
+        const now = Date.now();
+        const due = missing.filter(function(id) {
+            return id !== watch._askedNow && !(now - watch._foundAt[id] < watch.verifyEvery);
+        });
+        // Those left over from before come first, those that failed last.
+        const left = _unsure.filter(function(id) { return due.includes(id); });
+        const all = left.concat(due.filter(function(id) { return !left.includes(id); }));
+        _unsure = all.filter(function(id) { return !watch._failed[id]; })
+            .concat(all.filter(function(id) { return watch._failed[id]; }));
+
+        if (_askedNow === "") {
+            _failures = 0;
+            _verifyNext(gone);
         }
-        _verifiedAt = Date.now();
-        _unsure = assetIds;
-        _verifyNext(gone);
     }
 
     function _verifyNext(gone) {
@@ -110,21 +133,39 @@ QtObject {
         }
         const run = _run;
         const id = _unsure[0];
+        _askedNow = id;
         API.checkPhoto(server, key, id, _deadline.guard(function(err) {
             if (run !== watch._run) {
                 return;
             }
-            // Without the server or the key nothing is learned: the next list tries again.
-            if (err && (Errors.isOutage(err.kind) || err.kind === Errors.ErrorKind.KEY)) {
-                watch._unsure = [];
-                watch._verifiedAt = 0;
-                return;
+            watch._askedNow = "";
+            if (watch._learn(id, err, gone)) {
+                watch._verifyNext(gone);
             }
-            watch._unsure = watch._unsure.slice(1);
-            if (err && err.kind === Errors.ErrorKind.GONE) {
-                gone(id);
-            }
-            watch._verifyNext(gone);
         }));
+    }
+
+    // False when the round ends: without the server or the key nothing more is learned, and what
+    // was not asked waits for the next list.
+    function _learn(id, err, gone) {
+        const kind = err ? err.kind : Errors.ErrorKind.NONE;
+        const isSlow = kind === Errors.ErrorKind.UNREACHABLE && err.detail === Errors.LogDetail.TIMEOUT;
+        if (kind === Errors.ErrorKind.KEY || kind === Errors.ErrorKind.UNREACHABLE && !isSlow) {
+            return false;
+        }
+
+        _unsure = _unsure.filter(function(other) { return other !== id; });
+        if (kind === Errors.ErrorKind.SERVER || isSlow) {
+            _failed[id] = true;
+            return ++_failures < maxFailures;
+        }
+        _failures = 0;
+        delete _failed[id];
+        if (kind === Errors.ErrorKind.GONE) {
+            gone(id);
+        } else {
+            _foundAt[id] = Date.now();
+        }
+        return true;
     }
 }

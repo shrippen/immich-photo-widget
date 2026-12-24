@@ -625,7 +625,7 @@ QtObject {
                 _leaveKept();
             }
             _forgetMarks();
-            _checkKept(source);
+            _checkKept(source, batch);
             _endOutage();
             // The server is there: a photo on screen that could not be looked up can be now.
             lookUp(_onScreen);
@@ -633,16 +633,19 @@ QtObject {
     }
 
     // Kept photos the list does not name may be deleted, archived or locked by now.
-    function _checkKept(source) {
-        const listed = new Set(_all.map(function(p) { return p.id; }));
-        const missing = _keeper.ids().filter(function(id) { return !listed.has(id); });
+    function _checkKept(source, batch) {
+        // A list read in several batches has named them all; else only this batch counts, not
+        // the photo on screen kept in front of it.
+        const listed = (_batches > 1 ? _all : batch).map(function(p) { return p.id; });
+        const named = new Set(listed);
+        const missing = _keeper.ids().filter(function(id) { return !named.has(id); });
         if (Source.isComplete(source) && !_trimmed) {
             if (missing.length > 0) {
                 _keeper.forget(listSource, missing);
             }
             return;
         }
-        _watch.verify(missing, function(id) { feed._keeper.forgetGone(feed.serverUrl, id); });
+        _watch.verify(missing, listed, function(id) { feed._keeper.forgetGone(feed.serverUrl, id); });
     }
 
     // The list is back, so what kept a photo from showing is over too.

@@ -440,4 +440,34 @@ FeedCase {
         compare(s.feed.photos.length, 30);
         compare(s.view.shownId, ids[1]);
     }
+
+    function renewed(feed) {
+        feed.refresh();
+        tryCompare(feed, "loading", false);
+    }
+
+    // A list with nothing missing must not put off the question for a day.
+    function test_archivedAfterTheStart() {
+        setWidget();
+        const s = start();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        next(s);
+        next(s);
+        wait(written);
+        renewed(s.feed);
+        change("archived=favorite-0000");
+        renewed(s.feed);
+        renewed(s.feed);
+        tryVerify(function() { return keptIds("favorites") === "favorite-0001,favorite-0002"; });
+    }
+
+    // A record the server answers with an error every time does not keep the others from theirs.
+    function test_oneRecordFails() {
+        setWidget();
+        seen(6);
+        change("removed=favorite-0000,favorite-0001,favorite-0002,favorite-0003,favorite-0004"
+               + "&deleted=favorite-0002&fail=500&only=favorite-0004");
+        newFeed();
+        tryVerify(function() { return !keptIds("favorites").includes("favorite-0002"); });
+    }
 }
