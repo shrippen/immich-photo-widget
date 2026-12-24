@@ -15,6 +15,7 @@ TestCase {
     function init() {
         Database.run(function(tx) {
             tx.executeSql("DROP TABLE IF EXISTS widget_photo");
+            tx.executeSql("DROP TABLE IF EXISTS key_emptied");
         });
     }
 
@@ -141,6 +142,47 @@ TestCase {
         keep("b", { mark: mark });
         Store.keyRead("1", nas);
         compare(ids(), "b");
+    }
+
+    function newKey(widget) {
+        Store.countNewKey(nas);
+        return Store.keyRead(widget || "1", nas);
+    }
+
+    // Said from the new key until a photo is kept again.
+    function test_lostToNewKey() {
+        newKey();
+        compare(Store.lostToNewKey("1"), false);
+        keep("a");
+        compare(Store.lostToNewKey("1"), false);
+        const mark = newKey();
+        compare(Store.lostToNewKey("1"), true);
+        compare(Store.lostToNewKey("2"), false);
+
+        // Also after a restart; a photo that is too large changes nothing.
+        Store.claim("1", nas + " recent", now());
+        Store.keyRead("1", nas);
+        keep("huge", { uri: "x".repeat(Store.MAX_PHOTO_BYTES + 1), mark: mark });
+        compare(Store.lostToNewKey("1"), true);
+        keep("b", { mark: mark });
+        compare(Store.lostToNewKey("1"), false);
+    }
+
+    // Another source or address, or none, has lost nothing.
+    function test_lostOnlyHere_data() {
+        return [{ tag: "source", source: nas + " favorites" }, { tag: "address", source: other + " recent" },
+                { tag: "cleared", source: "" }];
+    }
+
+    function test_lostOnlyHere(data) {
+        keep("a");
+        newKey();
+        if (data.source === "") {
+            Store.release("1");
+        } else {
+            Store.claim("1", data.source, now());
+        }
+        compare(Store.lostToNewKey("1"), false);
     }
 
     // What was not shown for so long goes for all, e.g. of a removed widget.

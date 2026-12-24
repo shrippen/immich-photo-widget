@@ -5,6 +5,7 @@
 //
 //   widget_photo  each row is one widget's, e.g. ("12", "1a2b", "https://nas recent", …)
 //   key_mark      how often a server got another key: a number, nothing of the key
+//   key_emptied   widgets a new key left without photos, until they keep one again
 //
 // A widget reads, drops and counts its own rows only. The one exception: what was not shown for
 // 90 days leaves, whoever's it is, e.g. of a removed widget.
@@ -34,7 +35,8 @@ const CREATE = [
     + "source TEXT NOT NULL, server TEXT NOT NULL, mark INTEGER NOT NULL, uri TEXT NOT NULL, "
     + "size INTEGER NOT NULL, info TEXT, favorite INTEGER, shown INTEGER NOT NULL, "
     + "PRIMARY KEY (widget, photo))",
-    "CREATE TABLE IF NOT EXISTS key_mark (server TEXT PRIMARY KEY, mark INTEGER NOT NULL)"
+    "CREATE TABLE IF NOT EXISTS key_mark (server TEXT PRIMARY KEY, mark INTEGER NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS key_emptied (widget TEXT PRIMARY KEY, source TEXT NOT NULL)"
 ];
 
 // A damaged database keeps nothing.
@@ -71,16 +73,35 @@ function keyRead(widget, server) {
     let mark = 0;
     _run(function(tx) {
         mark = _markOf(tx, server);
+        const stale = tx.executeSql("SELECT source FROM widget_photo WHERE widget = ? AND server = ? "
+                                    + "AND mark != ? LIMIT 1", [widget, server, mark]).rows;
+        if (stale.length === 0) {
+            return;
+        }
+        const source = stale.item(0).source;
         tx.executeSql("DELETE FROM widget_photo WHERE widget = ? AND server = ? AND mark != ?",
                       [widget, server, mark]);
+        tx.executeSql("INSERT OR REPLACE INTO key_emptied SELECT ?, ? "
+                      + "WHERE NOT EXISTS (SELECT 1 FROM widget_photo WHERE widget = ?)",
+                      [widget, source, widget]);
     });
     return mark;
+}
+
+// Whether a new key took the widget's photos and none has been kept since.
+function lostToNewKey(widget) {
+    let isLost = false;
+    _run(function(tx) {
+        isLost = tx.executeSql("SELECT 1 FROM key_emptied WHERE widget = ?", [widget]).rows.length > 0;
+    });
+    return isLost;
 }
 
 // The widget shows this source from now on.
 function claim(widget, source, now) {
     _run(function(tx) {
         tx.executeSql("DELETE FROM widget_photo WHERE widget = ? AND source != ?", [widget, source]);
+        tx.executeSql("DELETE FROM key_emptied WHERE widget = ? AND source != ?", [widget, source]);
         tx.executeSql("DELETE FROM widget_photo WHERE shown < ?", [now - MAX_AGE_MS]);
     });
 }
@@ -89,6 +110,7 @@ function claim(widget, source, now) {
 function release(widget) {
     _run(function(tx) {
         tx.executeSql("DELETE FROM widget_photo WHERE widget = ?", [widget]);
+        tx.executeSql("DELETE FROM key_emptied WHERE widget = ?", [widget]);
     });
 }
 
@@ -138,6 +160,7 @@ function keep(photo, now, whenFull) {
         tx.executeSql("INSERT OR REPLACE INTO widget_photo VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                       [photo.widget, photo.id, photo.source, photo.server, mark, photo.uri,
                        photo.uri.length, info, favorite, now]);
+        tx.executeSql("DELETE FROM key_emptied WHERE widget = ?", [photo.widget]);
         kept.dropped = _trim(tx, photo.widget);
         kept.outcome = isFull ? Outcome.REPLACED : Outcome.ADDED;
     });

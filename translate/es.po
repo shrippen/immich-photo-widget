@@ -368,6 +368,9 @@ msgstr "Comprobar de nuevo"
 msgid "The photo server does not answer. The photos come back by themselves."
 msgstr "El servidor de fotos no responde. Las fotos volverán solas."
 
+msgid "The API key was changed, so the photos kept here were removed. New ones come once the photo server answers."
+msgstr "La clave API ha cambiado, por eso se han eliminado las fotos guardadas. Llegarán nuevas cuando responda el servidor de fotos."
+
 msgid "All photos hidden"
 msgstr "Todas las fotos ocultas"
 

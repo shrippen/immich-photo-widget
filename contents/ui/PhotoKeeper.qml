@@ -16,6 +16,8 @@ QtObject {
     property var standIn: null
     // The photo shown last.
     property string shownId: ""
+    // A new key took the kept photos and none came since, see PhotoStore.lostToNewKey.
+    property bool lostToNewKey: false
 
     // Longer than the fade of PhotoFader.
     readonly property int writeDelay: 1000
@@ -76,6 +78,7 @@ QtObject {
         });
         _known = known;
         _isFull = false;
+        lostToNewKey = Store.lostToNewKey(_widget);
     }
 
     readonly property Timer _later: Timer {
@@ -112,6 +115,7 @@ QtObject {
         Store.release(widget);
         _known = {};
         _isFull = false;
+        lostToNewKey = false;
         standIn = null;
     }
 
@@ -172,6 +176,7 @@ QtObject {
             }
             const isLost = kept.outcome === Store.Outcome.FULL || kept.outcome === Store.Outcome.NOT_KEPT;
             (isLost ? [photo.id] : kept.dropped).forEach(function(id) { delete keeper._known[id]; });
+            keeper.lostToNewKey = keeper.lostToNewKey && isLost;
         });
     }
 

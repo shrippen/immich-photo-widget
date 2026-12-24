@@ -41,6 +41,8 @@ QtObject {
     property string error: Errors.ErrorKind.NONE
     // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
     property string photoError: Errors.ErrorKind.NONE
+    // There are no kept photos because of a new key; the message says so while the server is away.
+    readonly property bool lostToNewKey: _keeper.lostToNewKey
 
     // A photo that failed in an outage is worth another try.
     signal photoDue()

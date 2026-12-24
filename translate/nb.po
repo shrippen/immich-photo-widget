@@ -368,6 +368,9 @@ msgstr "Sjekk igjen"
 msgid "The photo server does not answer. The photos come back by themselves."
 msgstr "Bildetjeneren svarer ikke. Bildene kommer tilbake av seg selv."
 
+msgid "The API key was changed, so the photos kept here were removed. New ones come once the photo server answers."
+msgstr "API-nøkkelen er endret, derfor er de lagrede bildene fjernet. Nye kommer når bildetjeneren svarer."
+
 msgid "All photos hidden"
 msgstr "Alle bilder er skjult"
 
