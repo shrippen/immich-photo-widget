@@ -16,7 +16,8 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - Photo sources: recent, favorites, random, albums, or by person
 - Multi-select albums and people
 - Frames to choose: round corners, Plasma frame or passepartout; opacity and shuffle
-- German, English, Spanish, Finnish, French, Italian, Japanese, Norwegian, Swedish and Chinese
+- In your system's language: Chinese, Dutch, English, Finnish, French, German, Italian, Japanese,
+  Norwegian, Polish, Portuguese (Brazil), Russian, Spanish, Swedish and Ukrainian
 
 ## Requirements
 

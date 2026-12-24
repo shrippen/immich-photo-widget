@@ -46,7 +46,8 @@ TestCase {
     Component { id: stores; KeyStore {} }
 
     function i18n(text) {
-        return text;
+        const args = Array.from(arguments).slice(1);
+        return (text).replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     function i18np(one, many, count) {

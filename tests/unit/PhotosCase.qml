@@ -32,8 +32,9 @@ TestCase {
         change("");
     }
 
-    function i18n(text, value) {
-        return text.replace("%1", value);
+    function i18n(text) {
+        const args = Array.from(arguments).slice(1);
+        return (text).replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     function i18np(one, many, count) {

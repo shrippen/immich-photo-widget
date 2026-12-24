@@ -255,9 +255,6 @@ msgstr "Buscar fotos nuevas"
 msgid "New photo at"
 msgstr "Foto nueva a las"
 
-msgid "%1 o’clock"
-msgstr "%1:00"
-
 msgid "Address:"
 msgstr "Dirección:"
 
@@ -287,9 +284,6 @@ msgstr "Pausar"
 
 msgid "Resume"
 msgstr "Continuar"
-
-msgid "Favorite"
-msgstr "Foto favorita"
 
 msgid "Don't show this photo again"
 msgstr "No volver a mostrar esta foto"
@@ -341,6 +335,12 @@ msgstr "%1, %2"
 
 msgid "MMMM yyyy"
 msgstr "MMMM 'de' yyyy"
+
+msgid "%1. %2"
+msgstr "%1. %2"
+
+msgid "%1%"
+msgstr "%1 %"
 
 msgid "%1 and %2"
 msgstr "%1 y %2"
