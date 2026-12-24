@@ -91,7 +91,7 @@ QQC2.ScrollView {
 
     // Plasma writes the settings one by one, so the question waits until both are there.
     on_IsSettingUpChanged: {
-        _isFresh = _isShown && !_isSettingUp;
+        _isFresh = _isShown && !_isSettingUp && !_isCancelled;
         _askLater();
     }
     Component.onCompleted: {

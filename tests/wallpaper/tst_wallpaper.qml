@@ -390,6 +390,9 @@ TestCase {
         compare(DBus.SessionBus.entries[id], "key");
         compare(p.cfg_keyRevision, 1);
         verify(item(p, "choices").visible);
+        // Nothing was connected, so nothing is announced.
+        tryVerify(function() { return item(p, "card").sign === "✓"; });
+        verify(!item(p, "pressOk").visible);
     }
 
     // "Change" means the address: it is not held up by asking about the old key.
