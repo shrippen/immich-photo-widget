@@ -25,24 +25,36 @@ QtObject {
     enum Change { SAME, OTHER }
 
     function _call(tries, member, signature, args, done, failed) {
-        DBus.SessionBus.asyncCall({
+        // The form without callbacks: the only one Plasma 6.2 and 6.3 have.
+        const reply = DBus.SessionBus.asyncCall({
             service: "org.kde.kwalletd6",
             path: "/modules/kwalletd6",
             iface: "org.kde.KWallet",
             member: member,
             signature: signature,
             arguments: args
-        }, _life.bind(function(reply) {
-            // Numbers and texts arrive wrapped, booleans as they are.
-            const value = reply.value;
-            done(typeof value === "object" && value !== null ? value.value : value);
-        }), _life.bind(function() {
+        });
+
+        const answered = _life.bind(function() {
+            if (!reply.isError) {
+                // Numbers and texts arrive wrapped; booleans too before Plasma 6.4.
+                const value = reply.value;
+                done(typeof value === "object" && value !== null ? value.value : value);
+                return;
+            }
             if (tries <= 1) {
                 failed();
                 return;
             }
             _call(tries - 1, member, signature, args, done, failed);
-        }));
+        });
+
+        // The answer cannot be there yet: it comes through the event loop. The connected
+        // function holds the reply until then, destroy() lets it go.
+        reply.finished.connect(function() {
+            answered();
+            reply.destroy();
+        });
     }
 
     // opened(handle) or failed()
