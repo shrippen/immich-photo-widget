@@ -23,6 +23,34 @@ FeedCase {
     Component { id: feeds; PhotoFeed {} }
     Component { id: faders; PhotoFader { width: 200; height: 150; fadeDuration: 10 } }
 
+    // Passes a feed on, but holds its faces back: the photo is read and not yet on screen.
+    Component {
+        id: holders
+        QtObject {
+            property var feed
+            property var photos: feed.photos
+            property string photoError: ""
+            property bool isRead: false
+            property var tellFaces: null
+
+            function askFaces(assetId, callback) {
+                tellFaces = callback;
+            }
+
+            function loadPhoto(assetId, callback) {
+                const holder = this;
+                feed.loadPhoto(assetId, function() {
+                    callback.apply(null, arguments);
+                    holder.isRead = true;
+                });
+            }
+
+            function photoArrived() {
+                feed.photoArrived.apply(feed, arguments);
+            }
+        }
+    }
+
     function start(version) {
         widgets++;
         const feed = createTemporaryObject(feeds, test, { serverUrl: server.replace("v4", version),
@@ -110,7 +138,10 @@ FeedCase {
 
         change("edited=" + photo);
         refresh(view);
-        tryVerify(function() { return String(view.feed.info(photo).faces) === String(cut); });
+        tryVerify(function() {
+            const info = view.feed.info(photo);
+            return info !== null && String(info.faces) === String(cut);
+        });
         // The photo on screen is still the old one: so are the kept faces.
         compare(row(view).uri, old);
         compare(facesOf(row(view)), "[]");
@@ -150,5 +181,29 @@ FeedCase {
         compare(row(next).uri, "old");
         show(next, photo);
         compare(row(next).uri, picture(data.tag));
+    }
+
+    // A list with the new hash arrives between reading the picture and showing it.
+    function test_editedWhileLoading_data() {
+        return versions();
+    }
+
+    function test_editedWhileLoading(data) {
+        const view = start(data.tag);
+        const old = picture(data.tag);
+        const holder = createTemporaryObject(holders, test, { feed: view.feed });
+        const held = createTemporaryObject(faders, test, { feed: holder, framingWait: 60000 });
+        held.show(photo);
+        tryCompare(holder, "isRead", true);
+
+        change("edited=" + photo);
+        refresh(view);
+        holder.tellFaces([]);
+        tryCompare(held, "shownId", photo);
+        compare(row(view).uri, old);
+
+        showAgain(view);
+        compare(row(view).uri, picture(data.tag));
+        compare(facesOf(row(view)), JSON.stringify(cut));
     }
 }
