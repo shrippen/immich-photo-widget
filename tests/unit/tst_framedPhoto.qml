@@ -70,9 +70,13 @@ FeedCase {
         compare(asked("/faces?id=tall-" + data.tag) - before, data.own);
     }
 
-    // The boxes would be of the edited picture, the widget shows the original.
-    function test_editedPhotoHasNone() {
-        compare(read("v4", "edited-one").info.faces, []);
+    function test_editedFaces_data() {
+        return [{ tag: "v2" }, { tag: "v3" }, { tag: "v4" }];
+    }
+
+    // The boxes are of the edited picture, the one shown.
+    function test_editedFaces(data) {
+        compare(read(data.tag, "edited-" + data.tag).info.faces, [[0.25, 0.1, 0.5, 0.5]]);
     }
 
     function test_refusedFacesKeepTheRest() {

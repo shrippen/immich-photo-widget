@@ -433,13 +433,19 @@ function _toBase64(buffer) {
     return text.length === expected ? text : encodeBase64(new Uint8Array(buffer));
 }
 
+// A picture of a photo, as cropped or turned in Immich; size e.g. "preview". Immich before v2.5
+// cannot edit and passes over `edited`.
+function _picturePath(assetId, size) {
+    return "assets/" + assetId + "/thumbnail?edited=true&size=" + size;
+}
+
 // The photo as a data URI: a QML Image sends no headers, and the key has no place in a URL,
 // where logs keep it.
 function loadPhoto(server, key, assetId, callback) {
     const request = {
         server: server,
         key: key,
-        path: "assets/" + assetId + "/thumbnail?size=preview",
+        path: _picturePath(assetId, "preview"),
         accept: "image/*",
         binary: true
     };
@@ -515,11 +521,6 @@ function readPhoto(server, key, assetId, faces, callback) {
 // v2 the record has the faces; from v3 on they are asked for on their own, with the right
 // face.read.
 function _readFaces(server, key, asset, faces, callback) {
-    // The faces of an edited photo are placed on the edited one, the widget shows the original.
-    if (asset.isEdited) {
-        callback([], false);
-        return;
-    }
     if (Array.isArray(asset.unassignedFaces)) {
         const named = (asset.people || []).reduce(function(all, p) { return all.concat(p.faces || []); }, []);
         callback(_boxes(named.concat(asset.unassignedFaces)), false);
@@ -620,13 +621,12 @@ function fetchAlbums(server, key, callback) {
 
 // The smallest size is WebP unless the server is set otherwise; the preview is mostly JPEG.
 function loadCover(server, key, assetId, callback) {
-    const path = "assets/" + assetId + "/thumbnail?size=";
-    _loadSmall(server, key, path + "thumbnail", function(err, uri) {
+    _loadSmall(server, key, _picturePath(assetId, "thumbnail"), function(err, uri) {
         if (!err || !err.isUnsupported) {
             callback(err, uri);
             return;
         }
-        _loadSmall(server, key, path + "preview", callback);
+        _loadSmall(server, key, _picturePath(assetId, "preview"), callback);
     });
 }
 

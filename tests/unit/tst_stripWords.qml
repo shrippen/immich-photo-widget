@@ -42,6 +42,11 @@ TestCase {
         request.send();
     }
 
+    // E.g. the strip reading a feed it does not have yet.
+    function init() {
+        failOnWarning(/TypeError|ReferenceError/);
+    }
+
     function cleanup() {
         change("");
     }
@@ -55,7 +60,9 @@ TestCase {
 
     // The strip with the keyboard on a tile that is not the photo on screen.
     function focusOther(feed, shown) {
-        const strip = createTemporaryObject(strips, test, { feed: feed, currentId: shown });
+        const strip = createTemporaryObject(strips, test, { feed: feed });
+        // After the feed, as in LargePhoto: createObject would set it first, by name.
+        strip.currentId = shown;
         waitForRendering(strip, 100);
         const tiles = [];
         (function walk(item) {

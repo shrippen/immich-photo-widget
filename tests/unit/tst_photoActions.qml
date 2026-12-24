@@ -135,13 +135,13 @@ TestCase {
 
         s.actions.toggleFavorite();
         compare(s.actions.isFavorite, true);
-        tryVerify(function() { return Object.keys(s.feed._changing).length === 0; });
+        tryVerify(function() { return Object.keys(s.feed._records._changing).length === 0; });
         compare(s.actions.isFavorite, true);
         compare(serverMark(data.tag, "own"), true);
 
         s.actions.toggleFavorite();
         compare(s.actions.isFavorite, false);
-        tryVerify(function() { return Object.keys(s.feed._changing).length === 0; });
+        tryVerify(function() { return Object.keys(s.feed._records._changing).length === 0; });
         compare(serverMark(data.tag, "own"), false);
         compare(s.notices.count, 0);
     }
@@ -386,7 +386,7 @@ TestCase {
         compare(favorite.text, "Remove from favorites");
         compare(favorite.Accessible.name, favorite.text);
         compare(favorite.icon.name, "love");
-        tryVerify(function() { return Object.keys(s.feed._changing).length === 0; });
+        tryVerify(function() { return Object.keys(s.feed._records._changing).length === 0; });
         keyClick(Qt.Key_Space);
         compare(favorite.text, "Add to favorites");
         compare(favorite.icon.name, "love-symbolic");
