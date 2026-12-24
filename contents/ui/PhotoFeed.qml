@@ -42,6 +42,9 @@ QtObject {
     // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
     property string photoError: Errors.ErrorKind.NONE
 
+    // Another widget took a new key for this server: this one's has to be read again.
+    signal keyOutdated()
+
     // A photo that failed in an outage is worth another try.
     signal photoDue()
 
@@ -56,7 +59,9 @@ QtObject {
 
     property var _all: []
     readonly property var _list: _keeper.standIn || _all
-    readonly property PhotoKeeper _keeper: PhotoKeeper {}
+    readonly property PhotoKeeper _keeper: PhotoKeeper {
+        onOutdated: feed.keyOutdated()
+    }
     // Which photos are favorites, e.g. { "1a2b": true }, and which are being changed.
     property var _favorites: ({})
     property var _changing: ({})
@@ -380,6 +385,11 @@ QtObject {
 
     // This photo is about to leave the list because the server no longer shows it.
     signal dropped(string assetId)
+
+    // The key has just been read from the wallet, also when it is the same.
+    function keyLoaded() {
+        _keeper.keyLoaded(serverUrl);
+    }
 
     // Drops what is kept of this server, e.g. for a new key.
     function forgetKept() {

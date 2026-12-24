@@ -51,6 +51,7 @@ QtObject {
 
     readonly property PhotoFeed feed: PhotoFeed {
         widgetId: state.widgetId
+        onKeyOutdated: Qt.callLater(state._loadKey)
         serverUrl: state._serverUrl
         kind: state.settings.contentSource
         ids: {
@@ -98,6 +99,9 @@ QtObject {
             _walletLocked = !ok;
             if (!ok) {
                 _keyLog.report({ kind: Errors.ErrorKind.LOCKED });
+            }
+            if (ok) {
+                feed.keyLoaded();
             }
             feed.apiKey = key;
         });

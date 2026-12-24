@@ -5,6 +5,7 @@
 //
 //   photo_user  which source each widget shows, e.g. ("12", "https://nas recent")
 //   kept_photo  the pictures of these sources
+//   key_mark    how often a new key has emptied a server: a number, nothing of the key
 //
 // One rule for several widgets: a source no widget shows any more is emptied, e.g. after another
 // server address; what another widget still shows stays. A widget only forgets in its own source,
@@ -27,7 +28,9 @@ var Outcome = {
     NOT_KEPT: "notKept",
     ADDED: "added",
     REPLACED: "replaced",
-    FULL: "full"
+    FULL: "full",
+    // A new key was entered since this widget read its own.
+    OUTDATED: "outdated"
 };
 
 const CREATE = [
@@ -35,7 +38,8 @@ const CREATE = [
     + "used INTEGER NOT NULL)",
     "CREATE TABLE IF NOT EXISTS kept_photo (source TEXT NOT NULL, photo TEXT NOT NULL, "
     + "server TEXT NOT NULL, uri TEXT NOT NULL, size INTEGER NOT NULL, info TEXT, favorite INTEGER, "
-    + "shown INTEGER NOT NULL, PRIMARY KEY (source, photo))"
+    + "shown INTEGER NOT NULL, PRIMARY KEY (source, photo))",
+    "CREATE TABLE IF NOT EXISTS key_mark (server TEXT PRIMARY KEY, mark INTEGER NOT NULL)"
 ];
 
 // A damaged database keeps nothing.
@@ -102,6 +106,17 @@ function _isFull(tx, source, size) {
     return { isFull: isFull, hasOwn: all.own > 0 };
 }
 
+function _markOf(tx, server) {
+    const rows = tx.executeSql("SELECT mark FROM key_mark WHERE server = ?", [server]).rows;
+    return rows.length > 0 ? Number(rows.item(0).mark) : 0;
+}
+
+function mark(server) {
+    let found = 0;
+    _run(function(tx) { found = _markOf(tx, server); });
+    return found;
+}
+
 // The widget shows this source from now on.
 function claim(widget, source, now) {
     _run(function(tx) {
@@ -119,7 +134,7 @@ function release(widget, now) {
 }
 
 // A new photo, or one another widget of the source has kept: what is null stays as it was.
-// photo: { widget, source, server, id, uri, info (or null), favorite (or null) }
+// photo: { widget, source, server, id, uri, info (or null), favorite (or null), mark (if known) }
 // { outcome: Outcome, dropped: ids of this source that had to leave }
 function keep(photo, now, whenFull) {
     const done = { outcome: Outcome.NOT_KEPT, dropped: [] };
@@ -131,6 +146,10 @@ function keep(photo, now, whenFull) {
     const favorite = photo.favorite === null ? null : Number(photo.favorite);
 
     _run(function(tx) {
+        if (photo.mark !== undefined && photo.mark !== _markOf(tx, photo.server)) {
+            done.outcome = Outcome.OUTDATED;
+            return;
+        }
         const room = _isFull(tx, photo.source, photo.uri.length);
         if (room.isFull && room.hasOwn && whenFull === WhenFull.SKIP) {
             done.outcome = Outcome.FULL;
@@ -218,6 +237,7 @@ function forgetGone(server, photo) {
 function forgetServer(server) {
     _run(function(tx) {
         tx.executeSql("DELETE FROM kept_photo WHERE server = ?", [server]);
+        tx.executeSql("INSERT OR REPLACE INTO key_mark VALUES (?, ?)", [server, _markOf(tx, server) + 1]);
     });
 }
 

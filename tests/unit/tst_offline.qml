@@ -495,4 +495,31 @@ FeedCase {
         verify(s.feed.photos.some(function(p) { return p.id === chosen; }));
         tryCompare(s.view, "shownId", chosen);
     }
+
+    // Another widget took a new key: this one, with the old key, stores nothing until it has
+    // read its own anew.
+    function test_keyOutdated() {
+        setWidget();
+        let stored = false;
+        createTemporaryObject(stores, test).save(server, "key", function(ok) { stored = ok; });
+        tryVerify(function() { return stored; });
+        const state = createTemporaryObject(states, test,
+            { settings: createTemporaryObject(configs, test), widgetId: widget });
+        const s = { view: createTemporaryObject(slideshows, test, { feed: state.feed }) };
+        tryVerify(function() { return s.view.shownId !== ""; });
+        wait(written);
+        compare(keptIds("favorites"), "favorite-0000");
+
+        // As the other widget does it.
+        Store.forgetServer(server);
+        const reads = DBus.SessionBus.reads;
+        next(s);
+        wait(written);
+        compare(keptIds("favorites"), "");
+        compare(DBus.SessionBus.reads, reads + 1);
+
+        next(s);
+        wait(written);
+        compare(keptIds("favorites"), "favorite-0002");
+    }
 }

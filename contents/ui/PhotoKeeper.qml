@@ -17,6 +17,9 @@ QtObject {
     // The photo shown last.
     property string shownId: ""
 
+    // Another widget took a new key: nothing is stored until keyLoaded().
+    signal outdated()
+
     // Longer than the fade of PhotoFader.
     readonly property int writeDelay: 1000
     // How old the time of a kept photo gets before it is written anew.
@@ -27,6 +30,9 @@ QtObject {
     // Which photos came out of the database, e.g. { "1a2b": true }
     property var _copies: ({})
     property var _waiting: []
+    // The server's mark when its key was last read; undefined: not read from the wallet.
+    property var _mark
+    property string _markServer: ""
     // What the claimed source has kept, so a turn needs no look into the database:
     // { "1a2b": { shown, info (JSON or null), favorite (or null) } }
     property var _known: ({})
@@ -70,6 +76,16 @@ QtObject {
     function _write() {
         _later.stop();
         _waiting.splice(0).forEach(function(write) { write(); });
+    }
+
+    // The key of this server has just been read.
+    function keyLoaded(server) {
+        const mark = Store.mark(server);
+        if (server === _markServer && mark !== _mark) {
+            _known = {};
+        }
+        _markServer = server;
+        _mark = mark;
     }
 
     function claim(widget, source) {
@@ -125,15 +141,19 @@ QtObject {
         }
         _known[photo.id] = { shown: now, info: photo.info === null ? null : JSON.stringify(photo.info),
                              favorite: photo.favorite };
+        const marked = Object.assign({ mark: _mark }, photo);
 
         _queue(function() {
-            const done = Store.keep(photo, now, isDue ? Store.WhenFull.REPLACE : Store.WhenFull.SKIP);
+            const done = Store.keep(marked, now, isDue ? Store.WhenFull.REPLACE : Store.WhenFull.SKIP);
             keeper._isFull = done.outcome === Store.Outcome.FULL || done.outcome === Store.Outcome.REPLACED;
             if (done.outcome === Store.Outcome.REPLACED) {
                 keeper._replacedAt = now;
             }
-            if (done.outcome === Store.Outcome.FULL) {
+            if (done.outcome === Store.Outcome.FULL || done.outcome === Store.Outcome.OUTDATED) {
                 delete keeper._known[photo.id];
+            }
+            if (done.outcome === Store.Outcome.OUTDATED) {
+                keeper.outdated();
             }
             done.dropped.forEach(function(id) { delete keeper._known[id]; });
         });
