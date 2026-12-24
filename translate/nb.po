@@ -464,6 +464,9 @@ msgstr "velge album"
 msgid "choose people"
 msgstr "velge personer"
 
+msgid "keep faces in the picture"
+msgstr "ikke kutte ansikter"
+
 msgid "%1 (optional)"
 msgstr "%1 (valgfritt)"
 

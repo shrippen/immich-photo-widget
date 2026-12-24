@@ -464,6 +464,9 @@ msgstr "välja album"
 msgid "choose people"
 msgstr "välja personer"
 
+msgid "keep faces in the picture"
+msgstr "inte skära av ansikten"
+
 msgid "%1 (optional)"
 msgstr "%1 (valfritt)"
 

@@ -179,9 +179,7 @@ Rectangle {
                 _isSentBack = true;
                 step = SetupView.Step.ADDRESS;
             }
-            _problem = err.kind === Errors.ErrorKind.NOT_STORED
-                ? i18n("The key could not be saved. Please unlock the KDE wallet and press “Next” again.")
-                : errorTexts.refusal(err);
+            _problem = errorTexts.setupRefusal(err);
             return;
         }
         _lacking = lacking;

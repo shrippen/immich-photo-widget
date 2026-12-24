@@ -124,6 +124,7 @@ PlasmoidItem {
 
     compactRepresentation: CompactPhoto {
         photo: photoStage.shownSource
+        faces: photoStage.shownFaces
         logo: Plasmoid.icon
         info: photoActions.info
         orientation: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? Qt.Vertical : Qt.Horizontal

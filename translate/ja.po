@@ -460,6 +460,9 @@ msgstr "アルバムを選ぶ"
 msgid "choose people"
 msgstr "人物を選ぶ"
 
+msgid "keep faces in the picture"
+msgstr "顔が切れないようにする"
+
 msgid "%1 (optional)"
 msgstr "%1（任意）"
 

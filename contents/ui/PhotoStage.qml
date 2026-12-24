@@ -19,6 +19,7 @@ Item {
     // SlideshowView or DailyPhotoView
     readonly property var view: loader.item
     readonly property string shownSource: view ? view.shownSource : ""
+    readonly property var shownFaces: view ? view.shownFaces : []
 
     anchors.fill: parent
 
