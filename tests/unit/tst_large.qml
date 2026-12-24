@@ -585,7 +585,7 @@ TestCase {
             property var photos: []
             property var waiting: []
             signal photoDue()
-            function info(id) {} function lookUp(id) {}
+            function info(id) {} function askAbout(assetId) {}
             function loadSmall(id, callback) {
                 waiting.push(callback);
             }
@@ -611,7 +611,7 @@ TestCase {
             property bool isAway: true
             property int asks: 0
             signal photoDue()
-            function info(id) {} function lookUp(id) {}
+            function info(id) {} function askAbout(assetId) {}
             function loadSmall(id, callback) {
                 asks++;
                 // One pixel

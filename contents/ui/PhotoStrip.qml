@@ -140,7 +140,7 @@ Item {
         // Asked only for the photo somebody stops at.
         onActiveFocusChanged: {
             if (activeFocus) {
-                strip.feed.lookUp(pictureId);
+                strip.feed.askAbout(pictureId);
             }
         }
 

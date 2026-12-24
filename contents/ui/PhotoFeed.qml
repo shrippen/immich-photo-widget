@@ -259,10 +259,16 @@ QtObject {
         return _infos[assetId] || null;
     }
 
-    // Asks once per photo for what the lists do not tell, and for the heart of a photo no list
-    // has told about, e.g. the photo of the day from an older list.
+    // For the photo on screen: its details stay, and are asked again after a failure.
     function lookUp(assetId) {
         _onScreen = assetId;
+        askAbout(assetId);
+    }
+
+    // Asks once per photo for what the lists do not tell, and for the heart of a photo no list
+    // has told about, e.g. the photo of the day from an older list. On its own for a photo
+    // beside the one on screen, e.g. a tile of the strip: its details may be forgotten again.
+    function askAbout(assetId) {
         if (assetId === "" || assetId in _infos || _asked[assetId]) {
             return;
         }
@@ -274,7 +280,9 @@ QtObject {
             }
             delete feed._asked[assetId];
             if (err) {
-                feed._lookAgain.start();
+                if (assetId === feed._onScreen) {
+                    feed._lookAgain.start();
+                }
                 return;
             }
             // Another photo's answer says nothing about the one on screen.
