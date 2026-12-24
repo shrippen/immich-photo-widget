@@ -121,4 +121,34 @@ FeedCase {
         verify(kept.uri !== old);
         compare(facesOf(kept), JSON.stringify(cut));
     }
+
+    // Kept before the widget noted which picture it keeps: it may be any.
+    function test_unmarkedCopyIsReplaced_data() {
+        return versions();
+    }
+
+    function test_unmarkedCopyIsReplaced(data) {
+        const view = start(data.tag);
+        show(view, photo);
+        row(view);
+        // As the table was, with a picture of then.
+        verify(Database.run(function(tx) {
+            tx.executeSql("ALTER TABLE widget_photo RENAME TO newer");
+            tx.executeSql("CREATE TABLE widget_photo (widget TEXT NOT NULL, photo TEXT NOT NULL, "
+                + "source TEXT NOT NULL, server TEXT NOT NULL, mark INTEGER NOT NULL, uri TEXT NOT NULL, "
+                + "size INTEGER NOT NULL, info TEXT, favorite INTEGER, shown INTEGER NOT NULL, "
+                + "PRIMARY KEY (widget, photo))");
+            tx.executeSql("INSERT INTO widget_photo SELECT widget, photo, source, server, mark, 'old', 3, "
+                + "info, favorite, shown FROM newer");
+            tx.executeSql("DROP TABLE newer");
+        }));
+
+        const again = createTemporaryObject(feeds, test, { serverUrl: view.feed.serverUrl,
+            apiKey: "key", kind: "favorites", widgetId: view.feed.widgetId });
+        tryVerify(function() { return again.photos.length > 1; });
+        const next = { feed: again, fader: createTemporaryObject(faders, test, { feed: again }) };
+        compare(row(next).uri, "old");
+        show(next, photo);
+        compare(row(next).uri, picture(data.tag));
+    }
 }
