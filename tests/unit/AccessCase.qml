@@ -113,9 +113,9 @@ TestCase {
         tryVerify(function() { return got.done; });
     }
 
-    function storeKey() {
+    function storeKey(key = "key") {
         const got = { ok: null };
-        make(stores).save(server, "key", function(ok) { got.ok = ok; });
+        make(stores).save(server, key, function(ok) { got.ok = ok; });
         tryVerify(function() { return got.ok; });
     }
 

@@ -25,8 +25,15 @@ This file holds only what is particular to this repository.
 - `tests/run.sh` runs everything (needs `qt6-declarative`). `tests/fake_immich.py` plays
   Immich v2, v3 and v4; a new API call gets its answer there.
 
+## Demo
+
+- `demo/` starts the widget with made-up photos and takes the screenshots: `demo/README.md`.
+  Internal, never in the package or in a text for users.
+
 ## Repository (this project)
 
-- CI runs on Gitea (`.gitea/workflows/ci.yml`). The merge waits for its job `test`.
+- CI runs on the GitHub mirror (`.github/workflows/ci.yml`) and reports back to Gitea as the
+  commit status `github / test`. The merge waits for it to show success on the latest commit.
+- Releases come out on GitHub only (`.github/workflows/release.yml`); steps: `RELEASE.md`.
 - `ARCHITECTURE.md` is still missing (skill `architektur`).
 - Not covered by CI: the widget in a running Plasma session.

@@ -9,6 +9,7 @@
                 "Name": "NotDonnovan"
             }
         ],
+        "BugReportUrl": "https://github.com/shrippen/immich-photo-widget/issues",
         "Category": "Photos",
         "Description": "Show photos from your Immich server on the desktop",
         "Description[de]": "Zeigt Fotos von deinem Immich-Server auf dem Desktop",
@@ -20,7 +21,7 @@
         "Description[nb]": "Viser bilder fra Immich-serveren din på skrivebordet",
         "Description[sv]": "Visar foton från din Immich-server på skrivbordet",
         "Description[zh_CN]": "在桌面上显示 Immich 服务器中的照片",
-        "Icon": "image-x-generic",
+        "Icon": "/icons/widget.svg",
         "Id": "io.github.shrippen.immich-photo-widget",
         "License": "GPL-2.0-or-later",
         "Name": "Immich Photo Widget",
@@ -33,8 +34,8 @@
         "Name[nb]": "Immich-bildewidget",
         "Name[sv]": "Immich-fotowidget",
         "Name[zh_CN]": "Immich 照片小部件",
-        "Version": "1.0.1",
-        "Website": "https://git.arianw.de/shrippen/immich-photo-widget"
+        "Version": "0.1.0",
+        "Website": "https://github.com/shrippen/immich-photo-widget"
     },
     "X-Plasma-API-Minimum-Version": "6.2"
 }

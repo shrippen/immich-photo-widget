@@ -2,7 +2,8 @@
 *.qmlc
 *.jsc
 
-# Package archives
+# Package archives and demo shots
+dist/
 *.plasmoid
 *.tar.gz
 *.zip

@@ -13,6 +13,8 @@ T.AbstractButton {
     property string photo: ""
     // Of this photo, see PhotoCaption
     property var info: null
+    // Shown while there is no photo
+    property string logo: ""
     property int orientation: Qt.Horizontal
     // Whether the full view is open, and whether it was when the press began: Plasma closes it as
     // soon as it loses the focus, and the click that follows would open it again.
@@ -82,11 +84,12 @@ T.AbstractButton {
         }
 
         Kirigami.Icon {
+            objectName: "logo"
             anchors.centerIn: parent
             width: parent.side
             height: parent.side
             visible: compact.photo === ""
-            source: "image-x-generic"
+            source: compact.logo
         }
     }
 

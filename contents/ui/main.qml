@@ -13,6 +13,10 @@ PlasmoidItem {
     Plasmoid.backgroundHints: config.frameStyle === Frames.Frame.PLASMA
         ? PlasmaCore.Types.DefaultBackground : PlasmaCore.Types.NoBackground
 
+    // The logo with its whole address: not every place in Plasma finds the path in metadata.json
+    // ("/icons/widget.svg", inside the package).
+    Plasmoid.icon: Qt.resolvedUrl("../icons/widget.svg")
+
     readonly property bool isInPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
                                       || Plasmoid.formFactor === PlasmaCore.Types.Vertical
 
@@ -105,6 +109,7 @@ PlasmoidItem {
 
     compactRepresentation: CompactPhoto {
         photo: photoStage.shownSource
+        logo: Plasmoid.icon
         info: photoActions.info
         orientation: Plasmoid.formFactor === PlasmaCore.Types.Vertical ? Qt.Vertical : Qt.Horizontal
         expanded: root.expanded

@@ -28,7 +28,7 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 
 ```bash
 # Clone the repository
-git clone https://git.arianw.de/shrippen/immich-photo-widget.git
+git clone https://github.com/shrippen/immich-photo-widget.git
 
 # Install
 cd immich-photo-widget/
@@ -71,7 +71,7 @@ after a change run `python3 translate/gen.py && translate/build.sh` (needs `gett
 Continues [Plasma-Immich-Gallery](https://github.com/NotDonnovan/Plasma-Immich-Gallery) by
 NotDonnovan. GPL-2.0-or-later, see [LICENSE](LICENSE). Not affiliated with Immich.
 
-What comes next: the [issues](https://git.arianw.de/shrippen/immich-photo-widget/issues).
+Problems and wishes: the [issues](https://github.com/shrippen/immich-photo-widget/issues).
 
 The plugin id changed: remove the old widget (`com.notd.immich-gallery`) and set up the new one.
 The old widget kept the API key readable in a file and sent it in addresses. Delete that key in Immich

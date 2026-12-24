@@ -210,6 +210,29 @@ AccessCase {
         verify(focused(view) === card, "focus is not on the card");
     }
 
+    // The other way round: “Check again” finds the key refused, and the card makes way for the
+    // fields. The keyboard must not stay on the unseen button, which Space would press again.
+    function test_cardGoes() {
+        storeKey("typo");
+        change("fail=503");
+        const view = inWindow("configConnection.qml", { cfg_serverUrl: server, cfg_keyRevision: 1 });
+        tryVerify(function() { return button(view, "Check again") !== undefined; });
+        button(view, "Check again").forceActiveFocus(Qt.TabFocusReason);
+        const card = findChild(view, "card");
+
+        change("");
+        keyClick(Qt.Key_Return);
+        tryVerify(function() { return !card.visible; });
+        wait(100);
+        verify(focused(view) === fields(view)[1], "focus is not on the key");
+
+        const before = requests().length;
+        keyClick(Qt.Key_Space);
+        wait(200);
+        compare(requests().length, before);
+        verify(!card.visible);
+    }
+
     // Buttons that go away with their press.
     function test_goneButton_data() {
         return [{ tag: "cancel", press: "Cancel" }, { tag: "check again", press: "Check again" }];
