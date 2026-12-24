@@ -78,7 +78,7 @@ Item {
                 fader._reveal();
             }
         }));
-        fader.feed.loadPhoto(id, _life.bind(function(err, dataUri) {
+        fader.feed.loadPhoto(id, _life.bind(function(err, dataUri, thumbhash) {
             if (request !== fader._request) {
                 return;
             }
@@ -92,6 +92,7 @@ Item {
             fader._back.opacity = 0;
             // Emptied first: the same address again would not load again.
             fader._back.source = "";
+            fader._back.thumbhash = thumbhash || "";
             fader._back.source = dataUri;
         }));
     }
@@ -182,7 +183,7 @@ Item {
         shownId = _pendingId;
         _pendingId = "";
         _failedId = "";
-        feed.photoArrived(shownId, String(image.source));
+        feed.photoArrived(shownId, String(image.source), image.thumbhash);
         shown(shownId);
     }
 
@@ -222,6 +223,8 @@ Item {
 
     component Photo: FramedPhoto {
         id: photo
+        // Of the picture as it was asked for, see PhotoFeed.loadPhoto.
+        property string thumbhash: ""
         anchors.fill: parent
         unfit: fader.unfit
         // A photo with its backdrop fades as one picture.

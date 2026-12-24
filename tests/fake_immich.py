@@ -53,6 +53,9 @@ CHANGES = {}
 # `hold=search` keeps every answer to a path that starts so until the next /change.
 HOLD_LIMIT = 30
 
+# `edited` names photos cropped in Immich since: another thumbhash, picture and faces, as for the
+# ids "edited-…". Without it the edit is undone.
+
 # GET /v4/api/change?albums=300 puts so many in place of the two albums.
 
 # `archived`, `locked`, `trashed`, `deleted`, `forbidden` and `removed` name photos, e.g.
@@ -151,7 +154,7 @@ def faces(name):
     """The face records of a photo."""
     width, height = FACE_PICTURE
     boxes = FACES.get(name.split("-")[0], [])
-    if name.startswith(EDITED):
+    if is_edited(name):
         (width, height), boxes = EDITED_FACE_PICTURE, EDITED_FACES
     return [{"id": f"face-{n}", "boundingBoxX1": x1, "boundingBoxY1": y1, "boundingBoxX2": x2,
              "boundingBoxY2": y2, "imageWidth": width, "imageHeight": height}
@@ -227,10 +230,20 @@ def changed(name):
     return CHANGES.get(name, "").split(",")
 
 
+def is_edited(name):
+    return name.startswith(EDITED) or name in changed("edited")
+
+
+def thumbhash(name):
+    """Immich hashes the picture itself: an edit changes it, a heart or a description does not."""
+    return name + ("-edited" if is_edited(name) else "")
+
+
 def with_changes(assets):
     """The assets as they are after /change."""
     late = [LATE_ASSET] if "added" in CHANGES else []
-    current = [dict(a, isFavorite=MARKED.get(a["id"], a["isFavorite"])) for a in assets + late]
+    current = [dict(a, isFavorite=MARKED.get(a["id"], a["isFavorite"]), thumbhash=thumbhash(a["id"]))
+               for a in assets + late]
     for field, value, ids in (("visibility", "archive", changed("archived")),
                               ("visibility", "locked", changed("locked")),
                               ("isTrashed", True, changed("trashed"))):
@@ -335,7 +348,7 @@ class Handler(BaseHTTPRequestHandler):
         if name.startswith("truncated"):
             return self.answer(png(name)[:40], mime="image/png")
         # Immich before v2.5 knows no `edited` and passes over it.
-        if name.startswith(EDITED) and edited == "true":
+        if is_edited(name) and edited == "true":
             return self.answer(png(name, *EDITED_SHAPE), mime="image/png")
         # cover-…, the many albums, stay PNG: a picture for every Qt.
         if name.startswith("webp") or size == "thumbnail" and not name.startswith("cover-"):
@@ -415,7 +428,7 @@ class Handler(BaseHTTPRequestHandler):
         for field, value in (("localDateTime", taken), ("exifInfo", exif), ("people", people)):
             if value is not None:
                 body[field] = value
-        if name.startswith(EDITED):
+        if is_edited(name):
             body["isEdited"] = True
         if version < 3:
             found = faces(name)
