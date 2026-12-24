@@ -108,6 +108,7 @@ Item {
         readonly property string pictureId: photo ? photo.id : ""
         readonly property bool isCurrent: pictureId === strip.currentId
         property string uri: ""
+        readonly property var info: strip.feed.info(pictureId)
 
         // Fetch is called a moment later; a tile gone by then must not run it.
         readonly property Lifetime _life: Lifetime {}
@@ -124,7 +125,9 @@ Item {
         padding: KanteStyle.lineWidth * 2
         focusPolicy: Qt.TabFocus
         Accessible.role: Accessible.Button
-        Accessible.name: i18n("Photo %1 of %2", strip._first + index + 1, strip.count)
+        // Number, and date and place where known, e.g. "Photo 3 of 9, Hamburg, June 2019".
+        Accessible.name: [i18n("Photo %1 of %2", strip._first + index + 1, strip.count), words.text]
+            .filter(Boolean).join(", ")
         Accessible.checkable: true
         Accessible.checked: isCurrent
         Accessible.onPressAction: clicked()
@@ -133,6 +136,21 @@ Item {
         onClicked: strip.picked(pictureId)
 
         // Once all is in place: a tile about to move must not ask for its first photo.
+        // Asked only for the photo somebody stops at.
+        onActiveFocusChanged: {
+            if (activeFocus) {
+                strip.feed.lookUp(pictureId);
+            }
+        }
+
+        // For its words alone: the date and place as the caption writes them.
+        PhotoCaption {
+            id: words
+            visible: false
+            info: tile.info
+            showPeople: false
+        }
+
         onPictureIdChanged: {
             uri = pictures.uri(pictureId);
             Qt.callLater(fetchLater);
