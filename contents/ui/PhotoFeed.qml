@@ -366,6 +366,7 @@ QtObject {
             id: assetId,
             uri: dataUri,
             info: info(assetId),
+            thumbhash: _records.thumbhash(assetId),
             favorite: _records.heart(assetId)
         });
         if (isCopy) {

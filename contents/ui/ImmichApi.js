@@ -466,8 +466,8 @@ function readFavorite(server, key, assetId, callback) {
 
 // What the widget tells about one photo: callback(error, { isFavorite, info, refusedFaces }),
 // e.g. info { taken: "2019-06-15T14:00:00.000Z", place: "Hamburg", people: ["Lina"],
-// faces: [[0.4, 0.1, 0.6, 0.3]] }, without `faces` when asking for them failed. refusedFaces: the
-// key may not read faces.
+// faces: [[0.4, 0.1, 0.6, 0.3]], thumbhash: "1QcSHQ…" }, without `faces` when asking for them
+// failed. refusedFaces: the key may not read faces.
 function readPhoto(server, key, assetId, faces, callback) {
     _json(server, key, "assets/" + assetId, null, function(err, asset) {
         if (err) {
@@ -516,11 +516,13 @@ function _boxes(faces) {
 }
 
 // The server leaves out what the key may not see. localDateTime is the time at the place where
-// the photo was taken, written as UTC.
+// the photo was taken, written as UTC. thumbhash is Immich's hash of the picture: it tells the
+// picture these details are of, and changes when the photo is edited.
 function _infoOf(asset) {
     const exif = asset.exifInfo || {};
     const named = (asset.people || []).filter(function(p) { return !p.isHidden; });
     return {
+        thumbhash: asset.thumbhash || "",
         taken: asset.localDateTime || "",
         place: exif.city || exif.country || "",
         people: named.map(function(p) { return (p.name || "").trim(); }).filter(Boolean)
