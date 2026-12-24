@@ -45,6 +45,7 @@ TestCase {
     }
 
     Component { id: stores; KeyStore {} }
+    Component { id: spies; SignalSpy {} }
 
     function i18n(text) {
         return text;
@@ -162,16 +163,35 @@ TestCase {
         tryVerify(function() { return actions.hasPhoto; });
     }
 
+    // Started on battery without a network: the battery holds the change of photos only.
+    function test_batteryKeepsTrying() {
+        const server = "http://127.0.0.1:1";
+        DBus.SessionBus.reset();
+        DBus.UPower.set({ onBattery: true });
+        const got = { done: false };
+        createTemporaryObject(stores, test).save(server, "key", function() { got.done = true; });
+        tryVerify(function() { return got.done; });
+
+        const widget = load(PlasmaCore.Types.Planar, { serverUrl: server, keyRevision: 1, pauseOnBattery: true });
+        const feed = widget.spiedActions.feed;
+        feed.firstRetry = 100;
+        feed.reload();
+        const spy = createTemporaryObject(spies, test, { target: feed, signalName: "loadingChanged" });
+        // Two tries, each begins and ends.
+        tryVerify(function() { return spy.count >= 4; });
+        DBus.UPower.reset();
+    }
+
     function test_lockedScreenRests() {
         DBus.SessionBus.reset();
         const widget = load(PlasmaCore.Types.Planar);
         const feed = widget.spiedActions.feed;
-        verify(!feed.isResting);
+        verify(!feed.isUnwatched);
 
         DBus.SessionBus.lockScreen(true);
-        verify(feed.isResting);
+        verify(feed.isUnwatched);
         DBus.SessionBus.lockScreen(false);
-        verify(!feed.isResting);
+        verify(!feed.isUnwatched);
     }
 
     // The desktop gives a new widget the size of its root item.

@@ -103,8 +103,8 @@ Item {
             dailyView.update();
         }
         // The day may have changed while nobody looked.
-        function onIsRestingChanged() {
-            if (!dailyView.feed.isResting) {
+        function onIsUnwatchedChanged() {
+            if (!dailyView.feed.isUnwatched) {
                 dailyView.update();
             }
         }
@@ -119,7 +119,7 @@ Item {
     Timer {
         interval: dailyView.checkInterval
         repeat: true
-        running: !dailyView.feed.isResting
+        running: !dailyView.feed.isUnwatched
         onTriggered: dailyView.update()
     }
 

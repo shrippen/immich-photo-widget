@@ -54,8 +54,8 @@ PlasmoidItem {
 
     Binding {
         target: photoState.feed
-        property: "isResting"
-        value: restWatch.isResting
+        property: "isUnwatched"
+        value: restWatch.isUnwatched
     }
 
     // What the bar and the context menu do with the photo on screen.
@@ -109,6 +109,7 @@ PlasmoidItem {
             feed: photoState.feed
             settings: root.config
             widgetId: String(Plasmoid.id)
+            isResting: restWatch.isResting
         }
     }
 

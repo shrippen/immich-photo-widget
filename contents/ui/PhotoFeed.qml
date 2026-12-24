@@ -27,7 +27,7 @@ QtObject {
     // Ids of photos this widget never shows.
     property var hidden: []
     // Nobody looks: the timers' turns wait, and each one that came is made up once.
-    property bool isResting: false
+    property bool isUnwatched: false
 
     // What came of it
     readonly property var photos: hidden.length === 0
@@ -92,7 +92,7 @@ QtObject {
     readonly property Timer _retry: Timer {
         interval: feed.firstRetry
         onTriggered: {
-            if (feed.isResting) {
+            if (feed.isUnwatched) {
                 feed._isRetryDue = true;
                 return;
             }
@@ -111,7 +111,7 @@ QtObject {
         repeat: true
         running: feed._all.length > 0
         onTriggered: {
-            if (feed.isResting) {
+            if (feed.isUnwatched) {
                 feed._isRefreshDue = true;
                 return;
             }
@@ -130,8 +130,8 @@ QtObject {
 
     onHiddenChanged: Qt.callLater(_fillUp)
 
-    onIsRestingChanged: {
-        if (isResting) {
+    onIsUnwatchedChanged: {
+        if (isUnwatched) {
             return;
         }
         if (_isRetryDue) {

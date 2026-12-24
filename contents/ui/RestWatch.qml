@@ -3,12 +3,12 @@ import QtQuick
 import "ViewModes.js" as Views
 
 /**
- * Whether nobody looks at the photos, so the widget may rest. A reason whose service or module is
- * missing never applies.
+ * What may rest, and when. A reason whose service or module is missing never applies.
  *
- *   LockWatch  (screen locked)              ──┐
- *   CoverWatch (full screen, not our own)   ──┼─► isResting ──► PhotoFeed ──► views
- *   PowerWatch (on battery, if asked for)   ──┘
+ *   LockWatch  (screen locked)            ──┬─► isUnwatched ──► PhotoFeed ──► views
+ *   CoverWatch (full screen, not our own) ──┤     nobody looks: nothing is asked for
+ *                                           └─► isResting ──► slideshow
+ *   PowerWatch (on battery, if asked for) ────►   no change of photos
  */
 Item {
     id: rest
@@ -20,7 +20,8 @@ Item {
     // Of the widget's screen.
     property rect screenGeometry
 
-    readonly property bool isResting: _isLocked || _isCovered || _savesPower
+    readonly property bool isUnwatched: _isLocked || _isCovered
+    readonly property bool isResting: isUnwatched || _savesPower
 
     readonly property bool _isLocked: lock.item !== null && lock.item.isLocked
     readonly property bool _isCovered: cover.item !== null && cover.item.isCovered && !ownWindow.active

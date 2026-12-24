@@ -59,6 +59,7 @@ FeedCase {
         const rest = make();
         DBus.SessionBus.lockScreen(true);
         verify(rest.isResting);
+        verify(rest.isUnwatched);
         DBus.SessionBus.lockScreen(false);
         verify(!rest.isResting);
     }
@@ -105,6 +106,8 @@ FeedCase {
 
         rest.settings.pauseOnBattery = true;
         tryCompare(rest, "isResting", true);
+        // Somebody may well look.
+        verify(!rest.isUnwatched);
         DBus.UPower.set({ onBattery: false });
         verify(!rest.isResting);
         DBus.UPower.set({ onBattery: true });
@@ -159,7 +162,8 @@ FeedCase {
 
     function test_slideshowRests() {
         const s = slideshow();
-        s.feed.isResting = true;
+        s.view.isResting = true;
+        s.feed.isUnwatched = true;
         const asked = s.feed.asked.length;
         wait(1500);
         compare(s.view.shownId, "a");
@@ -167,7 +171,8 @@ FeedCase {
         verify(!s.view.paused);
 
         // The next turn comes after the usual time, one only.
-        s.feed.isResting = false;
+        s.view.isResting = false;
+        s.feed.isUnwatched = false;
         wait(500);
         compare(s.view.shownId, "a");
         tryCompare(s.view, "shownId", "b");
@@ -175,7 +180,7 @@ FeedCase {
 
     function test_nextWhileResting() {
         const s = slideshow();
-        s.feed.isResting = true;
+        s.view.isResting = true;
         s.view.advance();
         tryCompare(s.view, "shownId", "b");
         // That turn does not start the clock again.
@@ -186,12 +191,31 @@ FeedCase {
     function test_pauseStays() {
         const s = slideshow();
         s.view.togglePause();
-        s.feed.isResting = true;
+        s.view.isResting = true;
         verify(s.view.paused);
-        s.feed.isResting = false;
+        s.view.isResting = false;
         verify(s.view.paused);
         wait(1500);
         compare(s.view.shownId, "a");
+    }
+
+    // On battery the turn alone is held: what is missing or gone is still looked after.
+    function test_heldPhotoLookedAfter() {
+        const s = slideshow();
+        s.view.isResting = true;
+        s.feed.archived = ["a"];
+        s.feed.refreshed();
+        tryCompare(s.view, "shownId", "b");
+    }
+
+    function test_heldPhotoFetched() {
+        const feed = createTemporaryObject(fakes, test, { server: "http://127.0.0.1:1" });
+        feed.list(["a"]);
+        const view = createTemporaryObject(slideshows, test, { feed: feed, isResting: true });
+        wait(300);
+        compare(view.shownId, "");
+        feed.server = server.replace("/v4", "") + "/v4";
+        tryCompare(view, "shownId", "a");
     }
 
     function test_dailyCatchesUp() {
@@ -203,10 +227,10 @@ FeedCase {
         const other = view.shownId === "a" ? "b" : "a";
 
         // As after a new day: the photo to show is another one.
-        feed.isResting = true;
+        feed.isUnwatched = true;
         Store.save(id, "recent", view._day, other);
         verify(view.shownId !== other);
-        feed.isResting = false;
+        feed.isUnwatched = false;
         tryCompare(view, "shownId", other);
     }
 
@@ -219,13 +243,13 @@ FeedCase {
     function test_refreshOnceAfterwards() {
         const feed = connected();
         const spy = createTemporaryObject(spies, test, { target: feed, signalName: "refreshed" });
-        feed.isResting = true;
+        feed.isUnwatched = true;
         refreshNow(feed);
         refreshNow(feed);
         verify(!feed.loading);
         compare(spy.count, 0);
 
-        feed.isResting = false;
+        feed.isUnwatched = false;
         tryCompare(spy, "count", 1);
         wait(100);
         compare(spy.count, 1);
@@ -233,8 +257,8 @@ FeedCase {
 
     function test_nothingDue() {
         const feed = connected();
-        feed.isResting = true;
-        feed.isResting = false;
+        feed.isUnwatched = true;
+        feed.isUnwatched = false;
         verify(!feed.loading);
     }
 
@@ -243,13 +267,13 @@ FeedCase {
             serverUrl: "http://127.0.0.1:1", apiKey: "key"
         });
         tryVerify(function() { return isWaiting(feed); });
-        feed.isResting = true;
+        feed.isUnwatched = true;
         tryVerify(function() { return !isWaiting(feed); });
         wait(100);
         verify(!feed.loading);
         verify(!isWaiting(feed));
 
-        feed.isResting = false;
+        feed.isUnwatched = false;
         verify(feed.loading);
     }
 }
