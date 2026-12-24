@@ -27,7 +27,19 @@ QtObject {
     // How often a key was asked for.
     property int reads: 0
 
+    // The screen locker; without one it does not answer.
+    property bool hasScreenSaver: true
+    property bool isScreenLocked: false
+    signal screenLockChanged(bool isLocked)
+
+    function lockScreen(isLocked) {
+        isScreenLocked = isLocked;
+        screenLockChanged(isLocked);
+    }
+
     function reset() {
+        hasScreenSaver = true;
+        isScreenLocked = false;
         wallet = "kdewallet";
         isLocked = false;
         isCancelled = false;
@@ -57,6 +69,14 @@ QtObject {
     }
 
     function asyncCall(message, resolve, reject) {
+        if (message.service === "org.freedesktop.ScreenSaver") {
+            if (hasScreenSaver) {
+                resolve({ value: isScreenLocked });
+            } else {
+                reject({ error: { message: "stub" } });
+            }
+            return;
+        }
         if (isHeld || message.member === holdAt) {
             held.push({ message: message, resolve: resolve, reject: reject });
             return;

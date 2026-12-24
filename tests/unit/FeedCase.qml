@@ -67,6 +67,11 @@ TestCase {
         feed._source.settings.server = url;
     }
 
+    // Instead of waiting for the next look for new photos.
+    function refreshNow(feed) {
+        feed._refresh.triggered();
+    }
+
     // Lets a feed that never loaded ask again on refresh().
     function allowRefresh(feed) {
         feed._source = { streams: [] };

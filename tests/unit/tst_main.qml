@@ -28,6 +28,7 @@ TestCase {
             property int slideshowInterval: 3600
             property int refreshInterval: 300
             property int dailyResetHour: 0
+            property bool pauseOnBattery: false
             property double widgetOpacity: 1.0
             property var hiddenPhotos: []
             property string contentSource: "recent"
@@ -159,6 +160,18 @@ TestCase {
 
         Plasmoid.configuration.setupOpen = false;
         tryVerify(function() { return actions.hasPhoto; });
+    }
+
+    function test_lockedScreenRests() {
+        DBus.SessionBus.reset();
+        const widget = load(PlasmaCore.Types.Planar);
+        const feed = widget.spiedActions.feed;
+        verify(!feed.isResting);
+
+        DBus.SessionBus.lockScreen(true);
+        verify(feed.isResting);
+        DBus.SessionBus.lockScreen(false);
+        verify(!feed.isResting);
     }
 
     // The desktop gives a new widget the size of its root item.

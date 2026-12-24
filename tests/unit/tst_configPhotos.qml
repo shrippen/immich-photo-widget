@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtTest
+import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui/PhotoSource.js" as Source
 
 PhotosCase {
@@ -295,5 +296,30 @@ PhotosCase {
         again.cfg_refreshInterval = data.seconds + 7;
         compare(refresh(again).currentIndex, data.row);
         compare(again.cfg_refreshInterval, data.seconds + 7);
+    }
+
+    // Only for the slideshow, and only where there is a battery.
+    function test_pauseOnBattery_data() {
+        return [
+            { tag: "laptop", mode: "slideshow", battery: true, shown: true },
+            { tag: "daily", mode: "daily", battery: true, shown: false },
+            { tag: "desktop", mode: "slideshow", battery: false, shown: false }
+        ];
+    }
+
+    function test_pauseOnBattery(data) {
+        DBus.UPower.set({ isThere: true, hasBattery: data.battery });
+        const page = openPage({ cfg_viewMode: data.mode });
+        mouseClick(findAll(page, function(i) { return i instanceof QQC2.Button && i.text === "More"; })[0]);
+        const box = function() {
+            return findAll(page, function(i) { return i.objectName === "pauseOnBattery"; })[0];
+        };
+        wait(50);
+        compare(box().visible, data.shown);
+        if (data.shown) {
+            mouseClick(box());
+            verify(page.cfg_pauseOnBattery);
+        }
+        DBus.UPower.reset();
     }
 }

@@ -2,7 +2,7 @@ import QtQuick
 
 import "ErrorKinds.js" as Errors
 
-/** One photo after the other; it can be paused. */
+/** One photo after the other; it can be paused, and it rests while the feed does. */
 Item {
     id: slideshowView
 
@@ -50,9 +50,9 @@ Item {
         }
     }
 
-    // The next turn counts from now; restart() alone would end a pause.
+    // The next turn counts from now; restart() alone would end a pause or a rest.
     function _awaitTurn() {
-        if (!paused) {
+        if (!paused && !feed.isResting) {
             slideshowTimer.restart();
         }
     }
@@ -250,7 +250,8 @@ Item {
         id: slideshowTimer
         interval: slideshowView.intervalSeconds * 1000
         repeat: true
-        running: !slideshowView.paused && slideshowView.feed.photos.length > 0
+        running: !slideshowView.paused && !slideshowView.feed.isResting
+                 && slideshowView.feed.photos.length > 0
         onTriggered: slideshowView.advance()
     }
 
@@ -258,7 +259,8 @@ Item {
     Timer {
         interval: Math.min(slideshowView.intervalSeconds, slideshowView.catchUpSeconds) * 1000
         repeat: true
-        running: slideshowView.paused && slideshowView.feed.photos.length > 0
+        running: slideshowView.paused && !slideshowView.feed.isResting
+                 && slideshowView.feed.photos.length > 0
                  && (fader.shownId === "" || fader.failedId !== "")
         onTriggered: slideshowView._catchUp()
     }

@@ -102,6 +102,12 @@ Item {
             }
             dailyView.update();
         }
+        // The day may have changed while nobody looked.
+        function onIsRestingChanged() {
+            if (!dailyView.feed.isResting) {
+                dailyView.update();
+            }
+        }
         // The photo of the day is stored already: showing it again is the retry.
         function onPhotoDue() {
             dailyView.update();
@@ -113,7 +119,7 @@ Item {
     Timer {
         interval: dailyView.checkInterval
         repeat: true
-        running: true
+        running: !dailyView.feed.isResting
         onTriggered: dailyView.update()
     }
 

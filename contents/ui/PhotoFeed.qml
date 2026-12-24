@@ -26,6 +26,8 @@ QtObject {
     property bool keepsPlace: true
     // Ids of photos this widget never shows.
     property var hidden: []
+    // Nobody looks: the timers' turns wait, and each one that came is made up once.
+    property bool isResting: false
 
     // What came of it
     readonly property var photos: hidden.length === 0
@@ -71,6 +73,8 @@ QtObject {
     property var _again: null
     // A photo has already brought the next try forward, since the list last loaded.
     property bool _hurried: false
+    property bool _isRetryDue: false
+    property bool _isRefreshDue: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
 
@@ -87,7 +91,13 @@ QtObject {
 
     readonly property Timer _retry: Timer {
         interval: feed.firstRetry
-        onTriggered: feed._tryAgain()
+        onTriggered: {
+            if (feed.isResting) {
+                feed._isRetryDue = true;
+                return;
+            }
+            feed._tryAgain();
+        }
     }
 
     readonly property Deadline _deadline: Deadline {
@@ -100,7 +110,13 @@ QtObject {
         interval: feed.refreshSeconds * 1000
         repeat: true
         running: feed._all.length > 0
-        onTriggered: feed.refresh()
+        onTriggered: {
+            if (feed.isResting) {
+                feed._isRefreshDue = true;
+                return;
+            }
+            feed.refresh();
+        }
     }
 
     // Asks again for the photo on screen after a look-up that failed; the pauses grow.
@@ -113,6 +129,21 @@ QtObject {
     }
 
     onHiddenChanged: Qt.callLater(_fillUp)
+
+    onIsRestingChanged: {
+        if (isResting) {
+            return;
+        }
+        if (_isRetryDue) {
+            _isRetryDue = false;
+            _tryAgain();
+        }
+        // Does nothing while the retry loads.
+        if (_isRefreshDue) {
+            _isRefreshDue = false;
+            refresh();
+        }
+    }
 
     // Goes on loading while all photos loaded so far are hidden.
     function _fillUp() {
@@ -142,6 +173,8 @@ QtObject {
         _run++;
         _retry.stop();
         _retry.interval = firstRetry;
+        _isRetryDue = false;
+        _isRefreshDue = false;
         _lookAgain.stop();
         _lookAgain.interval = firstRetry;
         _hurried = false;
@@ -378,6 +411,7 @@ QtObject {
         const asked = _changes;
         // This is the next try.
         _retry.stop();
+        _isRetryDue = false;
         loading = true;
         Source.nextBatch(source, _deadline.guard(function(err, batch) {
             if (run !== _run) {
