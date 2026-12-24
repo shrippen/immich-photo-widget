@@ -216,6 +216,8 @@ SettingsPage {
             Layout.fillWidth: true
             kind: KanteCallout.Kind.Danger
             text: connectionPage._refusal
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: text
         }
 
         KanteCallout {
@@ -224,9 +226,12 @@ SettingsPage {
             Layout.fillWidth: true
             kind: KanteCallout.Kind.Warn
             text: i18n("%1. Everything else works.", rightTexts.missing(connectionPage._lacking))
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: text
         }
 
         KanteCallout {
+            objectName: "plainNote"
             visible: serverLink.isPlainAtHome(cfg_serverUrl)
             Layout.fillWidth: true
             text: i18n("Not encrypted, which is common in your own network.")
@@ -285,6 +290,8 @@ SettingsPage {
             Layout.fillWidth: true
             kind: _statusKind
             text: _status
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: text
         }
 
         Disclosure {

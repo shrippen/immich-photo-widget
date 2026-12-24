@@ -40,6 +40,8 @@ SettingsPage {
             Layout.fillWidth: true
             visible: cfg_serverUrl === "" || cfg_keyRevision <= 0
             text: i18n("Connect to your photo server first: choose “%1” on the left.", i18n("Connection"))
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: text
         }
 
         KanteSectionLabel {

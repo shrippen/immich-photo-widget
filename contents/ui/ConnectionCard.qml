@@ -41,6 +41,8 @@ KanteCallout {
         return check === ConnectionCard.Check.CONNECTED ? KanteCallout.Kind.Ok : KanteCallout.Kind.Info;
     }
     text: _sentence
+    Accessible.role: Accessible.AlertMessage
+    Accessible.name: _sentence
 
     ErrorTexts {
         id: errorTexts

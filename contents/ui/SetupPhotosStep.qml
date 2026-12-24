@@ -46,6 +46,8 @@ SetupStep {
         visible: step.lacking.includes(Permissions.Right.HEART)
         kind: KanteCallout.Kind.Warn
         text: texts.missing([Permissions.Right.HEART])
+        Accessible.role: Accessible.AlertMessage
+        Accessible.name: text
     }
 
     // Why "Done" is not ready: a missing right, else nothing chosen yet.
@@ -62,6 +64,8 @@ SetupStep {
             return step._source.setting === Source.Setting.ALBUM
                    ? i18n("Choose at least one album.") : i18n("Choose at least one person.");
         }
+        Accessible.role: Accessible.AlertMessage
+        Accessible.name: text
     }
 
     SourceCards {
