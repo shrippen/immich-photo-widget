@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -198,6 +199,36 @@ class Package(unittest.TestCase):
             with self.subTest(lang=lang):
                 self.assertIn(f"Name[{lang}]", PLUGIN)
                 self.assertIn(f"Description[{lang}]", PLUGIN)
+
+
+class PackageScript(unittest.TestCase):
+    """scripts/package-plasmoid.sh packs what is committed, whatever lies in the working folder."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.copy = Path(folder.name) / "copy"
+        subprocess.run(["git", "clone", "-q", "--no-hardlinks", ROOT, self.copy], check=True)
+        shutil.copy(ROOT / "scripts" / "package-plasmoid.sh", self.copy / "scripts")
+
+    def pack(self):
+        done = subprocess.run([self.copy / "scripts" / "package-plasmoid.sh"], check=True,
+                              capture_output=True, text=True)
+        return Path(done.stdout.strip())
+
+    def test_no_stray_file(self):
+        (self.copy / "contents" / "stray.txt").touch()
+        with zipfile.ZipFile(self.pack()) as package:
+            self.assertNotIn("contents/stray.txt", package.namelist())
+
+    def test_name_tells_the_version_inside(self):
+        meta = self.copy / "metadata.json"
+        text = meta.read_text(encoding="utf-8")
+        meta.write_text(text.replace(f'"{PLUGIN["Version"]}"', '"99.0.0"'), encoding="utf-8")
+        path = self.pack()
+        with zipfile.ZipFile(path) as package:
+            version = json.loads(package.read("metadata.json"))["KPlugin"]["Version"]
+        self.assertTrue(path.name.endswith(f"-{version}.plasmoid"), path.name)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,93 @@
+name: CI
+
+# Structure limits, package and translation checks, QML tests against a fake Immich server, in
+# Arch Linux: Qt 6 as on a developer machine. Not covered here: the widget in a running Plasma
+# session.
+#
+# Public mirror: Gitea pushes every branch and tag here on each commit. This runs the checks and
+# reports them back to the commit on Gitea as the status "github / test"; the pull requests live
+# there. There are none on GitHub, so everything runs on push.
+#
+# Needs the secret GITEA_TOKEN: a Gitea token with write access to the repository (commit
+# statuses).
+on:
+  push:
+    branches: ["**"]
+
+# No concurrency group: every commit runs to the end and keeps its own status.
+
+permissions:
+  contents: read
+
+env:
+  GITEA_STATUS: https://git.arianw.de/api/v1/repos/shrippen/immich-photo-widget/statuses/${{ github.sha }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  test:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 20
+    outputs:
+      started: ${{ steps.start.outputs.t }}
+    steps:
+      # A missing status is no reason to fail the checks.
+      - id: start
+        name: Report pending to Gitea
+        run: |
+          echo "t=$(date +%s)" >> "$GITHUB_OUTPUT"
+          curl -fsS -X POST "$GITEA_STATUS" \
+            -H "Authorization: token $GITEA_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"state\":\"pending\",\"context\":\"github / test\",\"description\":\"running\",\"target_url\":\"$RUN_URL\"}" \
+            || echo "::warning::Gitea status not reported"
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+
+      # nodejs: actions/checkout runs on it.
+      - name: Install Qt and tools
+        run: pacman -Syu --noconfirm --needed nodejs git python python-pipx qt6-declarative zip
+
+      - uses: actions/checkout@v7
+
+      # The checkout belongs to another user than the container's root.
+      - name: Trust the checkout for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Structure limits
+        run: pipx run tools/structure-check.py
+
+      # A wrong release heading shows up here, not at the tag.
+      - name: CHANGELOG.md headings
+        run: scripts/release-notes.sh --check
+
+      - name: Tests
+        run: tests/run.sh
+
+      # As a release builds it.
+      - name: Package
+        run: scripts/package-plasmoid.sh
+
+  # Also after a failed or cancelled run, so no outdated "pending" stays on Gitea.
+  report:
+    needs: test
+    if: always() && github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Report result to Gitea
+        run: |
+          case "$RESULT" in
+            success) state=success ;;
+            failure) state=failure ;;
+            *) state=error ;;
+          esac
+          desc=$RESULT
+          if [ -n "$STARTED" ]; then desc="$RESULT in $(( ($(date +%s) - STARTED) / 60 )) min"; fi
+          curl -fsS -X POST "$GITEA_STATUS" \
+            -H "Authorization: token $GITEA_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"state\":\"$state\",\"context\":\"github / test\",\"description\":\"$desc\",\"target_url\":\"$RUN_URL\"}"
+        env:
+          RESULT: ${{ needs.test.result }}
+          STARTED: ${{ needs.test.outputs.started }}
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
