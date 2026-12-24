@@ -68,7 +68,7 @@ Item {
 
     visible: false
     width: _isRoomy ? Math.min(room, KanteStyle.unit(320)) : _pad * 2 + (_beside ? _textWidth + _gap + _buttonWidth : Math.max(_textWidth, _buttonWidth))
-    height: _isRoomy ? callout.implicitHeight : _pad * 2 + (_beside ? Math.max(_textHeight, _buttonHeight)
+    height: _isRoomy ? (_wantsButton ? callout : plain).implicitHeight : _pad * 2 + (_beside ? Math.max(_textHeight, _buttonHeight)
                                 : _textHeight + _buttonHeight + (_showsText && _hasButton ? _gap : 0))
 
     Connections {
@@ -103,10 +103,7 @@ Item {
         anchors.fill: parent
     }
 
-    KanteCallout {
-        id: callout
-        objectName: "noticeCallout"
-        visible: note._isRoomy
+    component Shown: KanteCallout {
         width: Math.min(note.room, KanteStyle.unit(320))
         height: implicitHeight
         kind: note._notice === PhotoActions.Notice.HIDDEN || note._notice === PhotoActions.Notice.NOT_OWN
@@ -114,14 +111,27 @@ Item {
         text: note._text
         Accessible.role: Accessible.AlertMessage
         Accessible.name: note._text
+    }
+
+    // Two callouts, as one may not lose its button: hidden while the callout is, the callout would
+    // not hear of it and keep the row.
+    Shown {
+        id: callout
+        objectName: "noticeCallout"
+        visible: note._isRoomy && note._wantsButton
 
         // The button moves in here; it is one, so focus and hover stay with it.
         Item {
             id: slot
-            visible: note._hasButton
             implicitWidth: button.implicitWidth
             implicitHeight: button.implicitHeight
         }
+    }
+
+    Shown {
+        id: plain
+        objectName: "plainCallout"
+        visible: note._isRoomy && !note._wantsButton
     }
 
     // The callout as it would be, without and with its button.

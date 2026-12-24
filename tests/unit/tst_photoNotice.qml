@@ -52,11 +52,15 @@ TestCase {
             && at.y + item.height <= note.height + 0.5;
     }
 
+    // One callout with room for a button, one without.
+    function hasCallout(note) {
+        return findChild(note, "noticeCallout").visible || findChild(note, "plainCallout").visible;
+    }
+
     function check(note, size) {
         verify(note.changes <= mostChanges && note.room > 0, size + " circles");
-        const callout = findChild(note, "noticeCallout");
-        verify(!callout.visible || note.height <= note.roomHeight + 0.5, size + " callout too high");
-        for (const name of ["noticeCallout", "noticeText", "noticeButton"]) {
+        verify(!hasCallout(note) || note.height <= note.roomHeight + 0.5, size + " callout too high");
+        for (const name of ["noticeCallout", "plainCallout", "noticeText", "noticeButton"]) {
             const part = findChild(note, name);
             verify(!part.visible || liesIn(part, note), size + " " + name + " sticks out");
         }
@@ -91,6 +95,57 @@ TestCase {
         for (let i = 0; i < all.length; i++) {
             compare(all[i].note.changes, settled[i], all[i].size + " still changes");
             check(all[i].note, all[i].size);
+        }
+    }
+
+    function test_afterAnother_data() {
+        const kinds = { hidden: PhotoActions.Notice.HIDDEN, notAllowed: PhotoActions.Notice.NOT_ALLOWED,
+                        notOwn: PhotoActions.Notice.NOT_OWN, failed: PhotoActions.Notice.FAILED };
+        const rows = [];
+        for (const first in kinds) {
+            for (const then in kinds) {
+                if (first !== then) {
+                    rows.push({ tag: first + ", then " + then, first: kinds[first], then: kinds[then] });
+                }
+            }
+        }
+        for (const then in kinds) {
+            rows.push({ tag: "first of all " + then, first: -1, then: kinds[then] });
+        }
+        return rows;
+    }
+
+    // A note is as high as one that always had all the room: nothing stays of the button another
+    // one had, or of the one it was made with.
+    function test_afterAnother(data) {
+        const actions = createTemporaryObject(actionSets, test);
+        const tall = createTemporaryObject(actionSets, test);
+        const all = [];
+        for (const width of [256, 310, 440]) {
+            // On screen all along, so it sees every change.
+            const reference = createTemporaryObject(notes, test,
+                { actions: tall, room: width - 16, roomHeight: 400, visible: true });
+            // Among them: too low for the callout with a button, high enough without.
+            for (let height = 70; height <= 150; height += 8) {
+                all.push({ size: width + "x" + height, reference: reference,
+                           note: createTemporaryObject(notes, test,
+                               { actions: actions, room: width - 16, roomHeight: height - 16 }) });
+            }
+        }
+        if (data.first >= 0) {
+            actions.noticed(data.first);
+        }
+        wait(settleTime);
+        // As after its time: the next note is set while this one is gone.
+        all.forEach(function(one) { one.note.visible = false; });
+        actions.noticed(data.then);
+        tall.noticed(data.then);
+        wait(settleTime);
+        for (const one of all) {
+            check(one.note, one.size);
+            if (hasCallout(one.note)) {
+                compare(one.note.height, one.reference.height, one.size);
+            }
         }
     }
 }
