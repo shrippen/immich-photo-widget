@@ -1,6 +1,6 @@
 # KDE Store entry
 
-Upload at https://store.kde.org, category **Plasma 6 Applets** (Plasma 6 Extensions). The file is
+Entry: https://store.kde.org/p/2385226, category **Plasma 6 Applets** (Plasma 6 Extensions). The file is
 the `.plasmoid` of the GitHub release, never a local build. The changelog is the English part of
 `CHANGELOG.md`.
 
