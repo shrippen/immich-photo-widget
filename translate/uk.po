@@ -255,6 +255,9 @@ msgstr "Усі фото"
 msgid "Look for new photos"
 msgstr "Шукати нові фото"
 
+msgid "Pause on battery"
+msgstr "Пауза під час роботи від батареї"
+
 msgid "New photo at"
 msgstr "Нове фото о"
 

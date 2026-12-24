@@ -252,6 +252,9 @@ msgstr "Kaikki kuvat"
 msgid "Look for new photos"
 msgstr "Etsi uusia kuvia"
 
+msgid "Pause on battery"
+msgstr "Tauko akkukäytöllä"
+
 msgid "New photo at"
 msgstr "Uusi kuva kello"
 

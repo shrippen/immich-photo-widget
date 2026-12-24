@@ -252,6 +252,9 @@ msgstr "Alle foto's"
 msgid "Look for new photos"
 msgstr "Naar nieuwe foto's zoeken"
 
+msgid "Pause on battery"
+msgstr "Pauzeren op de accu"
+
 msgid "New photo at"
 msgstr "Nieuwe foto om"
 
