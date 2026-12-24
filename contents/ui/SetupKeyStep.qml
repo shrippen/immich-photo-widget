@@ -6,6 +6,7 @@ import org.kde.plasma.extras as PlasmaExtras
 
 import "Kante"
 import "KantePlasma"
+import "Addresses.js" as Addresses
 
 /** Step 2: the key, with the way to it in Immich. */
 SetupStep {
@@ -63,7 +64,7 @@ SetupStep {
 
     KeyDrawing {
         Layout.fillWidth: true
-        host: step.server.replace(/^[a-z]+:\/\//i, "")
+        host: Addresses.shownAddress(step.server)
     }
 
     PlasmaComponents3.Label {

@@ -1,5 +1,6 @@
 import QtQuick
 
+import "Addresses.js" as Addresses
 import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
 import "PhotoStore.js" as Store
@@ -41,17 +42,17 @@ QtObject {
 
     // The address as it is used, for the page to show: "photos.example.org/" -> "https://photos.example.org"
     function cleanUrl(url) {
-        return API.cleanUrl(url);
+        return Addresses.cleanUrl(url);
     }
 
     // The server behind what was typed. Without a scheme https, then http, which counts only in
     // one's own network. callback(error, address), e.g. "http://nas:2283"
     function findServer(text, callback) {
-        const urls = API.serverUrls(text);
+        const urls = Addresses.serverUrls(text);
         const done = _log.watch(callback);
         _tryUrls(urls, null, function(err, server) {
             const isPlain = !err && server !== urls[0] && server.startsWith("http:");
-            if (!isPlain || API.isHomeAddress(server)) {
+            if (!isPlain || Addresses.isHomeAddress(server)) {
                 done(err, server);
                 return;
             }
@@ -63,7 +64,7 @@ QtObject {
 
     // Whether the key travels readable to this address, within one's own network.
     function isPlainAtHome(url) {
-        return url.startsWith("http://") && API.isHomeAddress(url);
+        return url.startsWith("http://") && Addresses.isHomeAddress(url);
     }
 
     // refused: the error of an Immich which answered, told rather than a later "no answer". One
@@ -162,7 +163,7 @@ QtObject {
 
     // Only after a list of the same address. A missing picture is no news for the log.
     function _picture(load, url, id, callback) {
-        const server = API.cleanUrl(url);
+        const server = Addresses.cleanUrl(url);
         if (server !== _keyServer) {
             callback({ kind: Errors.ErrorKind.NOT_CONNECTED }, null);
             return;
@@ -172,7 +173,7 @@ QtObject {
 
     // ask: API.checkKey, API.fetchAlbums or API.fetchPeople, with the key stored for this address
     function _withKey(ask, url, deadline, callback) {
-        const server = API.cleanUrl(url);
+        const server = Addresses.cleanUrl(url);
         _turnTo(server);
         const done = _log.watch(callback);
         _keys.load(server, function(ok, key) {

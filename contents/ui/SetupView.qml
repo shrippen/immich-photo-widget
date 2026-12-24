@@ -45,19 +45,15 @@ Rectangle {
     property var _choice: ({})
     readonly property var _shown: Object.assign({}, _stored, _choice)
     property string _problem: ""
-    property bool _isBusy: false
+    readonly property bool _isBusy: _flow.asking !== ConnectFlow.Asking.NOTHING
     // Step 3 could not ask for the key's rights, the server is not there.
     property bool _isAway: false
     // The step went back without being asked to.
     property bool _isSentBack: false
-    // How long the layout has to rest before a new message is scrolled to, in ms
-    readonly property int _settleTime: 50
     // Until it is asked again
     property int _pause: 0
     // The optional rights the key does not have
     property var _lacking: []
-    // Counts the questions; the answer to an earlier one is dropped.
-    property int _turn: 0
 
     // The key is in the wallet for this address.
     readonly property bool _isKept: settings.keyRevision > 0 && _link.cleanUrl(settings.serverUrl) === _server
@@ -74,6 +70,16 @@ Rectangle {
 
     readonly property ServerLink _link: ServerLink {}
 
+    readonly property ConnectFlow _flow: ConnectFlow {
+        link: setup._link
+        settings: setup.settings
+        onTaking: function(used) {
+            setup._server = used;
+            // First of all, so the photos do not show in between.
+            setup.settings.setupOpen = true;
+        }
+    }
+
     color: Kirigami.Theme.backgroundColor
     radius: Kirigami.Units.cornerRadius
 
@@ -84,7 +90,6 @@ Rectangle {
     // For Qt.callLater: by then “Done” may have taken the setup away.
     readonly property Lifetime _life: Lifetime {}
     readonly property var _askAgainLater: _life.bind(function() { setup._askAgain(); })
-    readonly property var _revealLater: _life.bind(function() { setup._reveal(); })
 
     // Text nothing here takes would leave the widget, and on the desktop open its search, which
     // shows it: e.g. a key typed while its field is locked.
@@ -103,9 +108,7 @@ Rectangle {
     }
 
     function back() {
-        _link.cancel();
-        _turn++;
-        _isBusy = false;
+        _flow.cancel();
         _problem = "";
         _isAway = false;
         step--;
@@ -127,49 +130,28 @@ Rectangle {
         }
     }
 
-    // Marks a question as on its way. done(error, result, more) is only called for the latest one.
-    function _ask(done) {
-        const turn = ++_turn;
-        _isBusy = true;
-        _problem = "";
-        return function(err, result, more) {
-            if (turn !== _turn) {
-                return;
-            }
-            _isBusy = false;
-            done(err, result, more);
-        };
-    }
-
     function _findServer() {
         _address = page.item.address.trim();
-        _link.findServer(_address, _ask(function(err, server) {
+        _problem = "";
+        _flow.findServer(_address, function(err, server) {
             if (err) {
                 _problem = errorTexts.refusal(err, _address);
                 return;
             }
             _server = server;
             step = SetupView.Step.KEY;
-        }));
+        });
     }
 
     // An empty field keeps the saved key.
     function _takeKey(typed) {
         const key = typed.trim();
+        _problem = "";
         if (key === "") {
-            _link.checkStored(_server, _ask(_keyTaken));
+            _flow.checkStored(_server, _keyTaken);
             return;
         }
-        _link.connectTo(_server, key, _ask(function(err, lacking, used) {
-            if (!err) {
-                _server = used;
-                // First of all, so the photos do not show in between.
-                settings.setupOpen = true;
-                settings.serverUrl = _server;
-                settings.keyRevision++;
-            }
-            _keyTaken(err, lacking);
-        }));
+        _flow.connectTo(_server, key, _keyTaken);
     }
 
     function _keyTaken(err, lacking) {
@@ -215,18 +197,14 @@ Rectangle {
     // is away there is nothing to do but wait and ask again.
     function _askStored() {
         _pause = feed ? feed.firstRetry : 0;
-        _link.checkStored(_server, _ask(_rightsTold));
+        _problem = "";
+        _flow.checkStored(_server, _rightsTold);
     }
 
     // Asks without showing that it does: the sentence stays until there is an answer.
     function _askQuietly() {
-        const turn = _turn;
         _isAway = false;
-        _link.checkStored(_server, function(err, lacking) {
-            if (turn === _turn) {
-                _rightsTold(err, lacking);
-            }
-        });
+        _flow.checkQuietly(_server, _rightsTold);
     }
 
     function _rightsTold(err, lacking) {
@@ -272,84 +250,13 @@ Rectangle {
         }
     }
 
-    // The focused item, if it is part of the step
-    function _focused() {
-        const item = Window.activeFocusItem;
-        for (let up = item; up; up = up.parent) {
-            if (up === view.contentItem) {
-                return item;
-            }
-        }
-        return null;
-    }
-
-    function _top(item) {
-        return item.mapToItem(view.contentItem, 0, 0).y;
-    }
-
-    // As little as needed; of what is higher than the view, the top shows.
-    function _scrollTo(top, bottom) {
-        view.contentY = Math.max(0, Math.min(top, Math.max(view.contentY, bottom - view.height)));
-    }
-
-    // What has the focus is scrolled into view.
-    function _reveal() {
-        // Before the first layout there is nothing to scroll by; it would push the step's
-        // first words out of view.
-        const item = view.height > 0 ? _focused() : null;
-        if (!item) {
-            return;
-        }
-
-        // The field a message is about: the message must not leave the view.
-        if (page.item && item === page.item.input && page.item.problem !== "") {
-            _showProblem();
-            return;
-        }
-        _scrollTo(_top(item), _top(item) + item.height);
-    }
-
-    // The message, and with it what has the focus, if both fit.
-    function _showProblem() {
-        if (view.height <= 0 || !page.item || page.item.problem === "") {
-            return;
-        }
-
-        const top = _top(page.item.notice);
-        let bottom = top + page.item.notice.height;
-        const item = _focused();
-        if (item && _top(item) + item.height - top <= view.height) {
-            bottom = Math.max(bottom, _top(item) + item.height);
-        }
-        _scrollTo(top, bottom);
-    }
-
-    // A timer goes with the step; a queued call would outlive a setup that closes.
-    Timer {
-        id: resized
-        interval: 0
-        onTriggered: setup._reveal()
-    }
-
-    // A new message has its place only after the layout: wait until the step rests.
-    Timer {
-        id: settle
-        interval: setup._settleTime
-        onTriggered: setup._showProblem()
-    }
-
-    Connections {
-        target: page.item
-        function onProblemChanged() {
-            settle.restart();
-        }
-    }
-
-    Connections {
-        target: setup.Window.window
-        function onActiveFocusItemChanged() {
-            Qt.callLater(setup._revealLater);
-        }
+    FocusReveal {
+        id: reveal
+        flickable: view
+        follow: FocusReveal.Follow.EVERY_FOCUS
+        message: page.item ? page.item.problem : ""
+        notice: page.item ? page.item.notice : null
+        field: page.item ? page.item.input : null
     }
 
     // A button which locks, or a step which goes, hands the keyboard to the next focus scope:
@@ -384,15 +291,7 @@ Rectangle {
                 clip: true
                 contentWidth: width
                 contentHeight: page.height
-                // The layout moved while a new message waits.
-                onContentHeightChanged: {
-                    if (settle.running) {
-                        settle.restart();
-                    }
-                }
                 boundsBehavior: Flickable.StopAtBounds
-                // The first layout, or a resized window
-                onHeightChanged: resized.restart()
 
                 PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
                     id: scrollBar
@@ -415,7 +314,7 @@ Rectangle {
                             item.focusFirst();
                         }
                         // A step can open with a message, e.g. a moved server.
-                        settle.restart();
+                        reveal.settle();
                     }
                 }
             }
