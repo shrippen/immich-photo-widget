@@ -660,7 +660,9 @@ QtObject {
             }
             return;
         }
-        _watch.verify(missing, listed, function(id) { feed._keeper.forgetGone(feed.serverUrl, id); });
+        // A random list leaves photos out by chance: that it named one before says nothing.
+        const back = source.random ? [] : listed;
+        _watch.verify(missing, back, function(id) { feed._keeper.forgetGone(feed.serverUrl, id); });
     }
 
     // The list is back, so what kept a photo from showing is over too.

@@ -461,6 +461,27 @@ FeedCase {
         tryVerify(function() { return keptIds("favorites") === "favorite-0001,favorite-0002"; });
     }
 
+    // A random list leaves photos out by chance, which says nothing about them.
+    function test_randomListsAskOnce() {
+        setWidget();
+        const s = start({ kind: "random" });
+        tryVerify(function() { return s.view.shownId !== ""; });
+        const left = s.view.shownId;
+        next(s);
+        wait(written);
+        const before = requests().length;
+        // Not to have to reach the end each time.
+        s.feed.keepsPlace = false;
+        for (let i = 0; i < 6; i++) {
+            change(i % 2 === 0 ? "removed=" + left : "");
+            renewed(s.feed);
+            wait(100);
+        }
+
+        const asked = requests().slice(before);
+        compare(asked.filter(function(path) { return path.endsWith("/assets/" + left); }).length, 1);
+    }
+
     // A record the server answers with an error every time does not keep the others from theirs.
     function test_oneRecordFails() {
         setWidget();
