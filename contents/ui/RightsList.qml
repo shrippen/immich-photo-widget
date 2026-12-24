@@ -15,10 +15,18 @@ ColumnLayout {
 
     spacing: 0
 
+    // The label says the text; the field inside would be met as an empty one beside it.
+    function _quiet(label) {
+        label.contentItem.Accessible.ignored = true;
+    }
+
     // As wide as the widest name, whatever the font.
     Kirigami.SelectableLabel {
         id: longest
         visible: false
+        // Only measured, but a screen reader would meet it.
+        Accessible.ignored: true
+        Component.onCompleted: list._quiet(this)
         text: Permissions.NEEDED.concat(Permissions.OPTIONAL).join("\n")
         font.bold: true
     }
@@ -43,6 +51,7 @@ ColumnLayout {
                 text: modelData
                 font.bold: true
                 Accessible.name: modelData
+                Component.onCompleted: list._quiet(this)
             }
 
             Kirigami.SelectableLabel {
@@ -53,6 +62,7 @@ ColumnLayout {
                       ? i18n("%1 (optional)", texts.purpose(modelData)) : texts.purpose(modelData)
                 wrapMode: Text.Wrap
                 Accessible.name: text
+                Component.onCompleted: list._quiet(this)
             }
         }
     }

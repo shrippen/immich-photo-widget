@@ -124,6 +124,27 @@ AccessCase {
         compare(fields[1].Accessible.description, "Key");
     }
 
+    // Each right is told once: not again by the text field inside, nor by the hidden gauge.
+    function test_rightsOnce() {
+        const view = connection();
+        const list = findChild(view, "rights");
+        const faults = [];
+        (function walk(item) {
+            if (item.contentItem instanceof TextEdit) {
+                if (!item.contentItem.Accessible.ignored) {
+                    faults.push("field of " + item.text.split("\n")[0]);
+                }
+                if (!item.visible && !item.Accessible.ignored) {
+                    faults.push("hidden " + item.text.split("\n")[0]);
+                }
+            }
+            for (const child of item.children) {
+                walk(child);
+            }
+        })(list);
+        compare(faults.join("; "), "");
+    }
+
     // ── The focus is seen ────────────────────────────────────────────
 
     // Controls whose focus mark the widget or Kante draws; the others are the platform's.
