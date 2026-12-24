@@ -308,8 +308,8 @@ FeedCase {
             { way: "one by one", memories: "daughters,own", left: "other-album" },
             { way: "hidden and gone", memories: "daughters,own", left: "other-album" },
             { way: "new day", left: "own other-album" },
-            // The server's memories still name it: not taken again, so no asking without end.
-            { way: "still named", left: "own other-album" }
+            // The server still names it: it is back, asked for once.
+            { way: "still named", left: "daughters" }
         ];
         const rows = [];
         ways.forEach(function(w) {

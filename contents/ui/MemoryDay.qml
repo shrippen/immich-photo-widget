@@ -36,11 +36,6 @@ QtObject {
         return source !== null && Source.isOutdated(source);
     }
 
-    // Whether the list was made of memories, of whatever day.
-    function isMade() {
-        return source !== null && source.remembered.length > 0;
-    }
-
     // info with isMemory where today remembers the photo; info may be null.
     function mark(info, assetId) {
         const isRemembered = source !== null && source.day === today && source.remembered.includes(assetId);
