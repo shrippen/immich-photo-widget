@@ -84,6 +84,7 @@ T.AbstractButton {
         }
 
         Kirigami.Icon {
+            objectName: "logo"
             anchors.centerIn: parent
             width: parent.side
             height: parent.side
