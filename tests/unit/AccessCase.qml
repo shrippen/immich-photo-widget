@@ -182,14 +182,14 @@ TestCase {
     }
 
     // The page as shipped, without the row labels: only Kirigami itself can attach those.
-    function page(file, properties) {
+    function page(file, properties, parent) {
         const request = new XMLHttpRequest();
         request.open("GET", "http://127.0.0.1:18283/v4/api/source?file=" + file);
         request.send();
         tryCompare(request, "readyState", XMLHttpRequest.DONE);
 
         const code = request.responseText.replace(/Kirigami\.FormData\.\w+:[^\n}]*/g, "");
-        const made = keep(Qt.createQmlObject(code, test,
+        const made = keep(Qt.createQmlObject(code, parent || test,
                                              String(Qt.resolvedUrl("../../contents/ui/page.qml"))));
         for (const key in properties) {
             made[key] = properties[key];

@@ -135,6 +135,16 @@ SettingsPage {
         _statusKind = kind;
     }
 
+    // A failed attempt. The focus goes to the address where that is what did not work.
+    function _refuse(err, typed) {
+        _finish(errorTexts.refusal(err, typed), KanteCallout.Kind.Danger);
+        const atAddress = [Errors.ErrorKind.UNREACHABLE, Errors.ErrorKind.MOVED,
+                           Errors.ErrorKind.PLAIN_ONLY].includes(err.kind);
+        if (atAddress && apiKeyField.activeFocus) {
+            serverUrlField.forceActiveFocus(Qt.TabFocusReason);
+        }
+    }
+
     // Enter connects, or goes on to the empty key. The window never gets it: it would press “OK”
     // and the typed key would be lost.
     function _enter() {
@@ -154,6 +164,10 @@ SettingsPage {
         const turn = ++_turn;
         _hasAsked = true;
         _refusal = "";
+        // "Connect" locks now: the focus waits at the key, where a new try may start.
+        if (!serverUrlField.activeFocus) {
+            apiKeyField.forceActiveFocus(Qt.TabFocusReason);
+        }
         _isConnecting = true;
         _status = i18n("Connecting…");
         _statusKind = KanteCallout.Kind.Info;
@@ -168,7 +182,7 @@ SettingsPage {
                 return;
             }
             if (err) {
-                _finish(errorTexts.refusal(err, typed), KanteCallout.Kind.Danger);
+                _refuse(err, typed);
                 return;
             }
             serverUrlField.text = server;
@@ -183,7 +197,7 @@ SettingsPage {
                 return;
             }
             if (err) {
-                _finish(errorTexts.refusal(err, typed), KanteCallout.Kind.Danger);
+                _refuse(err, typed);
                 return;
             }
             apiKeyField.clear();

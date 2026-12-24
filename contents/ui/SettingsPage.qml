@@ -13,7 +13,17 @@ import org.kde.plasma.plasmoid
 KCM.SimpleKCM {
     id: settingsPage
 
-    // Every page scrolls along with the keyboard focus.
+    // Enter nobody on the page takes must not reach the window: there it presses “OK”, which
+    // closes it, with what was typed. The window's own buttons are outside the page, and Escape
+    // stays the window's.
+    Keys.onReturnPressed: function(event) {
+        event.accepted = true;
+    }
+    Keys.onEnterPressed: function(event) {
+        event.accepted = true;
+    }
+
+    // Every page scrolls along with the keyboard focus and keeps it.
     FocusReveal {
         id: focusReveal
         flickable: settingsPage.flickable
