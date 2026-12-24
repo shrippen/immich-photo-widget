@@ -255,9 +255,6 @@ msgstr "Cerca nuove foto"
 msgid "New photo at"
 msgstr "Nuova foto alle"
 
-msgid "%1 o’clock"
-msgstr "%1:00"
-
 msgid "Address:"
 msgstr "Indirizzo:"
 

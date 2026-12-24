@@ -255,9 +255,6 @@ msgstr "Etsi uusia kuvia"
 msgid "New photo at"
 msgstr "Uusi kuva kello"
 
-msgid "%1 o’clock"
-msgstr "%1.00"
-
 msgid "Address:"
 msgstr "Osoite:"
 

@@ -30,5 +30,12 @@ done
 
 QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs -input tests/unit
 
+# Months and times as the system writes them, once for each locale. Qt brings the locales itself,
+# the system needs none of them.
+for locale in en_US de_DE pl_PL ru_RU ja_JP; do
+    env -u LC_ALL -u LC_TIME -u LC_NUMERIC LANG="$locale.UTF-8" LC_CTYPE=C.UTF-8 \
+        QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs -input tests/locales
+done
+
 # The large view opens on the widget's screen: only offscreen can be given two of them.
 QT_QPA_PLATFORM="offscreen:configfile=$PWD/tests/screens/two.json" "$RUNNER" -import tests/stubs -input tests/screens

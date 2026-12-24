@@ -252,9 +252,6 @@ msgstr "新しい写真を確認"
 msgid "New photo at"
 msgstr "写真を切り替える時刻"
 
-msgid "%1 o’clock"
-msgstr "%1時"
-
 msgid "Address:"
 msgstr "アドレス:"
 
