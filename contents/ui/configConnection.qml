@@ -278,6 +278,8 @@ SettingsPage {
                 // The form's label is not read with the field.
                 Accessible.name: i18n("Address")
                 inputMethodHints: Qt.ImhUrlCharactersOnly
+                // Both keep what is being tried; the focus stays.
+                readOnly: connectionPage._isConnecting
                 Layout.fillWidth: true
             }
 
@@ -286,6 +288,7 @@ SettingsPage {
                 Kirigami.FormData.label: i18n("Key:")
                 placeholderText: cfg_keyRevision > 0 ? i18n("Saved in the wallet") : i18n("Paste your Immich API key here")
                 echoMode: TextInput.Password
+                readOnly: connectionPage._isConnecting
                 Keys.onReturnPressed: connectionPage._enter()
                 Keys.onEnterPressed: connectionPage._enter()
                 Accessible.name: i18n("Key")

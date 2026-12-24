@@ -68,6 +68,42 @@ AccessCase {
         tryVerify(function() { return findChild(view, "card").visible; });
     }
 
+    // While connecting, what was asked for stays in the fields: a key typed then would not be the
+    // one that is sent, and the found address would be written beside it.
+    function test_lockedWhileConnecting() {
+        const view = connection();
+        shown(view);
+        const fields = controls(view).filter(function(c) { return c instanceof T.TextField; });
+        fields[0].text = server;
+        fields[1].text = "key";
+        change("hold=api-keys");
+        fields[1].forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+
+        keyClick(Qt.Key_X);
+        const typed = fields[1].text;
+        verify(fields[1].activeFocus, "the focus left");
+        fields[0].forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_End);
+        keyClick(Qt.Key_X);
+        const address = fields[0].text;
+        change("");
+
+        compare(typed, "key");
+        compare(address, server);
+        tryVerify(function() { return findChild(view, "card").visible; });
+        verify(!fields[0].readOnly && !fields[1].readOnly, "locked after the attempt");
+        verify(!keysSent().includes("keyx"));
+    }
+
+    // The keys the server got.
+    function keysSent() {
+        const request = new XMLHttpRequest();
+        request.open("GET", server + "/api/requests?keys=1", false);
+        request.send();
+        return JSON.parse(request.responseText).map(function(one) { return one[1]; });
+    }
+
     function test_listKeys_data() {
         return [{ tag: "space", key: Qt.Key_Space }, { tag: "return", key: Qt.Key_Return }];
     }

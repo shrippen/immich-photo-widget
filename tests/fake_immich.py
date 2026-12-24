@@ -49,6 +49,9 @@ WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
 # first failure, `fail=late` answers rightly, but too late, `fail=drop` not at all.
 CHANGES = {}
 
+# `hold=search` keeps every answer to a path that starts so until the next /change.
+HOLD_LIMIT = 30
+
 # GET /v4/api/change?albums=300 puts so many in place of the two albums.
 
 # `archived`, `locked`, `trashed`, `deleted`, `forbidden` and `removed` name photos, e.g.
@@ -216,6 +219,12 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def held(self, path):
+        """Waits while a test holds this path back."""
+        end = time.monotonic() + HOLD_LIMIT
+        while "hold" in CHANGES and path.startswith(CHANGES["hold"]) and time.monotonic() < end:
+            time.sleep(0.02)
+
     def route(self):
         """'/v3/api/people?page=2' -> (3, 'people', {'page': '2'}); no version: answered already"""
         REQUESTS.append(self.path)
@@ -225,6 +234,7 @@ class Handler(BaseHTTPRequestHandler):
         # Immich may live in a folder, e.g. "/photos/v4/api/…"
         server = folders.rpartition("/")[2]
         query = {k: v[0] for k, v in parse_qs(url.query).items()}
+        self.held(path)
         if server == WEB_PAGE:
             self.answer(b"<html>Welcome</html>", mime="text/html")
         elif server == NOTHING:
