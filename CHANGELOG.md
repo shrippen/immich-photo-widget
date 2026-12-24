@@ -13,16 +13,17 @@ The first version: photos from your own Immich server on the Plasma desktop, set
 - The key goes to KWallet, never into a file.
 - Slideshow with a soft fade, or one photo a day.
 - Choose what to show: recent photos, favorites, random ones, albums or people. Albums and people are picked by their picture.
-- Date, place and people on the photo; each can be switched off.
-- Back, pause, next, favorite and "don't show this photo again", as buttons and in the right-click menu.
+- On the photo: date and place, and the people; both can be switched off.
+- Buttons on the photo: back, pause, next, favorite, large view. The right-click menu also has "Don't show this photo again".
 - A click shows the photo on the full screen, with a strip to browse.
 - Frames: round corners, Plasma frame or passepartout.
 - Everything works by keyboard, too, and is named for screen readers.
-- A problem is told in one plain sentence with a button that helps.
+- When no photo can be shown, one plain sentence says why, with a button that helps.
 - German, English, Spanish, Finnish, French, Italian, Japanese, Norwegian, Swedish and Chinese.
 
 #### Note
-- Needs Plasma 6.2 or later and Immich 2 to 4. Tested with a rebuilt server, not with every Immich version.
+- Needs Plasma 6.2 or later and an API key from Immich. Made for Immich 2 to 4, but so far tested only with a simulated server, not yet with a real one.
+- For WebP pictures it needs `qt6-imageformats` (Fedora: `qt6-qtimageformats`, Debian and Ubuntu: `qt6-image-formats-plugins`); without it, such photos are skipped.
 - Without a connection the widget shows the photo it has loaded; after a restart it needs the server.
 - It continues Plasma-Immich-Gallery by NotDonnovan under a new id: remove the old widget, set up this one, and delete the old key in Immich, for the old widget kept it readable in a file.
 
@@ -35,15 +36,16 @@ Die erste Version: Fotos vom eigenen Immich-Server auf dem Plasma-Desktop, in dr
 - Der Schlüssel liegt in KWallet, nie in einer Datei.
 - Diashow mit weicher Überblendung oder ein Foto am Tag.
 - Wählen, was zu sehen ist: neue Fotos, Favoriten, zufällige, Alben oder Menschen. Alben und Menschen wählt man nach ihrem Bild.
-- Datum, Ort und Menschen auf dem Foto, jedes lässt sich ausschalten.
-- Zurück, Pause, Weiter, Herz und „Dieses Foto nicht mehr zeigen“, als Knöpfe und im Rechtsklick-Menü.
+- Auf dem Foto: Datum und Ort sowie die Menschen, beides lässt sich ausschalten.
+- Knöpfe auf dem Foto: Zurück, Pause, Weiter, Herz, große Ansicht. Im Rechtsklick-Menü gibt es auch „Dieses Foto nicht mehr zeigen“.
 - Ein Klick zeigt das Foto auf dem ganzen Bildschirm, mit einer Leiste zum Blättern.
 - Rahmen: runde Ecken, Plasma-Rahmen oder Passepartout.
 - Alles geht auch mit der Tastatur und ist für Bildschirmleser benannt.
-- Ein Problem steht in einem einfachen Satz da, mit einem Knopf, der hilft.
+- Lässt sich kein Foto zeigen, sagt ein einfacher Satz, warum, mit einem Knopf, der hilft.
 - Deutsch, Englisch, Spanisch, Finnisch, Französisch, Italienisch, Japanisch, Norwegisch, Schwedisch und Chinesisch.
 
 #### Hinweis
-- Braucht Plasma 6.2 oder neuer und Immich 2 bis 4. Geprüft mit einem nachgebauten Server, nicht mit jeder Immich-Version.
+- Braucht Plasma 6.2 oder neuer und einen API-Schlüssel aus Immich. Gemacht für Immich 2 bis 4, bisher aber nur mit einem nachgebauten Server geprüft, noch nicht mit einem echten.
+- Für WebP-Bilder braucht es `qt6-imageformats` (Fedora: `qt6-qtimageformats`, Debian und Ubuntu: `qt6-image-formats-plugins`); ohne das Paket werden solche Fotos übersprungen.
 - Ohne Verbindung zeigt das Widget das zuletzt geladene Foto; nach einem Neustart braucht es den Server.
 - Es setzt Plasma-Immich-Gallery von NotDonnovan unter neuer Kennung fort: altes Widget entfernen, dieses einrichten und den alten Schlüssel in Immich löschen, denn das alte Widget hatte ihn lesbar in einer Datei.

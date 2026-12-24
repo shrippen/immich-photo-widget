@@ -23,9 +23,11 @@ the `.plasmoid` of the GitHub release, never a local build. The changelog is the
 >
 > - Set up in three steps in the widget itself: address, key, photos
 > - Slideshow with a soft fade, or one photo a day
-> - Recent photos, favorites, random ones, albums or people, picked by their picture
-> - Date, place and people on the photo, each can be switched off
-> - Buttons and right-click menu: back, pause, next, favorite, don't show this photo again
+> - Recent photos, favorites, random ones, albums or people; albums and people are picked by
+>   their picture
+> - Date and place, and the people, on the photo; both can be switched off
+> - Buttons: back, pause, next, favorite, large view; the right-click menu also has "Don't show
+>   this photo again"
 > - A click shows the photo on the full screen
 > - Round corners, Plasma frame or passepartout
 > - Works by keyboard; named for screen readers
@@ -33,7 +35,9 @@ the `.plasmoid` of the GitHub release, never a local build. The changelog is the
 >
 > In German, English, Spanish, Finnish, French, Italian, Japanese, Norwegian, Swedish and Chinese.
 >
-> Needs Plasma 6.2 or later, Immich 2 to 4 and KWallet. For WebP pictures install
+> Needs Plasma 6.2 or later, KWallet and an API key from Immich with `asset.read` and
+> `asset.view`. Made for Immich 2 to 4, so far tested only with a simulated server, not yet with
+> a real one. For WebP pictures install
 > qt6-imageformats (Fedora: qt6-qtimageformats, Debian and Ubuntu: qt6-image-formats-plugins).
 >
 > Continues Plasma-Immich-Gallery by NotDonnovan. Not affiliated with Immich.
