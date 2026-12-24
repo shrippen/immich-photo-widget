@@ -114,6 +114,17 @@ AccessCase {
         compare(faults.join("; "), "");
     }
 
+    // Without a photo there is no picture to tell of.
+    function test_noPicture() {
+        const view = large();
+        const picture = findChild(view, "largePhoto");
+        verify(!picture.Accessible.ignored);
+
+        view.actions.view = null;
+        compare(String(picture.source), "");
+        verify(picture.Accessible.ignored);
+    }
+
     // Qt tells no name for a password field: it needs a label beside it, or a description.
     function test_passwords() {
         const key = findChild(setup(SetupView.Step.KEY), "key");
