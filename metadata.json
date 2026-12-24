@@ -34,7 +34,7 @@
         "Name[sv]": "Immich-fotowidget",
         "Name[zh_CN]": "Immich 照片小部件",
         "Version": "1.0.1",
-        "Website": "https://git.arianw.de/shrippen/immich-photo-widget"
+        "Website": "https://github.com/shrippen/immich-photo-widget"
     },
     "X-Plasma-API-Minimum-Version": "6.2"
 }

@@ -1,0 +1,20 @@
+# Release steps
+
+In this order. Before a release, load the skill `release-changelog`; the owner confirms the
+release in words, because it publishes.
+
+1. Branch `release/X.Y.Z`: the version in `metadata.json` (`KPlugin.Version`).
+2. `CHANGELOG.md`: a section `## [X.Y.Z] — YYYY-MM-DD` below `## [Unreleased]`, with `### English`
+   and `### Deutsch`, as the skill says. Check: `scripts/release-notes.sh --check`, read:
+   `scripts/release-notes.sh X.Y.Z`.
+3. PR, review, CI green, merge on Gitea.
+4. Tag the merge commit and push the tag to Gitea only, the mirror carries it to GitHub:
+   `git tag -a vX.Y.Z -m "X.Y.Z" <merge commit> && git push origin vX.Y.Z`.
+5. GitHub: the tag starts `.github/workflows/release.yml`. It creates the release with these
+   notes and attaches the `.plasmoid`. Look at the run and at the file. A failed run: report it
+   to the owner, fix through a PR.
+6. Release on Gitea, notes only, no file: `scripts/release-notes.sh X.Y.Z > notes.md && gt release
+   create vX.Y.Z --repo shrippen/immich-photo-widget --title "Immich Photo Widget X.Y.Z"
+   --notes-file notes.md --no-input`.
+
+There is no landing page and no entry in the KDE Store yet; they get their step here.
