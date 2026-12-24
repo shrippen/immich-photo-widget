@@ -18,6 +18,8 @@ SettingsPage {
     // Plasma writes the settings one by one, so the question waits until both are there.
     onCfg_keyRevisionChanged: Qt.callLater(_askOnce)
     Component.onCompleted: Qt.callLater(_askOnce)
+    // Later, once address and revision are both there
+    onConnectionTaken: Qt.callLater(_showStored)
 
     property string _status: ""
     property int    _statusKind: KanteCallout.Kind.Info
@@ -56,6 +58,22 @@ SettingsPage {
             return;
         }
         _ask();
+    }
+
+    // The widget connected meanwhile: show that, not what was found before. A running attempt of
+    // the user's goes on; its outcome is newer.
+    function _showStored() {
+        if (_isConnecting) {
+            return;
+        }
+        _turn++;
+        _isEditing = false;
+        _status = "";
+        _refusal = "";
+        _lacking = [];
+        _check = ConnectionCard.Check.CHECKING;
+        _hasAsked = false;
+        _askOnce();
     }
 
     // Asks the server with the stored key. Writes no setting.

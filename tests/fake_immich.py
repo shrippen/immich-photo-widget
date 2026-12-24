@@ -20,6 +20,7 @@ PORT = 18283
 PAGES = Path(__file__).resolve().parent.parent / "contents" / "ui"
 # Read by the tests like a page of the widget.
 TRANSLATIONS = "translations.json"
+SETTINGS = "main.xml"
 OWN = "mother"
 PAGE_SIZE = 250
 FAVORITES = 600
@@ -81,8 +82,9 @@ ASSETS = [
 # Joins the shared album when a test sets `added`.
 LATE_ASSET = asset("late", albums=["shared"])
 def source(name):
-    """A page of the widget, or its translations."""
-    folder = PAGES.parent.parent / "translate" if name == TRANSLATIONS else PAGES
+    """A page of the widget, its translations or its settings."""
+    folders = {TRANSLATIONS: PAGES.parent.parent / "translate", SETTINGS: PAGES.parent / "config"}
+    folder = folders.get(name, PAGES)
     return (folder / Path(name).name).read_bytes()
 
 
