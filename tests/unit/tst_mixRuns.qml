@@ -148,6 +148,28 @@ FeedServerCase {
         compare(counts, [5, 5, left]);
     }
 
+    // One event before a round, or none. True where a refresh was asked for.
+    function happen(next, step, open, state, hidden) {
+        const what = next(8);
+        if (what === 0) {
+            Mix.renew(open);
+            return true;
+        }
+        if (what === 1) {
+            state.isFailing = !state.isFailing;
+        } else if (what === 2 && state.archived.length < 6) {
+            const id = next(2) === 0 ? "five-000" + state.archived.length : "many-000" + next(10);
+            state.archived.push(id);
+        } else if (what === 3 && hidden.length < 3) {
+            // One of each source, so two of the three still have enough for a share.
+            const name = ["favorite-000", "many-000", "five-000"][hidden.length];
+            hidden.push(name + next(5));
+        } else if (what === 4) {
+            state.fresh = "fresh-" + step;
+        }
+        return false;
+    }
+
     function test_run_data() {
         return [{ tag: "1", seed: 1 }, { tag: "2", seed: 2 }, { tag: "3", seed: 3 }];
     }
@@ -162,22 +184,7 @@ FeedServerCase {
         batch(open);
         let isDue = false;
         for (let step = 0; step < 60; step++) {
-            const what = next(8);
-            if (what === 0) {
-                isDue = true;
-                Mix.renew(open);
-            } else if (what === 1) {
-                state.isFailing = !state.isFailing;
-            } else if (what === 2 && state.archived.length < 6) {
-                const id = next(2) === 0 ? "five-000" + state.archived.length : "many-000" + next(10);
-                state.archived.push(id);
-            } else if (what === 3 && hidden.length < 3) {
-                // One of each source, so two of the three still have enough for a share.
-                const name = ["favorite-000", "many-000", "five-000"][hidden.length];
-                hidden.push(name + next(5));
-            } else if (what === 4) {
-                state.fresh = "fresh-" + step;
-            }
+            isDue = happen(next, step, open, state, hidden) || isDue;
             change(library(state));
             wait(2);
 
