@@ -44,7 +44,7 @@ type it again. The lock screen shows no photos.
 
 Install the `.zip` of the [release](https://github.com/shrippen/immich-photo-widget/releases) with
 `kpackagetool6 --type Plasma/Wallpaper --install <file>`, or build it with
-`scripts/package-wallpaper.py`. With Plasma 6.3 (Debian 13) its texts are English.
+`scripts/package-wallpaper.py`.
 
 ## Requirements
 

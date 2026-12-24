@@ -87,15 +87,36 @@ class PackageScript(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertNotIn(b"KanteUpdateCheck", data)
 
-    def test_texts_of_its_own_catalog(self):
-        # Without the domain the settings page would be English: it lives in Plasma's window.
-        domain = f"plasma_wallpaper_{plugin(OWN)['Id']}"
-        code = b"".join(data for name, data in self.files.items() if name.endswith(".qml"))
-        self.assertNotRegex(code, rb"\bi18nc?p?\(")
-        self.assertIn(f'i18nd("{domain}", '.encode(), code)
-        catalogs = {name for name in self.files if name.endswith(".mo")}
-        langs = {po.stem for po in (ROOT / "translate").glob("*.po")}
-        self.assertEqual(catalogs, {f"contents/locale/{lang}/LC_MESSAGES/{domain}.mo" for lang in langs})
+    def code(self):
+        """{ name: text } of the packed QML files"""
+        return {name: data.decode() for name, data in self.files.items() if name.endswith(".qml")}
+
+    def test_every_call_goes_to_the_texts(self):
+        calls = 0
+        for name, code in self.code().items():
+            with self.subTest(file=name):
+                self.assertNotRegex(code, r"(?<![\w.])i18n\w*\(")
+                used = set(re.findall(r"\bTexts\.(\w+)\(", code))
+                self.assertLessEqual(used, {"i18n", "i18nc", "i18np"})
+                self.assertEqual(bool(used), 'import "Texts.js" as Texts\n' in code)
+                calls += len(used)
+        self.assertGreater(calls, 0)
+        # Nothing reads a catalog.
+        self.assertEqual([name for name in self.files if name.endswith(".mo")], [])
+
+    def test_no_text_is_missing(self):
+        literal = r'"((?:[^"\\]|\\.)*)"'
+        wanted = set()
+        for code in self.code().values():
+            wanted.update(re.findall(rf"\bTexts\.i18np?\(\s*{literal}", code))
+            wanted.update(re.findall(rf"\bTexts\.i18nc\(\s*{literal}\s*,\s*{literal}", code))
+        wanted = {json.loads(f'"{w if isinstance(w, str) else w[1]}"') for w in wanted}
+        tables = self.files["contents/ui/TextTables.js"].decode()
+        texts = json.loads(tables.split("const TEXTS = ")[1].split(";\n\nconst PLURALS")[0])
+        self.assertEqual(set(texts), {po.stem for po in (ROOT / "translate").glob("*.po")})
+        for language, known in texts.items():
+            with self.subTest(language=language):
+                self.assertEqual(wanted - set(known), set())
 
 
 if __name__ == "__main__":

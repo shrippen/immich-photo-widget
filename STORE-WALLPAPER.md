@@ -31,7 +31,8 @@ English part of `CHANGELOG.md`.
 > - The API key is kept in KWallet, never in a file; the same one as the Immich Photo Widget's
 > - No photos on the lock screen
 >
-> In your system's language from a current Plasma 6 on; with Plasma 6.3 the texts are English.
+> In Chinese, Dutch, English, Finnish, French, German, Italian, Japanese, Norwegian, Polish,
+> Portuguese (Brazil), Russian, Spanish, Swedish and Ukrainian.
 >
 > Needs Plasma 6.2 or later, KWallet and an API key from Immich with `asset.read` and
 > `asset.view`; optional are `album.read` and `person.read`.

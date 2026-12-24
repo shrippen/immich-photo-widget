@@ -4,8 +4,8 @@
 wallpaper/ holds what is its own. What it shares with the widget is taken from the widget's package,
 so only what is committed goes in, and Kante's search for updates stays out:
 
-  widget's .plasmoid ─┬─ contents/ui      the files the wallpaper reaches, i18n() with its domain
-                      └─ contents/locale  the widget's catalogs under the wallpaper's name
+  widget's .plasmoid ─── contents/ui      the files the wallpaper reaches, i18n() from Texts.js
+  translate/ ─────────── TextTables.js    every text in every language
   wallpaper/ ─────────── metadata.json, contents
 
 --stage DIR lays out the same from the working folder, without packing, for the tests.
@@ -13,6 +13,7 @@ so only what is committed goes in, and Kante's search for updates stays out:
 
 import json
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -24,13 +25,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OWN = "wallpaper"
 UI = Path("contents") / "ui"
-LOCALE = Path("contents") / "locale"
-# Plasma looks for the catalogs of a wallpaper under this name.
-DOMAIN_PREFIX = "plasma_wallpaper_"
 COMMENT = re.compile(r"/\*.*?\*/|^\s*//[^\n]*", re.S | re.M)
-# i18n( -> i18nd(domain, and i18np( -> i18ndp(domain, : the settings window of the desktop, where
-# the settings page lives, looks texts up in Plasma's own catalog otherwise.
-I18N = re.compile(r"\bi18n(c?p?)\(")
+# i18n("…") -> Texts.i18n("…"), with the import that brings Texts.
+I18N = re.compile(r"(?<![\w.])(i18n[cp]*)\(")
+IMPORT = re.compile(r"^import .*\n", re.M)
+TEXTS_IMPORT = 'import "Texts.js" as Texts\n'
 
 
 def refers(code, file):
@@ -55,10 +54,32 @@ def reached(start, shared):
     return sorted(found)
 
 
-def assemble(shared_root, own_root, stage):
+def tables(translate):
+    """TextTables.js: the texts and plural rules translate/gen.py knows, as JavaScript."""
+    known = runpy.run_path(translate / "gen.py")
+    texts = {code: {source: text["forms"] if isinstance(text, dict) else text
+                    for source, text in language.items()}
+             for code, language in known["LANGS"].items()}
+    # gettext writes its plural rules as C expressions, which JavaScript reads the same way.
+    rules = [f'    "{code}": function(n) {{ return Number({rule.split("plural=")[1].rstrip(";")}); }},'
+             for code, (_, _, rule) in known["META"].items()]
+    return "\n".join([".pragma library", "",
+                      f"const TEXTS = {json.dumps(texts, ensure_ascii=False, indent=1)};", "",
+                      "const PLURALS = {", *rules, "};", ""])
+
+
+def redirect(file):
+    """Points the i18n calls of a file to Texts.js."""
+    code, calls = I18N.subn(r"Texts.\1(", file.read_text(encoding="utf-8"))
+    if calls == 0:
+        return
+    after = list(IMPORT.finditer(code))[-1].end()
+    file.write_text(code[:after] + TEXTS_IMPORT + code[after:], encoding="utf-8")
+
+
+def assemble(shared_root, own_root, translate, stage):
     """Lays out the package in `stage`."""
     meta = json.loads((own_root / "metadata.json").read_text(encoding="utf-8"))
-    domain = DOMAIN_PREFIX + meta["KPlugin"]["Id"]
     shutil.copytree(own_root / "contents", stage / "contents")
     shutil.copy(own_root / "metadata.json", stage)
     shutil.copy(shared_root / "LICENSE", stage)
@@ -70,15 +91,9 @@ def assemble(shared_root, own_root, stage):
         copy = shutil.copytree if source.is_dir() else shutil.copy
         copy(source, target)
 
-    for file in (stage / UI).rglob("*"):
-        if file.suffix in (".qml", ".js"):
-            code = file.read_text(encoding="utf-8")
-            file.write_text(I18N.sub(rf'i18nd\1("{domain}", ', code), encoding="utf-8")
-
-    for catalog in (shared_root / LOCALE).glob("*/LC_MESSAGES/*.mo"):
-        folder = stage / catalog.parent.relative_to(shared_root)
-        folder.mkdir(parents=True)
-        shutil.copy(catalog, folder / f"{domain}.mo")
+    for file in (stage / UI).rglob("*.qml"):
+        redirect(file)
+    (stage / UI / "TextTables.js").write_text(tables(translate), encoding="utf-8")
     return meta["KPlugin"]
 
 
@@ -90,11 +105,11 @@ def pack():
         with zipfile.ZipFile(widget) as package:
             package.extractall(temp / "widget")
         archive = temp / "own.tar"
-        subprocess.run(["git", "-C", ROOT, "archive", "-o", archive, "HEAD", OWN], check=True)
+        subprocess.run(["git", "-C", ROOT, "archive", "-o", archive, "HEAD", OWN, "translate"], check=True)
         with tarfile.open(archive) as own:
             own.extractall(temp, filter="data")
 
-        plugin = assemble(temp / "widget", temp / OWN, temp / "stage")
+        plugin = assemble(temp / "widget", temp / OWN, temp / "translate", temp / "stage")
         out = ROOT / "dist" / f"{plugin['Id']}-{plugin['Version']}.zip"
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as package:
             for file in sorted((temp / "stage").rglob("*")):
@@ -106,6 +121,6 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["--stage"]:
         target = Path(sys.argv[2])
         shutil.rmtree(target / "contents", ignore_errors=True)
-        assemble(ROOT, ROOT / OWN, target)
+        assemble(ROOT, ROOT / OWN, ROOT / "translate", target)
     else:
         pack()
