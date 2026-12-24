@@ -81,9 +81,10 @@ AccessCase {
         const toggle = controls(connection()).find(function(c) {
             return c.text === "How to get the key";
         });
-        const open = toggle.Accessible.checked;
+        // Not checkable and checked: a real screen reader gets a button's own, which are unset.
+        const open = toggle.Accessible.expanded;
         toggle.clicked();
-        if (!toggle.Accessible.checkable || toggle.Accessible.checked === open) {
+        if (!toggle.Accessible.expandable || toggle.Accessible.expanded === open) {
             faults.push("open and closed part is told alike");
         }
 
@@ -91,7 +92,7 @@ AccessCase {
         const strip = findChild(big, "strip");
         shown(big);
         const current = controls(strip).find(function(c) { return c.isCurrent; });
-        if (!current.Accessible.checkable || !current.Accessible.checked) {
+        if (!current.Accessible.selectable || !current.Accessible.selected) {
             faults.push("photo on screen is not told as the chosen one");
         }
         if (!said(current).includes("Hamburg")) {

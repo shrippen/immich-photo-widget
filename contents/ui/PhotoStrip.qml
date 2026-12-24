@@ -128,8 +128,9 @@ Item {
         // Number, and date and place where known, e.g. "Photo 3 of 9, Hamburg, June 2019".
         Accessible.name: [i18n("Photo %1 of %2", strip._first + index + 1, strip.count), words.text]
             .filter(Boolean).join(", ")
-        Accessible.checkable: true
-        Accessible.checked: isCurrent
+        // Not as checked: Qt puts the button's own state over that when a screen reader starts.
+        Accessible.selectable: true
+        Accessible.selected: isCurrent
         Accessible.onPressAction: clicked()
         Keys.onReturnPressed: clicked()
         Keys.onEnterPressed: clicked()
