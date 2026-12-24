@@ -42,7 +42,7 @@ SettingsPage {
     readonly property bool _showsCard: _isStored && !_isEditing && _check !== ConnectionCard.Check.REFUSED
 
     readonly property bool _canConnect: serverUrlField.text !== "" && apiKeyField.text !== ""
-                                        && !_isConnecting
+                                        && !_isConnecting && !_showsCard
 
     ServerLink {
         id: serverLink
@@ -135,9 +135,26 @@ SettingsPage {
         _statusKind = kind;
     }
 
+    // The fields go when the card comes. The keyboard must not stay on them unseen, nor land on
+    // “Change”, which a second or held Enter would press: it waits on the card.
+    on_ShowsCardChanged: {
+        if (!_showsCard) {
+            return;
+        }
+        for (let item = Window.activeFocusItem; item; item = item.parent) {
+            if (item === fieldForm) {
+                card.forceActiveFocus(Qt.TabFocusReason);
+                return;
+            }
+        }
+    }
+
     // Enter connects, or goes on to the empty key. The window never gets it: it would press “OK”
     // and the typed key would be lost.
     function _enter() {
+        if (_showsCard) {
+            return;
+        }
         if (_canConnect) {
             _connect();
             return;
@@ -233,6 +250,7 @@ SettingsPage {
         spacing: Kirigami.Units.largeSpacing
 
         ConnectionCard {
+            id: card
             objectName: "card"
             visible: connectionPage._showsCard
             Layout.fillWidth: true
@@ -270,6 +288,7 @@ SettingsPage {
 
         // ── Fields ─────────────────────────────────────────────────────
         Kirigami.FormLayout {
+            id: fieldForm
             visible: !connectionPage._showsCard
             Layout.fillWidth: true
 

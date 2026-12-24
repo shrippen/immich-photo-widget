@@ -103,7 +103,10 @@ AccessCase {
         const request = new XMLHttpRequest();
         request.open("GET", server + "/api/requests", false);
         request.send();
-        return JSON.parse(request.responseText);
+        // Not the asking for this list.
+        return JSON.parse(request.responseText).filter(function(path) {
+            return !path.endsWith("/api/requests");
+        });
     }
 
     function type(text) {
@@ -133,6 +136,78 @@ AccessCase {
 
         compare(address.text, nowhere);
         compare(requests().filter(function(path) { return path.includes("secretpart"); }), []);
+    }
+
+    // Connected, the form is gone: nothing there may keep the keyboard or act on it, and no quick
+    // or held Enter may press “Change”.
+    function test_afterSuccess() {
+        const view = atConnect(server, "key");
+        const key = fields(view)[1];
+        key.forceActiveFocus(Qt.TabFocusReason);
+        const card = findChild(view, "card");
+
+        keyClick(Qt.Key_Return);
+        tryVerify(function() { return card.visible; });
+        wait(50);
+        verify(focused(view) === card, "focus is not on the card");
+
+        keyClick(Qt.Key_Return);
+        keyPress(Qt.Key_Return);
+        keyRelease(Qt.Key_Return);
+        keyClick(Qt.Key_Space);
+        wait(100);
+        verify(card.visible);
+        compare(oks, 0);
+
+        keyClick(Qt.Key_Tab);
+        verify(focused(view) === button(view, "Change"), "Tab does not lead to “Change”");
+    }
+
+    function test_hiddenFields() {
+        const view = atConnect(server, "key");
+        const card = findChild(view, "card");
+        const key = fields(view)[1];
+        keyClick(Qt.Key_Return);
+        tryVerify(function() { return card.visible; });
+        wait(100);
+        const before = requests().length;
+
+        key.forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Return);
+        type("typo");
+        keyClick(Qt.Key_Return);
+        wait(200);
+        compare(requests().length, before);
+        verify(card.visible);
+        compare(oks, 0);
+    }
+
+    function test_successElsewhere() {
+        const view = atConnect(server, "key");
+        const elsewhere = button(view, "How to get the key");
+        change("hold=api-keys");
+        keyClick(Qt.Key_Return);
+        tryVerify(function() { return fields(view)[0].readOnly; });
+        elsewhere.forceActiveFocus(Qt.TabFocusReason);
+
+        change("");
+        tryVerify(function() { return findChild(view, "card").visible; });
+        wait(50);
+        verify(focused(view) === elsewhere);
+    }
+
+    function test_cancel() {
+        storeKey();
+        const view = inWindow("configConnection.qml", { cfg_serverUrl: server, cfg_keyRevision: 1 });
+        tryVerify(function() { return button(view, "Change") !== undefined; });
+        button(view, "Change").clicked();
+        button(view, "Cancel").forceActiveFocus(Qt.TabFocusReason);
+
+        keyClick(Qt.Key_Return);
+        const card = findChild(view, "card");
+        tryVerify(function() { return card.visible; });
+        wait(50);
+        verify(focused(view) === card, "focus is not on the card");
     }
 
     // Buttons that go away with their press.
