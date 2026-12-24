@@ -46,6 +46,9 @@ GridLayout {
         },
         [Source.Kind.PEOPLE]: {
             icon: "system-users", name: i18n("People"), text: i18n("Photos with certain people.")
+        },
+        [Source.Kind.THEMES]: {
+            icon: "edit-find", name: i18n("Themes"), text: i18n("Photos that show what you pick.")
         }
     })
 

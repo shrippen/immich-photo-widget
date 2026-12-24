@@ -28,6 +28,8 @@ Item {
     property string problem: Errors.ErrorKind.NONE
     property bool hasPhoto: false
     property bool loading: false
+    // See PhotoFeed.word.
+    property string word
     // See PhotoFeed.lostToNewKey.
     property bool lostToNewKey: false
     // On a ground that is not the theme's: the words get the theme's below them, photo or not.
@@ -151,8 +153,12 @@ Item {
             id: sentence
             objectName: "sentence"
             width: parent.width
+            // The picture search has its own way out; the rest of an outage is the key's matter.
             text: view.lostToNewKey && Errors.isOutage(view._problem)
-                  ? texts.lostToNewKey() : texts.sentence(view._problem)
+                  && view._problem !== Errors.ErrorKind.SEARCH_AWAY
+                  ? texts.lostToNewKey() : texts.sentence(view._problem, view.word)
+            // The own word as typed, not as markup
+            textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             visible: view._fitsSentence
@@ -190,8 +196,10 @@ Item {
             Accessible.description: sentence.text
             PlasmaComponents3.ToolTip {
                 objectName: "buttonTip"
+                // A tooltip reads markup: a space of no width after "<" keeps it plain text.
                 text: sentence.visible ? button.text
-                                       : i18n("%1. %2", heading.text, sentence.text) + "\n" + button.text
+                                       : (i18n("%1. %2", heading.text, sentence.text) + "\n" + button.text)
+                                         .replace(/</g, "<\u200B")
                 visible: button.hovered
                          && (!sentence.visible || button.display === T.AbstractButton.IconOnly)
             }

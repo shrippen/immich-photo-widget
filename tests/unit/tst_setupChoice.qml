@@ -22,7 +22,8 @@ SetupCase {
         return [
             { tag: "recent", picker: "", note: "" },
             { tag: "album", picker: "No albums selected", note: "Choose at least one album." },
-            { tag: "people", picker: "No people selected", note: "Choose at least one person." }
+            { tag: "people", picker: "No people selected", note: "Choose at least one person." },
+            { tag: "themes", picker: "", note: "Choose at least one theme or type a word." }
         ];
     }
 
@@ -37,6 +38,30 @@ SetupCase {
         if (data.note !== "") {
             compare(item(s, "chooseNote").text, data.note);
         }
+    }
+
+    function test_themes_data() {
+        return [{ tag: "a tile" }, { tag: "a word" }];
+    }
+
+    // Either is enough; "Done" stores both as they are.
+    function test_themes(data) {
+        const s = open();
+        toPhotos(s);
+        card(s, "themes").clicked();
+        verify(!item(s, "next").enabled);
+        if (data.tag === "a tile") {
+            item(s, "snow").clicked();
+        } else {
+            item(s, "themeWord").forceActiveFocus(Qt.TabFocusReason);
+            keyClick("o");
+        }
+        verify(!item(s, "chooseNote").visible);
+        compare(s.settings.themes, "");
+        next(s);
+        compare(s.settings.contentSource, "themes");
+        compare(s.settings.themes, data.tag === "a tile" ? "snow" : "");
+        compare(s.settings.themeWord, data.tag === "a tile" ? "" : "o");
     }
 
     // Without the right there is nothing to choose from; the note says why.

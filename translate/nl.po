@@ -210,6 +210,75 @@ msgstr "Alleen foto's uit je albums."
 msgid "Photos with certain people."
 msgstr "Foto's met bepaalde mensen."
 
+msgid "Themes"
+msgstr "Thema's"
+
+msgid "Photos that show what you pick."
+msgstr "Foto's die laten zien wat je kiest."
+
+msgid "Beach"
+msgstr "Strand"
+
+msgid "Snow"
+msgstr "Sneeuw"
+
+msgid "Mountains"
+msgstr "Bergen"
+
+msgid "Flowers"
+msgstr "Bloemen"
+
+msgid "Animals"
+msgstr "Dieren"
+
+msgid "Food"
+msgstr "Eten"
+
+msgid "Celebrations"
+msgstr "Feesten"
+
+msgid "Or type a word of your own:"
+msgstr "Of typ een eigen woord:"
+
+msgid "Not the right photos? Try the English word."
+msgstr "Kloppen de foto's niet? Probeer het Engelse woord."
+
+msgid "e.g. bicycle"
+msgstr "bijv. fiets"
+
+msgid "Choose at least one theme or type a word."
+msgstr "Kies minstens één thema of typ een woord."
+
+msgid "No theme chosen"
+msgstr "Geen thema gekozen"
+
+msgid "Please choose a theme in the settings."
+msgstr "Kies een thema in de instellingen."
+
+msgid "Themes not possible"
+msgstr "Thema's niet mogelijk"
+
+msgid "Your photo server cannot search inside pictures. Please choose another source in the settings."
+msgstr "Je fotoserver kan niet in afbeeldingen zoeken. Kies een andere bron in de instellingen."
+
+msgid "Nothing found"
+msgstr "Niets gevonden"
+
+msgid "Image search not answering"
+msgstr "Zoeken in beelden antwoordt niet"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "Het zoeken in beelden van je fotoserver antwoordt nu niet. De widget blijft het proberen; of kies een andere bron in de instellingen."
+
+msgid "Themes show at most the %1 best photos per theme."
+msgstr "Thema's tonen hooguit de %1 beste foto's per thema."
+
+msgid "No photos for your themes yet. New photos appear here by themselves."
+msgstr "Nog geen foto's bij je thema's. Nieuwe foto's verschijnen hier vanzelf."
+
+msgid "No photos for “%1” yet. New photos appear here by themselves."
+msgstr "Nog geen foto's bij ‘%1’. Nieuwe foto's verschijnen hier vanzelf."
+
 msgid "New photo: %1"
 msgstr "Nieuwe foto: %1"
 

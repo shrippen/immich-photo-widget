@@ -210,6 +210,75 @@ msgstr "Bara foton från dina album."
 msgid "Photos with certain people."
 msgstr "Foton med vissa personer."
 
+msgid "Themes"
+msgstr "Teman"
+
+msgid "Photos that show what you pick."
+msgstr "Foton som visar det du väljer."
+
+msgid "Beach"
+msgstr "Strand"
+
+msgid "Snow"
+msgstr "Snö"
+
+msgid "Mountains"
+msgstr "Berg"
+
+msgid "Flowers"
+msgstr "Blommor"
+
+msgid "Animals"
+msgstr "Djur"
+
+msgid "Food"
+msgstr "Mat"
+
+msgid "Celebrations"
+msgstr "Fester"
+
+msgid "Or type a word of your own:"
+msgstr "Eller skriv ett eget ord:"
+
+msgid "Not the right photos? Try the English word."
+msgstr "Passar inte fotona? Prova det engelska ordet."
+
+msgid "e.g. bicycle"
+msgstr "t.ex. cykel"
+
+msgid "Choose at least one theme or type a word."
+msgstr "Välj minst ett tema eller skriv ett ord."
+
+msgid "No theme chosen"
+msgstr "Inget tema valt"
+
+msgid "Please choose a theme in the settings."
+msgstr "Välj ett tema i inställningarna."
+
+msgid "Themes not possible"
+msgstr "Teman går inte att använda"
+
+msgid "Your photo server cannot search inside pictures. Please choose another source in the settings."
+msgstr "Din fotoserver kan inte söka i bildernas innehåll. Välj en annan källa i inställningarna."
+
+msgid "Nothing found"
+msgstr "Inget hittades"
+
+msgid "Image search not answering"
+msgstr "Bildsökningen svarar inte"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "Bildsökningen på din fotoserver svarar inte just nu. Widgeten fortsätter att försöka; eller välj en annan källa i inställningarna."
+
+msgid "Themes show at most the %1 best photos per theme."
+msgstr "Teman visar högst de %1 bästa fotona per tema."
+
+msgid "No photos for your themes yet. New photos appear here by themselves."
+msgstr "Inga foton till dina teman ännu. Nya foton dyker upp här av sig själva."
+
+msgid "No photos for “%1” yet. New photos appear here by themselves."
+msgstr "Inga foton till ”%1” ännu. Nya foton dyker upp här av sig själva."
+
 msgid "New photo: %1"
 msgstr "Nytt foto: %1"
 

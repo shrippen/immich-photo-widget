@@ -32,7 +32,9 @@ PhotosCase {
             { tag: "favorites", pickers: "" },
             { tag: "random", pickers: "" },
             { tag: "album", pickers: "No albums selected" },
-            { tag: "people", pickers: "No people selected" }
+            { tag: "people", pickers: "No people selected" },
+            // Its tiles are fixed: tst_themePicker.qml
+            { tag: "themes", pickers: "" }
         ];
     }
 
@@ -75,8 +77,8 @@ PhotosCase {
             { tag: "right", from: "favorites", key: Qt.Key_Right, to: "random" },
             { tag: "down", from: "favorites", key: Qt.Key_Down, to: "random" },
             { tag: "left", from: "favorites", key: Qt.Key_Left, to: "recent" },
-            { tag: "up over the start", from: "recent", key: Qt.Key_Up, to: "people" },
-            { tag: "right over the end", from: "people", key: Qt.Key_Right, to: "recent" }
+            { tag: "up over the start", from: "recent", key: Qt.Key_Up, to: "themes" },
+            { tag: "right over the end", from: "themes", key: Qt.Key_Right, to: "recent" }
         ];
     }
 
@@ -311,6 +313,18 @@ PhotosCase {
         const card = findChild(page, "memories");
         tryVerify(function() { return card.note.includes("memory.read"); });
         compare(findChild(page, "album").note, "");
+    }
+
+    function test_themesLimit_data() {
+        return [{ tag: "themes", kind: "themes", says: true },
+                { tag: "recent", kind: "recent", says: false }];
+    }
+
+    // "All photos" and a high number do not count for themes: said where they are set.
+    function test_themesLimit(data) {
+        const page = openPage({ cfg_contentSource: data.kind });
+        more(page).clicked();
+        compare(says(page, "Themes show at most the 100 best photos per theme."), data.says);
     }
 
     // Unlike the setup the page keeps the list without its right: the list says what is wrong.

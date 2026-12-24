@@ -114,6 +114,8 @@ KCM.SimpleKCM {
     property var    cfg_albumName:         []
     property string cfg_personId:          ""   // comma-separated IDs
     property var    cfg_personName:        []
+    property string cfg_themes:            ""   // space-separated names, see Themes.js
+    property string cfg_themeWord:         ""
     property bool   cfg_shufflePhotos:     false
     property bool   cfg_useAllPhotos:      false
     property bool   cfg_showDateAndPlace:  true
@@ -137,6 +139,8 @@ KCM.SimpleKCM {
     property var    cfg_albumNameDefault:        []
     property string cfg_personIdDefault:         ""
     property var    cfg_personNameDefault:       []
+    property string cfg_themesDefault:           ""
+    property string cfg_themeWordDefault:        ""
     property bool   cfg_shufflePhotosDefault:    false
     property bool   cfg_useAllPhotosDefault:     false
     property bool   cfg_showDateAndPlaceDefault: true

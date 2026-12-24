@@ -213,6 +213,75 @@ msgstr "Tylko zdjęcia z twoich albumów."
 msgid "Photos with certain people."
 msgstr "Zdjęcia z wybranymi osobami."
 
+msgid "Themes"
+msgstr "Motywy"
+
+msgid "Photos that show what you pick."
+msgstr "Zdjęcia, które pokazują to, co wybierzesz."
+
+msgid "Beach"
+msgstr "Plaża"
+
+msgid "Snow"
+msgstr "Śnieg"
+
+msgid "Mountains"
+msgstr "Góry"
+
+msgid "Flowers"
+msgstr "Kwiaty"
+
+msgid "Animals"
+msgstr "Zwierzęta"
+
+msgid "Food"
+msgstr "Jedzenie"
+
+msgid "Celebrations"
+msgstr "Uroczystości"
+
+msgid "Or type a word of your own:"
+msgstr "Albo wpisz własne słowo:"
+
+msgid "Not the right photos? Try the English word."
+msgstr "Zdjęcia nie pasują? Spróbuj angielskiego słowa."
+
+msgid "e.g. bicycle"
+msgstr "np. rower"
+
+msgid "Choose at least one theme or type a word."
+msgstr "Wybierz co najmniej jeden motyw lub wpisz słowo."
+
+msgid "No theme chosen"
+msgstr "Nie wybrano motywu"
+
+msgid "Please choose a theme in the settings."
+msgstr "Wybierz motyw w ustawieniach."
+
+msgid "Themes not possible"
+msgstr "Motywy niedostępne"
+
+msgid "Your photo server cannot search inside pictures. Please choose another source in the settings."
+msgstr "Twój serwer zdjęć nie potrafi wyszukiwać po treści obrazów. Wybierz w ustawieniach inne źródło."
+
+msgid "Nothing found"
+msgstr "Nic nie znaleziono"
+
+msgid "Image search not answering"
+msgstr "Wyszukiwanie obrazów nie odpowiada"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "Wyszukiwanie obrazów na twoim serwerze zdjęć teraz nie odpowiada. Widżet próbuje dalej; możesz też wybrać inne źródło w ustawieniach."
+
+msgid "Themes show at most the %1 best photos per theme."
+msgstr "Motywy pokazują najwyżej %1 najlepszych zdjęć na motyw."
+
+msgid "No photos for your themes yet. New photos appear here by themselves."
+msgstr "Nie ma jeszcze zdjęć do twoich motywów. Nowe zdjęcia pojawią się tu same."
+
+msgid "No photos for “%1” yet. New photos appear here by themselves."
+msgstr "Nie ma jeszcze zdjęć do „%1”. Nowe zdjęcia pojawią się tu same."
+
 msgid "New photo: %1"
 msgstr "Nowe zdjęcie: %1"
 

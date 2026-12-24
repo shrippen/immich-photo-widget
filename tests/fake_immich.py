@@ -50,6 +50,11 @@ WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
 # first failure, `fail=late` answers rightly, but too late, `fail=drop` not at all.
 CHANGES = {}
 
+# POST /search/smart ranks every photo, as Immich does: those of BEST first. `smart=off` answers as
+# with the search by picture content switched off, `smart=none` as a server without it. The query
+# "nothing" finds nothing, as before the server has looked at the photos; "many" ranks FAVORITES.
+# GET /v4/api/requests?bodies=1 has the searches' bodies.
+
 # `hold=search` keeps every answer to a path that starts so until the next /change.
 HOLD_LIMIT = 30
 
@@ -77,6 +82,12 @@ MARKED = {}
 REQUESTS = []
 # For the tests alone.
 TEST_PATHS = ("requests", "change", "source", "database")
+# [path, body] of every search: GET /v4/api/requests?bodies=1
+SEARCHED = []
+# The photos a smart search ranks first, by its query
+BEST = {"snow": ["other-album"]}
+SEARCH_OFF = "Smart search is not enabled"
+MAX_SIZE = 1000
 # The same with the key that came along: GET /v4/api/requests?keys=1
 KEYED = []
 
@@ -377,7 +388,7 @@ class Handler(BaseHTTPRequestHandler):
     def for_tests(self, path, query):
         """What a test asks of the server itself; these never fail."""
         if path == "requests":
-            return self.answer((REQUESTS, KEYED)["keys" in query])
+            return self.answer(SEARCHED if "bodies" in query else (REQUESTS, KEYED)["keys" in query])
         if path == "change":
             CHANGES.clear()
             CHANGES.update(query)
@@ -515,6 +526,9 @@ class Handler(BaseHTTPRequestHandler):
         chosen = query.get("albumIds", []) + query.get("personIds", [])
         if version is None or not self.is_allowed(path, chosen):
             return None
+        SEARCHED.append([self.path, query])
+        if path == "search/smart":
+            return self.smart(query, version)
 
         person = (query.get("personIds") or [None])[0]
         pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, ASSETS))
@@ -529,6 +543,27 @@ class Handler(BaseHTTPRequestHandler):
         if path == "search/random":
             return self.answer(found[:size])
         return self.answer({"message": "Not found"}, 404)
+
+    def smart(self, query, version):
+        """POST /search/smart: no threshold, the best first. Without `filter` or `cursor` every
+        version counts pages, v4 too."""
+        off = CHANGES.get("smart")
+        if off == "none":
+            return self.answer({"message": "Cannot POST " + self.path}, 404)
+        if off == "off":
+            return self.answer({"message": SEARCH_OFF, "statusCode": 400}, 400)
+
+        words, size = query.get("query", ""), query.get("size", 100)
+        if not words or not 1 <= size <= MAX_SIZE:
+            return self.answer({"message": "Bad Request"}, 400)
+        pool = [] if words == "nothing" else listed(FAVORITE_ASSETS if words == "many" else ASSETS)
+        best = BEST.get(words, [])
+        found = sorted((a for a in pool if matches(a, query, version)),
+                       key=lambda a: best.index(a["id"]) if a["id"] in best else len(best))
+        number = query.get("page", 1)
+        start = (number - 1) * size
+        following = str(number + 1) if len(found) > start + size else None
+        return self.answer({"assets": {"items": found[start:start + size], "nextPage": following}})
 
     def page(self, found, query, size, version):
         """v2 and v3 count pages, v4 hands out a cursor."""

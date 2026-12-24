@@ -51,6 +51,7 @@ Item {
             hasPhoto: !widget.isEmpty
             loading: widget.isBusy
             lostToNewKey: widget.widgetState.feed.lostToNewKey === true
+            word: widget.widgetState.feed.word || ""
             onRetryRequested: widget.widgetState.retry()
         }
     }

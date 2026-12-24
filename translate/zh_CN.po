@@ -207,6 +207,75 @@ msgstr "只显示你相册里的照片。"
 msgid "Photos with certain people."
 msgstr "包含特定人物的照片。"
 
+msgid "Themes"
+msgstr "主题"
+
+msgid "Photos that show what you pick."
+msgstr "画面中有你所选内容的照片。"
+
+msgid "Beach"
+msgstr "海滩"
+
+msgid "Snow"
+msgstr "雪"
+
+msgid "Mountains"
+msgstr "山"
+
+msgid "Flowers"
+msgstr "花"
+
+msgid "Animals"
+msgstr "动物"
+
+msgid "Food"
+msgstr "美食"
+
+msgid "Celebrations"
+msgstr "庆祝"
+
+msgid "Or type a word of your own:"
+msgstr "或输入你自己的词："
+
+msgid "Not the right photos? Try the English word."
+msgstr "照片不对？请试试英文单词。"
+
+msgid "e.g. bicycle"
+msgstr "例如：自行车"
+
+msgid "Choose at least one theme or type a word."
+msgstr "请至少选择一个主题或输入一个词。"
+
+msgid "No theme chosen"
+msgstr "未选择主题"
+
+msgid "Please choose a theme in the settings."
+msgstr "请在设置中选择一个主题。"
+
+msgid "Themes not possible"
+msgstr "无法使用主题"
+
+msgid "Your photo server cannot search inside pictures. Please choose another source in the settings."
+msgstr "你的照片服务器无法按画面内容搜索。请在设置中选择其他来源。"
+
+msgid "Nothing found"
+msgstr "未找到任何内容"
+
+msgid "Image search not answering"
+msgstr "图像搜索无响应"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "照片服务器的图像搜索暂时没有响应。小部件会继续尝试；也可以在设置中选择其他来源。"
+
+msgid "Themes show at most the %1 best photos per theme."
+msgstr "每个主题最多显示 %1 张最匹配的照片。"
+
+msgid "No photos for your themes yet. New photos appear here by themselves."
+msgstr "还没有符合所选主题的照片。新照片会自动显示在这里。"
+
+msgid "No photos for “%1” yet. New photos appear here by themselves."
+msgstr "还没有“%1”的照片。新照片会自动显示在这里。"
+
 msgid "New photo: %1"
 msgstr "换新照片：%1"
 

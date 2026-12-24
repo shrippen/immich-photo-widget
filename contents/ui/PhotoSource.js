@@ -3,10 +3,11 @@
 .import "ErrorKinds.js" as Errors
 .import "ImmichApi.js" as API
 .import "Permissions.js" as Permissions
+.import "Themes.js" as Themes
 
 // Turns the chosen source into batches of photos, so a library of any size stays small in
-// memory. A source is a list of streams, one per album or person; each batch takes the next page
-// of every stream.
+// memory. A source is a list of streams, one per album, person or theme; each batch takes the
+// next page of every stream.
 //
 //   settings ──open()──► source { streams } ──nextBatch()──► photos, again and again
 
@@ -16,24 +17,37 @@ var Kind = {
     RANDOM: "random",
     MEMORIES: "memories",
     ALBUM: "album",
-    PEOPLE: "people"
+    PEOPLE: "people",
+    THEMES: "themes"
 };
 
-// What a source lets the user choose, as the settings that hold it: the chosen ids first, then
-// what goes with them. SourceChoice.qml has the list to choose from for each.
+// What a source lets the user choose. SourceChoice.qml has what to choose from for each.
+//   settings      the names of the settings that hold the choice
+//   read(values)  the chosen ids, from what has those settings as properties
 var Pick = {
-    NONE: [],
-    ALBUM: ["albumId", "albumName"],
-    PERSON: ["personId", "personName"]
+    NONE: { settings: [], read: function() { return []; } },
+    ALBUM: {
+        settings: ["albumId", "albumName"],
+        read: function(values) { return Choice.ids(values.albumId || ""); }
+    },
+    PERSON: {
+        settings: ["personId", "personName"],
+        read: function(values) { return Choice.ids(values.personId || ""); }
+    },
+    THEMES: {
+        settings: ["themes", "themeWord"],
+        read: function(values) { return Themes.chosen(values.themes || "", values.themeWord || ""); }
+    }
 };
 
-// How the photos of a source are read: page by page, as random picks, an album as a whole, or
-// what Immich remembers for today.
+// How the photos of a source are read: page by page, as random picks, an album as a whole,
+// what Immich remembers for today, or the best matches of a search by picture content.
 var Reading = {
     PAGES: "pages",
     RANDOM: "random",
     ALBUM: "album",
-    MEMORIES: "memories"
+    MEMORIES: "memories",
+    SMART: "smart"
 };
 
 // One row per source, in the order of the settings:
@@ -41,6 +55,7 @@ var Reading = {
 //   reading       see Reading
 //   pick          see Pick
 //   missing       the error while nothing is chosen
+//   empty         the error when the source has no photo
 //   canBeGone     whether the server may lose what was chosen
 //   right         what the key needs for the choice, beyond what every source needs; "": nothing
 var SOURCES = [
@@ -50,6 +65,7 @@ var SOURCES = [
         reading: Reading.PAGES,
         pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: false,
         right: ""
     },
@@ -59,6 +75,7 @@ var SOURCES = [
         reading: Reading.PAGES,
         pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: false,
         right: ""
     },
@@ -68,6 +85,7 @@ var SOURCES = [
         reading: Reading.RANDOM,
         pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: false,
         right: ""
     },
@@ -78,6 +96,7 @@ var SOURCES = [
         reading: Reading.MEMORIES,
         pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: false,
         right: Permissions.Right.MEMORIES
     },
@@ -87,6 +106,7 @@ var SOURCES = [
         reading: Reading.ALBUM,
         pick: Pick.ALBUM,
         missing: Errors.ErrorKind.NO_ALBUM,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: true,
         right: Permissions.Right.ALBUMS
     },
@@ -97,12 +117,26 @@ var SOURCES = [
         reading: Reading.PAGES,
         pick: Pick.PERSON,
         missing: Errors.ErrorKind.NO_PERSON,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: true,
         right: Permissions.Right.PEOPLE
+    },
+    {
+        kind: Kind.THEMES,
+        filters: function(ids) { return ids.map(Themes.filter); },
+        reading: Reading.SMART,
+        pick: Pick.THEMES,
+        missing: Errors.ErrorKind.NO_THEME,
+        empty: Errors.ErrorKind.NO_MATCH,
+        canBeGone: false,
+        right: ""
     }
 ];
 
 const BATCH_SIZE = 250;
+// The most photos of one theme. Immich ranks every photo and sets no limit: after its best come
+// ever less fitting ones. As many as Immich itself sends where none is asked for.
+const BEST_MATCHES = 100;
 
 // The row of a source; an unknown one, e.g. a typo in the config file, counts as recent.
 function row(kind) {
@@ -111,8 +145,8 @@ function row(kind) {
 
 // The settings of each choice, e.g. [["albumId", "albumName"], …]
 function picks() {
-    return SOURCES.map(function(source) { return source.pick; })
-                  .filter(function(pick) { return pick.length > 0; });
+    return SOURCES.map(function(source) { return source.pick.settings; })
+                  .filter(function(settings) { return settings.length > 0; });
 }
 
 // Source and choices out of what has the settings as properties, e.g. a page with prefix "cfg_"
@@ -126,8 +160,13 @@ function valuesOf(settings, prefix = "") {
 
 // The chosen ids of a source
 function chosen(kind, settings) {
-    const pick = row(kind).pick;
-    return pick.length === 0 ? [] : Choice.ids(settings[pick[0]] || "");
+    return row(kind).pick.read(settings);
+}
+
+// The word of one's own among the chosen ids, "" without one
+function wordOf(ids) {
+    // Only where nothing else is searched for, so a message can name it.
+    return ids.length === 1 ? Themes.word(ids) : "";
 }
 
 // The day on this computer's calendar, not the one of UTC, e.g. "2026-12-24"
@@ -140,11 +179,21 @@ function isOutdated(source) {
     return source.day !== "" && source.day !== dayOf(new Date());
 }
 
+// How many photos one request asks for
+function _sizeOf(source, count) {
+    if (source.reading === Reading.SMART) {
+        return Math.min(count || BEST_MATCHES, BEST_MATCHES);
+    }
+    return count === null || source.reading === Reading.ALBUM ? BATCH_SIZE : count;
+}
+
 // settings: { server, key, kind, ids, count (null: all photos), shuffle, hidden (ids, optional) }
 function open(settings) {
     const source = row(settings.kind);
     const isAlbum = source.reading === Reading.ALBUM;
-    const wantsAll = settings.count === null || isAlbum;
+    // Only the best are wanted: one page, never random ones.
+    const isSmart = source.reading === Reading.SMART;
+    const wantsAll = !isSmart && (settings.count === null || isAlbum);
     const isRandom = source.reading === Reading.RANDOM || (settings.shuffle && wantsAll);
 
     return {
@@ -157,7 +206,7 @@ function open(settings) {
         single: !wantsAll && !isRandom,
         // Counts the batches asked for; the answer to an earlier one is dropped.
         turn: 0,
-        size: settings.count === null || isAlbum ? BATCH_SIZE : settings.count,
+        size: _sizeOf(source, settings.count),
         streams: source.filters(settings.ids).map(function(filter) {
             return { filter: filter, next: null, done: false, tried: false };
         })
@@ -206,7 +255,7 @@ function _search(source, stream, callback) {
         return;
     }
 
-    API.searchPage(s.server, s.key, stream.filter, source.size, stream.next, function(err, page) {
+    const read = function(err, page) {
         if (err) {
             callback(err, null);
             return;
@@ -216,7 +265,12 @@ function _search(source, stream, callback) {
             next: page.next,
             done: source.single || page.next === null
         }));
-    });
+    };
+    if (row(s.kind).reading === Reading.SMART) {
+        API.searchSmart(s.server, s.key, stream.filter, source.size, read);
+        return;
+    }
+    API.searchPage(s.server, s.key, stream.filter, source.size, stream.next, read);
 }
 
 // A day without a photo to remember, or with all of them hidden, goes on as "recent" does.

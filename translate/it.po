@@ -210,6 +210,75 @@ msgstr "Solo foto dai tuoi album."
 msgid "Photos with certain people."
 msgstr "Foto con determinate persone."
 
+msgid "Themes"
+msgstr "Temi"
+
+msgid "Photos that show what you pick."
+msgstr "Foto che mostrano ciò che scegli."
+
+msgid "Beach"
+msgstr "Spiaggia"
+
+msgid "Snow"
+msgstr "Neve"
+
+msgid "Mountains"
+msgstr "Montagne"
+
+msgid "Flowers"
+msgstr "Fiori"
+
+msgid "Animals"
+msgstr "Animali"
+
+msgid "Food"
+msgstr "Cibo"
+
+msgid "Celebrations"
+msgstr "Feste"
+
+msgid "Or type a word of your own:"
+msgstr "Oppure scrivi una parola tua:"
+
+msgid "Not the right photos? Try the English word."
+msgstr "Le foto non sono quelle giuste? Prova la parola in inglese."
+
+msgid "e.g. bicycle"
+msgstr "ad es. bicicletta"
+
+msgid "Choose at least one theme or type a word."
+msgstr "Scegli almeno un tema o scrivi una parola."
+
+msgid "No theme chosen"
+msgstr "Nessun tema scelto"
+
+msgid "Please choose a theme in the settings."
+msgstr "Scegli un tema nelle impostazioni."
+
+msgid "Themes not possible"
+msgstr "Temi non disponibili"
+
+msgid "Your photo server cannot search inside pictures. Please choose another source in the settings."
+msgstr "Il tuo server di foto non può cercare dentro le immagini. Scegli un’altra fonte nelle impostazioni."
+
+msgid "Nothing found"
+msgstr "Nessun risultato"
+
+msgid "Image search not answering"
+msgstr "La ricerca di immagini non risponde"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "La ricerca di immagini del tuo server di foto non risponde in questo momento. Il widget continua a riprovare; oppure scegli un’altra fonte nelle impostazioni."
+
+msgid "Themes show at most the %1 best photos per theme."
+msgstr "I temi mostrano al massimo le %1 foto migliori per tema."
+
+msgid "No photos for your themes yet. New photos appear here by themselves."
+msgstr "Ancora nessuna foto per i tuoi temi. Le nuove foto compaiono qui da sole."
+
+msgid "No photos for “%1” yet. New photos appear here by themselves."
+msgstr "Ancora nessuna foto per «%1». Le nuove foto compaiono qui da sole."
+
 msgid "New photo: %1"
 msgstr "Nuova foto: %1"
 
