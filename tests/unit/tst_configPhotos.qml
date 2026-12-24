@@ -313,6 +313,15 @@ PhotosCase {
         compare(findChild(page, "album").note, "");
     }
 
+    // Unlike the setup the page keeps the list without its right: the list says what is wrong.
+    function test_listWithoutRight() {
+        change("rights=asset.read,asset.view");
+        store("key");
+        const page = openPage({ cfg_contentSource: "album", cfg_serverUrl: server, cfg_keyRevision: 1 });
+        tryVerify(function() { return findChild(page, "album").note.includes("album.read"); });
+        compare(pickers(page), "No albums selected");
+    }
+
     // Only for the slideshow, and only where there is a battery.
     function test_pauseOnBattery_data() {
         return [

@@ -5,7 +5,6 @@ import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 import "Kante"
 import "KantePlasma"
-import "Choice.js" as Choice
 import "ErrorKinds.js" as Errors
 import "PhotoSource.js" as Source
 
@@ -35,13 +34,7 @@ Rectangle {
     property string _server: ""
     // What is shown as chosen: the settings, and over them what was picked here (_choice). Only
     // what was picked is stored with "Done".
-    readonly property var _stored: ({
-        contentSource: settings.contentSource,
-        albumId: settings.albumId,
-        albumName: settings.albumName,
-        personId: settings.personId,
-        personName: settings.personName
-    })
+    readonly property var _stored: Source.valuesOf(settings)
     property var _choice: ({})
     readonly property var _shown: Object.assign({}, _stored, _choice)
     property string _problem: ""
@@ -59,8 +52,8 @@ Rectangle {
     readonly property bool _isKept: settings.keyRevision > 0 && _link.cleanUrl(settings.serverUrl) === _server
     readonly property var _source: Source.row(_shown.contentSource)
     readonly property bool _lacksRight: _lacking.includes(_source.right)
-    readonly property bool _hasChosen: _source.setting === Source.Setting.NONE
-                                       || Choice.ids(_shown[_source.setting] || "").length > 0
+    readonly property bool _hasChosen: _source.pick.length === 0
+                                       || Source.chosen(_source.kind, _shown).length > 0
     readonly property bool _canGoOn: {
         if (_isBusy || !page.item) {
             return false;

@@ -1,4 +1,5 @@
 .pragma library
+.import "Choice.js" as Choice
 .import "ErrorKinds.js" as Errors
 .import "ImmichApi.js" as API
 .import "Permissions.js" as Permissions
@@ -18,11 +19,12 @@ var Kind = {
     PEOPLE: "people"
 };
 
-// The setting that holds the chosen ids of a source.
-var Setting = {
-    NONE: "",
-    ALBUM: "albumId",
-    PERSON: "personId"
+// What a source lets the user choose, as the settings that hold it: the chosen ids first, then
+// what goes with them. SourceChoice.qml has the list to choose from for each.
+var Pick = {
+    NONE: [],
+    ALBUM: ["albumId", "albumName"],
+    PERSON: ["personId", "personName"]
 };
 
 // How the photos of a source are read: page by page, as random picks, an album as a whole, or
@@ -37,7 +39,7 @@ var Reading = {
 // One row per source, in the order of the settings:
 //   filters(ids)  one search filter per stream
 //   reading       see Reading
-//   setting       where the choice is stored; NONE: nothing to choose
+//   pick          see Pick
 //   missing       the error while nothing is chosen
 //   canBeGone     whether the server may lose what was chosen
 //   right         what the key needs for the choice, beyond what every source needs; "": nothing
@@ -46,7 +48,7 @@ var SOURCES = [
         kind: Kind.RECENT,
         filters: function() { return [{}]; },
         reading: Reading.PAGES,
-        setting: Setting.NONE,
+        pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
         canBeGone: false,
         right: ""
@@ -55,7 +57,7 @@ var SOURCES = [
         kind: Kind.FAVORITES,
         filters: function() { return [{ isFavorite: true }]; },
         reading: Reading.PAGES,
-        setting: Setting.NONE,
+        pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
         canBeGone: false,
         right: ""
@@ -64,7 +66,7 @@ var SOURCES = [
         kind: Kind.RANDOM,
         filters: function() { return [{}]; },
         reading: Reading.RANDOM,
-        setting: Setting.NONE,
+        pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
         canBeGone: false,
         right: ""
@@ -74,7 +76,7 @@ var SOURCES = [
         // For the newest photos, shown on a day without any to remember.
         filters: function() { return [{}]; },
         reading: Reading.MEMORIES,
-        setting: Setting.NONE,
+        pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
         canBeGone: false,
         right: Permissions.Right.MEMORIES
@@ -83,7 +85,7 @@ var SOURCES = [
         kind: Kind.ALBUM,
         filters: function(ids) { return ids.map(function(id) { return { albumIds: [id] }; }); },
         reading: Reading.ALBUM,
-        setting: Setting.ALBUM,
+        pick: Pick.ALBUM,
         missing: Errors.ErrorKind.NO_ALBUM,
         canBeGone: true,
         right: Permissions.Right.ALBUMS
@@ -93,7 +95,7 @@ var SOURCES = [
         // One stream each: several ids in one search mean "all of them in one photo".
         filters: function(ids) { return ids.map(function(id) { return { personIds: [id] }; }); },
         reading: Reading.PAGES,
-        setting: Setting.PERSON,
+        pick: Pick.PERSON,
         missing: Errors.ErrorKind.NO_PERSON,
         canBeGone: true,
         right: Permissions.Right.PEOPLE
@@ -105,6 +107,27 @@ const BATCH_SIZE = 250;
 // The row of a source; an unknown one, e.g. a typo in the config file, counts as recent.
 function row(kind) {
     return SOURCES.find(function(source) { return source.kind === kind; }) || SOURCES[0];
+}
+
+// The settings of each choice, e.g. [["albumId", "albumName"], …]
+function picks() {
+    return SOURCES.map(function(source) { return source.pick; })
+                  .filter(function(pick) { return pick.length > 0; });
+}
+
+// Source and choices out of what has the settings as properties, e.g. a page with prefix "cfg_"
+function valuesOf(settings, prefix = "") {
+    const values = {};
+    ["contentSource"].concat(...picks()).forEach(function(name) {
+        values[name] = settings[prefix + name];
+    });
+    return values;
+}
+
+// The chosen ids of a source
+function chosen(kind, settings) {
+    const pick = row(kind).pick;
+    return pick.length === 0 ? [] : Choice.ids(settings[pick[0]] || "");
 }
 
 // The day on this computer's calendar, not the one of UTC, e.g. "2026-12-24"

@@ -11,9 +11,6 @@ SettingsPage {
     id: photosPage
 
     readonly property bool isDaily: cfg_viewMode === Views.View.DAILY
-    readonly property string choiceSetting: Source.row(cfg_contentSource).setting
-    readonly property bool isAlbum:     choiceSetting === Source.Setting.ALBUM
-    readonly property bool isPeople:    choiceSetting === Source.Setting.PERSON
 
     // The steps of "Look for new photos", in seconds
     readonly property var refreshSteps: [60, 300, 3600, 86400]
@@ -74,46 +71,19 @@ SettingsPage {
             wrapMode: Text.Wrap
         }
 
-        SourceCards {
-            Layout.fillWidth: true
-            kind: cfg_contentSource
+        SourceChoice {
+            link: serverLink
+            serverUrl: cfg_serverUrl
+            revision: cfg_keyRevision
+            values: Source.valuesOf(photosPage, "cfg_")
             lacking: photosPage._lacking
-            onChosen: function(kind) {
-                cfg_contentSource = kind;
-            }
-        }
-
-        // ── Album multi-picker ─────────────────────────────────────────
-        AlbumPicker {
-            link: serverLink
-            wanted: isAlbum
-            serverUrl: cfg_serverUrl
-            revision: cfg_keyRevision
-            idText: cfg_albumId
-            names: cfg_albumName
             onFocused: function(tile) {
                 photosPage.reveal(tile);
             }
-            onChosen: function(idText, names) {
-                cfg_albumId = idText;
-                cfg_albumName = names;
-            }
-        }
-
-        // ── People multi-picker ────────────────────────────────────────
-        PeoplePicker {
-            link: serverLink
-            wanted: isPeople
-            serverUrl: cfg_serverUrl
-            revision: cfg_keyRevision
-            idText: cfg_personId
-            names: cfg_personName
-            onFocused: function(tile) {
-                photosPage.reveal(tile);
-            }
-            onChosen: function(idText, names) {
-                cfg_personId = idText;
-                cfg_personName = names;
+            onPicked: function(changes) {
+                for (const name in changes) {
+                    photosPage["cfg_" + name] = changes[name];
+                }
             }
         }
 
