@@ -14,7 +14,7 @@ The first version: photos from your own Immich server on the Plasma desktop, set
 - Slideshow with a soft fade, or one photo a day.
 - Choose what to show: recent photos, favorites, random ones, albums or people. Albums and people are picked by their picture.
 - On the photo: date and place, and the people; both can be switched off.
-- Buttons on the photo: back, pause, next, favorite, large view. Only in the right-click menu: "Don't show this photo again".
+- Buttons on the photo: back, pause, next, favorite, large view. "Don't show this photo again" is in the right-click menu.
 - A click shows the photo on the full screen, with a strip to browse.
 - Frames: round corners, Plasma frame or passepartout.
 - Everything works by keyboard, too, and is named for screen readers.
@@ -37,7 +37,7 @@ Die erste Version: Fotos vom eigenen Immich-Server auf dem Plasma-Desktop, in dr
 - Diashow mit weicher Überblendung oder ein Foto am Tag.
 - Wählen, was zu sehen ist: neue Fotos, Favoriten, zufällige, Alben oder Menschen. Alben und Menschen wählt man nach ihrem Bild.
 - Auf dem Foto: Datum und Ort sowie die Menschen, beides lässt sich ausschalten.
-- Knöpfe auf dem Foto: Zurück, Pause, Weiter, Herz, große Ansicht. Nur im Rechtsklick-Menü: „Dieses Foto nicht mehr zeigen“.
+- Knöpfe auf dem Foto: Zurück, Pause, Weiter, Herz, große Ansicht. „Dieses Foto nicht mehr zeigen“ steht im Rechtsklick-Menü.
 - Ein Klick zeigt das Foto auf dem ganzen Bildschirm, mit einer Leiste zum Blättern.
 - Rahmen: runde Ecken, Plasma-Rahmen oder Passepartout.
 - Alles geht auch mit der Tastatur und ist für Bildschirmleser benannt.
