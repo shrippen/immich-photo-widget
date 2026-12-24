@@ -38,7 +38,7 @@ Item {
     function _pick(unusable) {
         const others = feed.photos.filter(function(p) { return p.id !== unusable; });
         const photos = others.length > 0 ? others : feed.photos;
-        if (feed.showsKept()) {
+        if (feed.showsKept() || feed.isOutdated()) {
             _pickPassing(photos);
             return;
         }
@@ -49,7 +49,7 @@ Item {
         feed.reachedEnd();
     }
 
-    // One of the kept ones until the list is there; the same one at every look.
+    // One until the list is there, not stored: the same one at every look.
     function _pickPassing(photos) {
         const isStillGood = _passing.day === _day
             && photos.some(function(p) { return p.id === dailyView._passing.photo; });
@@ -89,8 +89,7 @@ Item {
         fader.resetSkips();
         _day = Store.dayOf(new Date(), resetHour);
         const stored = Store.load(widgetId, sourceId, _day);
-        const wasHidden = feed.hidden.includes(fader.shownId);
-        if (wasHidden) {
+        if (feed.hidden.includes(fader.shownId)) {
             fader.clear();
         }
         // Today's one cannot be had, e.g. a new day began without the server: take a kept one.
@@ -100,9 +99,8 @@ Item {
             _check(stored);
             return;
         }
-        // Not from yesterday's list: the new one comes first. Unless a hidden photo left a gap, or
-        // kept ones stand in, which make no lasting choice.
-        if (!wasHidden && !feed.showsKept() && feed.isOutdated()) {
+        // Yesterday's list does not replace what is on screen; an empty view takes one of it.
+        if (fader.shownId !== "" && feed.isOutdated()) {
             return;
         }
         _pick(stored);
@@ -145,6 +143,9 @@ Item {
         id: fader
         anchors.fill: parent
         feed: dailyView.feed
+
+        // A new list may have come while this one loaded.
+        onShown: Qt.callLater(dailyView.update)
 
         // Deleted or damaged: take another one.
         onSkipped: function(id) {

@@ -141,6 +141,29 @@ OfflineCase {
         tryVerify(function() { return s.view.shownId === "own"; });
     }
 
+    // Changed to the photo of the day while yesterday's list waits for the server.
+    function test_toDailyWhileAway() {
+        setWidget();
+        const s = start({ kind: "memories", shuffle: true });
+        keepAll(s);
+        change("fail=drop");
+        makeOld(s.feed);
+        lookAtClock(s.feed);
+        until(function() { return isWaiting(s.feed); });
+        s.view.destroy();
+
+        const view = createTemporaryObject(dailies, test, { feed: s.feed });
+        tryVerify(function() {
+            view.update();
+            return view.shownId !== "" && view.isCovering;
+        });
+
+        // Not stored as today's: the server back, today's memory comes.
+        change("memories=own");
+        retryNow(s.feed);
+        tryVerify(function() { return view.shownId === "own"; });
+    }
+
     // Hidden after midnight while today's list does not come: another photo, not an empty widget.
     function test_dailyHiddenWhileOutdated() {
         setWidget();
