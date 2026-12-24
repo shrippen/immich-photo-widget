@@ -604,6 +604,12 @@ msgstr "ここの写真はすべて非表示にしました。ボタンでもう
 msgid "View large"
 msgstr "大きく表示"
 
+msgid "View the first photo large"
+msgstr "1枚目の写真を大きく表示"
+
+msgid "View the second photo large"
+msgstr "2枚目の写真を大きく表示"
+
 msgid "Close"
 msgstr "閉じる"
 

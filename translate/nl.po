@@ -608,6 +608,12 @@ msgstr "Je hebt hier alle foto's verborgen. De knop toont ze weer."
 msgid "View large"
 msgstr "Groot bekijken"
 
+msgid "View the first photo large"
+msgstr "Eerste foto groot bekijken"
+
+msgid "View the second photo large"
+msgstr "Tweede foto groot bekijken"
+
 msgid "Close"
 msgstr "Sluiten"
 

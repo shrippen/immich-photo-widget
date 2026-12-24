@@ -205,6 +205,17 @@ function _ask(source, part, isShort) {
             part.isStale = !!err;
             isDone(err);
         });
+    } else if (Pool.isReading(part)) {
+        if (part.reads >= Pool.ROUND_READS) {
+            return;
+        }
+        // The round goes with the list there is.
+        part.isBusy = true;
+        part.isSlow = true;
+        Pool.resume(part, function(err) {
+            part.isStale = !!err;
+            isDone(err);
+        });
     } else if (isShort && !part.isRead && part.fills < MAX_FILLS) {
         part.isBusy = true;
         part.fills++;
@@ -224,6 +235,7 @@ function _prepare(source) {
             source.parts[at] = part = Pool.make(part.kind, part.settings);
         }
         part.fills = 0;
+        part.reads = 0;
         part.isStale = part.isStale || source.isRenewing;
         // With nothing to show, or after a while, a failed one is asked again.
         if (source.isRenewing || isEmpty || Date.now() - part.failedAt >= retry) {

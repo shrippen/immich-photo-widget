@@ -29,6 +29,9 @@ const HEAD_ROOM = 0.4;
 const FACE_ROOM = 0.2;
 // Rounding, e.g. a face exactly as wide as the window.
 const ROUNDING = 1e-6;
+// Two portraits stand side by side only where that shows this many times the area of one. Two
+// alike show up to twice as much; half as much again is worth that both are narrower.
+const PAIR_GAIN = 1.5;
 
 const LEFT = 0;
 const TOP = 1;
@@ -107,4 +110,32 @@ function place(photo, area, faces, unfit) {
     const y = _start(shownHeight, [face[TOP], face[BOTTOM]], [roomy[TOP], roomy[BOTTOM]]);
     return { mode: Mode.FILL, x: -x * photo.width * fill, y: -y * photo.height * fill,
              width: photo.width * fill, height: photo.height * fill };
+}
+
+// The area the photo itself takes, cut to the area or whole inside it.
+function _covered(photo, area, unfit) {
+    const got = place(photo, area, [], unfit);
+    return Math.min(got.width, area.width) * Math.min(got.height, area.height);
+}
+
+function _isPortrait(photo) {
+    return photo.width > 0 && photo.height > photo.width;
+}
+
+// Whether two photos show side by side, a gap between them: only portraits, only where the first
+// alone would be whole above its backdrop, and only when both fill clearly more.
+//
+//   +----+-----+----+            +--------+ +--------+
+//   |    | (^) |    |    ─►      |  (^^)  | |  (^^)  |
+//   +----+-----+----+            +--------+ +--------+
+function isPairing(first, second, area, gap, unfit) {
+    const half = { width: (area.width - gap) / 2, height: area.height };
+    if (!_isPortrait(first) || !_isPortrait(second) || !(half.width > 0 && half.height > 0)) {
+        return false;
+    }
+    if (place(first, area, [], unfit).mode !== Mode.WHOLE) {
+        return false;
+    }
+    const both = _covered(first, half, unfit) + _covered(second, half, unfit);
+    return both >= PAIR_GAIN * _covered(first, area, unfit);
 }

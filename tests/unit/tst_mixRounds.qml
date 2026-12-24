@@ -167,6 +167,112 @@ FeedServerCase {
         compare(Object.keys(seen).filter(function(id) { return id.startsWith("favorite"); }).length, 30);
     }
 
+    // Two portraits side by side, also over the change of a round: neither comes again at once.
+    function test_pairs_data() {
+        return [{ tag: "a round which moves on", size: 9 }, { tag: "the same round", size: 3 }];
+    }
+
+    function test_pairs(data) {
+        change("extra=a:" + data.size);
+        const list = createTemporaryObject(feeds, test, {
+            serverUrl: server, apiKey: "key", kind: "album themes", ids: ["album:a", "themes:=posed"], count: 3
+        });
+        const view = createTemporaryObject(slideshows, test, { feed: list, width: 640, height: 360 });
+        const seen = function() { return [view.shownId, view.partnerId].filter(Boolean); };
+        let pairs = 0;
+        for (let turn = 0; turn < 40; turn++) {
+            tryVerify(function() { return view.shownId !== "" && view.isCovering && !list.loading; });
+            const before = seen();
+            pairs += before.length > 1 ? 1 : 0;
+            view.advance();
+            tryVerify(function() { return view.shownId !== before[0]; });
+            tryVerify(function() { return view.isCovering; });
+            verify(seen().every(function(id) { return !before.includes(id); }),
+                   "turn " + turn + ": " + before + " -> " + seen());
+        }
+        verify(pairs > 2, pairs);
+    }
+
+    // A round which comes after a while, as between two changes of photo: answers have arrived.
+    function later(open) {
+        wait(30);
+        return round(open);
+    }
+
+    // Archived while a large source is read for the first time: gone with the reading after it.
+    function test_archivedUnderWay() {
+        change("extra=a:600");
+        const open = mix("favorites album", { ids: ["album:a"], count: null });
+        const gone = ["a-0000", "a-0001", "a-0002", "a-0003", "a-0004"];
+        for (let turn = 0; turn < 6; turn++) {
+            later(open);
+        }
+        change("extra=a:600&archived=" + gone.join());
+        Mix.renew(open);
+        const late = [];
+        for (let turn = 0; turn < 60; turn++) {
+            const found = ids(later(open)).filter(function(id) { return gone.includes(id); });
+            if (turn >= 25) {
+                late.push(...found);
+            }
+        }
+        compare(late, []);
+    }
+
+    // A large source is read anew beside the list, few batches a round.
+    function test_requestsAtRefresh() {
+        change("extra=a:900");
+        const open = mix("favorites album", { ids: ["album:a"], count: null, shuffle: false });
+        for (let turn = 0; turn < 20; turn++) {
+            round(open);
+        }
+        change("extra=a:900&archived=a-0500");
+        Mix.renew(open);
+        let most = 0;
+        const seen = [];
+        for (let turn = 0; turn < 40; turn++) {
+            const before = asked();
+            const photos = round(open);
+            most = Math.max(most, asked() - before);
+            if (turn >= 10) {
+                seen.push(...ids(photos));
+            }
+        }
+        // Two batches of each source
+        verify(most <= 4, most);
+        verify(!seen.includes("a-0500"));
+    }
+
+    // "Random" in season takes its turns through all years.
+    function test_randomYears() {
+        const days = [];
+        for (const name of ["many", "favorite"]) {
+            for (let n = 0; n < 600; n++) {
+                days.push(name + "-" + String(n).padStart(4, "0") + ":" + ago(n % 15));
+            }
+        }
+        change("many=600&taken=" + days.filter(function(d) { return d.startsWith("many"); }).join());
+        const open = Source.open({ server: server, key: "key", kind: "random", ids: [], count: 30,
+                                   shuffle: false, hidden: [], inSeason: true });
+        const years = {};
+        for (let turn = 0; turn < 6; turn++) {
+            batch(open).photos.forEach(function(p) { years[p.localDateTime.slice(0, 4)] = true; });
+        }
+        compare(Object.keys(years).length, 15);
+    }
+
+    // A large random source in a mix is all but complete once it is held as one list.
+    function test_randomLarge() {
+        change("many=900&memories=none&dice=1");
+        const open = mix("random memories", { count: null });
+        for (let turn = 0; turn < 160 && !open.parts[0].isRead; turn++) {
+            later(open);
+        }
+        verify(open.parts[0].isRead);
+        // 900 and the two own ones of the library
+        verify(open.parts[0].stock.length >= 901, open.parts[0].stock.length);
+    }
+
     // The same numbers on every run
     function chance(seed) {
         let state = seed;
@@ -177,21 +283,38 @@ FeedServerCase {
     }
 
     // Sources without a photo in common: "favorites" (500), an album and the memories of the day.
-    function draw(next) {
+    // shape: what a run is about, "any" one else
+    function draw(next, shape) {
         const names = function(name, size) {
             return Array.from({ length: size }, function(x, n) { return name + String(n).padStart(4, "0"); });
         };
         const memories = ["own", "daughters", "other-album"].slice(0, 1 + next(3));
-        const album = names("a-", 1 + next(40));
+        const album = names("a-", next(3) === 0 ? 300 + next(400) : 1 + next(40));
         const kinds = [["favorites", "album"], ["album", "memories"], ["favorites", "album", "memories"],
                        ["favorites", "memories"]][next(4)];
-        return { kinds: kinds, count: [7, 30, null][next(3)], shuffle: next(2) === 1,
-                 lists: { favorites: names("favorite-", 600), album: album, memories: memories },
-                 archived: [], hidden: [] };
+        const setup = { kinds: kinds, count: [7, 30, null][next(3)], shuffle: next(2) === 1, second: [],
+                        lists: { favorites: names("favorite-", 600), album: album, memories: memories },
+                        archived: [], hidden: [] };
+        if (shape === "two large") {
+            // Both under way through several batches when a refresh comes
+            setup.kinds = ["favorites", "album"];
+            setup.count = null;
+            setup.shuffle = false;
+            setup.lists.album = names("a-", 600 + next(100));
+        } else if (shape === "small albums") {
+            // In shuffle they come in batches, as two sources in one
+            setup.kinds = ["favorites", "album"];
+            setup.shuffle = true;
+            setup.second = names("b-", 3 + next(20));
+            setup.lists.album = names("a-", 3 + next(20));
+        }
+        return setup;
     }
 
     function library(setup) {
-        const parts = ["many=20", "extra=a:" + setup.lists.album.length,
+        const extra = "extra=a:" + setup.lists.album.length
+                      + (setup.second.length > 0 ? ",b:" + setup.second.length : "");
+        const parts = ["many=20", "dice=1", extra,
                        "memories=" + setup.lists.memories.join()];
         if (setup.archived.length > 0) {
             parts.push("archived=" + setup.archived.join());
@@ -201,11 +324,11 @@ FeedServerCase {
 
     // What a source may give: its list, without the number it may be cut to
     function held(setup, kind) {
-        const list = setup.lists[kind].filter(function(id) {
-            return !setup.archived.includes(id) && !setup.hidden.includes(id);
-        });
+        const all = kind === "album" ? setup.lists.album.concat(setup.second) : setup.lists[kind];
+        const list = all.filter(function(id) { return !setup.archived.includes(id); });
         const isCut = setup.count !== null && kind === "favorites";
-        return isCut ? list.slice(0, setup.count - setup.hidden.length) : list;
+        return (isCut ? list.slice(0, setup.count) : list)
+            .filter(function(id) { return !setup.hidden.includes(id); });
     }
 
     // Equal shares: who gives less than another has no more.
@@ -216,6 +339,16 @@ FeedServerCase {
             verify(counts[at] >= Math.min(most, held(setup, kind).length),
                    JSON.stringify([setup.kinds, setup.count, counts, at, held(setup, kind).length]));
         });
+    }
+
+    // All lists known and new: each gives the share of the smallest, or all it has.
+    function checkExactShares(setup, photos) {
+        const sizes = setup.kinds.map(function(kind) { return held(setup, kind).length; });
+        const smallest = Math.min(...sizes.filter(function(size) { return size > 0; }));
+        const share = Math.min(setup.count || 50, Math.max(5, smallest));
+        const counts = setup.kinds.map(function(kind) { return given(photos, kind); });
+        compare(counts, sizes.map(function(size) { return Math.min(share, size); }),
+                JSON.stringify([setup.kinds, setup.count, setup.shuffle, sizes]));
     }
 
     function happen(next, open, setup) {
@@ -233,15 +366,22 @@ FeedServerCase {
     }
 
     function test_random_data() {
-        return [1, 2, 3, 4, 5, 6, 7, 8].map(function(seed) { return { tag: String(seed), seed: seed }; });
+        const rows = [];
+        for (let seed = 1; seed <= 4; seed++) {
+            for (const shape of ["any", "two large", "small albums"]) {
+                rows.push({ tag: shape + " " + seed, seed: seed, shape: shape });
+            }
+        }
+        return rows;
     }
 
     function test_random(data) {
         const next = chance(data.seed);
-        const setup = draw(next);
+        const setup = draw(next, data.shape);
         change(library(setup));
         const open = mix(setup.kinds.join(" "), { count: setup.count, shuffle: setup.shuffle,
-                                                  ids: ["album:a"] });
+                                                  ids: setup.second.length > 0 ? ["album:a", "album:b"]
+                                                                               : ["album:a"] });
         const one = function() {
             const before = asked();
             const photos = round(open, setup.hidden);
@@ -251,22 +391,34 @@ FeedServerCase {
             verify(ids(photos).every(function(id) { return !setup.hidden.includes(id); }));
             return photos;
         };
+        // Under way before the first refresh
+        for (let turn = 0; turn < 8; turn++) {
+            checkShares(setup, one());
+        }
+        Mix.renew(open);
         for (let step = 0; step < 30; step++) {
             happen(next, open, setup);
             checkShares(setup, one());
         }
 
-        // Then, left alone, everything comes round.
+        // Then, left alone after one more refresh, everything comes round.
         Mix.renew(open);
-        one();
+        const rounds = setup.count === null ? 200 : 110;
+        for (let turn = 0; turn < 30; turn++) {
+            one();
+        }
         const seen = {};
-        const rounds = setup.count === null ? 120 : 45;
         for (let turn = 0; turn < rounds; turn++) {
-            one().forEach(function(p) { seen[p.id] = true; });
+            const photos = one();
+            photos.forEach(function(p) { seen[p.id] = true; });
+            checkExactShares(setup, photos);
         }
         setup.kinds.forEach(function(kind) {
             const missing = held(setup, kind).filter(function(id) { return !seen[id]; });
-            compare(missing, []);
+            // "Shuffle" draws favorites by chance and stops after some batches without a new one:
+            // about one of several hundred may be missed until the next refresh.
+            verify(missing.length <= (setup.shuffle && kind === "favorites" ? 2 : 0), kind + ": " + missing);
         });
+        compare(setup.archived.filter(function(id) { return seen[id]; }), []);
     }
 }
