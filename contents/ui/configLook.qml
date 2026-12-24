@@ -9,6 +9,13 @@ import "FrameStyles.js" as Frames
 SettingsPage {
     id: lookPage
 
+    // offset: -1 the frame before, 1 the frame after, around the ends
+    function _move(from, offset) {
+        const tile = frames.itemAt((from + offset + frames.count) % frames.count);
+        tile.forceActiveFocus(Qt.TabFocusReason);
+        tile.clicked();
+    }
+
     ColumnLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         spacing: Kirigami.Units.largeSpacing
@@ -32,6 +39,7 @@ SettingsPage {
             spacing: Kirigami.Units.smallSpacing
 
             Repeater {
+                id: frames
                 model: [
                     { style: Frames.Frame.ROUNDED, name: i18n("Rounded corners, no frame") },
                     { style: Frames.Frame.PLASMA, name: i18n("Plasma frame") },
@@ -40,6 +48,7 @@ SettingsPage {
 
                 TopTile {
                     required property var modelData
+                    required property int index
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -49,6 +58,11 @@ SettingsPage {
                     text: modelData.name
                     checked: cfg_frameStyle === modelData.style
                     onClicked: cfg_frameStyle = modelData.style
+                    // As on the source cards: the arrow keys move the choice.
+                    Keys.onLeftPressed: lookPage._move(index, -1)
+                    Keys.onUpPressed: lookPage._move(index, -1)
+                    Keys.onRightPressed: lookPage._move(index, 1)
+                    Keys.onDownPressed: lookPage._move(index, 1)
 
                     media: LookPreview {
                         Layout.fillWidth: true
