@@ -57,7 +57,7 @@ TestCase {
 
     // How many photos the feed remembers as favorite or not.
     function marksKept(feed) {
-        return Object.keys(feed._favorites).length;
+        return Object.keys(feed._records._favorites).length;
     }
 
     // The first photos have arrived.
@@ -83,6 +83,22 @@ TestCase {
     // The server of a loaded list is from now on at another address.
     function moveServer(feed, url) {
         feed._source.settings.server = url;
+    }
+
+    // Instead of waiting for the next look for new photos.
+    function refreshNow(feed) {
+        feed._refresh.triggered();
+    }
+
+    // Waits to ask about the photo on screen again.
+    function isLookingAgain(feed) {
+        return feed._records._lookAgain.running;
+    }
+
+    // Instead of waiting for that.
+    function lookNow(feed) {
+        feed._records._lookAgain.stop();
+        feed._records._lookAgain.triggered();
     }
 
     // Lets a feed that never loaded ask again on refresh().

@@ -25,6 +25,7 @@ Vorschlag: Der Baustein zwischen Oberfläche und Server bekommt eine gemeinsame 
 Beleg: `contents/ui/configConnection.qml:176-227`; `contents/ui/SetupView.qml:131-190`; gemeinsamer Ort: `contents/ui/ServerLink.qml:47-130`.
 
 ### 2. Die Fotoliste führt auch Buch über Herzen und Angaben zu jedem Foto
+Behoben: #65
 Beim letzten Audit hatte diese Datei 217 Zeilen und eine Aufgabe: Fotos laden und auffrischen. Heute sind es 462 Zeilen. Dazugekommen ist, welches Foto ein Herz hat, welche Änderung gerade läuft und was über Datum, Ort und Menschen bekannt ist, samt eigenem Wiederholen nach Fehlern. Die Datei gehört zu den am häufigsten geänderten des Widgets.
 
 Teurer wird: „Fotos ohne Internet“, das gerade entsteht, und jede neue Angabe zu einem Foto. Wer am Laden arbeitet, muss die Herzen mitlesen und umgekehrt.
@@ -34,6 +35,7 @@ Vorschlag: Herzen und Angaben kommen in einen eigenen Baustein, dem die Fotolist
 Beleg: `contents/ui/PhotoFeed.qml:55-65`, `:107-113`, `:253-353`, `:402-410`; Zugriff der Tests auf Innenteile: `tests/unit/FeedCase.qml:42`, `tests/unit/tst_photoActions.qml:137`.
 
 ### 3. Eine neue Fehlerart ist an vielen Stellen einzutragen, und Vergessenes fällt nicht auf
+Behoben: #62
 Überschrift, Satz, Symbol und die Texte für die Einstellungen stehen für jede Fehlerart in getrennten Listen. Fehlt in einer davon ein Eintrag, erscheint still ein allgemeiner Text wie „Serverproblem“ oder „Das Widget versucht es von selbst wieder“. Das kann falsch sein, und kein Test prüft, ob jede Fehlerart überall einen Eintrag hat. Ein Satz steht außerdem in der Einrichtung noch einmal in eigener Fassung, weil dort der Knopf anders heißt.
 
 Teurer wird: jede neue Funktion, die eigene Fehler kennt, zum Beispiel „Fotos ohne Internet“.
@@ -52,7 +54,7 @@ Vorschlag: Der vorhandene Scroll-Baustein lernt, auch eine Meldung im Bild zu ha
 Beleg: `contents/ui/SetupView.qml:277-355`; `contents/ui/FocusReveal.qml:13-35`.
 
 ### 5. Regeln für Adressen stehen mitten im Teil, der mit dem Server spricht
-Behoben: #NR
+Behoben: #67
 Die größte Datei des Widgets enthält zwei Dinge. Das eine sind die Anfragen an Immich. Das andere sind rund 130 Zeilen Regeln, die nur Text prüfen: Ist die Adresse im eigenen Netz, darf der Schlüssel dorthin, wie zeigt man sie an? Diese Regeln schützen den Schlüssel, sind dort aber schwer zu finden. Das Weglassen von „https://“ für die Anzeige steht zusätzlich in zwei Oberflächen-Dateien.
 
 Teurer wird: jede Anpassung an eine neue Immich-Version und jede Prüfung der Schutzregeln, weil man jeweils das andere mitlesen muss.
@@ -71,6 +73,7 @@ Vorschlag: ein gemeinsamer Baustein „Quelle und Auswahl“, den beide Seiten z
 Beleg: `contents/ui/configPhotos.qml:14-16`, `:48-88`; `contents/ui/SetupPhotosStep.qml:54-103`; `contents/ui/SetupView.qml:38-44`; `contents/ui/SettingsPage.qml:48`.
 
 ### 7. Zwei Testdateien stoßen an die erlaubte Länge
+Behoben: #63
 Eine Datei darf höchstens 800 Zeilen haben. Die Tests der großen Ansicht haben 799, die der Einrichtung 786. Der nächste Test dort lässt die automatische Prüfung scheitern, mitten in einer anderen Aufgabe.
 
 Teurer wird: jede Fehlerbehebung an der großen Ansicht oder der Einrichtung, weil jede einen neuen Test verlangt.

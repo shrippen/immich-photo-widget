@@ -252,6 +252,9 @@ msgstr "Alle bilder"
 msgid "Look for new photos"
 msgstr "Se etter nye bilder"
 
+msgid "Pause on battery"
+msgstr "Pause på batteri"
+
 msgid "New photo at"
 msgstr "Nytt bilde klokken"
 

@@ -127,6 +127,12 @@ PLAIN = (TAKEN, {"city": "Hamburg", "country": "Germany"}, [person("Lina"), pers
 # GET /faces alone does.
 FACE_PICTURE = (600, 1200)
 FACES = {"tall": [(150, 120, 450, 360), (60, 600, 180, 720)]}
+# "edited-…" is cut to another shape in Immich; only edited=true gets that picture.
+EDITED = "edited"
+EDITED_SHAPE = (12, 4)
+# The faces of an edited photo, on the edited picture: Immich moves the boxes along with the edit.
+EDITED_FACE_PICTURE = (1200, 400)
+EDITED_FACES = [(300, 40, 600, 200)]
 # Other shapes than the square, by the start of the id.
 SHAPES = {"tall": (6, 12), "broad": (12, 6)}
 # Answers for the record of such a photo come late.
@@ -144,9 +150,12 @@ WEBP = base64.b64decode("UklGRjIAAABXRUJQVlA4ICYAAACQAQCdASoBAAEAAsBMJaACdLoAA5g
 def faces(name):
     """The face records of a photo."""
     width, height = FACE_PICTURE
+    boxes = FACES.get(name.split("-")[0], [])
+    if name.startswith(EDITED):
+        (width, height), boxes = EDITED_FACE_PICTURE, EDITED_FACES
     return [{"id": f"face-{n}", "boundingBoxX1": x1, "boundingBoxY1": y1, "boundingBoxX2": x2,
              "boundingBoxY2": y2, "imageWidth": width, "imageHeight": height}
-            for n, (x1, y1, x2, y2) in enumerate(FACES.get(name.split("-")[0], []))]
+            for n, (x1, y1, x2, y2) in enumerate(boxes)]
 
 
 def png(name, width=8, height=8):
@@ -312,7 +321,7 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def photo(self, name, size=None):
+    def photo(self, name, size=None, edited=None):
         """The id says what goes wrong: slow-…, missing-…, damaged-…, truncated-…, failing-…;
         webp-… is WebP in every size."""
         if name.startswith("slow"):
@@ -325,6 +334,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(b"no picture", mime="image/jpeg")
         if name.startswith("truncated"):
             return self.answer(png(name)[:40], mime="image/png")
+        # Immich before v2.5 knows no `edited` and passes over it.
+        if name.startswith(EDITED) and edited == "true":
+            return self.answer(png(name, *EDITED_SHAPE), mime="image/png")
         # cover-…, the many albums, stay PNG: a picture for every Qt.
         if name.startswith("webp") or size == "thumbnail" and not name.startswith("cover-"):
             return self.answer(WEBP, mime="image/webp")
@@ -380,7 +392,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "faces":
             return self.answer(faces(query["id"]))
         if parts[0] == "assets":
-            return self.photo(parts[1], query.get("size"))
+            return self.photo(parts[1], query.get("size"), query.get("edited"))
         return self.answer({"message": "Not found"}, 404)
 
     def key_record(self):
@@ -403,7 +415,7 @@ class Handler(BaseHTTPRequestHandler):
         for field, value in (("localDateTime", taken), ("exifInfo", exif), ("people", people)):
             if value is not None:
                 body[field] = value
-        if name.startswith("edited"):
+        if name.startswith(EDITED):
             body["isEdited"] = True
         if version < 3:
             found = faces(name)

@@ -45,6 +45,20 @@ PlasmoidItem {
         value: PlasmaCore.Types.AcceptingInputStatus
     }
 
+    // Nobody looks: locked screen, a full screen window, or the battery.
+    RestWatch {
+        id: restWatch
+        settings: root.config
+        ownWindow: largeWindow
+        screenGeometry: Plasmoid.containment?.screenGeometry ?? Qt.rect(0, 0, 0, 0)
+    }
+
+    Binding {
+        target: photoState.feed
+        property: "isUnwatched"
+        value: restWatch.isUnwatched
+    }
+
     // What the bar and the context menu do with the photo on screen.
     PhotoActions {
         id: photoActions
@@ -96,6 +110,7 @@ PlasmoidItem {
             feed: photoState.feed
             settings: root.config
             widgetId: String(Plasmoid.id)
+            isResting: restWatch.isResting
         }
     }
 
