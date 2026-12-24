@@ -40,11 +40,23 @@ Item {
         if (!showDateAndPlace) {
             return "";
         }
+        const ago = _yearsAgo();
         const date = _month(info.taken);
+        // There is room for one of them.
         if (detail === Sizes.Detail.DATE) {
-            return date;
+            return ago || date;
         }
-        return info.place && date ? i18n("%1, %2", info.place, date) : info.place || date;
+        const where = info.place && date ? i18n("%1, %2", info.place, date) : info.place || date;
+        return [ago, where].filter(Boolean).join(" · ");
+    }
+
+    // e.g. "6 years ago" for a photo remembered today, else ""
+    function _yearsAgo() {
+        if (!info.isMemory) {
+            return "";
+        }
+        const years = new Date().getFullYear() - Number(info.taken.slice(0, 4));
+        return info.taken && years > 0 ? i18np("%1 year ago", "%1 years ago", years) : "";
     }
 
     // "2019-06-15T…" -> "June 2019". Read from the text: a Date would shift it into the time zone

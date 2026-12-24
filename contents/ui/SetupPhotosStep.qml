@@ -55,7 +55,8 @@ SetupStep {
         objectName: "chooseNote"
         readonly property bool lacksRight: step.lacking.includes(step._source.right)
         Layout.fillWidth: true
-        visible: step._source.setting !== Source.Setting.NONE && (lacksRight || !step.choice[step._source.setting])
+        visible: lacksRight
+                 || (step._source.setting !== Source.Setting.NONE && !step.choice[step._source.setting])
         kind: lacksRight ? KanteCallout.Kind.Warn : KanteCallout.Kind.Info
         text: {
             if (lacksRight) {

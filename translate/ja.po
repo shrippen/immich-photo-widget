@@ -507,3 +507,16 @@ msgstr "現在"
 
 msgid "upcoming"
 msgstr "これから"
+
+msgid "On this day"
+msgstr "過去の今日"
+
+msgid "Photos from this day in earlier years."
+msgstr "以前の年の今日の写真。"
+
+msgid "show photos from earlier years"
+msgstr "以前の年の写真を表示する"
+
+msgid "%1 year ago"
+msgid_plural "%1 years ago"
+msgstr[0] "%1年前"

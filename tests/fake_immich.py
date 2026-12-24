@@ -63,6 +63,9 @@ HOLD_LIMIT = 30
 
 # GET /v4/api/change?redirect=http://localhost:18283 sends the ping on to that computer.
 
+# GET /v4/api/change?memories=own,late puts these photos on this day a year ago instead of the
+# ones below; memories=none has nothing to remember.
+
 # The favorite marks written by the widget, until the next /change: { "own": True }
 MARKED = {}
 
@@ -86,6 +89,11 @@ ASSETS = [
 ]
 # Joins the shared album when a test sets `added`.
 LATE_ASSET = asset("late", albums=["shared"])
+# What Immich remembers: (years ago, photos), newest first as the server sends them. Like Immich
+# up to v2 it has videos, and the fake also sends archived ones: the widget leaves both out.
+MEMORIES = [(1, ["own", "video", "archived"]), (6, ["daughters", "other-album"])]
+
+
 def source(name):
     """A page of the widget, its translations or its settings."""
     folders = {TRANSLATIONS: PAGES.parent.parent / "translate", SETTINGS: PAGES.parent / "config"}
@@ -331,8 +339,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(source(query["file"]), mime="text/plain")
         if path == "server/ping":
             return self.answer({"res": "pong"})
-        if path == "api-keys/me":
-            return self.key_record()
+        records = {"api-keys/me": self.key_record, "memories": lambda: self.memories(version, query)}
+        if path in records:
+            return records[path]()
         if path == "albums":
             return self.answer(album_list(version, query))
         if parts[0] == "albums":
@@ -406,6 +415,25 @@ class Handler(BaseHTTPRequestHandler):
         body = {"id": name, "albumName": name}
         if version < 3:
             body["assets"] = inside
+        return self.answer(body)
+
+    def memories(self, version, query):
+        """GET /memories. `for` is the day; Immich 3.0 wants a time on it, v4 none, v2 takes both."""
+        day, _, clock = query.get("for", "").partition("T")
+        if (version == 3 and not clock) or (version >= 4 and clock):
+            return self.answer({"message": "for: Invalid input"}, 400)
+
+        years = MEMORIES
+        if "memories" in CHANGES:
+            years = [] if CHANGES["memories"] == "none" else [(1, changed("memories"))]
+
+        known = {a["id"]: a for a in listed(ASSETS + [LATE_ASSET])}
+        body = []
+        for ago, names in years:
+            year = int(day[:4]) - ago
+            found = [dict(known[n], isTrashed=False) for n in names if n in known]
+            body.append({"id": f"memory-{year}", "type": "on_this_day", "data": {"year": year},
+                         "assets": found})
         return self.answer(body)
 
     def people(self, page):

@@ -14,6 +14,8 @@ QtObject {
             return i18n("set the heart");
         case Permissions.Right.ALBUMS:
             return i18n("choose albums");
+        case Permissions.Right.MEMORIES:
+            return i18n("show photos from earlier years");
         default:
             return i18n("choose people");
         }

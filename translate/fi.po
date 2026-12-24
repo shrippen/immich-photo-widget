@@ -511,3 +511,17 @@ msgstr "nykyinen"
 
 msgid "upcoming"
 msgstr "tulossa"
+
+msgid "On this day"
+msgstr "Tänä päivänä"
+
+msgid "Photos from this day in earlier years."
+msgstr "Kuvat tältä päivältä aiemmilta vuosilta."
+
+msgid "show photos from earlier years"
+msgstr "aiempien vuosien kuvien näyttäminen"
+
+msgid "%1 year ago"
+msgid_plural "%1 years ago"
+msgstr[0] "%1 vuosi sitten"
+msgstr[1] "%1 vuotta sitten"

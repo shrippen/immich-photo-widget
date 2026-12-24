@@ -511,3 +511,17 @@ msgstr "actual"
 
 msgid "upcoming"
 msgstr "pendiente"
+
+msgid "On this day"
+msgstr "Tal día como hoy"
+
+msgid "Photos from this day in earlier years."
+msgstr "Fotos de este día en años anteriores."
+
+msgid "show photos from earlier years"
+msgstr "mostrar fotos de años anteriores"
+
+msgid "%1 year ago"
+msgid_plural "%1 years ago"
+msgstr[0] "hace %1 año"
+msgstr[1] "hace %1 años"

@@ -81,6 +81,10 @@ Item {
             _check(stored);
             return;
         }
+        // Not from yesterday's list: the new one comes first.
+        if (feed.isOutdated()) {
+            return;
+        }
         _pick(stored);
     }
 

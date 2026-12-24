@@ -103,6 +103,14 @@ QtObject {
         onTriggered: feed.refresh()
     }
 
+    // Looks at the clock instead of waiting for midnight: a long timer stands still in sleep.
+    readonly property Timer _calendar: Timer {
+        interval: 60000
+        repeat: true
+        running: feed._source !== null
+        onTriggered: feed.isOutdated()
+    }
+
     // Asks again for the photo on screen after a look-up that failed; the pauses grow.
     readonly property Timer _lookAgain: Timer {
         interval: feed.firstRetry
@@ -186,6 +194,17 @@ QtObject {
         _restart(null);
     }
 
+    // Whether the list is of an earlier day; then today's is asked for, unless it is on its way.
+    function isOutdated() {
+        if (!_source || !Source.isOutdated(_source)) {
+            return false;
+        }
+        if (!loading && !_retry.running) {
+            _restart(null);
+        }
+        return true;
+    }
+
     // The slideshow has reached the last photo.
     function reachedEnd() {
         if (loading || !_source) {
@@ -254,9 +273,11 @@ QtObject {
         return _favorites[assetId] === true;
     }
 
-    // Date, place and people of a photo, or null while unknown.
+    // Date, place and people of a photo, or null while unknown; isMemory: remembered today.
     function info(assetId) {
-        return _infos[assetId] || null;
+        const known = _infos[assetId] || null;
+        const isMemory = _all.some(function(p) { return p.id === assetId && p.isMemory; });
+        return known && isMemory ? Object.assign({ isMemory: true }, known) : known;
     }
 
     // For the photo on screen: its details stay, and are asked again after a failure.

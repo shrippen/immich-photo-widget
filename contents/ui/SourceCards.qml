@@ -38,6 +38,9 @@ GridLayout {
         [Source.Kind.RANDOM]: {
             icon: "media-playlist-shuffle", name: i18n("Random"), text: i18n("A mix from all years.")
         },
+        [Source.Kind.MEMORIES]: {
+            icon: "view-calendar-day", name: i18n("On this day"), text: i18n("Photos from this day in earlier years.")
+        },
         [Source.Kind.ALBUM]: {
             icon: "viewimage", name: i18n("Albums"), text: i18n("Only photos from your albums.")
         },

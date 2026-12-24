@@ -12,7 +12,8 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - **Large view** — a click shows the whole photo on the full screen; Esc closes, arrows browse, Space pauses, H favorites, Del hides
 - **Daily photo mode** — one photo per calendar day, changes at an hour you choose (default midnight)
 - **Any size** — small shows the photo, medium adds the date and buttons, large place and people; a small picture in a panel
-- Photo sources: recent, favorites, random, albums, or by person
+- Photo sources: recent, favorites, random, on this day, albums, or by person
+- **On this day** — Immich’s memories of this day, with “6 years ago” on the photo; a day without any shows the newest photos
 - Multi-select albums and people
 - Frames to choose: round corners, Plasma frame or passepartout; opacity and shuffle
 - German, English, Spanish, Finnish, French, Italian, Japanese, Norwegian, Swedish and Chinese
@@ -48,7 +49,8 @@ A new widget leads through it in three steps: address, key, photos. Later, the s
 
 - **Address** — e.g. `https://immich.example.com`
 - **Key** — an API key; generate one in Immich under Account Settings → API Keys, with
-  `asset.read` and `asset.view`; optional are `asset.update` (heart), `album.read` and `person.read`
+  `asset.read` and `asset.view`; optional are `asset.update` (heart), `album.read`, `person.read` and
+  `memory.read` (on this day)
 
 Press **Connect**. The key goes to KWallet, never into a file.
 

@@ -164,7 +164,11 @@
     "Photo": "Foto",
     "done": "erledigt",
     "current": "aktuell",
-    "upcoming": "kommt noch"
+    "upcoming": "kommt noch",
+    "On this day": "Heute vor Jahren",
+    "Photos from this day in earlier years.": "Fotos von diesem Tag aus früheren Jahren.",
+    "show photos from earlier years": "Fotos aus früheren Jahren zeigen",
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["vor %1 Jahr", "vor %1 Jahren"]}
   },
   "es": {
     "Connection": "Conexión",
@@ -331,7 +335,11 @@
     "Photo": "Foto",
     "done": "hecho",
     "current": "actual",
-    "upcoming": "pendiente"
+    "upcoming": "pendiente",
+    "On this day": "Tal día como hoy",
+    "Photos from this day in earlier years.": "Fotos de este día en años anteriores.",
+    "show photos from earlier years": "mostrar fotos de años anteriores",
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["hace %1 año", "hace %1 años"]}
   },
   "fi": {
     "Connection": "Yhteys",
@@ -498,7 +506,11 @@
     "Photo": "Kuva",
     "done": "valmis",
     "current": "nykyinen",
-    "upcoming": "tulossa"
+    "upcoming": "tulossa",
+    "On this day": "Tänä päivänä",
+    "Photos from this day in earlier years.": "Kuvat tältä päivältä aiemmilta vuosilta.",
+    "show photos from earlier years": "aiempien vuosien kuvien näyttäminen",
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 vuosi sitten", "%1 vuotta sitten"]}
   },
   "fr": {
     "Connection": "Connexion",
@@ -665,7 +677,11 @@
     "Photo": "Photo",
     "done": "terminée",
     "current": "en cours",
-    "upcoming": "à venir"
+    "upcoming": "à venir",
+    "On this day": "Ce jour-là",
+    "Photos from this day in earlier years.": "Des photos de ce jour, les années précédentes.",
+    "show photos from earlier years": "montrer des photos des années précédentes",
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["il y a %1 an", "il y a %1 ans"]}
   },
   "it": {
     "Connection": "Connessione",
@@ -832,7 +848,11 @@
     "Photo": "Foto",
     "done": "completato",
     "current": "attuale",
-    "upcoming": "da fare"
+    "upcoming": "da fare",
+    "On this day": "Accadde oggi",
+    "Photos from this day in earlier years.": "Foto di questo giorno negli anni passati.",
+    "show photos from earlier years": "mostrare foto degli anni passati",
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 anno fa", "%1 anni fa"]}
   },
   "ja": {
     "Connection": "接続",
@@ -999,7 +1019,11 @@
     "Photo": "写真",
     "done": "完了",
     "current": "現在",
-    "upcoming": "これから"
+    "upcoming": "これから",
+    "On this day": "過去の今日",
+    "Photos from this day in earlier years.": "以前の年の今日の写真。",
+    "show photos from earlier years": "以前の年の写真を表示する",
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1年前"]}
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -1166,7 +1190,11 @@
     "Photo": "Bilde",
     "done": "ferdig",
     "current": "nåværende",
-    "upcoming": "kommer"
+    "upcoming": "kommer",
+    "On this day": "På denne dagen",
+    "Photos from this day in earlier years.": "Bilder fra denne dagen i tidligere år.",
+    "show photos from earlier years": "vise bilder fra tidligere år",
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["for %1 år siden", "for %1 år siden"]}
   },
   "sv": {
     "Connection": "Anslutning",
@@ -1333,7 +1361,11 @@
     "Photo": "Foto",
     "done": "klart",
     "current": "nuvarande",
-    "upcoming": "kommande"
+    "upcoming": "kommande",
+    "On this day": "Den här dagen",
+    "Photos from this day in earlier years.": "Foton från den här dagen tidigare år.",
+    "show photos from earlier years": "visa foton från tidigare år",
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["för %1 år sedan", "för %1 år sedan"]}
   },
   "zh_CN": {
     "Connection": "连接",
@@ -1500,6 +1532,10 @@
     "Photo": "照片",
     "done": "已完成",
     "current": "当前",
-    "upcoming": "待完成"
+    "upcoming": "待完成",
+    "On this day": "那年今日",
+    "Photos from this day in earlier years.": "往年今天的照片。",
+    "show photos from earlier years": "显示往年的照片",
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1年前"]}
   }
 }

@@ -67,6 +67,16 @@ TestCase {
         feed._source.settings.server = url;
     }
 
+    // As a list loaded on an earlier day.
+    function makeOld(feed) {
+        feed._source.day = "2000-01-01";
+    }
+
+    // Instead of waiting for the next look at the clock.
+    function lookAtClock(feed) {
+        feed._calendar.triggered();
+    }
+
     // Lets a feed that never loaded ask again on refresh().
     function allowRefresh(feed) {
         feed._source = { streams: [] };

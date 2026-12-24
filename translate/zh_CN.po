@@ -507,3 +507,16 @@ msgstr "当前"
 
 msgid "upcoming"
 msgstr "待完成"
+
+msgid "On this day"
+msgstr "那年今日"
+
+msgid "Photos from this day in earlier years."
+msgstr "往年今天的照片。"
+
+msgid "show photos from earlier years"
+msgstr "显示往年的照片"
+
+msgid "%1 year ago"
+msgid_plural "%1 years ago"
+msgstr[0] "%1年前"

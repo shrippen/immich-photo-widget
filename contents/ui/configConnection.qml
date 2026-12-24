@@ -5,6 +5,8 @@ import org.kde.kirigami as Kirigami
 
 import "Kante"
 import "ErrorKinds.js" as Errors
+import "Permissions.js" as Permissions
+import "PhotoSource.js" as Source
 
 SettingsPage {
     id: connectionPage
@@ -34,6 +36,10 @@ SettingsPage {
     property bool   _hasAsked: false
     // The optional rights the stored key does not have
     property var    _lacking: []
+    // What to warn about: memory.read, which older keys lack, only once its source is chosen.
+    readonly property var _toWarn: _lacking.filter(function(right) {
+        return right !== Permissions.Right.MEMORIES || cfg_contentSource === Source.Kind.MEMORIES;
+    })
     // Counts the questions; the answer to an earlier one is dropped.
     property int    _turn: 0
 
@@ -278,11 +284,11 @@ SettingsPage {
         }
 
         KanteCallout {
-            visible: connectionPage._showsCard && connectionPage._lacking.length > 0
+            visible: connectionPage._showsCard && connectionPage._toWarn.length > 0
                      && connectionPage._check === ConnectionCard.Check.CONNECTED
             Layout.fillWidth: true
             kind: KanteCallout.Kind.Warn
-            text: i18n("%1. Everything else works.", rightTexts.missing(connectionPage._lacking))
+            text: i18n("%1. Everything else works.", rightTexts.missing(connectionPage._toWarn))
             Accessible.role: Accessible.AlertMessage
             Accessible.name: text
         }

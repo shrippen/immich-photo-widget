@@ -1,0 +1,244 @@
+import QtQuick
+import QtTest
+import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
+import "../../contents/ui/ImmichApi.js" as API
+import "../../contents/ui/PhotoSource.js" as Source
+import "../../contents/ui/Sizes.js" as Sizes
+
+// "On this day": what Immich remembers, against tests/fake_immich.py.
+FeedCase {
+    id: test
+    name: "OnThisDay"
+    when: windowShown
+    width: 400
+    height: 300
+    visible: true
+
+    readonly property string june: Qt.locale().standaloneMonthName(5) + " 2019"
+    readonly property int thisYear: new Date().getFullYear()
+
+    Component { id: feeds; PhotoFeed {} }
+    Component { id: captions; PhotoCaption { width: test.width } }
+    Component { id: views; DailyPhotoView { width: 100; height: 100 } }
+
+    function i18n(text) {
+        const args = Array.from(arguments).slice(1);
+        return text.replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
+    }
+
+    function i18np(one, many, count) {
+        const args = Array.from(arguments).slice(2);
+        return (count === 1 ? one : many).replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
+    }
+
+    function makeFeed(settings) {
+        return createTemporaryObject(feeds, test, Object.assign({
+            serverUrl: server, apiKey: "key", kind: "memories"
+        }, settings || {}));
+    }
+
+    function ids(feed) {
+        return feed.photos.map(function(p) { return p.id; }).join(" ");
+    }
+
+    // The day on this computer's calendar.
+    function today() {
+        const now = new Date();
+        const two = function(n) { return String(n).padStart(2, "0"); };
+        return now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate());
+    }
+
+    // The requests for memories since `before`, a length of requests().
+    function asked(before) {
+        return requests().slice(before).filter(function(p) { return p.includes("/memories?"); });
+    }
+
+    // Oldest years first; no videos, nothing archived. Each version wants the day its own way.
+    function test_source_data() {
+        return [
+            { tag: "v2", times: [""] },
+            { tag: "v3", times: ["", "T00:00:00.000Z"] },
+            { tag: "v4", times: [""] }
+        ];
+    }
+    function test_source(data) {
+        const before = requests().length;
+        const feed = makeFeed({ serverUrl: "http://127.0.0.1:18283/" + data.tag });
+        until(function() { return feed.photos.length > 0; });
+
+        compare(ids(feed), "daughters other-album own");
+        compare(feed.error, Errors.ErrorKind.NONE);
+        compare(asked(before), data.times.map(function(time) {
+            return "/" + data.tag + "/api/memories?type=on_this_day&for=" + today() + time;
+        }));
+    }
+
+    // All of them, however many photos are set; mixed only when asked for.
+    function test_countAndShuffle() {
+        const feed = makeFeed({ count: 1 });
+        until(function() { return feed.photos.length > 0; });
+        compare(feed.photos.length, 3);
+
+        feed.shuffle = true;
+        feed.useAll = true;
+        until(function() { return !feed.loading && feed.photos.length === 3; });
+        compare(ids(feed).split(" ").sort().join(" "), "daughters other-album own");
+    }
+
+    // A day without a memory, or with nothing left of it, shows the newest photos.
+    function test_nothingToRemember_data() {
+        const rows = [];
+        for (const version of ["v2", "v3", "v4"]) {
+            rows.push({ tag: version + " none", version: version, memories: "none" });
+            rows.push({ tag: version + " all gone", version: version, memories: "archived,video" });
+        }
+        return rows;
+    }
+    function test_nothingToRemember(data) {
+        change("memories=" + data.memories);
+        const feed = makeFeed({ serverUrl: "http://127.0.0.1:18283/" + data.version });
+        until(function() { return feed.photos.length > 0; });
+
+        compare(ids(feed), "own other-album");
+        compare(feed.error, Errors.ErrorKind.NONE);
+        feed.lookUp("own");
+        until(function() { return feed.info("own") !== null; });
+        verify(!feed.info("own").isMemory);
+    }
+
+    // A key from before this source lacks the right to read memories.
+    function test_missingRight() {
+        change("fail=403&only=memories");
+        const feed = makeFeed();
+        until(function() { return feed.error !== Errors.ErrorKind.NONE; });
+        compare(feed.error, Errors.ErrorKind.PERMISSION);
+        compare(feed.photos.length, 0);
+
+        change("rights=asset.read,asset.view,asset.update,album.read,person.read");
+        const got = { lacking: null };
+        API.checkKey(server, "key", function(err, lacking) { got.lacking = lacking; });
+        until(function() { return got.lacking !== null; });
+        compare(got.lacking, ["memory.read"]);
+    }
+
+    // Other sources need no memories.
+    function test_otherSourcesDoNotAsk() {
+        const before = requests().length;
+        const feed = makeFeed({ kind: "recent" });
+        until(function() { return feed.photos.length > 0; });
+        verify(!feed.isOutdated());
+        compare(asked(before).length, 0);
+    }
+
+    // As after midnight or a night asleep: the list is of yesterday.
+    function test_newDay() {
+        const feed = makeFeed();
+        until(function() { return feed.photos.length > 0; });
+        verify(!feed.isOutdated());
+
+        change("memories=own");
+        const before = requests().length;
+        makeOld(feed);
+        lookAtClock(feed);
+        // Asked once, however often the clock is looked at.
+        lookAtClock(feed);
+
+        until(function() { return ids(feed) === "own"; });
+        verify(!feed.isOutdated());
+        compare(asked(before).length, 1);
+    }
+
+    // The photo of the day does not come from yesterday's memories.
+    function test_dailyPhotoOfNewDay() {
+        change("memories=daughters");
+        const feed = makeFeed();
+        until(function() { return feed.photos.length > 0; });
+        makeOld(feed);
+        change("memories=own");
+
+        const view = createTemporaryObject(views, test, {
+            feed: feed, widgetId: "onThisDay" + Date.now(), sourceId: feed.chosenSource
+        });
+        until(function() { return view.shownId !== ""; });
+        compare(view.shownId, "own");
+    }
+
+    function test_yearsAgo_data() {
+        const rows = [];
+        for (const years of [1, 6]) {
+            const ago = years === 1 ? "1 year ago" : "6 years ago";
+            rows.push({ tag: "full " + years, years: years, detail: Sizes.Detail.FULL,
+                        text: ago + " · Hamburg, ", tail: true });
+            rows.push({ tag: "medium " + years, years: years, detail: Sizes.Detail.DATE, text: ago });
+        }
+        return rows;
+    }
+    function test_yearsAgo(data) {
+        const year = thisYear - data.years;
+        const info = { taken: year + "-06-15T14:00:00.000Z", place: "Hamburg", people: [], isMemory: true };
+        const caption = createTemporaryObject(captions, test, { info: info, detail: data.detail });
+        const date = Qt.locale().standaloneMonthName(5) + " " + year;
+        compare(caption.text, data.tail ? data.text + date : data.text);
+
+        caption.showDateAndPlace = false;
+        compare(caption.text, "");
+    }
+
+    // Said for a remembered photo alone, with the years from the date it was taken.
+    function test_captionFromServer() {
+        const feed = makeFeed();
+        until(function() { return feed.photos.length > 0; });
+        feed.lookUp("own");
+        until(function() { return feed.info("own") !== null; });
+        const caption = createTemporaryObject(captions, test, { info: feed.info("own") });
+        const ago = (thisYear - 2019) + " years ago";
+        compare(caption.text, ago + " · Hamburg, " + june + " · Lina and Ruth");
+
+        feed.kind = "recent";
+        until(function() { return ids(feed) === "own other-album"; });
+        feed.lookUp("own");
+        until(function() { return feed.info("own") !== null; });
+        caption.info = feed.info("own");
+        compare(caption.text, "Hamburg, " + june + " · Lina and Ruth");
+    }
+
+    // Outlives the step, which asks it while it goes.
+    ServerLink { id: serverLink }
+    Component { id: steps; SetupPhotosStep { width: test.width } }
+
+    // In the setup the card says what the key lacks, and why it cannot be finished.
+    function test_cardSaysRight() {
+        const step = createTemporaryObject(steps, test, {
+            link: serverLink, choice: { contentSource: "memories" },
+            lacking: ["memory.read"]
+        });
+        const says = "The key is missing: memory.read (show photos from earlier years)";
+        compare(findChild(step, "memories").note, says);
+        verify(findChild(step, "chooseNote").visible);
+        compare(findChild(step, "chooseNote").text, says);
+    }
+
+    // Without an answer at midnight.
+    function test_newDayServerAway() {
+        const feed = makeFeed({ firstRetry: 100000 });
+        until(function() { return feed.photos.length > 0; });
+        change("fail=500");
+        makeOld(feed);
+        lookAtClock(feed);
+        until(function() { return isWaiting(feed); });
+        const before = requests().length;
+        lookAtClock(feed);
+        wait(100);
+
+        // Yesterday's photos stay, and the pause between tries is kept.
+        compare(feed.photos.length, 3);
+        compare(asked(before).length, 0);
+    }
+
+    // Just after midnight it is already today, also east of UTC; tests/run.sh runs this there too.
+    function test_localDay() {
+        compare(Source.dayOf(new Date(2026, 11, 24, 0, 10)), "2026-12-24");
+        compare(Source.dayOf(new Date(2026, 0, 1, 23, 50)), "2026-01-01");
+    }
+}

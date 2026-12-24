@@ -9,11 +9,12 @@ var Right = {
     VIEW: "asset.view",
     HEART: "asset.update",
     ALBUMS: "album.read",
-    PEOPLE: "person.read"
+    PEOPLE: "person.read",
+    MEMORIES: "memory.read"
 };
 
 var NEEDED = [Right.FIND, Right.VIEW];
-var OPTIONAL = [Right.HEART, Right.ALBUMS, Right.PEOPLE];
+var OPTIONAL = [Right.HEART, Right.ALBUMS, Right.PEOPLE, Right.MEMORIES];
 
 // Which of `wanted` the key lacks. A server which tells nothing about rights allows everything.
 function missing(granted, wanted) {
