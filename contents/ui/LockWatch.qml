@@ -29,14 +29,26 @@ Item {
     }
 
     // The signal only tells of changes; the screen may be locked already.
-    Component.onCompleted: DBus.SessionBus.asyncCall({
-        service: service,
-        path: path,
-        iface: service,
-        member: "GetActive",
-        signature: "",
-        arguments: []
-    }, _life.bind(function(reply) {
-        watch.isLocked = Values.isTrue(reply.value);
-    }), _life.bind(function() {}))
+    Component.onCompleted: {
+        // The form without callbacks, as in KeyStore.qml.
+        const reply = DBus.SessionBus.asyncCall({
+            service: service,
+            path: path,
+            iface: service,
+            member: "GetActive",
+            signature: "",
+            arguments: []
+        });
+        const answered = _life.bind(function() {
+            if (!reply.isError) {
+                isLocked = Values.isTrue(reply.value);
+            }
+        });
+
+        // The connected function holds the reply until the answer, destroy() lets it go.
+        reply.finished.connect(function() {
+            answered();
+            reply.destroy();
+        });
+    }
 }

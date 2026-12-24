@@ -65,9 +65,19 @@ FeedCase {
     }
 
     // E.g. Plasma restarted behind the lock screen.
-    function test_lockedBefore() {
+    // As over D-Bus, the answer comes later; before Plasma 6.4 it is wrapped, too.
+    function test_lockedBefore_data() {
+        return [{ tag: "at once", atOnce: true }, { tag: "later, wrapped", atOnce: false }];
+    }
+
+    function test_lockedBefore(data) {
         DBus.SessionBus.isScreenLocked = true;
+        DBus.SessionBus.isAtOnce = data.atOnce;
+        DBus.SessionBus.isBoolWrapped = !data.atOnce;
+        const replies = DBus.SessionBus.replies;
         tryCompare(make(), "isResting", true);
+        // Nothing keeps the answer.
+        tryCompare(DBus.SessionBus, "replies", replies);
     }
 
     function test_fullScreen() {
