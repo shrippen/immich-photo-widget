@@ -33,6 +33,8 @@ QtObject {
     // What is told about photos, e.g. { "1a2b": { place: "Hamburg", … } }, and what is on its way.
     property var _infos: ({})
     property var _asked: ({})
+    // The picture of each photo as a list or a look-up last named it, see ImmichApi._infoOf.
+    property var _hashes: ({})
     // Who waits for the faces of a photo, e.g. { "1a2b": [callback] }, and whether the key may
     // not read them; asked again with the next list, the key may have been given the right.
     property var _awaiting: ({})
@@ -79,6 +81,7 @@ QtObject {
         _changedAt = {};
         _infos = {};
         _asked = {};
+        _hashes = {};
         _awaiting = {};
         _faces = API.Faces.ASK;
     }
@@ -91,16 +94,36 @@ QtObject {
     // A list has arrived; `since` is the changeCount() of when it was asked for.
     function listArrived(list, since) {
         _faces = API.Faces.ASK;
+        _noteHashes(list);
         // A change counts more than a list that was asked for before.
         _know(list.filter(function(p) {
             return !records._changing[p.id] && !(records._changedAt[p.id] > since);
         }));
     }
 
-    // Kept photos stand in. What is known from this run counts more than what was kept.
+    // Edited in Immich since it was told about, e.g. cut to other faces: to be asked anew.
+    function _noteHashes(list) {
+        const infos = Object.assign({}, _infos);
+        let isOutdated = false;
+        list.filter(function(p) { return p.thumbhash; }).forEach(function(p) {
+            records._hashes[p.id] = p.thumbhash;
+            if (p.id in infos && infos[p.id].thumbhash !== p.thumbhash) {
+                delete infos[p.id];
+                isOutdated = true;
+            }
+        });
+        if (isOutdated) {
+            _infos = infos;
+        }
+    }
+
+    // Kept photos stand in. What is known from this run counts more than what was kept, unless
+    // it is of another picture than the kept one.
     function recall(kept) {
         const infos = Object.assign({}, _infos);
-        kept.filter(function(p) { return p.info && !(p.id in infos); })
+        kept.filter(function(p) {
+            return p.info && (!(p.id in infos) || infos[p.id].thumbhash !== p.info.thumbhash);
+        })
             .forEach(function(p) { infos[p.id] = p.info; });
         _infos = infos;
         _know(kept.filter(function(p) { return p.isFavorite !== null && !(p.id in records._favorites); }));
@@ -113,6 +136,11 @@ QtObject {
     // As isFavorite, but null while unknown.
     function heart(assetId) {
         return assetId in _favorites ? _favorites[assetId] : null;
+    }
+
+    // Of the picture on the server, "" while unknown.
+    function thumbhash(assetId) {
+        return _hashes[assetId] || "";
     }
 
     // Date, place and people of a photo, or null while unknown.
@@ -192,6 +220,7 @@ QtObject {
             const infos = Object.assign({}, records._infos);
             infos[assetId] = photo.info;
             records._infos = infos;
+            records._hashes[assetId] = photo.info.thumbhash;
             // Changed meanwhile, running or done, or told by a list: this answer is older.
             if (!records._changing[assetId] && !(assetId in records._favorites)) {
                 records._know([{ id: assetId, isFavorite: photo.isFavorite }]);
@@ -256,5 +285,6 @@ QtObject {
         };
         _favorites = only(_favorites);
         _infos = only(_infos);
+        _hashes = only(_hashes);
     }
 }
