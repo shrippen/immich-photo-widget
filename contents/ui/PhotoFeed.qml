@@ -297,6 +297,11 @@ QtObject {
         photoError = kind;
     }
 
+    // Whether kept photos stand in for the list: nothing to make a lasting choice from.
+    function showsKept() {
+        return _keeper.standIn !== null;
+    }
+
     // False when nothing is kept of this source.
     function _useKept() {
         const kept = _keeper.photos(listSource);

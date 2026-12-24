@@ -22,6 +22,8 @@ Item {
 
     property string _day: ""
     property double _checkedAt: 0
+    // Shown while only kept photos are there, and not stored: { day, photo }
+    property var _passing: ({ day: "", photo: "" })
 
     readonly property Lifetime _life: Lifetime {}
 
@@ -36,11 +38,25 @@ Item {
     function _pick(unusable) {
         const others = feed.photos.filter(function(p) { return p.id !== unusable; });
         const photos = others.length > 0 ? others : feed.photos;
+        if (feed.showsKept()) {
+            _pickPassing(photos);
+            return;
+        }
         const photo = photos[Math.floor(Math.random() * photos.length)].id;
         Store.save(widgetId, sourceId, _day, photo);
         fader.show(photo);
         // Tomorrow's choice comes from a fresh list.
         feed.reachedEnd();
+    }
+
+    // One of the kept ones until the list is there; the same one at every look.
+    function _pickPassing(photos) {
+        const isStillGood = _passing.day === _day
+            && photos.some(function(p) { return p.id === dailyView._passing.photo; });
+        if (!isStillGood) {
+            _passing = { day: _day, photo: photos[Math.floor(Math.random() * photos.length)].id };
+        }
+        fader.show(_passing.photo);
     }
 
     // Archived or deleted during the day: take another one. That it left the list says nothing:

@@ -277,13 +277,13 @@ FeedCase {
         wait(written);
         change("fail=drop");
 
+        // A photo that does not come tells that the server is away.
+        s.feed.loadPhoto("favorite-0029", function() {});
+        tryVerify(function() { return s.feed.photos.length === 1; });
         DailyStore.forget(widget);
         s.view.update();
-        tryVerify(function() {
-            s.view.update();
-            return DailyStore.load(widget, s.feed.chosenSource, DailyStore.dayOf(new Date(), 0)) === id;
-        });
         compare(s.view.shownId, id);
+        compare(DailyStore.load(widget, s.feed.chosenSource, DailyStore.dayOf(new Date(), 0)), "");
     }
 
     // The key is in no file of the database, neither as it is nor hashed.
@@ -469,5 +469,30 @@ FeedCase {
                + "&deleted=favorite-0002&fail=500&only=favorite-0004");
         newFeed();
         tryVerify(function() { return !keptIds("favorites").includes("favorite-0002"); });
+    }
+
+    // The list takes its time: a kept photo shows, but it is not today's choice.
+    function test_slowListOfTheDay() {
+        setWidget();
+        seen(3);
+        change("hold=search");
+        const s = daily();
+        tryVerify(function() { return s.view.shownId !== ""; }, 8000);
+        const passing = s.view.shownId;
+        const today = DailyStore.dayOf(new Date(), 0);
+        compare(DailyStore.load(widget, s.feed.chosenSource, today), "");
+        for (let i = 0; i < 5; i++) {
+            s.view.update();
+            wait(100);
+            compare(s.view.shownId, passing);
+        }
+
+        wait(1000);
+        change("");
+        tryCompare(s.feed, "loading", false);
+        tryVerify(function() { return DailyStore.load(widget, s.feed.chosenSource, today) !== ""; });
+        const chosen = DailyStore.load(widget, s.feed.chosenSource, today);
+        verify(s.feed.photos.some(function(p) { return p.id === chosen; }));
+        tryCompare(s.view, "shownId", chosen);
     }
 }
