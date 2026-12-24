@@ -249,6 +249,9 @@ msgstr "所有照片"
 msgid "Look for new photos"
 msgstr "检查新照片"
 
+msgid "Pause on battery"
+msgstr "使用电池时暂停"
+
 msgid "New photo at"
 msgstr "换新照片时间"
 
@@ -456,6 +459,9 @@ msgstr "选择相册"
 
 msgid "choose people"
 msgstr "选择人物"
+
+msgid "keep faces in the picture"
+msgstr "避免裁掉人脸"
 
 msgid "%1 (optional)"
 msgstr "%1（可选）"

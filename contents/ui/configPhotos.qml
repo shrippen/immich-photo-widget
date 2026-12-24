@@ -47,6 +47,13 @@ SettingsPage {
         id: serverLink
     }
 
+    // Tells whether there is a battery to speak of.
+    OptionalPart {
+        id: power
+        active: !photosPage.isDaily
+        source: "PowerWatch.qml"
+    }
+
     // ------------------------------------------------------------------
     ColumnLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top }
@@ -135,6 +142,14 @@ SettingsPage {
                 title: i18n("All photos")
                 checked: cfg_useAllPhotos
                 onToggled: cfg_useAllPhotos = checked
+            }
+
+            SwitchRow {
+                visible: power.item !== null && power.item.hasBattery
+                title: i18n("Pause on battery")
+                switchName: "pauseOnBattery"
+                checked: cfg_pauseOnBattery
+                onToggled: cfg_pauseOnBattery = checked
             }
 
             KanteSettingRow {

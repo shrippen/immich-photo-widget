@@ -16,6 +16,8 @@ QtObject {
             return i18n("choose albums");
         case Permissions.Right.MEMORIES:
             return i18n("show photos from earlier years");
+        case Permissions.Right.FACES:
+            return i18n("keep faces in the picture");
         default:
             return i18n("choose people");
         }

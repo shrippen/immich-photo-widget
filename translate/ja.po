@@ -249,6 +249,9 @@ msgstr "すべての写真"
 msgid "Look for new photos"
 msgstr "新しい写真を確認"
 
+msgid "Pause on battery"
+msgstr "バッテリー使用中は一時停止"
+
 msgid "New photo at"
 msgstr "写真を切り替える時刻"
 
@@ -456,6 +459,9 @@ msgstr "アルバムを選ぶ"
 
 msgid "choose people"
 msgstr "人物を選ぶ"
+
+msgid "keep faces in the picture"
+msgstr "顔が切れないようにする"
 
 msgid "%1 (optional)"
 msgstr "%1（任意）"

@@ -537,6 +537,14 @@ TestCase {
         tryVerify(function() { return says(page, note); });
     }
 
+    // A key from before there were faces to read is not nagged.
+    function test_missingFaceRight() {
+        change("rights=asset.read,asset.view,asset.update,album.read,person.read");
+        const page = openStored("key");
+        tryVerify(function() { return says(page, "Connected to " + host); });
+        verify(!says(page, "The key is missing"));
+    }
+
     // As in the setup: at home http is found by itself, with a note.
     function test_bareHomeAddress() {
         const page = openPage();

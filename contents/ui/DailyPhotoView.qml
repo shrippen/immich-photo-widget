@@ -14,6 +14,7 @@ Item {
     property int resetHour: 0
     readonly property string shownId: fader.shownId
     readonly property string shownSource: fader.shownSource
+    readonly property var shownFaces: fader.shownFaces
     readonly property bool isCovering: fader.isCovering
 
     // One photo a day: nothing to browse or pause.
@@ -124,6 +125,12 @@ Item {
             }
             dailyView.update();
         }
+        // The day may have changed while nobody looked.
+        function onIsUnwatchedChanged() {
+            if (!dailyView.feed.isUnwatched) {
+                dailyView.update();
+            }
+        }
         // The photo of the day is stored already: showing it again is the retry.
         function onPhotoDue() {
             dailyView.update();
@@ -135,7 +142,7 @@ Item {
     Timer {
         interval: dailyView.checkInterval
         repeat: true
-        running: true
+        running: !dailyView.feed.isUnwatched
         onTriggered: dailyView.update()
     }
 

@@ -252,6 +252,9 @@ msgstr "Kaikki kuvat"
 msgid "Look for new photos"
 msgstr "Etsi uusia kuvia"
 
+msgid "Pause on battery"
+msgstr "Tauko akkukäytöllä"
+
 msgid "New photo at"
 msgstr "Uusi kuva kello"
 
@@ -460,6 +463,9 @@ msgstr "albumien valinta"
 
 msgid "choose people"
 msgstr "henkilöiden valinta"
+
+msgid "keep faces in the picture"
+msgstr "kasvot pysyvät kuvassa"
 
 msgid "%1 (optional)"
 msgstr "%1 (valinnainen)"

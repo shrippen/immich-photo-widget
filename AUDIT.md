@@ -25,6 +25,7 @@ Vorschlag: Der Baustein zwischen Oberfläche und Server bekommt eine gemeinsame 
 Beleg: `contents/ui/configConnection.qml:176-227`; `contents/ui/SetupView.qml:131-190`; gemeinsamer Ort: `contents/ui/ServerLink.qml:47-130`.
 
 ### 2. Die Fotoliste führt auch Buch über Herzen und Angaben zu jedem Foto
+Behoben: #65
 Beim letzten Audit hatte diese Datei 217 Zeilen und eine Aufgabe: Fotos laden und auffrischen. Heute sind es 462 Zeilen. Dazugekommen ist, welches Foto ein Herz hat, welche Änderung gerade läuft und was über Datum, Ort und Menschen bekannt ist, samt eigenem Wiederholen nach Fehlern. Die Datei gehört zu den am häufigsten geänderten des Widgets.
 
 Teurer wird: „Fotos ohne Internet“, das gerade entsteht, und jede neue Angabe zu einem Foto. Wer am Laden arbeitet, muss die Herzen mitlesen und umgekehrt.
@@ -34,6 +35,7 @@ Vorschlag: Herzen und Angaben kommen in einen eigenen Baustein, dem die Fotolist
 Beleg: `contents/ui/PhotoFeed.qml:55-65`, `:107-113`, `:253-353`, `:402-410`; Zugriff der Tests auf Innenteile: `tests/unit/FeedCase.qml:42`, `tests/unit/tst_photoActions.qml:137`.
 
 ### 3. Eine neue Fehlerart ist an vielen Stellen einzutragen, und Vergessenes fällt nicht auf
+Behoben: #62
 Überschrift, Satz, Symbol und die Texte für die Einstellungen stehen für jede Fehlerart in getrennten Listen. Fehlt in einer davon ein Eintrag, erscheint still ein allgemeiner Text wie „Serverproblem“ oder „Das Widget versucht es von selbst wieder“. Das kann falsch sein, und kein Test prüft, ob jede Fehlerart überall einen Eintrag hat. Ein Satz steht außerdem in der Einrichtung noch einmal in eigener Fassung, weil dort der Knopf anders heißt.
 
 Teurer wird: jede neue Funktion, die eigene Fehler kennt, zum Beispiel „Fotos ohne Internet“.

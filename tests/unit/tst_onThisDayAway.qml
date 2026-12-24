@@ -151,6 +151,8 @@ OfflineCase {
         lookAtClock(s.feed);
         until(function() { return isWaiting(s.feed); });
         s.view.destroy();
+        // As WidgetState does for the photo of the day.
+        s.feed.keepsPlace = false;
 
         const view = createTemporaryObject(dailies, test, { feed: s.feed });
         tryVerify(function() {

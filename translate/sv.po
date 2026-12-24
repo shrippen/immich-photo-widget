@@ -252,6 +252,9 @@ msgstr "Alla foton"
 msgid "Look for new photos"
 msgstr "Sök efter nya foton"
 
+msgid "Pause on battery"
+msgstr "Pausa vid batteridrift"
+
 msgid "New photo at"
 msgstr "Nytt foto klockan"
 
@@ -460,6 +463,9 @@ msgstr "välja album"
 
 msgid "choose people"
 msgstr "välja personer"
+
+msgid "keep faces in the picture"
+msgstr "inte skära av ansikten"
 
 msgid "%1 (optional)"
 msgstr "%1 (valfritt)"

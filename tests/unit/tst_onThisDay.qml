@@ -315,6 +315,31 @@ FeedCase {
         verify(!remembers(feed, "daughters"));
     }
 
+    // Midnight while nobody looks: nothing is asked until somebody does, then once.
+    function test_newDayWhileResting_data() {
+        return [{ tag: "clock looked", looks: 3 }, { tag: "woke first", looks: 0 }];
+    }
+    function test_newDayWhileResting(data) {
+        const feed = makeFeed();
+        until(function() { return feed.photos.length > 0; });
+        verify(remembers(feed, "own"));
+
+        const before = requests().length;
+        feed.isUnwatched = true;
+        makeOld(feed);
+        for (let i = 0; i < data.looks; i++) {
+            lookAtClock(feed);
+        }
+        wait(100);
+        compare(asked(before).length, 0);
+
+        feed.isUnwatched = false;
+        until(function() { return !isOld(feed); });
+        wait(100);
+        compare(asked(before).length, 1);
+        verify(remembers(feed, "own"));
+    }
+
     // Outlives the step, which asks it while it goes.
     ServerLink { id: serverLink }
     Component { id: steps; SetupPhotosStep { width: test.width } }

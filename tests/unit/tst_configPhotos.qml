@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtTest
+import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui/PhotoSource.js" as Source
 
 PhotosCase {
@@ -240,6 +241,11 @@ PhotosCase {
         // Kante presses an own button with a short animation.
         tryVerify(function() { return box(page, "Shuffle").visible; });
         verify(!spins(page)[1].visible);
+        // Shown is not yet placed: until then the switches lie on each other.
+        const top = function(text) { return box(page, text).mapToItem(page, 0, 0).y; };
+        tryVerify(function() {
+            return top("All photos") > top("Shuffle") && top("Pause on battery") > top("All photos");
+        });
 
         mouseClick(box(page, "Shuffle"));
         compare(page.cfg_shufflePhotos, true);
@@ -305,5 +311,30 @@ PhotosCase {
         const card = findChild(page, "memories");
         tryVerify(function() { return card.note.includes("memory.read"); });
         compare(findChild(page, "album").note, "");
+    }
+
+    // Only for the slideshow, and only where there is a battery.
+    function test_pauseOnBattery_data() {
+        return [
+            { tag: "laptop", mode: "slideshow", battery: true, shown: true },
+            { tag: "daily", mode: "daily", battery: true, shown: false },
+            { tag: "desktop", mode: "slideshow", battery: false, shown: false }
+        ];
+    }
+
+    function test_pauseOnBattery(data) {
+        DBus.UPower.set({ isThere: true, hasBattery: data.battery });
+        const page = openPage({ cfg_viewMode: data.mode });
+        mouseClick(findAll(page, function(i) { return i instanceof QQC2.Button && i.text === "More"; })[0]);
+        const box = function() {
+            return findAll(page, function(i) { return i.objectName === "pauseOnBattery"; })[0];
+        };
+        wait(50);
+        compare(box().visible, data.shown);
+        if (data.shown) {
+            mouseClick(box());
+            verify(page.cfg_pauseOnBattery);
+        }
+        DBus.UPower.reset();
     }
 }

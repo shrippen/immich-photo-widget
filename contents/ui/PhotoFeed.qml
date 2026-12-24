@@ -7,7 +7,8 @@ import "PhotoSource.js" as Source
 /**
  * The photos to show: loads them in batches, keeps the list fresh and tries again after an error.
  * Photos already loaded stay when the server is away, but not when their album was deleted.
- * Where the server cannot deliver, the photos kept from earlier stand in for its list.
+ * Where the server cannot deliver, the photos kept from earlier stand in for its list, see
+ * PhotoStandIn. What is known about single photos is in PhotoRecords.
  *
  *   server ──batches──► _all ─────────┬─without `hidden`──► photos
  *   database ──► PhotoKeeper.standIn ─┘
@@ -28,6 +29,9 @@ QtObject {
     property bool keepsPlace: true
     // Ids of photos this widget never shows.
     property var hidden: []
+    // Nobody looks: the timers' turns and the question whether the server is back wait, and each
+    // one that came is made up once.
+    property bool isUnwatched: false
     // Tells the kept photos of several widgets apart.
     property string widgetId: ""
 
@@ -59,17 +63,33 @@ QtObject {
     property var _all: []
     readonly property var _list: _keeper.standIn || _all
     readonly property PhotoKeeper _keeper: PhotoKeeper {}
-    // Which photos are favorites, e.g. { "1a2b": true }, and which are being changed.
-    property var _favorites: ({})
-    property var _changing: ({})
-    // Counts the changes of marks, and at which one each photo changed last.
-    property int _changes: 0
-    property var _changedAt: ({})
-    // What is told about photos, e.g. { "1a2b": { place: "Hamburg", … } }, and what is on its way.
-    property var _infos: ({})
-    property var _asked: ({})
-    // The photo asked about last, which is the one on screen; it can be in no list.
-    property string _onScreen: ""
+    readonly property PhotoRecords _records: PhotoRecords {
+        serverUrl: feed.serverUrl
+        apiKey: feed.apiKey
+        isUnwatched: feed.isUnwatched
+        firstRetry: feed.firstRetry
+        longestRetry: feed.longestRetry
+        keeper: feed._keeper
+        log: feed._log
+        deadline: feed._deadline
+    }
+    readonly property PhotoStandIn _standIn: PhotoStandIn {
+        serverUrl: feed.serverUrl
+        apiKey: feed.apiKey
+        isUnwatched: feed.isUnwatched
+        isLoading: feed.loading
+        hasList: feed._all.length > 0
+        isListFailed: feed.error !== Errors.ErrorKind.NONE
+        keeper: feed._keeper
+        records: feed._records
+        log: feed._log
+        onAnswered: feed._serverAnswers()
+        onFailed: kind => feed.photoError = kind
+    }
+    readonly property MemoryDay _memory: MemoryDay {
+        source: feed._source
+        onLooked: feed.isOutdated()
+    }
     property var _source: null
     property int _batches: 0
     property bool _trimmed: false
@@ -78,6 +98,8 @@ QtObject {
     property var _again: null
     // A photo has already brought the next try forward, since the list last loaded.
     property bool _hurried: false
+    property bool _isRetryDue: false
+    property bool _isRefreshDue: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
 
@@ -94,7 +116,13 @@ QtObject {
 
     readonly property Timer _retry: Timer {
         interval: feed.firstRetry
-        onTriggered: feed._tryAgain()
+        onTriggered: {
+            if (feed.isUnwatched) {
+                feed._isRetryDue = true;
+                return;
+            }
+            feed._tryAgain();
+        }
     }
 
     readonly property Deadline _deadline: Deadline {
@@ -107,34 +135,12 @@ QtObject {
         interval: feed.refreshSeconds * 1000
         repeat: true
         running: feed._all.length > 0
-        onTriggered: feed.refresh()
-    }
-
-    readonly property MemoryDay _memory: MemoryDay {
-        source: feed._source
-        onLooked: feed.isOutdated()
-    }
-
-    readonly property ServerWatch _watch: ServerWatch {
-        server: feed.serverUrl
-        key: feed.apiKey
-        // A list that failed has its own retry.
-        isPolling: feed._keeper.standIn !== null && feed.error === Errors.ErrorKind.NONE
-        onDue: feed._probe()
-        // Nothing to show meanwhile: the kept photos; the request goes on.
-        onSilent: {
-            if (feed._all.length === 0 && feed._keeper.standIn === null) {
-                feed._useKept();
-            }
-        }
-    }
-
-    // Asks again for the photo on screen after a look-up that failed; the pauses grow.
-    readonly property Timer _lookAgain: Timer {
-        interval: feed.firstRetry
         onTriggered: {
-            interval = Math.min(interval * 2, feed.longestRetry);
-            feed.lookUp(feed._onScreen);
+            if (feed.isUnwatched) {
+                feed._isRefreshDue = true;
+                return;
+            }
+            feed.refresh();
         }
     }
 
@@ -146,6 +152,26 @@ QtObject {
     function _unhidden(list) {
         return hidden.length === 0
             ? list : list.filter(function(p) { return !feed.hidden.includes(p.id); });
+    }
+
+    onIsUnwatchedChanged: {
+        if (isUnwatched) {
+            return;
+        }
+        if (_isRetryDue) {
+            _isRetryDue = false;
+            _tryAgain();
+        }
+        // A day that began meanwhile; before refresh(), which does nothing while this loads.
+        isOutdated();
+        // Does nothing while the retry loads.
+        if (_isRefreshDue) {
+            _isRefreshDue = false;
+            refresh();
+        }
+        _records.catchUp();
+        // Does nothing while a list is on its way: that one tells.
+        _standIn.catchUp();
     }
 
     // Goes on loading while all photos loaded so far are hidden.
@@ -177,20 +203,16 @@ QtObject {
     // Starts over with the current settings.
     function reload() {
         _run++;
+        _records.reset();
         _retry.stop();
         _retry.interval = firstRetry;
-        _lookAgain.stop();
-        _lookAgain.interval = firstRetry;
+        _isRetryDue = false;
+        _isRefreshDue = false;
         _hurried = false;
         loading = false;
         photoError = Errors.ErrorKind.NONE;
         error = _missing();
-        _favorites = {};
-        _changing = {};
-        _changedAt = {};
-        _infos = {};
-        _asked = {};
-        _watch.reset();
+        _standIn.reset();
         // Nothing of the old source is asked for again, e.g. where no album is chosen now.
         _source = null;
         _all = [];
@@ -231,7 +253,7 @@ QtObject {
             _stale = true;
             // No list to tell whether the server is back: the photo finds out.
             if (Errors.isOutage(photoError)) {
-                _probe();
+                _standIn.probe();
                 photoDue();
             }
             refreshed();
@@ -240,12 +262,13 @@ QtObject {
         _restart(null);
     }
 
-    // Whether the list is of an earlier day; then today's is asked for, unless it is on its way.
+    // Whether the list is of an earlier day; then today's is asked for, unless it is on its way
+    // or nobody looks.
     function isOutdated() {
         if (!_memory.isPast()) {
             return false;
         }
-        if (!loading && !_retry.running) {
+        if (!loading && !_retry.running && !isUnwatched) {
             _restart(null);
         }
         return true;
@@ -267,100 +290,14 @@ QtObject {
         }
     }
 
+    // From the server, or the kept one where that is away.
     function loadPhoto(assetId, callback) {
-        // The server is known to be away: show the kept one at once and ask meanwhile.
-        const kept = _keeper.standIn !== null ? _keeper.copy(assetId) : "";
-        if (kept !== "") {
-            callback(null, kept);
-            _probe();
-            return;
-        }
-
-        const run = _run;
-        API.loadPhoto(serverUrl, apiKey, assetId, _log.watch(function(err, dataUri) {
-            const isCurrent = run === feed._run;
-            if (!err) {
-                feed._keeper.fetched(assetId);
-            } else if (isCurrent && err.kind === Errors.ErrorKind.GONE) {
-                feed._keeper.forget([assetId]);
-            } else if (isCurrent && Errors.isOutage(err.kind)) {
-                feed._suspectAway();
-                const copy = feed._keeper.copy(assetId);
-                if (copy !== "") {
-                    callback(null, copy);
-                    return;
-                }
-            }
-            callback(err, dataUri);
-        }));
-    }
-
-    // A photo did not come. It may be this one alone, so the kept ones stand in only when a
-    // question about a photo that worked finds the server away, too.
-    function _suspectAway() {
-        if (_keeper.standIn !== null) {
-            return;
-        }
-        const kept = _keeper.photos();
-        if (kept.length === 0) {
-            return;
-        }
-        _watch.ask(_keeper.shownId || kept[0].id, function(err) {
-            if (err && Errors.isOutage(err.kind)) {
-                feed._standFor(err.kind);
-            }
-        });
-    }
-
-    // Photos do not load although the list is there: the kept ones go on until the server is back.
-    function _standFor(kind) {
-        if (_keeper.standIn !== null || !_useKept()) {
-            return;
-        }
-        photoError = kind;
+        _standIn.loadPhoto(assetId, callback);
     }
 
     // Whether kept photos stand in for the list: nothing to make a lasting choice from.
     function showsKept() {
         return _keeper.standIn !== null;
-    }
-
-    // False when nothing is kept of this source.
-    function _useKept() {
-        const kept = _keeper.photos();
-        if (kept.length === 0) {
-            return false;
-        }
-
-        // What is known from this run counts more than what was kept.
-        const infos = Object.assign({}, _infos);
-        kept.filter(function(p) { return p.info && !(p.id in infos); })
-            .forEach(function(p) { infos[p.id] = p.info; });
-        _infos = infos;
-        _know(kept.filter(function(p) { return p.isFavorite !== null && !(p.id in feed._favorites); }));
-        _watch.restart();
-        _keeper.standIn = kept;
-        return true;
-    }
-
-    // Asks whether the server is back, without losing the place in the list.
-    function _probe() {
-        // A list on its way tells, too, and with it what has left.
-        if (loading || _keeper.standIn === null || _keeper.standIn.length === 0) {
-            return;
-        }
-        _watch.ask(_keeper.shownId || _keeper.standIn[0].id, function(err) {
-            if (feed.loading || feed._keeper.standIn === null || err && Errors.isOutage(err.kind)) {
-                return;
-            }
-            // E.g. the key is refused now. A gone photo says nothing about the others.
-            if (err && err.kind !== Errors.ErrorKind.GONE) {
-                feed._keeper.standIn = null;
-                feed.photoError = err.kind;
-                return;
-            }
-            feed._serverAnswers();
-        });
     }
 
     // The list being there, its photos come back; else it need not wait for its next try.
@@ -452,8 +389,8 @@ QtObject {
             id: assetId,
             uri: dataUri,
             // Without isMemory, which holds for today only.
-            info: _infos[assetId] || null,
-            favorite: assetId in _favorites ? _favorites[assetId] : null
+            info: _records.info(assetId),
+            favorite: _records.heart(assetId)
         });
         if (isCopy) {
             return;
@@ -479,116 +416,34 @@ QtObject {
         _log.report(error);
         // The view waited too long, so no answer will tell.
         if (error.kind === Errors.ErrorKind.UNREACHABLE) {
-            _suspectAway();
+            _standIn.suspect();
         }
     }
 
+    // Hearts and details of photos, see PhotoRecords.
     function isFavorite(assetId) {
-        return _favorites[assetId] === true;
+        return _records.isFavorite(assetId);
     }
 
-    // Date, place and people of a photo, or null while unknown; isMemory: remembered today.
+    // With isMemory where today remembers the photo.
     function info(assetId) {
-        return _memory.mark(_infos[assetId] || null, assetId);
+        return _memory.mark(_records.info(assetId), assetId);
     }
 
-    // For the photo on screen: its details stay, and are asked again after a failure.
     function lookUp(assetId) {
-        _onScreen = assetId;
-        askAbout(assetId);
+        _records.lookUp(assetId);
     }
 
-    // Asks once per photo for what the lists do not tell, and for the heart of a photo no list
-    // has told about, e.g. the photo of the day from an older list. On its own for a photo
-    // beside the one on screen, e.g. a tile of the strip: its details may be forgotten again.
     function askAbout(assetId) {
-        if (assetId === "" || assetId in _infos || _asked[assetId]) {
-            return;
-        }
-        const run = _run;
-        _asked[assetId] = true;
-        API.readPhoto(serverUrl, apiKey, assetId, _deadline.guard(_log.watch(function(err, photo) {
-            if (run !== feed._run) {
-                return;
-            }
-            delete feed._asked[assetId];
-            if (err) {
-                if (err.kind === Errors.ErrorKind.GONE) {
-                    feed._keeper.forget([assetId]);
-                }
-                if (assetId === feed._onScreen) {
-                    feed._lookAgain.start();
-                }
-                return;
-            }
-            // Another photo's answer says nothing about the one on screen.
-            if (assetId === feed._onScreen) {
-                feed._lookAgain.stop();
-                feed._lookAgain.interval = feed.firstRetry;
-            }
-            const infos = Object.assign({}, feed._infos);
-            infos[assetId] = photo.info;
-            feed._infos = infos;
-            // Changed meanwhile, running or done, or told by a list: this answer is older.
-            if (!feed._changing[assetId] && !(assetId in feed._favorites)) {
-                feed._know([{ id: assetId, isFavorite: photo.isFavorite }]);
-            }
-            feed._keeper.tell(assetId, photo.info, feed.isFavorite(assetId));
-        })));
+        _records.askAbout(assetId);
     }
 
-    // Switches at once and back when the server says no. callback(error)
+    function askFaces(assetId, callback) {
+        _records.askFaces(assetId, callback);
+    }
+
     function toggleFavorite(assetId, callback) {
-        if (_changing[assetId]) {
-            return;
-        }
-        const run = _run;
-        const was = isFavorite(assetId);
-        const mark = was ? API.Favorite.NO : API.Favorite.YES;
-        _changing[assetId] = true;
-        _stamp(assetId);
-        _know([{ id: assetId, isFavorite: !was }]);
-        API.setFavorite(serverUrl, apiKey, assetId, mark, _deadline.guard(_log.watch(function(err) {
-            if (run !== feed._run) {
-                return;
-            }
-            delete feed._changing[assetId];
-            // A list asked for while the server was at it may show either.
-            feed._stamp(assetId);
-            if (err) {
-                feed._know([{ id: assetId, isFavorite: was }]);
-            } else {
-                feed._keeper.tell(assetId, null, !was);
-            }
-            callback(err);
-        })));
-    }
-
-    function _stamp(assetId) {
-        _changedAt[assetId] = ++_changes;
-    }
-
-    function _know(list) {
-        const known = Object.assign({}, _favorites);
-        list.forEach(function(p) { known[p.id] = p.isFavorite === true; });
-        _favorites = known;
-    }
-
-    // Keeps marks and details of the list and of the photo on screen, not of all photos ever
-    // loaded. Both go together: lookUp() asks again for a photo without details.
-    function _forgetMarks() {
-        const kept = _all.map(function(p) { return p.id; }).concat([_onScreen]);
-        const only = function(known) {
-            const found = {};
-            kept.forEach(function(id) {
-                if (id in known) {
-                    found[id] = known[id];
-                }
-            });
-            return found;
-        };
-        _favorites = only(_favorites);
-        _infos = only(_infos);
+        _records.toggleFavorite(assetId, callback);
     }
 
     // From the top. The photo on screen, if given, stays in front, so it is not cut short.
@@ -616,17 +471,18 @@ QtObject {
 
     function _load(source, accept) {
         const run = _run;
-        const asked = _changes;
+        const asked = _records.changeCount();
         // This is the next try.
         _retry.stop();
+        _isRetryDue = false;
         loading = true;
-        _watch.listAsked();
+        _standIn.listAsked();
         Source.nextBatch(source, _deadline.guard(function(err, batch) {
             if (run !== _run) {
                 return;
             }
             loading = false;
-            _watch.listAnswered();
+            _standIn.listAnswered();
             if (err) {
                 _log.report(err);
                 Source.cancel(source);
@@ -636,7 +492,7 @@ QtObject {
                 if (!Errors.isOutage(error)) {
                     _keeper.standIn = null;
                 } else if (_all.length === 0 && _keeper.standIn === null) {
-                    _useKept();
+                    _standIn.use();
                 }
                 if (error === Errors.ErrorKind.GONE) {
                     _keeper.release(widgetId);
@@ -649,39 +505,27 @@ QtObject {
             error = Errors.ErrorKind.NONE;
             _retry.interval = firstRetry;
             _hurried = false;
-            // A change counts more than a list that was asked for before.
-            _know(batch.filter(function(p) {
-                return !feed._changing[p.id] && !(feed._changedAt[p.id] > asked);
-            }));
+            _records.listArrived(batch, asked);
             accept(batch);
             if (_keeper.standIn !== null) {
                 _leaveKept();
             }
-            _forgetMarks();
+            _records.keepOnly(_all.map(function(p) { return p.id; }));
             _keeper.listed(serverUrl, listSource, _unhidden(batch).map(function(p) { return p.id; }));
             _checkKept(source, batch);
             _endOutage();
             // The server is there: a photo on screen that could not be looked up can be now.
-            lookUp(_onScreen);
+            _records.lookUpOnScreen();
         }));
     }
 
-    // Kept photos the list does not name may be deleted, archived or locked by now.
     function _checkKept(source, batch) {
         // A list read in several batches has named them all; else only this batch counts, not
         // the photo on screen kept in front of it.
         const listed = (_batches > 1 ? _all : batch).map(function(p) { return p.id; });
-        const named = new Set(listed);
-        const missing = _keeper.ids().filter(function(id) { return !named.has(id); });
-        if (Source.isComplete(source) && !_trimmed) {
-            if (missing.length > 0) {
-                _keeper.forget(missing);
-            }
-            return;
-        }
-        // A random list leaves photos out by chance: that it named one before says nothing.
-        const back = source.random ? [] : listed;
-        _watch.verify(missing, back, function(id) { feed._keeper.forget([id]); });
+        const isWhole = Source.isComplete(source) && !_trimmed;
+        const part = source.random ? PhotoStandIn.Chance : PhotoStandIn.Part;
+        _standIn.checkList(listed, isWhole ? PhotoStandIn.Whole : part);
     }
 
     // The list is back, so what kept a photo from showing is over too.

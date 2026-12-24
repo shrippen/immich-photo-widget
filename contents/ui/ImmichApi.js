@@ -20,6 +20,12 @@ const PING_PATH = "server/ping";
 // An older server answers so to a method it does not have.
 const HTTP_METHOD_UNKNOWN = [404, 405];
 
+// Whether to ask for the faces where the record has none, i.e. from v3 on.
+var Faces = {
+    ASK: "ask",
+    SKIP: "skip"
+};
+
 var Favorite = {
     YES: "yes",
     NO: "no"
@@ -291,7 +297,7 @@ function _json(server, key, path, body, callback) {
 }
 
 // Asks for the key's own record: the server's ping would answer without a key, too.
-// callback(error, lacking): the optional rights the key does not have, see Permissions.js. A
+// callback(error, lacking): the optional rights to tell of that the key lacks, see Permissions.js. A
 // missing needed one is an error with the names in `missing`.
 function checkKey(server, key, callback) {
     _json(server, key, "api-keys/me", null, function(err, record) {
@@ -309,7 +315,7 @@ function checkKey(server, key, callback) {
             callback({ kind: Errors.ErrorKind.PERMISSION, detail: "missing permission", missing: needed }, null);
             return;
         }
-        callback(null, Permissions.missing(record.permissions, Permissions.OPTIONAL));
+        callback(null, Permissions.missing(record.permissions, Permissions.TOLD));
     });
 }
 
@@ -485,12 +491,60 @@ function readFavorite(server, key, assetId, callback) {
     });
 }
 
-// What the widget tells about one photo: callback(error, { isFavorite, info }), e.g. info
-// { taken: "2019-06-15T14:00:00.000Z", place: "Hamburg", people: ["Lina"] }
-function readPhoto(server, key, assetId, callback) {
+// What the widget tells about one photo: callback(error, { isFavorite, info, refusedFaces }),
+// e.g. info { taken: "2019-06-15T14:00:00.000Z", place: "Hamburg", people: ["Lina"],
+// faces: [[0.4, 0.1, 0.6, 0.3]] }, without `faces` when asking for them failed. refusedFaces: the
+// key may not read faces.
+function readPhoto(server, key, assetId, faces, callback) {
     _json(server, key, "assets/" + assetId, null, function(err, asset) {
-        callback(err, err ? null : { isFavorite: asset.isFavorite === true, info: _infoOf(asset) });
+        if (err) {
+            callback(err, null);
+            return;
+        }
+        _readFaces(server, key, asset, faces, function(boxes, isRefused) {
+            const info = _infoOf(asset);
+            if (boxes !== null) {
+                info.faces = boxes;
+            }
+            callback(null, { isFavorite: asset.isFavorite === true, info: info, refusedFaces: isRefused });
+        });
     });
+}
+
+// callback(boxes, isRefused), see Framing; boxes are null when they could not be asked for. Up to
+// v2 the record has the faces; from v3 on they are asked for on their own, with the right
+// face.read.
+function _readFaces(server, key, asset, faces, callback) {
+    // The faces of an edited photo are placed on the edited one, the widget shows the original.
+    if (asset.isEdited) {
+        callback([], false);
+        return;
+    }
+    if (Array.isArray(asset.unassignedFaces)) {
+        const named = (asset.people || []).reduce(function(all, p) { return all.concat(p.faces || []); }, []);
+        callback(_boxes(named.concat(asset.unassignedFaces)), false);
+        return;
+    }
+    if (faces === Faces.SKIP) {
+        callback(null, false);
+        return;
+    }
+
+    const request = { server: server, key: key, path: "faces?id=" + asset.id, accept: "application/json" };
+    _sendOnce(request, function(xhr) { return _boxes(JSON.parse(xhr.responseText)); }, function(err, boxes) {
+        const isRefused = !!err && err.kind === Errors.ErrorKind.PERMISSION;
+        callback(boxes, isRefused);
+    });
+}
+
+// Immich's boxes are pixels of the picture it looked at, turned like the preview: in parts of it
+// they fit every size, e.g. [0.4, 0.1, 0.6, 0.3]
+function _boxes(faces) {
+    const part = function(value, of) { return Math.round(Math.min(Math.max(value / of, 0), 1) * 1e4) / 1e4; };
+    return faces.map(function(f) {
+        return [part(f.boundingBoxX1, f.imageWidth), part(f.boundingBoxY1, f.imageHeight),
+                part(f.boundingBoxX2, f.imageWidth), part(f.boundingBoxY2, f.imageHeight)];
+    }).filter(function(box) { return box[2] > box[0] && box[3] > box[1]; });
 }
 
 // The server leaves out what the key may not see. localDateTime is the time at the place where

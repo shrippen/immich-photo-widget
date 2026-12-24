@@ -4,11 +4,11 @@ import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
 
 /**
- * Asks the server about single photos for a PhotoFeed, one question at a time and without a word
+ * Asks the server about single photos for a PhotoStandIn, one question at a time and without a word
  * in the error log: whether it is there at all, and whether kept photos are still shown there.
  * It also tells when a list keeps them waiting.
  *
- *   PhotoFeed ─► ServerWatch ─► ImmichApi, guarded by a Deadline
+ *   PhotoStandIn ─► ServerWatch ─► ImmichApi, guarded by a Deadline
  */
 QtObject {
     id: watch

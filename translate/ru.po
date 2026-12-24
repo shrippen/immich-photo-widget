@@ -255,6 +255,9 @@ msgstr "Все фото"
 msgid "Look for new photos"
 msgstr "Искать новые фото"
 
+msgid "Pause on battery"
+msgstr "Пауза при работе от батареи"
+
 msgid "New photo at"
 msgstr "Новое фото в"
 
@@ -464,6 +467,9 @@ msgstr "выбор альбомов"
 
 msgid "choose people"
 msgstr "выбор людей"
+
+msgid "keep faces in the picture"
+msgstr "чтобы лица не обрезались"
 
 msgid "%1 (optional)"
 msgstr "%1 (необязательно)"
