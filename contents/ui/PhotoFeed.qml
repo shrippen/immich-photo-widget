@@ -484,10 +484,10 @@ QtObject {
 
     // callback(faces), once, as soon as the photo was looked up, see Framing.
     function askFaces(assetId, callback) {
-        // Without faces their request failed, or the photo was kept before there were any: ask
-        // anew, but not a server that is away.
+        // Without faces their request failed or was refused, or the photo was kept before there were
+        // any: ask anew, but not a server that is away, nor while the key may not read them.
         const known = _infos[assetId];
-        if (known && (known.faces || _keeper.standIn !== null)) {
+        if (known && (known.faces || _keeper.standIn !== null || _faces === API.Faces.SKIP)) {
             callback(known.faces || []);
             return;
         }

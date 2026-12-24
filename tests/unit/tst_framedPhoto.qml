@@ -78,7 +78,7 @@ FeedCase {
     function test_refusedFacesKeepTheRest() {
         change("fail=403&only=faces");
         const got = read("v4", "tall-refused");
-        compare(got.info.faces, []);
+        compare(got.info.faces, undefined);
         compare(got.info.place, "Hamburg");
         verify(got.refusedFaces);
     }
@@ -115,6 +115,31 @@ FeedCase {
         feed.askAbout("tall-second");
         tryVerify(function() { return feed.info("tall-second") !== null; });
         compare(asked("/faces?"), before);
+    }
+
+    // Without the right, photos looked up are not asked about again; the next list asks anew.
+    function test_rightGivenLaterCounts() {
+        const feed = makeFeed();
+        const got = { faces: null };
+        const ask = function() {
+            got.faces = null;
+            feed.askFaces("tall-late", function(faces) { got.faces = faces; });
+            tryVerify(function() { return got.faces !== null; });
+            return got.faces;
+        };
+        change("fail=403&only=faces");
+        // On screen, so a new list does not forget what is known of it.
+        feed.lookUp("tall-late");
+        compare(ask(), []);
+        const before = asked("tall-late");
+        compare(ask(), []);
+        compare(asked("tall-late"), before);
+
+        change("");
+        const spy = createTemporaryObject(spies, test, { target: feed, signalName: "refreshed" });
+        feed.refresh();
+        tryCompare(spy, "count", 1);
+        compare(ask(), tall);
     }
 
     function test_cutIsSetBeforeThePhotoShows_data() {
