@@ -50,6 +50,7 @@ KanteCallout {
 
     QQC2.BusyIndicator {
         visible: card.check === ConnectionCard.Check.CHECKING
+        Accessible.name: i18n("Checking the connection…")
         Layout.preferredWidth: Kirigami.Units.iconSizes.medium
         Layout.preferredHeight: Kirigami.Units.iconSizes.medium
     }

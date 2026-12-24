@@ -145,6 +145,33 @@ AccessCase {
         compare(faults.join("; "), "");
     }
 
+    function test_busy_data() {
+        return [
+            { tag: "tiles", view: "setup albums" }, { tag: "card", view: "connection stored" },
+            { tag: "message", view: "message away" }, { tag: "setup", view: "setup address" }
+        ];
+    }
+
+    // What turns has a name, too.
+    function test_busy(data) {
+        const view = views().find(function(row) { return row.tag === data.view; }).build();
+        let count = 0;
+        const nameless = [];
+        (function walk(item) {
+            if (item instanceof T.BusyIndicator) {
+                count++;
+                if (item.Accessible.name === "") {
+                    nameless.push(String(item));
+                }
+            }
+            for (const child of item.children) {
+                walk(child);
+            }
+        })(view);
+        verify(count > 0, "nothing turns here");
+        compare(nameless.join(), "");
+    }
+
     // ── The focus is seen ────────────────────────────────────────────
 
     // Controls whose focus mark the widget or Kante draws; the others are the platform's.

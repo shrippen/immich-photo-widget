@@ -221,6 +221,7 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         visible: picker._connection !== "" && picker._progress === TilePicker.Progress.Loading
         running: visible
+        Accessible.name: i18n("Connecting…")
     }
 
     QQC2.Label {
