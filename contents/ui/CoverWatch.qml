@@ -3,7 +3,7 @@ import org.kde.taskmanager as TaskManager
 
 /**
  * Whether the active window fills the screen, e.g. a film or a game.
- * Loaded on its own (RestWatch.qml): the widget runs without the task manager's module.
+ * An optional part (RestWatch.qml): the widget runs without the task manager's module.
  */
 Item {
     id: watch

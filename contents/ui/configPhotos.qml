@@ -26,7 +26,7 @@ SettingsPage {
     }
 
     // Tells whether there is a battery to speak of.
-    Loader {
+    OptionalPart {
         id: power
         active: !photosPage.isDaily
         source: "PowerWatch.qml"

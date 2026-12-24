@@ -5,7 +5,7 @@ import "DBusValues.js" as Values
 
 /**
  * Whether the screen is locked. Without a screen locker it never is.
- * Loaded on its own (RestWatch.qml): SignalWatcher is missing before Plasma 6.4.
+ * An optional part (RestWatch.qml): SignalWatcher is missing before Plasma 6.4.
  */
 Item {
     id: watch

@@ -151,12 +151,17 @@ FeedCase {
         verify(!rest.isResting);
     }
 
-    // The other reasons go on working.
-    function test_missingModule() {
+    // The other reasons go on working, and nothing is written to the log.
+    function test_missingModule_data() {
+        return [{ tag: "no module", file: "MissingModule.qml" }, { tag: "no type", file: "MissingType.qml" }];
+    }
+
+    function test_missingModule(data) {
         const rest = make();
-        const loader = findChild(rest, "coverWatch");
-        loader.source = Qt.resolvedUrl("MissingModule.qml");
-        compare(loader.status, Loader.Error);
+        const watcher = findChild(rest, "coverWatch");
+        failOnWarning(/./);
+        watcher.source = Qt.resolvedUrl(data.file);
+        compare(watcher.item, null);
         verify(!rest.isResting);
         DBus.SessionBus.lockScreen(true);
         verify(rest.isResting);

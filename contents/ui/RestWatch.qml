@@ -27,20 +27,20 @@ Item {
     readonly property bool _isCovered: cover.item !== null && cover.item.isCovered && !ownWindow.active
     readonly property bool _savesPower: power.item !== null && power.item.isOnBattery
 
-    Loader {
+    OptionalPart {
         id: lock
         objectName: "lockWatch"
         source: "LockWatch.qml"
     }
 
-    Loader {
+    OptionalPart {
         id: cover
         objectName: "coverWatch"
         source: "CoverWatch.qml"
     }
 
     // Only where the switch shows: the slideshow.
-    Loader {
+    OptionalPart {
         id: power
         objectName: "powerWatch"
         active: rest.settings.pauseOnBattery === true && rest.settings.viewMode === Views.View.SLIDESHOW

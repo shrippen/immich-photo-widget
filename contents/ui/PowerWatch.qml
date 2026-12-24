@@ -5,7 +5,7 @@ import "DBusValues.js" as Values
 
 /**
  * What UPower says about the power. Without UPower there is no battery.
- * Loaded on its own (RestWatch.qml, configPhotos.qml): Properties is missing before Plasma 6.4.
+ * An optional part (RestWatch.qml, configPhotos.qml): Properties is missing before Plasma 6.4.
  */
 Item {
     id: watch
