@@ -7,12 +7,13 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - **Slideshow mode** — crossfade transitions, configurable interval, pause
 - **Buttons and right-click menu** — back, pause, next, favorite, hide a photo in this widget
 - **On the photo** — month, place and people, each can be switched off
-- **Large view** — a click shows the whole photo on the full screen; Esc closes, arrows browse
-- **Daily photo mode** — one photo per calendar day, resets at midnight
+- **Large view** — a click shows the whole photo on the full screen; Esc closes, arrows browse, Space pauses, H favorites, Del hides
+- **Daily photo mode** — one photo per calendar day, changes at an hour you choose (default midnight)
 - **Any size** — small shows the photo, medium adds the date and buttons, large place and people; a small picture in a panel
 - Photo sources: recent, favorites, random, albums, or by person
 - Multi-select albums and people
 - Frames to choose: round corners, Plasma frame or passepartout; opacity and shuffle
+- German, English, Spanish, Finnish, French, Italian, Japanese, Norwegian, Swedish and Chinese
 
 ## Requirements
 
@@ -51,10 +52,15 @@ Press **Connect**. The key goes to KWallet, never into a file.
 
 Then choose under **Photos** what to show and how often, and under **Look** frame and opacity.
 
+## Development
+
+`tests/run.sh` runs all tests (needs `qt6-declarative`). Texts are in `translate/translations.json`;
+after a change run `python3 translate/gen.py && translate/build.sh` (needs `gettext`).
+
 ## Origin and license
 
 Continues [Plasma-Immich-Gallery](https://github.com/NotDonnovan/Plasma-Immich-Gallery) by
-NotDonnovan. GPL-2.0-or-later, see `LICENSE`. Not affiliated with Immich.
+NotDonnovan. GPL-2.0-or-later, see [LICENSE](LICENSE). Not affiliated with Immich.
 
 What comes next: the [issues](https://git.arianw.de/shrippen/immich-photo-widget/issues).
 
