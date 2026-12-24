@@ -127,4 +127,53 @@ SetupCase {
         connectElsewhere(s);
         tryVerify(function() { return item(s, "heartNote").visible; });
     }
+
+    // The first album or face on screen; findChild does not reach a grid's tiles.
+    function tile(item) {
+        if (item.visible && item.isChosen !== undefined && item.pictureId !== undefined) {
+            return item;
+        }
+        for (const child of item.children) {
+            const found = tile(child);
+            if (found) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    function pick(s, kind) {
+        card(s, kind).clicked();
+        tryVerify(function() { return tile(s.view) !== null; });
+        tile(s.view).clicked();
+    }
+
+    // Albums and people belong to a server, the source and themes do not.
+    function test_picksDropped() {
+        const s = open();
+        toPhotos(s);
+        pick(s, "album");
+        pick(s, "people");
+        verify(s.view._choice.albumId !== "" && s.view._choice.personId !== "");
+        card(s, "themes").clicked();
+        item(s, "snow").clicked();
+        connectElsewhere(s);
+        next(s);
+        compare(s.settings.albumId, "");
+        compare(s.settings.albumName, []);
+        compare(s.settings.personId, "");
+        compare(s.settings.personName, []);
+        compare(s.settings.themes, "snow");
+        compare(s.settings.contentSource, "themes");
+    }
+
+    function test_pickNeededAnew() {
+        const s = open();
+        toPhotos(s);
+        pick(s, "album");
+        verify(item(s, "next").enabled);
+        connectElsewhere(s);
+        verify(!item(s, "next").enabled);
+        verify(item(s, "chooseNote").visible);
+    }
 }

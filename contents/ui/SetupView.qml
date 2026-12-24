@@ -198,10 +198,20 @@ Rectangle {
         _server = _known;
         _problem = "";
         _isAway = false;
+        _dropPicks();
         if (step === SetupView.Step.PHOTOS) {
             _lacking = [];
             _askStored();
         }
+    }
+
+    // Albums and people picked here are the old server's; source and themes hold on any.
+    function _dropPicks() {
+        const kept = Object.assign({}, _choice);
+        for (const name of Source.Pick.ALBUM.settings.concat(Source.Pick.PERSON.settings)) {
+            delete kept[name];
+        }
+        _choice = kept;
     }
 
     Connections {
