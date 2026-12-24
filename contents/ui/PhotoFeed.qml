@@ -28,6 +28,9 @@ QtObject {
     property bool keepsPlace: true
     // Ids of photos this widget never shows.
     property var hidden: []
+    // Nobody looks: the timers' turns and the question whether the server is back wait, and each
+    // one that came is made up once.
+    property bool isUnwatched: false
     // Tells the kept photos of several widgets apart.
     property string widgetId: ""
 
@@ -68,6 +71,10 @@ QtObject {
     // What is told about photos, e.g. { "1a2b": { place: "Hamburg", … } }, and what is on its way.
     property var _infos: ({})
     property var _asked: ({})
+    // Who waits for the faces of a photo, e.g. { "1a2b": [callback] }, and whether the key may
+    // not read them; asked again with the next list, the key may have been given the right.
+    property var _awaiting: ({})
+    property string _faces: API.Faces.ASK
     // The photo asked about last, which is the one on screen; it can be in no list.
     property string _onScreen: ""
     property var _source: null
@@ -78,6 +85,10 @@ QtObject {
     property var _again: null
     // A photo has already brought the next try forward, since the list last loaded.
     property bool _hurried: false
+    property bool _isRetryDue: false
+    property bool _isRefreshDue: false
+    property bool _isLookDue: false
+    property bool _isProbeDue: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
 
@@ -94,7 +105,13 @@ QtObject {
 
     readonly property Timer _retry: Timer {
         interval: feed.firstRetry
-        onTriggered: feed._tryAgain()
+        onTriggered: {
+            if (feed.isUnwatched) {
+                feed._isRetryDue = true;
+                return;
+            }
+            feed._tryAgain();
+        }
     }
 
     readonly property Deadline _deadline: Deadline {
@@ -107,7 +124,13 @@ QtObject {
         interval: feed.refreshSeconds * 1000
         repeat: true
         running: feed._all.length > 0
-        onTriggered: feed.refresh()
+        onTriggered: {
+            if (feed.isUnwatched) {
+                feed._isRefreshDue = true;
+                return;
+            }
+            feed.refresh();
+        }
     }
 
     readonly property ServerWatch _watch: ServerWatch {
@@ -128,8 +151,11 @@ QtObject {
     readonly property Timer _lookAgain: Timer {
         interval: feed.firstRetry
         onTriggered: {
-            interval = Math.min(interval * 2, feed.longestRetry);
-            feed.lookUp(feed._onScreen);
+            if (feed.isUnwatched) {
+                feed._isLookDue = true;
+                return;
+            }
+            feed._tryLookAgain();
         }
     }
 
@@ -141,6 +167,30 @@ QtObject {
     function _unhidden(list) {
         return hidden.length === 0
             ? list : list.filter(function(p) { return !feed.hidden.includes(p.id); });
+    }
+
+    onIsUnwatchedChanged: {
+        if (isUnwatched) {
+            return;
+        }
+        if (_isRetryDue) {
+            _isRetryDue = false;
+            _tryAgain();
+        }
+        // Does nothing while the retry loads.
+        if (_isRefreshDue) {
+            _isRefreshDue = false;
+            refresh();
+        }
+        if (_isLookDue) {
+            _isLookDue = false;
+            _tryLookAgain();
+        }
+        // Does nothing while a list is on its way: that one tells.
+        if (_isProbeDue) {
+            _isProbeDue = false;
+            _probe();
+        }
     }
 
     // Goes on loading while all photos loaded so far are hidden.
@@ -166,11 +216,19 @@ QtObject {
         _again();
     }
 
+    function _tryLookAgain() {
+        _lookAgain.interval = Math.min(_lookAgain.interval * 2, longestRetry);
+        lookUp(_onScreen);
+    }
+
     // Starts over with the current settings.
     function reload() {
         _run++;
         _retry.stop();
         _retry.interval = firstRetry;
+        _isRetryDue = false;
+        _isRefreshDue = false;
+        _isLookDue = false;
         _lookAgain.stop();
         _lookAgain.interval = firstRetry;
         _hurried = false;
@@ -182,6 +240,8 @@ QtObject {
         _changedAt = {};
         _infos = {};
         _asked = {};
+        _awaiting = {};
+        _faces = API.Faces.ASK;
         _watch.reset();
         _all = [];
         _keeper.standIn = null;
@@ -326,6 +386,10 @@ QtObject {
     function _probe() {
         // A list on its way tells, too, and with it what has left.
         if (loading || _keeper.standIn === null || _keeper.standIn.length === 0) {
+            return;
+        }
+        if (isUnwatched) {
+            _isProbeDue = true;
             return;
         }
         _watch.ask(_keeper.shownId || _keeper.standIn[0].id, function(err) {
@@ -476,16 +540,45 @@ QtObject {
         askAbout(assetId);
     }
 
+    // callback(faces), once, as soon as the photo was looked up, see Framing.
+    function askFaces(assetId, callback) {
+        // Without faces their request failed or was refused, or the photo was kept before there were
+        // any: ask anew, but not a server that is away, nor while the key may not read them.
+        const known = _infos[assetId];
+        if (known && (known.faces || _keeper.standIn !== null || _faces === API.Faces.SKIP)) {
+            callback(known.faces || []);
+            return;
+        }
+        _awaiting[assetId] = (_awaiting[assetId] || []).concat([callback]);
+        _ask(assetId);
+    }
+
+    // Where the look-up failed, the kept photo may still know them.
+    function _tellFaces(assetId) {
+        const known = _infos[assetId] || _keeper.info(assetId);
+        const faces = known && known.faces || [];
+        const waiting = _awaiting[assetId] || [];
+        delete _awaiting[assetId];
+        waiting.forEach(function(callback) { callback(faces); });
+    }
+
     // Asks once per photo for what the lists do not tell, and for the heart of a photo no list
     // has told about, e.g. the photo of the day from an older list. On its own for a photo
     // beside the one on screen, e.g. a tile of the strip: its details may be forgotten again.
     function askAbout(assetId) {
-        if (assetId === "" || assetId in _infos || _asked[assetId]) {
+        if (assetId === "" || assetId in _infos) {
+            return;
+        }
+        _ask(assetId);
+    }
+
+    function _ask(assetId) {
+        if (_asked[assetId]) {
             return;
         }
         const run = _run;
         _asked[assetId] = true;
-        API.readPhoto(serverUrl, apiKey, assetId, _deadline.guard(_log.watch(function(err, photo) {
+        API.readPhoto(serverUrl, apiKey, assetId, _faces, _deadline.guard(_log.watch(function(err, photo) {
             if (run !== feed._run) {
                 return;
             }
@@ -497,6 +590,7 @@ QtObject {
                 if (assetId === feed._onScreen) {
                     feed._lookAgain.start();
                 }
+                feed._tellFaces(assetId);
                 return;
             }
             // Another photo's answer says nothing about the one on screen.
@@ -512,6 +606,10 @@ QtObject {
                 feed._know([{ id: assetId, isFavorite: photo.isFavorite }]);
             }
             feed._keeper.tell(assetId, photo.info, feed.isFavorite(assetId));
+            if (photo.refusedFaces) {
+                feed._faces = API.Faces.SKIP;
+            }
+            feed._tellFaces(assetId);
         })));
     }
 
@@ -595,6 +693,7 @@ QtObject {
         const asked = _changes;
         // This is the next try.
         _retry.stop();
+        _isRetryDue = false;
         loading = true;
         _watch.listAsked();
         Source.nextBatch(source, _deadline.guard(function(err, batch) {
@@ -623,6 +722,7 @@ QtObject {
                 return;
             }
             error = Errors.ErrorKind.NONE;
+            _faces = API.Faces.ASK;
             _retry.interval = firstRetry;
             _hurried = false;
             // A change counts more than a list that was asked for before.

@@ -28,6 +28,7 @@ TestCase {
             property int slideshowInterval: 3600
             property int refreshInterval: 300
             property int dailyResetHour: 0
+            property bool pauseOnBattery: false
             property double widgetOpacity: 1.0
             property var hiddenPhotos: []
             property string contentSource: "recent"
@@ -44,6 +45,7 @@ TestCase {
     }
 
     Component { id: stores; KeyStore {} }
+    Component { id: spies; SignalSpy {} }
 
     function i18n(text) {
         const args = Array.from(arguments).slice(1);
@@ -160,6 +162,37 @@ TestCase {
 
         Plasmoid.configuration.setupOpen = false;
         tryVerify(function() { return actions.hasPhoto; });
+    }
+
+    // Started on battery without a network: the battery holds the change of photos only.
+    function test_batteryKeepsTrying() {
+        const server = "http://127.0.0.1:1";
+        DBus.SessionBus.reset();
+        DBus.UPower.set({ onBattery: true });
+        const got = { done: false };
+        createTemporaryObject(stores, test).save(server, "key", function() { got.done = true; });
+        tryVerify(function() { return got.done; });
+
+        const widget = load(PlasmaCore.Types.Planar, { serverUrl: server, keyRevision: 1, pauseOnBattery: true });
+        const feed = widget.spiedActions.feed;
+        feed.firstRetry = 100;
+        feed.reload();
+        const spy = createTemporaryObject(spies, test, { target: feed, signalName: "loadingChanged" });
+        // Two tries, each begins and ends.
+        tryVerify(function() { return spy.count >= 4; });
+        DBus.UPower.reset();
+    }
+
+    function test_lockedScreenRests() {
+        DBus.SessionBus.reset();
+        const widget = load(PlasmaCore.Types.Planar);
+        const feed = widget.spiedActions.feed;
+        verify(!feed.isUnwatched);
+
+        DBus.SessionBus.lockScreen(true);
+        verify(feed.isUnwatched);
+        DBus.SessionBus.lockScreen(false);
+        verify(!feed.isUnwatched);
     }
 
     // The desktop gives a new widget the size of its root item.

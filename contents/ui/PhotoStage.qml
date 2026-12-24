@@ -13,10 +13,13 @@ Item {
     // Has the properties of Plasmoid.configuration.
     required property var settings
     required property string widgetId
+    // The slideshow holds its change of photos.
+    property bool isResting: false
 
     // SlideshowView or DailyPhotoView
     readonly property var view: loader.item
     readonly property string shownSource: view ? view.shownSource : ""
+    readonly property var shownFaces: view ? view.shownFaces : []
 
     anchors.fill: parent
 
@@ -31,6 +34,7 @@ Item {
         SlideshowView {
             feed: stage.feed
             intervalSeconds: stage.settings.slideshowInterval
+            isResting: stage.isResting
         }
     }
 

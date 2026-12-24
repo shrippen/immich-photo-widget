@@ -34,6 +34,7 @@ Vorschlag: Herzen und Angaben kommen in einen eigenen Baustein, dem die Fotolist
 Beleg: `contents/ui/PhotoFeed.qml:55-65`, `:107-113`, `:253-353`, `:402-410`; Zugriff der Tests auf Innenteile: `tests/unit/FeedCase.qml:42`, `tests/unit/tst_photoActions.qml:137`.
 
 ### 3. Eine neue Fehlerart ist an vielen Stellen einzutragen, und Vergessenes fällt nicht auf
+Behoben: #62
 Überschrift, Satz, Symbol und die Texte für die Einstellungen stehen für jede Fehlerart in getrennten Listen. Fehlt in einer davon ein Eintrag, erscheint still ein allgemeiner Text wie „Serverproblem“ oder „Das Widget versucht es von selbst wieder“. Das kann falsch sein, und kein Test prüft, ob jede Fehlerart überall einen Eintrag hat. Ein Satz steht außerdem in der Einrichtung noch einmal in eigener Fassung, weil dort der Knopf anders heißt.
 
 Teurer wird: jede neue Funktion, die eigene Fehler kennt, zum Beispiel „Fotos ohne Internet“.

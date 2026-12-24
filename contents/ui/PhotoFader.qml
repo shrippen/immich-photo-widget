@@ -1,12 +1,16 @@
 import QtQuick
+import org.kde.kirigami as Kirigami
 
 import "ErrorKinds.js" as Errors
+import "Framing.js" as Framing
+import "Sizes.js" as Sizes
 
 /**
  * Shows one photo and fades to the next one, but only once that is loaded and decoded.
  *
- *   show(id) ─► feed ─► back image ─► ready: fades in above the old one, shown(id)
- *                                 └─► broken: the old photo stays
+ *   show(id) ─► feed ─┬► back image ─► ready ─┬► fades in above the old one, shown(id)
+ *                     │              └► broken: the old photo stays
+ *                     └► faces ───────────────┘ not waited for long: then cut in the middle
  *
  * A broken photo is skipped: skipped(id) asks for another one. gaveUp() sets feed.photoError and
  * waits, when the next one would fail, too (no connection, wrong key) or too many failed in a row.
@@ -23,9 +27,16 @@ Item {
     readonly property alias failedId: fader._failedId
     // A photo is there in full, not only fading in.
     readonly property alias isCovering: fader._isCovering
+    // The faces the photo on screen is cut around, see Framing.
+    readonly property var shownFaces: shownId === "" ? [] : (_frontIsA ? imageA : imageB).faces
+    // A small widget has no room beside a whole photo.
+    readonly property string unfit: Sizes.detailFor(width, height, Kirigami.Units.gridUnit) === Sizes.Detail.PHOTO
+        ? Framing.Unfit.CUT : Framing.Unfit.WHOLE
 
     property int timeout: 30000
     property int fadeDuration: 800
+    // How long a read photo waits for its faces.
+    property int framingWait: 1000
 
     // Broken photos in a row before the view waits for its next turn.
     readonly property int maxSkips: 10
@@ -40,8 +51,11 @@ Item {
     property bool _frontIsA: true
     property bool _isCovering: false
     property int _skips: 0
+    // Of the photo on its way: whether it is read, and its faces, null while unknown.
+    property bool _isRead: false
+    property var _faces: null
     readonly property Lifetime _life: Lifetime {}
-    readonly property Image _back: _frontIsA ? imageB : imageA
+    readonly property Item _back: _frontIsA ? imageB : imageA
 
     function show(id) {
         if (id === shownId && !busy) {
@@ -57,6 +71,13 @@ Item {
             _back.source = "";
         }
         watchdog.restart();
+        _awaitAnew();
+        fader.feed.askFaces(id, _life.bind(function(faces) {
+            if (request === fader._request && fader._faces === null) {
+                fader._faces = faces;
+                fader._reveal();
+            }
+        }));
         fader.feed.loadPhoto(id, _life.bind(function(err, dataUri) {
             if (request !== fader._request) {
                 return;
@@ -67,6 +88,8 @@ Item {
             }
             // A fade still running would show the image that loads now.
             fade.complete();
+            // Unseen until it fades in: with no photo above it, it would show before its cut is set.
+            fader._back.opacity = 0;
             // Emptied first: the same address again would not load again.
             fader._back.source = "";
             fader._back.source = dataUri;
@@ -86,6 +109,7 @@ Item {
         shownId = "";
         _isCovering = false;
         watchdog.stop();
+        _awaitAnew();
         fade.stop();
         imageA.source = "";
         imageB.source = "";
@@ -96,6 +120,7 @@ Item {
         _request++;
         _pendingId = "";
         watchdog.stop();
+        _awaitAnew();
         _skips++;
 
         if (Errors.stopsAll(kind)) {
@@ -113,6 +138,12 @@ Item {
         skipped(id);
     }
 
+    function _awaitAnew() {
+        _isRead = false;
+        _faces = null;
+        patience.stop();
+    }
+
     function _onStatus(image) {
         if (!busy || image !== _back) {
             return;
@@ -127,6 +158,24 @@ Item {
         }
 
         watchdog.stop();
+        _isRead = true;
+        if (_faces === null) {
+            patience.restart();
+            return;
+        }
+        _reveal();
+    }
+
+    // Fades the photo in once it is read and its faces are known or no longer waited for. From
+    // here on it stays as it is cut.
+    function _reveal() {
+        if (!_isRead || _faces === null) {
+            return;
+        }
+
+        const image = _back;
+        image.faces = _faces;
+        _awaitAnew();
         _frontIsA = !_frontIsA;
         fade.target = image;
         fade.restart();
@@ -135,6 +184,15 @@ Item {
         _failedId = "";
         feed.photoArrived(shownId, String(image.source));
         shown(shownId);
+    }
+
+    Timer {
+        id: patience
+        interval: fader.framingWait
+        onTriggered: {
+            fader._faces = [];
+            fader._reveal();
+        }
     }
 
     // A connection that broke while the computer slept never answers.
@@ -162,12 +220,12 @@ Item {
         }
     }
 
-    component Photo: Image {
+    component Photo: FramedPhoto {
         id: photo
         anchors.fill: parent
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
+        unfit: fader.unfit
+        // A photo with its backdrop fades as one picture.
+        layer.enabled: opacity < 1 && isWhole && GraphicsInfo.api !== GraphicsInfo.Software
         onStatusChanged: fader._onStatus(photo)
     }
 

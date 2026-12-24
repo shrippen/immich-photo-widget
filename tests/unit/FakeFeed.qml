@@ -16,6 +16,7 @@ QtObject {
     property var archived: []
     property string photoError: ""
     property string error: ""
+    property bool isUnwatched: false
 
     signal photoDue()
     signal refreshed()
@@ -51,6 +52,10 @@ QtObject {
     }
 
     function askAbout(assetId) {
+    }
+
+    function askFaces(assetId, callback) {
+        callback([]);
     }
 
     function loadPhoto(id, callback) {

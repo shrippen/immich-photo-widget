@@ -122,6 +122,13 @@ DETAILS = {
     "bare": (None, None, None),
 }
 PLAIN = (TAKEN, {"city": "Hamburg", "country": "Germany"}, [person("Lina"), person("Ruth")])
+# Faces on a photo, by the start of the id: boxes in pixels of a picture of FACE_PICTURE. The
+# first is a known person, the others are unassigned. Up to v2 the record has them, from v3 on
+# GET /faces alone does.
+FACE_PICTURE = (600, 1200)
+FACES = {"tall": [(150, 120, 450, 360), (60, 600, 180, 720)]}
+# Other shapes than the square, by the start of the id.
+SHAPES = {"tall": (6, 12), "broad": (12, 6)}
 # Answers for the record of such a photo come late.
 LATE_RECORD = "tardy"
 
@@ -134,15 +141,23 @@ TAGGED = {"many": FAVORITE_ASSETS[:300], "most": FAVORITE_ASSETS[50:300]}
 WEBP = base64.b64decode("UklGRjIAAABXRUJQVlA4ICYAAACQAQCdASoBAAEAAsBMJaACdLoAA5gA/uns/61MjHyx+RSLF4AAAA==")
 
 
-def png(name, size=8):
+def faces(name):
+    """The face records of a photo."""
+    width, height = FACE_PICTURE
+    return [{"id": f"face-{n}", "boundingBoxX1": x1, "boundingBoxY1": y1, "boundingBoxX2": x2,
+             "boundingBoxY2": y2, "imageWidth": width, "imageHeight": height}
+            for n, (x1, y1, x2, y2) in enumerate(FACES.get(name.split("-")[0], []))]
+
+
+def png(name, width=8, height=8):
     """A small picture in a color of its own."""
     red, green, blue = zlib.crc32(name.encode()).to_bytes(4, "big")[:3]
-    rows = (b"\0" + bytes((red, green, blue)) * size) * size
+    rows = (b"\0" + bytes((red, green, blue)) * width) * height
 
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
-    header = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 
 
@@ -313,7 +328,7 @@ class Handler(BaseHTTPRequestHandler):
         # cover-…, the many albums, stay PNG: a picture for every Qt.
         if name.startswith("webp") or size == "thumbnail" and not name.startswith("cover-"):
             return self.answer(WEBP, mime="image/webp")
-        return self.answer(png(name), mime="image/png")
+        return self.answer(png(name, *SHAPES.get(name.split("-")[0], ())), mime="image/png")
 
     def redirects(self, path):
         """Sends the ping on, once: the target does not send it on again."""
@@ -361,7 +376,9 @@ class Handler(BaseHTTPRequestHandler):
         if parts[0] == "people":
             return self.photo(parts[1])
         if parts[0] == "assets" and len(parts) == 2:
-            return self.record(parts[1])
+            return self.record(parts[1], version)
+        if path == "faces":
+            return self.answer(faces(query["id"]))
         if parts[0] == "assets":
             return self.photo(parts[1], query.get("size"))
         return self.answer({"message": "Not found"}, 404)
@@ -373,7 +390,7 @@ class Handler(BaseHTTPRequestHandler):
             body["permissions"] = rights.split(",")
         return self.answer(body)
 
-    def record(self, name):
+    def record(self, name, version):
         if name.startswith("missing") or name in changed("deleted"):
             return self.answer({"message": "Not found"}, 400)
         if name in changed("forbidden"):
@@ -386,6 +403,12 @@ class Handler(BaseHTTPRequestHandler):
         for field, value in (("localDateTime", taken), ("exifInfo", exif), ("people", people)):
             if value is not None:
                 body[field] = value
+        if name.startswith("edited"):
+            body["isEdited"] = True
+        if version < 3:
+            found = faces(name)
+            body["people"] = [dict(p, faces=found[:1] if n == 0 else []) for n, p in enumerate(body.get("people", []))]
+            body["unassignedFaces"] = found[1:]
         # Read before a change, answered after it.
         if "slow_record" in CHANGES:
             time.sleep(LATE_SECONDS)

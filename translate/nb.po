@@ -252,6 +252,9 @@ msgstr "Alle bilder"
 msgid "Look for new photos"
 msgstr "Se etter nye bilder"
 
+msgid "Pause on battery"
+msgstr "Pause på batteri"
+
 msgid "New photo at"
 msgstr "Nytt bilde klokken"
 
@@ -460,6 +463,9 @@ msgstr "velge album"
 
 msgid "choose people"
 msgstr "velge personer"
+
+msgid "keep faces in the picture"
+msgstr "ikke kutte ansikter"
 
 msgid "%1 (optional)"
 msgstr "%1 (valgfritt)"
