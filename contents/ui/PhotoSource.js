@@ -138,6 +138,10 @@ const BATCH_SIZE = 250;
 // The most photos of one theme. Immich ranks every photo and sets no limit: after its best come
 // ever less fitting ones. As many as Immich itself sends where none is asked for.
 const BEST_MATCHES = 100;
+// The most new photos of one album a look for them brings
+const NEW_SIZE = 50;
+// The photos do not wait longer for that look: what it brings later comes with the next load.
+const NEW_WAIT_MS = 3000;
 
 // How the photos of several albums, people or themes follow each other in a batch
 var Merge = {
@@ -241,7 +245,8 @@ function _sizeOf(source, settings) {
 //             period and inSeason (optional), see Period,
 //             seed (optional): picks the years of a season, the same for the same seed and day,
 //             slots (optional, Period.slots(most)): bounds the requests of a season at a time,
-//             guard (optional, guard(callback)): a deadline for each of those, merge (optional) }
+//             guard (optional, guard(callback)): a deadline for each of those, merge (optional),
+//             news (optional), see NewPhotos.qml }
 function open(settings) {
     const source = row(settings.kind);
     const isAlbum = source.reading === Reading.ALBUM;
@@ -265,6 +270,8 @@ function open(settings) {
         single: !wantsAll && !isRandom,
         // Counts the batches asked for; the answer to an earlier one is dropped.
         turn: 0,
+        askedNew: false,
+        newsAge: settings.news ? settings.news.age : 0,
         slots: settings.slots || Period.slots(),
         size: _sizeOf(source, settings),
         streams: source.filters(settings.ids).map(function(filter) {
@@ -476,11 +483,19 @@ function _readStream(source, stream, callback) {
         return;
     }
 
-    API.albumPhotos(s.server, s.key, stream.filter.albumIds[0], function(err, photos) {
+    const albumId = stream.filter.albumIds[0];
+    API.readAlbum(s.server, s.key, albumId, function(err, album) {
+        // Gone or no longer shared: what was new there is not shown any more.
+        if (s.news && (err ? err.kind === Errors.ErrorKind.GONE : !album.shared)) {
+            s.news.learn(albumId, "", []);
+        }
         if (err) {
             callback(err, null);
             return;
         }
+        // Only a shared album has news; its own list, where there is one, tells them.
+        stream.shared = album.shared ? { id: albumId, name: album.name, photos: album.photos } : null;
+        const photos = album.photos;
         if (photos === null) {
             _search(source, stream, callback);
             return;
@@ -490,6 +505,62 @@ function _readStream(source, stream, callback) {
         });
         callback(null, _step(stream, within, { done: true }));
     });
+}
+
+// One small search, in one shared album whose list did not come with it. A failure changes nothing.
+function _searchNew(source, done) {
+    const s = source.settings;
+    const albums = source.streams.map(function(stream) { return stream.shared; })
+        .filter(function(album) { return album && album.photos === null; });
+    if (albums.length === 0) {
+        done();
+        return;
+    }
+    const album = s.news.next(albums);
+    const filter = { albumIds: [album.id], createdAfter: s.news.since() };
+    API.searchPage(s.server, s.key, filter, NEW_SIZE, null, function(err, page) {
+        if (!err && s.news.age === source.newsAge) {
+            s.news.learn(album.id, album.name, page.photos);
+        }
+        done();
+    });
+}
+
+// Looks for what is new, also of a list which is not asked anew yet, e.g. in the middle of a
+// large album. done() after the answer, or once it takes too long.
+function lookForNew(source, done = function() {}) {
+    const s = source.settings;
+    if (!s.news || s.news.age !== source.newsAge) {
+        done();
+        return;
+    }
+    const turn = source.turn;
+    let isOver = false;
+    const goOn = function() {
+        if (!isOver && turn === source.turn) {
+            isOver = true;
+            done();
+        }
+    };
+    _searchNew(source, goOn);
+    if (s.later && !isOver) {
+        s.later(NEW_WAIT_MS, goOn);
+    }
+}
+
+// Tells `news` what is new in the shared albums, before the first batch goes out. A list the
+// album came with tells it for free.
+function _learnNew(source, done) {
+    const s = source.settings;
+    const shared = source.streams.map(function(stream) { return stream.shared; }).filter(Boolean);
+    if (source.askedNew || !s.news || s.news.age !== source.newsAge || shared.length === 0) {
+        done();
+        return;
+    }
+    source.askedNew = true;
+    shared.filter(function(album) { return album.photos !== null; })
+          .forEach(function(album) { s.news.learn(album.id, album.name, album.photos); });
+    lookForNew(source, done);
 }
 
 function _unique(photos) {
@@ -528,7 +599,9 @@ function nextBatch(source, callback) {
             ? Period.inTurns(lists, Infinity)
             : steps.reduce(function(all, step) { return all.concat(step.photos); }, []);
         const batch = _unique(photos);
-        callback(null, source.settings.shuffle ? shuffled(batch) : batch);
+        _learnNew(source, function() {
+            callback(null, source.settings.shuffle ? shuffled(batch) : batch);
+        });
     }
 
     open.forEach(function(stream, at) {

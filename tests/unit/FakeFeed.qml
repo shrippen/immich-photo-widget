@@ -33,6 +33,10 @@ QtObject {
         photoError = "";
     }
 
+    function takeNew(list) {
+        return "";
+    }
+
     function showsKept() {
         return false;
     }

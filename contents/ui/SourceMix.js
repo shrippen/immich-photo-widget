@@ -114,6 +114,13 @@ function cancel(source) {
     source.parts.forEach(Pool.cancel);
 }
 
+// See PhotoSource; the sources of a mix look as their lists are renewed.
+function lookForNew(source) {
+    if (!isMix(source)) {
+        Source.lookForNew(source);
+    }
+}
+
 // A photo which is gone or archived leaves the stock of every source.
 function drop(source, assetId) {
     if (isMix(source)) {

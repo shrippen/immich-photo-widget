@@ -60,6 +60,10 @@ CHANGES = {}
 # `many=200` has so many photos before ASSETS, many-0000 the newest.
 # `extra=five:5` adds an album "five" of five photos, newer than all of `many`.
 
+# `uploaded=own:2026-12-20` says when photos came to the server, all others did at TAKEN; the search
+# keeps to createdAfter. `nonews=1` fails such a search alone, `nonews=hold` keeps it until the next
+# /change.
+
 # `hold=search` keeps every answer to a path that starts so until the next /change.
 HOLD_LIMIT = 30
 
@@ -206,7 +210,8 @@ def own_albums():
     if "albums" in CHANGES:
         return [({"id": f"album-{n:03}", "albumName": f"Album {n:03}", "assetCount": n,
                   "albumThumbnailAssetId": f"cover-{n:03}"}, False) for n in range(int(CHANGES["albums"]))]
-    return [({"id": "shared", "albumName": "shared", "assetCount": 2, "albumThumbnailAssetId": "own"}, True),
+    return [({"id": "shared", "albumName": "shared", "assetCount": 2, "albumThumbnailAssetId": "own"},
+             "unshared" not in CHANGES),
             ({"id": "second", "albumName": "second", "assetCount": 1, "albumThumbnailAssetId": None}, False)]
 
 
@@ -231,6 +236,16 @@ def pairs(query):
     return [f"{k}={v}" for k, v in query.items()]
 
 
+def within(item, query):
+    """The bounds by time of a search."""
+    taken = item.get("fileCreatedAt", TAKEN)
+    if query.get("takenAfter") and taken < query["takenAfter"]:
+        return False
+    if query.get("takenBefore") and taken > query["takenBefore"]:
+        return False
+    return not query.get("createdAfter") or item.get("createdAt", TAKEN) >= query["createdAfter"]
+
+
 def matches(item, query, version):
     """The filters of POST /search/metadata, as the given version applies them."""
     album = (query.get("albumIds") or [None])[0]
@@ -242,10 +257,7 @@ def matches(item, query, version):
         return False
 
     # Without a visibility v2 means the timeline, v3 and later everything not locked.
-    taken = item.get("fileCreatedAt", TAKEN)
-    if query.get("takenAfter") and taken < query["takenAfter"]:
-        return False
-    if query.get("takenBefore") and taken > query["takenBefore"]:
+    if not within(item, query):
         return False
 
     wanted = query.get("visibility") or ("timeline" if version < 3 else None)
@@ -283,12 +295,15 @@ def with_changes(assets):
 
 def dated(assets):
     """Each photo with the time it was taken."""
-    days = dict(pair.split(":") for pair in CHANGES.get("taken", "").split(",") if pair)
-    out = []
-    for a in assets:
-        taken = days[a["id"]] + "T12:00:00.000Z" if a["id"] in days else TAKEN
-        out.append(dict(a, localDateTime=taken, fileCreatedAt=taken))
-    return out
+    taken, uploaded = days_of("taken"), days_of("uploaded")
+    return [dict(a, localDateTime=taken.get(a["id"], TAKEN), fileCreatedAt=taken.get(a["id"], TAKEN),
+                 createdAt=uploaded.get(a["id"], TAKEN)) for a in assets]
+
+
+def days_of(name):
+    """{id: time} of a change like taken=own:2026-12-20."""
+    pairs = (pair.split(":") for pair in CHANGES.get(name, "").split(",") if pair)
+    return {asset_id: day + "T12:00:00.000Z" for asset_id, day in pairs}
 
 
 def library():
@@ -519,7 +534,8 @@ class Handler(BaseHTTPRequestHandler):
         if not any(name in a["albums"] for a in library()) and name != EMPTY_ALBUM:
             return self.answer({"message": "Not found or no album.read access"}, 400)
 
-        body = {"id": name, "albumName": name}
+        is_shared = any(album["id"] == name and shared for album, shared in own_albums())
+        body = {"id": name, "albumName": name, "shared": is_shared}
         if version < 3:
             body["assets"] = inside
         return self.answer(body)
@@ -556,6 +572,8 @@ class Handler(BaseHTTPRequestHandler):
         if version is None or not self.is_allowed(path, chosen):
             return None
         SEARCHED.append([self.path, query])
+        if "nonews" in CHANGES and query.get("createdAfter"):
+            return self.news_trouble()
         if path == "search/smart":
             return self.smart(query, version)
 
@@ -574,6 +592,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "search/random":
             return self.answer(found[:size])
         return self.answer({"message": "Not found"}, 404)
+
+    def news_trouble(self):
+        """The search for new photos fails or hangs."""
+        if CHANGES["nonews"] != "hold":
+            return self.answer({"message": "On purpose"}, 500)
+        end = time.monotonic() + HOLD_LIMIT
+        while CHANGES.get("nonews") == "hold" and time.monotonic() < end:
+            time.sleep(0.02)
+        return self.answer({"assets": {"items": [], "nextPage": None}})
 
     def smart(self, query, version):
         """POST /search/smart: no threshold, the best first. Without `filter` or `cursor` every

@@ -61,6 +61,12 @@ msgstr "Personer vises her når du har gitt dem et navn i Immich."
 msgid "Nothing found."
 msgstr "Fant ingenting."
 
+msgid "New"
+msgstr "Ny"
+
+msgid "New in album %1"
+msgstr "Nytt i albumet %1"
+
 msgid "No people selected"
 msgstr "Ingen personer valgt"
 

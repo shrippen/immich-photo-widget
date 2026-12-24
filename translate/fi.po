@@ -61,6 +61,12 @@ msgstr "Henkilöt näkyvät täällä, kun olet antanut heille nimen Immichissä
 msgid "Nothing found."
 msgstr "Mitään ei löytynyt."
 
+msgid "New"
+msgstr "Uusi"
+
+msgid "New in album %1"
+msgstr "Uusi albumissa %1"
+
 msgid "No people selected"
 msgstr "Henkilöitä ei valittu"
 

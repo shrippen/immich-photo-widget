@@ -178,8 +178,13 @@ function _replace(pool, fresh, photos) {
 // after one.
 function renew(pool, callback) {
     // Under way through more than one batch, the list comes anew after its last.
-    if (pool.source === null || !pool.isRead && Source.isUnderWay(pool.source, pool.batches)) {
+    if (pool.source === null) {
         callback(null);
+        return;
+    }
+    if (!pool.isRead && Source.isUnderWay(pool.source, pool.batches)) {
+        // The round has what came new.
+        Source.lookForNew(pool.source, function() { callback(null); });
         return;
     }
     const fresh = _open(pool);

@@ -63,6 +63,12 @@ msgstr "Люди появятся здесь, когда вы дадите им 
 msgid "Nothing found."
 msgstr "Ничего не найдено."
 
+msgid "New"
+msgstr "Новое"
+
+msgid "New in album %1"
+msgstr "Новое в альбоме «%1»"
+
 msgid "No people selected"
 msgstr "Никто не выбран"
 

@@ -52,7 +52,7 @@ Item {
             _pickPassing(photos);
             return;
         }
-        const photo = _draw(photos);
+        const photo = feed.takeNew(photos) || _draw(photos);
         Store.save(widgetId, sourceId, _day, photo);
         fader.show(photo);
         // Tomorrow's choice comes from a fresh list.

@@ -61,6 +61,12 @@ msgstr "Las personas aparecen aquí cuando les hayas puesto un nombre en Immich.
 msgid "Nothing found."
 msgstr "No se ha encontrado nada."
 
+msgid "New"
+msgstr "Nueva"
+
+msgid "New in album %1"
+msgstr "Nueva en el álbum %1"
+
 msgid "No people selected"
 msgstr "No se seleccionaron personas"
 

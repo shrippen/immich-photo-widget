@@ -41,7 +41,7 @@ QtObject {
     property string widgetId: ""
 
     // What came of it
-    readonly property var photos: _unhidden(_list)
+    readonly property var photos: _news.woven(_unhidden(_list))
     // There are photos, but each one is hidden.
     readonly property bool allHidden: !loading && _list.length > 0 && photos.length === 0
     // The source the photos are of; it lags behind chosenSource until the list is emptied.
@@ -93,6 +93,7 @@ QtObject {
         onAnswered: feed._serverAnswers()
         onFailed: kind => feed.photoError = kind
     }
+    readonly property NewPhotos _news: NewPhotos {}
     readonly property MemoryDay _memory: MemoryDay {
         source: feed._source
         onLooked: feed.isOutdated()
@@ -224,6 +225,7 @@ QtObject {
     function reload() {
         _run++;
         _records.reset();
+        _news.forget();
         _retry.stop();
         _retry.interval = firstRetry;
         _isRetryDue = false;
@@ -272,6 +274,7 @@ QtObject {
         // With nothing to show there is no place to lose.
         if (keepsPlace && photos.length > 0 && Mix.isUnderWay(_source, _batches)) {
             _stale = true;
+            Mix.lookForNew(_source);
             // No list to tell whether the server is back: the photo finds out.
             if (Errors.isOutage(photoError)) {
                 _standIn.probe();
@@ -386,6 +389,7 @@ QtObject {
     function drop(assetId) {
         dropped(assetId);
         _keeper.forget([assetId]);
+        _news.drop(assetId);
         if (_source) {
             Mix.drop(_source, assetId);
         }
@@ -458,9 +462,14 @@ QtObject {
         return _records.isFavorite(assetId);
     }
 
-    // With isMemory where today remembers the photo.
+    // A new one of a shared album which was not the photo of a day yet, or ""; it is now.
+    function takeNew(list) {
+        return _news.takeNew(list);
+    }
+
+    // With isMemory where today remembers the photo, isNew and album where it is new.
     function info(assetId) {
-        return _memory.mark(_records.info(assetId), assetId);
+        return _news.mark(_memory.mark(_records.info(assetId), assetId), assetId);
     }
 
     function lookUp(assetId) {
@@ -494,7 +503,8 @@ QtObject {
             seed: widgetId,
             guard: function(callback) { return feed._deadline.guard(callback); },
             later: function(ms, callback) { feed._deadline.later(ms, callback); },
-            retryMs: longestRetry
+            retryMs: longestRetry,
+            news: _news
         });
         _load(source, function(batch) {
             _memory.look();
@@ -546,14 +556,16 @@ QtObject {
             _hurried = false;
             // In a mix a source may fail while others go on; the log writes each once an hour.
             (source.failures || []).forEach(_log.report);
+            // Without the new ones it does not name: their hearts may be older than what is known.
             _records.listArrived(batch, asked);
-            accept(batch);
+            const listed = _news.added(batch);
+            accept(listed);
             if (_keeper.standIn !== null) {
                 _leaveKept();
             }
             _records.keepOnly(_all.map(function(p) { return p.id; }));
-            _keeper.listed(serverUrl, listSource, _unhidden(batch).map(function(p) { return p.id; }));
-            _checkKept(source, batch);
+            _keeper.listed(serverUrl, listSource, _unhidden(listed).map(function(p) { return p.id; }));
+            _checkKept(source, listed);
             _endOutage();
             // The server is there: a photo on screen that could not be looked up can be now.
             _records.lookUpOnScreen();

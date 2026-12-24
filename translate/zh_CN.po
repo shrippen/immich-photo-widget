@@ -59,6 +59,12 @@ msgstr "在 Immich 中为人物命名后，他们会显示在这里。"
 msgid "Nothing found."
 msgstr "未找到任何内容。"
 
+msgid "New"
+msgstr "新照片"
+
+msgid "New in album %1"
+msgstr "相册“%1”中的新照片"
+
 msgid "No people selected"
 msgstr "未选择人物"
 

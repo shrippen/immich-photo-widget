@@ -266,15 +266,19 @@ function searchSmart(server, key, filter, size, callback) {
     });
 }
 
-// The photos of an album as the server lists them, or null from v3 on, where the search has them.
-// Up to v2 the search leaves out other people's photos in a shared album.
-function albumPhotos(server, key, albumId, callback) {
+// An album: { name, shared, photos }. The photos as the server lists them, or null from v3 on, where
+// the search has them. Up to v2 the search leaves out other people's photos in a shared album.
+function readAlbum(server, key, albumId, callback) {
     _json(server, key, "albums/" + albumId, null, function(err, album) {
         if (err) {
             callback(err, null);
             return;
         }
-        callback(null, Array.isArray(album.assets) ? album.assets.filter(_isShown) : null);
+        callback(null, {
+            name: album.albumName || "",
+            shared: album.shared === true,
+            photos: Array.isArray(album.assets) ? album.assets.filter(_isShown) : null
+        });
     });
 }
 

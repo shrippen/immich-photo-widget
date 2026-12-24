@@ -134,7 +134,7 @@ FocusScope {
         cache: false
         Accessible.role: Accessible.Graphic
         // Without date and place to tell, it is at least called a photo.
-        Accessible.name: caption.text || i18n("Photo")
+        Accessible.name: caption.spoken || i18n("Photo")
         Accessible.ignored: String(source) === ""
     }
 
