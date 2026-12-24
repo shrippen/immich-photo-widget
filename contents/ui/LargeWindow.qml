@@ -42,6 +42,9 @@ Window {
         objectName: "content"
         anchors.fill: parent
         active: window.visible
+        // A window of its own inherits no direction.
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         onLoaded: item.forceActiveFocus()
 
         sourceComponent: LargePhoto {

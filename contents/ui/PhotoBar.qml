@@ -89,7 +89,8 @@ FocusScope {
             objectName: "back"
             visible: bar.actions.canBrowse && bar.fitting >= 2
             text: i18n("Previous photo")
-            icon.name: "go-previous"
+            // As in KDE: where right is back, the arrows swap.
+            icon.name: mirrored ? "go-next" : "go-previous"
             onClicked: bar.actions.back()
         }
 
@@ -105,7 +106,7 @@ FocusScope {
             objectName: "next"
             visible: bar.actions.canBrowse && bar.fitting >= 1
             text: i18n("Next photo")
-            icon.name: "go-next"
+            icon.name: mirrored ? "go-previous" : "go-next"
             onClicked: bar.actions.next()
         }
 

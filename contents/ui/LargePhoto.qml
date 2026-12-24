@@ -54,7 +54,9 @@ FocusScope {
         case Qt.Key_Left:
         case Qt.Key_Right:
             if (actions.canBrowse) {
-                key === Qt.Key_Left ? actions.back() : actions.next();
+                // As in KDE's viewers: right to left, the left arrow leads on.
+                const onward = large.LayoutMirroring.enabled ? Qt.Key_Left : Qt.Key_Right;
+                key === onward ? actions.next() : actions.back();
             }
             return true;
         case Qt.Key_Space:

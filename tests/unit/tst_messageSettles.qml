@@ -74,7 +74,8 @@ TestCase {
     }
 
     function i18n(text) {
-        return text + " " + text;
+        const args = Array.from(arguments).slice(1);
+        return (text.startsWith("%") ? text : text + " " + text).replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     function init() {

@@ -255,9 +255,6 @@ msgstr "Etsi uusia kuvia"
 msgid "New photo at"
 msgstr "Uusi kuva kello"
 
-msgid "%1 o’clock"
-msgstr "%1.00"
-
 msgid "Address:"
 msgstr "Osoite:"
 
@@ -287,9 +284,6 @@ msgstr "Tauko"
 
 msgid "Resume"
 msgstr "Jatka"
-
-msgid "Favorite"
-msgstr "Suosikkikuva"
 
 msgid "Don't show this photo again"
 msgstr "Älä näytä tätä kuvaa enää"
@@ -341,6 +335,12 @@ msgstr "%1, %2"
 
 msgid "MMMM yyyy"
 msgstr "MMMM yyyy"
+
+msgid "%1. %2"
+msgstr "%1. %2"
+
+msgid "%1%"
+msgstr "%1 %"
 
 msgid "%1 and %2"
 msgstr "%1 ja %2"
