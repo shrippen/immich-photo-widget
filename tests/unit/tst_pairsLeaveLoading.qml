@@ -110,4 +110,23 @@ LeaveCase {
         feed.release();
         expect(view, "broad-2", "next");
     }
+
+    // A new list takes nothing that is on screen or fading out: the fade goes on.
+    function test_fadeGoesOnWhereNothingLeaves() {
+        const made = make(["broad-0", "broad-1"]);
+        const view = made.view;
+        expect(view, "broad-0", "start");
+        until(function() { return view.isCovering && readCount(view) === 1; });
+        fader(view).fadeDuration = 5000;
+        view.advance();
+        expect(view, "broad-1", "fading");
+
+        made.feed.photos = photos(["broad-0", "broad-1", "broad-2", "broad-3"]);
+        compare(readCount(view), 2);
+
+        // The one below leaves: the fade ends, and it is gone.
+        made.feed.photos = photos(["broad-1", "broad-2", "broad-3"]);
+        compare(readCount(view), 1);
+        compare(seen(view), "broad-1");
+    }
 }

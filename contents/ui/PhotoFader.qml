@@ -67,6 +67,8 @@ Item {
     property var _coming: []
     // The two loaded ones on screen, "" for none.
     property var _ids: ["", ""]
+    // Those of the photo before, which lies below while fading.
+    property var _below: []
     readonly property Lifetime _life: Lifetime {}
     readonly property Item _back: _frontIsA ? imageB : imageA
     readonly property Item _front: _frontIsA ? imageA : imageB
@@ -158,32 +160,34 @@ Item {
         pick(_ids[0]);
     }
 
-    // Whether this is one of the photos loaded on screen.
+    // Whether this is one of the photos on screen, see loaded().
     function holds(id) {
-        return id !== "" && (id === shownId || _ids.includes(id));
+        return loaded().includes(id);
     }
 
-    // The photos it holds: those loaded for the screen, seen or not, and those on their way.
+    // What it holds for the screen, seen or not, also one which only stands there still, see
+    // keep(). Whether a photo is on screen is asked here; those on their way are coming().
     function loaded() {
-        return _ids.filter(Boolean);
+        const alone = shownId !== "" && !_ids.includes(shownId) ? [shownId] : [];
+        return _ids.filter(Boolean).concat(alone);
     }
 
     function coming() {
         return busy ? _coming.filter(function(p) { return !p.isBroken; }).map(function(p) { return p.id; }) : [];
     }
 
-    // Of the loaded ones only these stay, the others leave the memory at once. The one on screen,
-    // where it is none of them and none takes over (isSingle), stays there alone and no longer
-    // loaded until another one comes; vacate() takes it off.
-    function keep(ids) {
-        // While fading, the photo before lies below, and it may be one that has to go.
-        if (fade.running) {
+    // Of the loaded ones only those stay for which stays(id) is true, the others leave the memory
+    // at once. The one on screen, where it is none of them and none takes over (isSingle), stays
+    // there alone and no longer loaded until another one comes; vacate() takes it off.
+    function keep(stays) {
+        // The one fading in or out has to go: the fade ends, nothing is left below.
+        if (fade.running && !loaded().concat(_below).every(stays)) {
             fade.stop();
             _front.opacity = 1;
             _isCovering = true;
             _empty(_back);
         }
-        const left = _ids.map(function(id) { return ids.includes(id) ? id : ""; });
+        const left = _ids.map(function(id) { return id !== "" && stays(id) ? id : ""; });
         const next = left.includes(shownId) ? shownId : !isSingle && left.find(Boolean);
         _ids = next ? left : ["", ""];
         if (next) {
@@ -312,6 +316,7 @@ Item {
         _frontIsA = !_frontIsA;
         fade.target = image;
         fade.restart();
+        _below = loaded();
         _ids = ids;
         shownId = usable[0].id;
         _pendingId = "";

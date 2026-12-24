@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
 
 // Photos of a pair leave the list: by state, which one, how, and whether the view is held.
@@ -32,12 +33,17 @@ TestCase {
 
     Component {
         id: feeds
-        // Holds the pictures of `holding` back until release().
+        // Holds the pictures of `holding` back until release(), those of `failing` do not come.
         FakeFeed {
             property var holding: []
             property var waiting: []
+            property var failing: []
 
             function loadPhoto(id, callback) {
+                if (failing.includes(id)) {
+                    callback({ kind: Errors.ErrorKind.UNREACHABLE }, null);
+                    return;
+                }
                 const load = function() { API.loadPhoto(server, key, id, callback); };
                 if (holding.includes(id)) {
                     waiting = waiting.concat([load]);

@@ -1,7 +1,8 @@
 import QtQuick
 
 // Anything in any order, from a fixed start: after each step the fade holds no photo that had to
-// go. Only the old picture may stand alone until the next one is there.
+// go. Only the old picture may stand alone until the next one is there; a removed or hidden photo
+// is never seen. Pictures come slowly or not at all now and then.
 LeaveCase {
     name: "PairsLeaveRandom"
 
@@ -64,6 +65,29 @@ LeaveCase {
             popup: function() { view.isAreaSeen = !view.isAreaSeen; },
             pause: function() { view.paused = !view.paused; },
             rest: function() { view.isResting = !view.isResting; },
+            slow: function() {
+                if (feed.holding.length > 0) {
+                    feed.release();
+                    return;
+                }
+                feed.holding = pool.filter(function() { return random(2) === 0; });
+            },
+            fail: function() {
+                feed.failing = feed.failing.length > 0 ? [] : pool.filter(function() { return random(3) > 0; });
+            },
+            // The server does not show it any more; the view finds out by asking.
+            archive: function() {
+                const id = view.shownId;
+                if (dropped.length >= 3 || id === "") {
+                    return;
+                }
+                feed.archived = [id];
+                const isFound = function() { dropped = dropped.concat([id]); judge(); };
+                feed.dropped.connect(isFound);
+                feed.refreshed();
+                feed.dropped.disconnect(isFound);
+                feed.archived = [];
+            },
             jump: function() {
                 const other = view.partnerId || pick(feed.photos).id;
                 view.showPhoto(other);
@@ -102,9 +126,14 @@ LeaveCase {
             wait([0, 0, 2, 10][random(4)]);
 
             const log = "step " + step + " (" + done.slice(-8).join(" ") + "): ";
-            compare(held(view).filter(function(id) { return banned.includes(id); }), [], log + "held");
+            const isAlone = view.partnerId === "";
+            compare(held(view).filter(function(id) {
+                return banned.includes(id) && !(isAlone && id === view.shownId);
+            }), [], log + "held");
             verify(!banned.includes(view.partnerId), log + "beside: " + view.partnerId);
             verify(!banned.includes(view.shownId) || view.partnerId === "", log + "paired: " + seen(view));
+            const out = dropped.concat(hidden);
+            verify(!out.includes(view.shownId) && !out.includes(view.partnerId), log + "seen: " + seen(view));
         }
     }
 }

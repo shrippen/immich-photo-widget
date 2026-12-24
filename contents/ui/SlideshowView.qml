@@ -228,7 +228,7 @@ Item {
         // Seen alone, it is followed by the list, not by the one loaded beside it.
         const isScreenLeft = kept.length === 0 || _isSingle && !kept.includes(fader.shownId);
         const isToVanish = isScreenLeft && loaded.some(isOut);
-        fader.keep(kept);
+        fader.keep(stays);
         if (coming.length > 0) {
             _onTheWay(coming, stays, isToVanish);
             return;

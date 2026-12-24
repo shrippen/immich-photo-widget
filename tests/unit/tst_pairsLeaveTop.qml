@@ -26,7 +26,9 @@ LeaveCase {
         // The partner is read anew, so the view can be closed while it is on its way.
         made.feed.holding = [data.rest];
         leave(made.feed, [data.gone], "list");
-        verify(!held(view).includes(data.gone), "still held");
+        // Only seen still, alone, until the next one is there.
+        const isSeen = view.shownId === data.gone && view.partnerId === "";
+        verify(!held(view).includes(data.gone) || isSeen, "still held");
         if (data.isAtOnce) {
             view.isEnlarged = false;
             compare(view.partnerId, "");
