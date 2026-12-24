@@ -91,6 +91,7 @@ QtObject {
         onLooked: feed.isOutdated()
     }
     property var _source: null
+    readonly property AskOnce _askOnce: AskOnce {}
     property int _batches: 0
     property bool _trimmed: false
     // Due for a refresh, which waits for the end of the list.
@@ -144,6 +145,8 @@ QtObject {
         }
     }
 
+    onPhotosChanged: _askOnce.see(photos)
+
     onHiddenChanged: {
         _keeper.forget(Array.from(hidden));
         Qt.callLater(_fillUp);
@@ -174,16 +177,25 @@ QtObject {
         _standIn.catchUp();
     }
 
-    // Goes on loading while all photos loaded so far are hidden.
+    // No photo is left to show, e.g. all hidden or gone from Immich: the next part of the list,
+    // else it is asked for anew. A list that failed waits for its retry.
     function _fillUp() {
-        if (loading || !_source || _all.length === 0 || _unhidden(_all).length > 0) {
+        if (loading || _retry.running || !_source || _unhidden(_all).length > 0) {
             return;
         }
         if (Source.hasMore(_source)) {
             _load(_source, _append);
-        } else if (_memory.isMade()) {
-            // Every memory of the day is hidden: asked anew, the newest photos come.
+            return;
+        }
+        _askAnew();
+    }
+
+    // At once; an answer with nothing new is said as "all hidden" or "empty", with the usual pauses.
+    function _askAnew() {
+        if (_askOnce.take()) {
             _restart(null);
+        } else if (_all.length === 0) {
+            _replace([], null);
         }
     }
 
@@ -217,6 +229,7 @@ QtObject {
         _source = null;
         _all = [];
         _keeper.standIn = null;
+        _askOnce.reset();
         // After the photos: whoever finds the new source finds none of the old ones.
         listSource = chosenSource;
         _claimKept();
@@ -290,9 +303,11 @@ QtObject {
         }
     }
 
-    // From the server, or the kept one where that is away.
+    // From the server, or the kept one where that is away. callback(error, dataUri, thumbhash): the
+    // hash is noted now, a list may name another before the picture shows.
     function loadPhoto(assetId, callback) {
-        _standIn.loadPhoto(assetId, callback);
+        const thumbhash = _records.thumbhash(assetId);
+        _standIn.loadPhoto(assetId, function(err, dataUri) { callback(err, dataUri, thumbhash); });
     }
 
     // Whether kept photos stand in for the list: nothing to make a lasting choice from.
@@ -312,6 +327,9 @@ QtObject {
 
     function _endStandIn() {
         _leaveKept();
+        // No list comes to tell which of the kept details are of an earlier picture.
+        _records.dropOutdated();
+        _records.lookUpOnScreen();
         photoError = Errors.ErrorKind.NONE;
     }
 
@@ -356,13 +374,7 @@ QtObject {
         if (_keeper.standIn !== null && _all.length === 0) {
             return;
         }
-        const left = _all.filter(function(p) { return p.id !== assetId; });
-        // Nothing left: said and tried again as for an empty list.
-        if (left.length === 0) {
-            _replace(left, null);
-            return;
-        }
-        _all = left;
+        _all = _all.filter(function(p) { return p.id !== assetId; });
         _fillUp();
     }
 
@@ -381,7 +393,7 @@ QtObject {
     // could not reach it need not wait. Only once until the list has loaded: where just the list
     // fails, every photo would ask for it.
     // A list the server answers with an error keeps its pace.
-    function photoArrived(assetId, dataUri) {
+    function photoArrived(assetId, dataUri, thumbhash) {
         const isCopy = !hidden.includes(assetId) && _keeper.show({
             widget: widgetId,
             source: listSource,
@@ -390,6 +402,8 @@ QtObject {
             uri: dataUri,
             // Without isMemory, which holds for today only.
             info: _records.info(assetId),
+            // No list names this photo, e.g. an older photo of the day: its look-up tells.
+            thumbhash: thumbhash || _records.thumbhash(assetId),
             favorite: _records.heart(assetId)
         });
         if (isCopy) {
@@ -568,6 +582,10 @@ QtObject {
         // Also a part with nothing new was read: from now on the whole list counts, see _checkKept.
         _batches++;
         if (added.length === 0) {
+            // Nothing more to read on for: not asked again for the next part.
+            if (_unhidden(_all).length === 0) {
+                _askAnew();
+            }
             return;
         }
         const all = _all.concat(added);
