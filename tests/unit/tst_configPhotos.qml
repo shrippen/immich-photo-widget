@@ -315,6 +315,18 @@ PhotosCase {
         compare(findChild(page, "album").note, "");
     }
 
+    function test_themesLimit_data() {
+        return [{ tag: "themes", kind: "themes", says: true },
+                { tag: "recent", kind: "recent", says: false }];
+    }
+
+    // "All photos" and a high number do not count for themes: said where they are set.
+    function test_themesLimit(data) {
+        const page = openPage({ cfg_contentSource: data.kind });
+        more(page).clicked();
+        compare(says(page, "Themes show at most the 100 best photos."), data.says);
+    }
+
     // Unlike the setup the page keeps the list without its right: the list says what is wrong.
     function test_listWithoutRight() {
         change("rights=asset.read,asset.view");

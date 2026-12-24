@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -133,6 +134,13 @@ SettingsPage {
                     onValueModified: cfg_photoCount = value
                     Accessible.name: i18n("Number of photos")
                 }
+            }
+
+            QQC2.Label {
+                Layout.fillWidth: true
+                visible: cfg_contentSource === Source.Kind.THEMES
+                text: i18n("Themes show at most the %1 best photos.", Source.BEST_MATCHES)
+                wrapMode: Text.Wrap
             }
 
             KanteSettingRow {

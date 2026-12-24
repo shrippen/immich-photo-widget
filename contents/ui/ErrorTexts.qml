@@ -146,6 +146,16 @@ QtObject {
             setup: _asRefusal,
             needsSettings: true
         },
+        [Errors.ErrorKind.SEARCH_AWAY]: {
+            title: i18n("Image search not answering"),
+            icon: "edit-find",
+            text: i18n("The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."),
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: false
+        },
         [Errors.ErrorKind.NO_MATCH]: {
             title: i18n("Nothing found"),
             icon: "edit-find",

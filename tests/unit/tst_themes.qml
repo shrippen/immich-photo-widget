@@ -169,6 +169,23 @@ TestCase {
         compare(batch(source({})).err.kind, Errors.ErrorKind.SERVER);
     }
 
+    // Immich answers 500 while its machine learning is away: that is no broken server, and passes.
+    function test_searchAway() {
+        change("fail=500&only=smart");
+        compare(batch(source({})).err.kind, "searchAway");
+        const list = feed({ ids: ["snow"], firstRetry: 100 });
+        tryCompare(list, "error", "searchAway");
+        verify(Errors.isOutage(list.error));
+        change("");
+        tryVerify(function() { return list.photos.length > 0; });
+    }
+
+    // The word is named only where it is all that was searched for.
+    function test_wordAmongTiles() {
+        compare(feed({ ids: ["snow", "=Oldtimer"] }).word, "");
+        compare(feed({ ids: ["=Oldtimer"] }).word, "Oldtimer");
+    }
+
     function test_feedNothingChosen() {
         const list = feed({ ids: [] });
         tryCompare(list, "error", Errors.ErrorKind.NO_THEME);

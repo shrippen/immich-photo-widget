@@ -267,6 +267,15 @@ msgstr "Ваш фотосервер не умеет искать по содер
 msgid "Nothing found"
 msgstr "Ничего не найдено"
 
+msgid "Image search not answering"
+msgstr "Поиск по изображениям не отвечает"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "Поиск по изображениям на вашем фотосервере сейчас не отвечает. Виджет продолжает попытки; или выберите в настройках другой источник."
+
+msgid "Themes show at most the %1 best photos."
+msgstr "Темы показывают не более %1 лучших фото."
+
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "Пока нет фото по вашим темам. Новые фото появятся здесь сами."
 

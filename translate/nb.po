@@ -264,6 +264,15 @@ msgstr "Bildeserveren din kan ikke søke i innholdet i bilder. Velg en annen kil
 msgid "Nothing found"
 msgstr "Ingenting funnet"
 
+msgid "Image search not answering"
+msgstr "Bildesøket svarer ikke"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "Bildesøket på fotoserveren din svarer ikke akkurat nå. Miniprogrammet fortsetter å prøve; eller velg en annen kilde i innstillingene."
+
+msgid "Themes show at most the %1 best photos."
+msgstr "Temaer viser høyst de %1 beste bildene."
+
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "Ingen bilder til temaene dine ennå. Nye bilder dukker opp her av seg selv."
 

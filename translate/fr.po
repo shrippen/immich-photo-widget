@@ -264,6 +264,15 @@ msgstr "Votre serveur de photos ne peut pas chercher dans les images. Choisissez
 msgid "Nothing found"
 msgstr "Rien trouvé"
 
+msgid "Image search not answering"
+msgstr "La recherche d’images ne répond pas"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "La recherche d’images de votre serveur de photos ne répond pas pour le moment. Le widget continue d’essayer ; ou choisissez une autre source dans les paramètres."
+
+msgid "Themes show at most the %1 best photos."
+msgstr "Les thèmes affichent au plus les %1 meilleures photos."
+
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "Pas encore de photos pour vos thèmes. Les nouvelles photos apparaîtront ici d’elles-mêmes."
 

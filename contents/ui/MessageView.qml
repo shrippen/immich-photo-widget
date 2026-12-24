@@ -155,6 +155,8 @@ Item {
             width: parent.width
             text: view.lostToNewKey && Errors.isOutage(view._problem)
                   ? texts.lostToNewKey() : texts.sentence(view._problem, view.word)
+            // The own word as typed, not as markup
+            textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             visible: view._fitsSentence
@@ -192,8 +194,10 @@ Item {
             Accessible.description: sentence.text
             PlasmaComponents3.ToolTip {
                 objectName: "buttonTip"
+                // A tooltip reads markup: a space of no width after "<" keeps it plain text.
                 text: sentence.visible ? button.text
-                                       : i18n("%1. %2", heading.text, sentence.text) + "\n" + button.text
+                                       : (i18n("%1. %2", heading.text, sentence.text) + "\n" + button.text)
+                                         .replace(/</g, "<\u200B")
                 visible: button.hovered
                          && (!sentence.visible || button.display === T.AbstractButton.IconOnly)
             }
