@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -15,7 +16,7 @@ import "PhotoSource.js" as Source
  *   not connected ─► SetupView, the three steps of the widget
  *   connected     ─► ConnectionCard, SourceChoice, pace, period, date and place
  */
-ColumnLayout {
+QQC2.ScrollView {
     id: page
 
     // Plasma sets these.
@@ -89,24 +90,6 @@ ColumnLayout {
         _askLater();
     }
 
-    // The part of Plasma's window that scrolls the page, if it is there.
-    readonly property Flickable _scroller: {
-        let above = page.parent;
-        while (above && !(above instanceof Flickable)) {
-            above = above.parent;
-        }
-        return above;
-    }
-
-    // Hidden: it only watches, and must not take room in the column.
-    Loader {
-        visible: false
-        active: page._scroller !== null
-        sourceComponent: FocusReveal {
-            flickable: page._scroller
-        }
-    }
-
     readonly property Lifetime _life: Lifetime {}
     readonly property var _asking: _life.bind(function() { page._ask(); })
 
@@ -164,156 +147,169 @@ ColumnLayout {
         event.accepted = true;
     }
 
-    spacing: Kirigami.Units.largeSpacing
-
-    ServerLink {
-        id: serverLink
-    }
-
-    ErrorTexts {
-        id: errorTexts
-    }
-
-    // The settings under the names the setup knows them by.
-    QtObject {
-        id: chosen
-        property alias serverUrl: page.cfg_serverUrl
-        property alias keyRevision: page.cfg_keyRevision
-        property alias setupOpen: page.cfg_setupOpen
-        property alias contentSource: page.cfg_contentSource
-        property alias albumId: page.cfg_albumId
-        property alias albumName: page.cfg_albumName
-        property alias personId: page.cfg_personId
-        property alias personName: page.cfg_personName
-        property alias themes: page.cfg_themes
-        property alias themeWord: page.cfg_themeWord
-    }
-
-    // ---- Not connected yet, or changing the connection ----
-
-    Loader {
-        objectName: "setupLoader"
-        Layout.fillWidth: true
-        // So its buttons show in Plasma's window at its first size.
-        Layout.preferredHeight: Kirigami.Units.gridUnit * 20
-        visible: page._isSettingUp
-        active: page._isSettingUp
-        sourceComponent: SetupView {
-            settings: chosen
-            walletKey: SetupView.WalletKey.OFFERED
-        }
-        // Somebody who wants to change the connection means the address.
-        onLoaded: {
-            if (page._isChanging) {
-                item.step = SetupView.Step.ADDRESS;
-            }
-        }
-    }
-
-    KanteButton {
-        objectName: "cancelChange"
-        visible: page._isSettingUp && page._isChanging
-        text: i18n("Cancel")
-        icon.name: "dialog-cancel"
-        onClicked: page.cfg_setupOpen = false
-    }
-
-    // ---- Connected ----
+    // Little: Plasma 6.3 would make the page as high as it asks and scroll nothing. It gets the
+    // room of the window and scrolls by itself.
+    implicitHeight: Kirigami.Units.gridUnit * 20
+    contentWidth: availableWidth
 
     ColumnLayout {
-        objectName: "choices"
-        Layout.fillWidth: true
-        // Plasma's window puts the page right against its edges.
-        Layout.leftMargin: Kirigami.Units.largeSpacing
-        Layout.rightMargin: Kirigami.Units.largeSpacing
-        visible: !page._isSettingUp
+        id: column
+        width: page.availableWidth
         spacing: Kirigami.Units.largeSpacing
 
-        ConnectionCard {
-            objectName: "card"
-            Layout.fillWidth: true
-            visible: page._check !== ConnectionCard.Check.REFUSED
-            check: page._check
-            host: Addresses.shownAddress(page.cfg_serverUrl)
-            onChangeRequested: page._change()
-            onRetryRequested: page._ask()
+        // Hidden: it only watches, and must not take room in the column.
+        FocusReveal {
+            visible: false
+            flickable: page.contentItem
         }
 
-        KanteCallout {
-            Layout.fillWidth: true
-            visible: page._refusal !== ""
-            kind: KanteCallout.Kind.Danger
-            text: page._refusal
-            Accessible.role: Accessible.AlertMessage
-            Accessible.name: text
-
-            KanteButton {
-                text: i18n("Change")
-                icon.name: "document-edit"
-                onClicked: page._change()
-            }
+        ServerLink {
+            id: serverLink
         }
 
-        KanteCallout {
-            objectName: "pressOk"
-            Layout.fillWidth: true
-            visible: page._isFresh && page._check === ConnectionCard.Check.CONNECTED
-            kind: KanteCallout.Kind.Ok
-            text: i18n("Connected. Press “OK” to see your photos.")
-            Accessible.role: Accessible.AlertMessage
-            Accessible.name: text
+        ErrorTexts {
+            id: errorTexts
         }
 
-        KanteSectionLabel {
-            Layout.fillWidth: true
-            text: i18n("What should be shown?")
-            wrapMode: Text.Wrap
+        // The settings under the names the setup knows them by.
+        QtObject {
+            id: chosen
+            property alias serverUrl: page.cfg_serverUrl
+            property alias keyRevision: page.cfg_keyRevision
+            property alias setupOpen: page.cfg_setupOpen
+            property alias contentSource: page.cfg_contentSource
+            property alias albumId: page.cfg_albumId
+            property alias albumName: page.cfg_albumName
+            property alias personId: page.cfg_personId
+            property alias personName: page.cfg_personName
+            property alias themes: page.cfg_themes
+            property alias themeWord: page.cfg_themeWord
         }
+
+        // ---- Not connected yet, or changing the connection ----
 
         Loader {
+            objectName: "setupLoader"
             Layout.fillWidth: true
-            active: !page._isSettingUp
-            sourceComponent: SourceChoice {
-                link: serverLink
-                serverUrl: page.cfg_serverUrl
-                revision: page.cfg_keyRevision
-                values: Source.valuesOf(page, "cfg_")
-                lacking: page._lacking
-                onPicked: function(changes) {
-                    for (const name in changes) {
-                        page["cfg_" + name] = changes[name];
-                    }
+            // So its buttons show in Plasma's window at its first size.
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 20
+            visible: page._isSettingUp
+            active: page._isSettingUp
+            sourceComponent: SetupView {
+                settings: chosen
+                walletKey: SetupView.WalletKey.OFFERED
+            }
+            // Somebody who wants to change the connection means the address.
+            onLoaded: {
+                if (page._isChanging) {
+                    item.step = SetupView.Step.ADDRESS;
                 }
             }
         }
 
-        PaceSlider {
+        KanteButton {
+            objectName: "cancelChange"
+            visible: page._isSettingUp && page._isChanging
+            text: i18n("Cancel")
+            icon.name: "dialog-cancel"
+            onClicked: page.cfg_setupOpen = false
+        }
+
+        // ---- Connected ----
+
+        ColumnLayout {
+            objectName: "choices"
             Layout.fillWidth: true
-            viewMode: page.cfg_viewMode
-            seconds: page.cfg_slideshowInterval
-            onChosen: function(viewMode, seconds) {
-                page.cfg_viewMode = viewMode;
-                page.cfg_slideshowInterval = seconds;
+            // Plasma's window puts the page right against its edges.
+            Layout.leftMargin: Kirigami.Units.largeSpacing
+            Layout.rightMargin: Kirigami.Units.largeSpacing
+            visible: !page._isSettingUp
+                ConnectionCard {
+                objectName: "card"
+                Layout.fillWidth: true
+                visible: page._check !== ConnectionCard.Check.REFUSED
+                check: page._check
+                host: Addresses.shownAddress(page.cfg_serverUrl)
+                onChangeRequested: page._change()
+                onRetryRequested: page._ask()
             }
-        }
 
-        PeriodRows {
-            period: page.cfg_period
-            inSeason: page.cfg_inSeason
-            contentSource: page.cfg_contentSource
-            onPeriodChosen: function(period) {
-                page.cfg_period = period;
-            }
-            onSeasonToggled: function(inSeason) {
-                page.cfg_inSeason = inSeason;
-            }
-        }
+            KanteCallout {
+                Layout.fillWidth: true
+                visible: page._refusal !== ""
+                kind: KanteCallout.Kind.Danger
+                text: page._refusal
+                Accessible.role: Accessible.AlertMessage
+                Accessible.name: text
 
-        SwitchRow {
-            title: i18n("Date and place")
-            switchName: "showDateAndPlace"
-            checked: page.cfg_showDateAndPlace
-            onToggled: page.cfg_showDateAndPlace = checked
+                KanteButton {
+                    text: i18n("Change")
+                    icon.name: "document-edit"
+                    onClicked: page._change()
+                }
+            }
+
+            KanteCallout {
+                objectName: "pressOk"
+                Layout.fillWidth: true
+                visible: page._isFresh && page._check === ConnectionCard.Check.CONNECTED
+                kind: KanteCallout.Kind.Ok
+                text: i18n("Connected. Press “OK” to see your photos.")
+                Accessible.role: Accessible.AlertMessage
+                Accessible.name: text
+            }
+
+            KanteSectionLabel {
+                Layout.fillWidth: true
+                text: i18n("What should be shown?")
+                wrapMode: Text.Wrap
+            }
+
+            Loader {
+                Layout.fillWidth: true
+                active: !page._isSettingUp
+                sourceComponent: SourceChoice {
+                    link: serverLink
+                    serverUrl: page.cfg_serverUrl
+                    revision: page.cfg_keyRevision
+                    values: Source.valuesOf(page, "cfg_")
+                    lacking: page._lacking
+                    onPicked: function(changes) {
+                        for (const name in changes) {
+                            page["cfg_" + name] = changes[name];
+                        }
+                    }
+                }
+            }
+
+            PaceSlider {
+                Layout.fillWidth: true
+                viewMode: page.cfg_viewMode
+                seconds: page.cfg_slideshowInterval
+                onChosen: function(viewMode, seconds) {
+                    page.cfg_viewMode = viewMode;
+                    page.cfg_slideshowInterval = seconds;
+                }
+            }
+
+            PeriodRows {
+                period: page.cfg_period
+                inSeason: page.cfg_inSeason
+                contentSource: page.cfg_contentSource
+                onPeriodChosen: function(period) {
+                    page.cfg_period = period;
+                }
+                onSeasonToggled: function(inSeason) {
+                    page.cfg_inSeason = inSeason;
+                }
+            }
+
+            SwitchRow {
+                title: i18n("Date and place")
+                switchName: "showDateAndPlace"
+                checked: page.cfg_showDateAndPlace
+                onToggled: page.cfg_showDateAndPlace = checked
+            }
         }
     }
 }

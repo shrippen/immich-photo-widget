@@ -51,14 +51,6 @@ TestCase {
         }
     }
     Component { id: stores; KeyStore {} }
-    Component {
-        id: scrollers
-        Flickable {
-            width: 600
-            height: 300
-            contentWidth: width
-        }
-    }
 
     function init() {
         DBus.SessionBus.reset();
@@ -224,23 +216,20 @@ TestCase {
     }
 
     // A key the widget stored: the address is enough.
-    // Plasma's window scrolls the page, not the page itself.
-    function test_focusScrollsIntoView() {
+    // Plasma 6.3 makes the page as high as it asks to be and scrolls nothing: it must ask for
+    // little and scroll by itself.
+    function test_scrollsItself() {
         store();
-        const flickable = createTemporaryObject(scrollers, test);
-        const url = Qt.resolvedUrl("../../build/wallpaper/contents/ui/config.qml");
-        const p = createTemporaryObject(Qt.createComponent(url), flickable.contentItem,
-            { width: 600, cfg_serverUrl: server, cfg_keyRevision: 1, cfg_viewMode: "slideshow",
-              cfg_contentSource: "recent", cfg_period: "all" });
-        flickable.contentHeight = Qt.binding(function() { return p.implicitHeight; });
-        tryVerify(function() { return item(p, "showDateAndPlace") !== null && p.implicitHeight > 300; });
-        compare(flickable.contentY, 0);
+        const p = page({ height: 300, cfg_serverUrl: server, cfg_keyRevision: 1,
+                         cfg_viewMode: "slideshow", cfg_contentSource: "recent", cfg_period: "all" });
+        tryVerify(function() { return item(p, "showDateAndPlace") !== null && p.contentHeight > 500; });
+        verify(p.implicitHeight < 500, p.implicitHeight);
 
         const last = item(p, "showDateAndPlace");
         last.forceActiveFocus(Qt.TabFocusReason);
         tryVerify(function() {
-            const top = last.mapToItem(flickable, 0, 0).y;
-            return flickable.contentY > 0 && top >= 0 && top + last.height <= flickable.height;
+            const top = last.mapToItem(p, 0, 0).y;
+            return top >= 0 && top + last.height <= p.height;
         });
     }
 
