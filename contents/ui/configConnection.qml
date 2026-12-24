@@ -41,6 +41,9 @@ SettingsPage {
     readonly property bool _isStored: cfg_serverUrl !== "" && cfg_keyRevision > 0
     readonly property bool _showsCard: _isStored && !_isEditing && _check !== ConnectionCard.Check.REFUSED
 
+    readonly property bool _canConnect: serverUrlField.text !== "" && apiKeyField.text !== ""
+                                        && !_isConnecting && !_showsCard
+
     ServerLink {
         id: serverLink
     }
@@ -132,6 +135,35 @@ SettingsPage {
         _statusKind = kind;
     }
 
+    // The fields go when the card comes. The keyboard must not stay on them unseen, nor land on
+    // “Change”, which a second or held Enter would press: it waits on the card.
+    on_ShowsCardChanged: {
+        if (!_showsCard) {
+            return;
+        }
+        for (let item = Window.activeFocusItem; item; item = item.parent) {
+            if (item === fieldForm) {
+                card.forceActiveFocus(Qt.TabFocusReason);
+                return;
+            }
+        }
+    }
+
+    // Enter connects, or goes on to the empty key. The window never gets it: it would press “OK”
+    // and the typed key would be lost.
+    function _enter() {
+        if (_showsCard) {
+            return;
+        }
+        if (_canConnect) {
+            _connect();
+            return;
+        }
+        if (apiKeyField.text === "") {
+            apiKeyField.forceActiveFocus(Qt.TabFocusReason);
+        }
+    }
+
     // Finds the server, checks the key and keeps it in the wallet.
     function _connect() {
         const typed = serverUrlField.text.trim();
@@ -139,6 +171,10 @@ SettingsPage {
         const turn = ++_turn;
         _hasAsked = true;
         _refusal = "";
+        // "Connect" locks now: the focus waits at the key, where a new try may start.
+        if (!serverUrlField.activeFocus) {
+            apiKeyField.forceActiveFocus(Qt.TabFocusReason);
+        }
         _isConnecting = true;
         _status = i18n("Connecting…");
         _statusKind = KanteCallout.Kind.Info;
@@ -214,6 +250,7 @@ SettingsPage {
         spacing: Kirigami.Units.largeSpacing
 
         ConnectionCard {
+            id: card
             objectName: "card"
             visible: connectionPage._showsCard
             Layout.fillWidth: true
@@ -228,6 +265,8 @@ SettingsPage {
             Layout.fillWidth: true
             kind: KanteCallout.Kind.Danger
             text: connectionPage._refusal
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: text
         }
 
         KanteCallout {
@@ -236,9 +275,12 @@ SettingsPage {
             Layout.fillWidth: true
             kind: KanteCallout.Kind.Warn
             text: i18n("%1. Everything else works.", rightTexts.missing(connectionPage._lacking))
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: text
         }
 
         KanteCallout {
+            objectName: "plainNote"
             visible: serverLink.isPlainAtHome(cfg_serverUrl)
             Layout.fillWidth: true
             text: i18n("Not encrypted, which is common in your own network.")
@@ -246,6 +288,7 @@ SettingsPage {
 
         // ── Fields ─────────────────────────────────────────────────────
         Kirigami.FormLayout {
+            id: fieldForm
             visible: !connectionPage._showsCard
             Layout.fillWidth: true
 
@@ -253,7 +296,13 @@ SettingsPage {
                 id: serverUrlField
                 Kirigami.FormData.label: i18n("Address:")
                 placeholderText: "https://photos.example.com"
+                Keys.onReturnPressed: connectionPage._enter()
+                Keys.onEnterPressed: connectionPage._enter()
+                // The form's label is not read with the field.
+                Accessible.name: i18n("Address")
                 inputMethodHints: Qt.ImhUrlCharactersOnly
+                // Both keep what is being tried; the focus stays.
+                readOnly: connectionPage._isConnecting
                 Layout.fillWidth: true
             }
 
@@ -262,6 +311,12 @@ SettingsPage {
                 Kirigami.FormData.label: i18n("Key:")
                 placeholderText: cfg_keyRevision > 0 ? i18n("Saved in the wallet") : i18n("Paste your Immich API key here")
                 echoMode: TextInput.Password
+                readOnly: connectionPage._isConnecting
+                Keys.onReturnPressed: connectionPage._enter()
+                Keys.onEnterPressed: connectionPage._enter()
+                Accessible.name: i18n("Key")
+                // Qt tells no name for a password field, only this.
+                Accessible.description: i18n("Key")
                 Layout.fillWidth: true
             }
 
@@ -271,7 +326,7 @@ SettingsPage {
                 KanteButton {
                     text: i18n("Connect")
                     icon.name: "network-connect"
-                    enabled: serverUrlField.text !== "" && apiKeyField.text !== "" && !connectionPage._isConnecting
+                    enabled: connectionPage._canConnect
                     onClicked: connectionPage._connect()
                 }
 
@@ -290,6 +345,8 @@ SettingsPage {
             Layout.fillWidth: true
             kind: _statusKind
             text: _status
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: text
         }
 
         Disclosure {

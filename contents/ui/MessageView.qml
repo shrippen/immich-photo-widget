@@ -212,6 +212,7 @@ Item {
         id: busy
         objectName: "busy"
         visible: view._isBusy
+        Accessible.name: i18n("Connecting…")
         width: view._covers ? button.height
                             : Math.min(Kirigami.Units.iconSizes.huge, view.width, view.height)
         height: width

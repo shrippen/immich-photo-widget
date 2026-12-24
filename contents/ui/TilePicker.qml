@@ -221,12 +221,16 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         visible: picker._connection !== "" && picker._progress === TilePicker.Progress.Loading
         running: visible
+        Accessible.name: i18n("Connecting…")
     }
 
     QQC2.Label {
+        objectName: "listError"
         Layout.fillWidth: true
         Layout.preferredWidth: Kirigami.Units.gridUnit * 20
         visible: retry.visible
+        Accessible.role: Accessible.AlertMessage
+        Accessible.name: text
         text: errorTexts.listText(picker._error)
         wrapMode: Text.Wrap
         color: Kirigami.Theme.negativeTextColor

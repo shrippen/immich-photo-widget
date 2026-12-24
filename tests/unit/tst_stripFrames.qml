@@ -18,6 +18,7 @@ TestCase {
             property var photos: [{ id: "one" }, { id: "two" }, { id: "three" }]
             signal photoDue()
             signal refreshed()
+            function info(id) {} function askAbout(assetId) {}
             function loadSmall(photoId, callback) {}
         }
     }

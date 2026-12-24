@@ -25,13 +25,6 @@ SettingsPage {
         id: serverLink
     }
 
-    // The page scrolls along, so that the item with the focus is in view as a whole.
-    function _reveal(item) {
-        const top = item.mapToItem(photosPage.flickable.contentItem, 0, 0).y;
-        const lowest = top + item.height - photosPage.flickable.height;
-        photosPage.flickable.contentY = Math.min(top, Math.max(photosPage.flickable.contentY, lowest));
-    }
-
     // ------------------------------------------------------------------
     ColumnLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top }
@@ -42,6 +35,8 @@ SettingsPage {
             Layout.fillWidth: true
             visible: cfg_serverUrl === "" || cfg_keyRevision <= 0
             text: i18n("Connect to your photo server first: choose “%1” on the left.", i18n("Connection"))
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: text
         }
 
         KanteSectionLabel {
@@ -67,7 +62,7 @@ SettingsPage {
             idText: cfg_albumId
             names: cfg_albumName
             onFocused: function(tile) {
-                photosPage._reveal(tile);
+                photosPage.reveal(tile);
             }
             onChosen: function(idText, names) {
                 cfg_albumId = idText;
@@ -84,7 +79,7 @@ SettingsPage {
             idText: cfg_personId
             names: cfg_personName
             onFocused: function(tile) {
-                photosPage._reveal(tile);
+                photosPage.reveal(tile);
             }
             onChosen: function(idText, names) {
                 cfg_personId = idText;
@@ -141,6 +136,21 @@ SettingsPage {
                     currentIndex: Steps.nearest(photosPage.refreshSteps, cfg_refreshInterval)
                     onActivated: cfg_refreshInterval = photosPage.refreshSteps[currentIndex]
                     Accessible.name: i18n("Look for new photos")
+                    // Enter opens the list, as Space does; the window must not take it for “OK”.
+                    // Opened on release: Qt closes an open list when Enter is let go.
+                    property bool _isOpening: false
+                    Keys.onPressed: function(event) {
+                        const isEnter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
+                        _isOpening = isEnter && !popup.visible;
+                        event.accepted = _isOpening;
+                    }
+                    Keys.onReleased: function(event) {
+                        event.accepted = _isOpening;
+                        if (_isOpening) {
+                            _isOpening = false;
+                            popup.open();
+                        }
+                    }
                 }
             }
 

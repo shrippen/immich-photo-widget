@@ -20,7 +20,16 @@ ColumnLayout {
 
     spacing: Kirigami.Units.largeSpacing
 
+    // The sentence labels the field: Qt tells no name of its own for a password field.
+    Component.onCompleted: {
+        // An older Qt does not know this.
+        if (input && "labelledBy" in input.Accessible) {
+            input.Accessible.labelledBy = sentence;
+        }
+    }
+
     KantePlasmaHeading {
+        id: sentence
         objectName: "stepHeading"
         Layout.fillWidth: true
         level: 3

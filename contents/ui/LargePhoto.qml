@@ -131,7 +131,9 @@ FocusScope {
         fillMode: Image.PreserveAspectFit
         cache: false
         Accessible.role: Accessible.Graphic
-        Accessible.name: caption.text
+        // Without date and place to tell, it is at least called a photo.
+        Accessible.name: caption.text || i18n("Photo")
+        Accessible.ignored: String(source) === ""
     }
 
     FocusScope {

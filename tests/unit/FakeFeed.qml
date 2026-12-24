@@ -43,7 +43,10 @@ QtObject {
         return null;
     }
 
-    function lookUp(id) {
+    function lookUp(assetId) {
+    }
+
+    function askAbout(assetId) {
     }
 
     function loadPhoto(id, callback) {

@@ -41,6 +41,8 @@ KanteCallout {
         return check === ConnectionCard.Check.CONNECTED ? KanteCallout.Kind.Ok : KanteCallout.Kind.Info;
     }
     text: _sentence
+    Accessible.role: Accessible.AlertMessage
+    Accessible.name: _sentence
 
     ErrorTexts {
         id: errorTexts
@@ -48,6 +50,7 @@ KanteCallout {
 
     QQC2.BusyIndicator {
         visible: card.check === ConnectionCard.Check.CHECKING
+        Accessible.name: i18n("Checking the connection…")
         Layout.preferredWidth: Kirigami.Units.iconSizes.medium
         Layout.preferredHeight: Kirigami.Units.iconSizes.medium
     }

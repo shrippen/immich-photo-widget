@@ -715,6 +715,9 @@ TestCase {
         const bar = findChild(overlay, "back").parent.parent;
         // By name: a small widget shows its icon only.
         const note = findChild(overlay, "cornerNote");
+        // The row of buttons takes its height only with a frame; before, the bar is flat (8 px)
+        // and the note finds room above it.
+        tryVerify(function() { return bar.height > bar.buttonSize; });
         mouseMove(test, -10, -10);
         tryCompare(bar, "isShown", false);
         const below = note.mapToItem(overlay, 0, 0).y;

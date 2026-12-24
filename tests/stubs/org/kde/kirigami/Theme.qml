@@ -16,5 +16,7 @@ QtObject {
     readonly property color linkColor: "navy"
     readonly property color visitedLinkColor: "purple"
     readonly property font defaultFont: Qt.application.font
-    readonly property font smallFont: Qt.application.font
+    // Smaller than the default, as in Plasma.
+    readonly property font smallFont: Qt.font({ family: Qt.application.font.family,
+                                                pointSize: Qt.application.font.pointSize * 0.8 })
 }
