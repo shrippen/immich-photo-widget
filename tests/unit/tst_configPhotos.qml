@@ -376,7 +376,7 @@ PhotosCase {
     function test_themesLimit(data) {
         const page = openPage({ cfg_contentSource: data.kind });
         more(page).clicked();
-        compare(says(page, "Themes show at most the 100 best photos."), data.says);
+        compare(says(page, "Themes show at most the 100 best photos per theme."), data.says);
     }
 
     // Unlike the setup the page keeps the list without its right: the list says what is wrong.

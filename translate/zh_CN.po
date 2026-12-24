@@ -294,8 +294,8 @@ msgstr "图像搜索无响应"
 msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
 msgstr "照片服务器的图像搜索暂时没有响应。小部件会继续尝试；也可以在设置中选择其他来源。"
 
-msgid "Themes show at most the %1 best photos."
-msgstr "主题最多显示 %1 张最匹配的照片。"
+msgid "Themes show at most the %1 best photos per theme."
+msgstr "每个主题最多显示 %1 张最匹配的照片。"
 
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "还没有符合所选主题的照片。新照片会自动显示在这里。"

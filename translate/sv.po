@@ -297,8 +297,8 @@ msgstr "Bildsökningen svarar inte"
 msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
 msgstr "Bildsökningen på din fotoserver svarar inte just nu. Widgeten fortsätter att försöka; eller välj en annan källa i inställningarna."
 
-msgid "Themes show at most the %1 best photos."
-msgstr "Teman visar högst de %1 bästa fotona."
+msgid "Themes show at most the %1 best photos per theme."
+msgstr "Teman visar högst de %1 bästa fotona per tema."
 
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "Inga foton till dina teman ännu. Nya foton dyker upp här av sig själva."

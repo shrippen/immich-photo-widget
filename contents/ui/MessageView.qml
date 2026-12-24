@@ -153,7 +153,9 @@ Item {
             id: sentence
             objectName: "sentence"
             width: parent.width
+            // The picture search has its own way out; the rest of an outage is the key's matter.
             text: view.lostToNewKey && Errors.isOutage(view._problem)
+                  && view._problem !== Errors.ErrorKind.SEARCH_AWAY
                   ? texts.lostToNewKey() : texts.sentence(view._problem, view.word)
             // The own word as typed, not as markup
             textFormat: Text.PlainText
