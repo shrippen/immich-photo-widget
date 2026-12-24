@@ -39,6 +39,9 @@ SettingsPage {
     readonly property bool _isStored: cfg_serverUrl !== "" && cfg_keyRevision > 0
     readonly property bool _showsCard: _isStored && !_isEditing && _check !== ConnectionCard.Check.REFUSED
 
+    readonly property bool _canConnect: serverUrlField.text !== "" && apiKeyField.text !== ""
+                                        && !_isConnecting
+
     ServerLink {
         id: serverLink
     }
@@ -98,6 +101,18 @@ SettingsPage {
         _isConnecting = false;
         _status = text;
         _statusKind = kind;
+    }
+
+    // Enter connects, or goes on to the empty key. The window never gets it: it would press “OK”
+    // and the typed key would be lost.
+    function _enter() {
+        if (_canConnect) {
+            _connect();
+            return;
+        }
+        if (apiKeyField.text === "") {
+            apiKeyField.forceActiveFocus(Qt.TabFocusReason);
+        }
     }
 
     // Finds the server, checks the key and keeps it in the wallet.
@@ -222,6 +237,8 @@ SettingsPage {
                 id: serverUrlField
                 Kirigami.FormData.label: i18n("Address:")
                 placeholderText: "https://photos.example.com"
+                Keys.onReturnPressed: connectionPage._enter()
+                Keys.onEnterPressed: connectionPage._enter()
                 // The form's label is not read with the field.
                 Accessible.name: i18n("Address")
                 inputMethodHints: Qt.ImhUrlCharactersOnly
@@ -233,6 +250,8 @@ SettingsPage {
                 Kirigami.FormData.label: i18n("Key:")
                 placeholderText: cfg_keyRevision > 0 ? i18n("Saved in the wallet") : i18n("Paste your Immich API key here")
                 echoMode: TextInput.Password
+                Keys.onReturnPressed: connectionPage._enter()
+                Keys.onEnterPressed: connectionPage._enter()
                 Accessible.name: i18n("Key")
                 Layout.fillWidth: true
             }
@@ -243,7 +262,7 @@ SettingsPage {
                 KanteButton {
                     text: i18n("Connect")
                     icon.name: "network-connect"
-                    enabled: serverUrlField.text !== "" && apiKeyField.text !== "" && !connectionPage._isConnecting
+                    enabled: connectionPage._canConnect
                     onClicked: connectionPage._connect()
                 }
 
