@@ -174,6 +174,13 @@ class Package(unittest.TestCase):
                 found = [german.ngettext(one, many, n) for n in (1, 2, 5)]
                 self.assertEqual(found, [words[0], words[1], words[1]])
 
+    def test_years_ago(self):
+        for lang, texts in (("en", ("%1 year ago", "%1 years ago")),
+                            ("de", ("vor %1 Jahr", "vor %1 Jahren"))):
+            catalog = gettext.translation(DOMAIN, LOCALE, [lang], fallback=True)
+            found = [catalog.ngettext("%1 year ago", "%1 years ago", n) for n in (1, 6)]
+            self.assertEqual(tuple(found), texts)
+
     def generate(self, translations):
         """Runs gen.py on other translations, away from the real ones."""
         with tempfile.TemporaryDirectory() as folder:

@@ -19,7 +19,11 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - **No cut off heads** — photos are cut around the faces Immich knows; one that does not fit is shown whole
 - **Your edits** — a photo you cropped or turned in Immich shows that way
 - **Any size** — small shows the photo, medium adds the date and buttons, large place and people; a small picture in a panel
-- Photo sources: recent, favorites, random, albums, or by person
+- Photo sources: recent, favorites, random, on this day, albums, by person, or by theme
+- **Themes** — beach, snow, mountains, flowers, animals, food, celebrations or a word of your own;
+  Immich searches what is in the pictures and the best matches are shown (needs Immich’s smart search;
+  its usual model knows mostly English, so try the English word if yours finds the wrong photos)
+- **On this day** — Immich’s memories of this day, with “6 years ago” on the photo; a day without any shows the newest photos
 - Multi-select albums and people
 - Frames to choose: round corners, Plasma frame or passepartout; opacity and shuffle
 - In your system's language: Chinese, Dutch, English, Finnish, French, German, Italian, Japanese,
@@ -61,8 +65,9 @@ A new widget leads through it in three steps: address, key, photos. Later, the s
 
 - **Address** — e.g. `https://immich.example.com`
 - **Key** — an API key; generate one in Immich under Account Settings → API Keys, with
-  `asset.read` and `asset.view`; optional are `asset.update` (heart), `album.read`, `person.read`
-  and `face.read` (keeps faces in the picture; Immich 2 needs no right for that)
+  `asset.read` and `asset.view`; optional are `asset.update` (heart), `album.read`, `person.read`,
+  `memory.read` (on this day) and `face.read` (keeps faces in the picture; Immich 2 needs no right
+  for that)
 
 Press **Connect**. The key goes to KWallet, never into a file.
 

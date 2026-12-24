@@ -29,6 +29,8 @@ TestCase {
             property var albumName: []
             property string personId: ""
             property var personName: []
+            property string themes: ""
+            property string themeWord: ""
             property int photoCount: 5
             property bool useAllPhotos: false
             property bool shufflePhotos: false
@@ -175,7 +177,7 @@ TestCase {
             next.clicked();
         }
         tryCompare(view, "step", step);
-        if (source === "album" || source === "people") {
+        if (source === "album" || source === "people" || source === "themes") {
             tryVerify(function() { return find(view, isTile); });
         }
         return view;
@@ -233,7 +235,7 @@ TestCase {
         const view = page("configPhotos.qml", Object.assign(
             { cfg_serverUrl: server, cfg_keyRevision: 1, cfg_contentSource: source }, properties));
         controls(view).find(function(c) { return c.text === "More"; }).clicked();
-        if (source === "album" || source === "people") {
+        if (source === "album" || source === "people" || source === "themes") {
             tryVerify(function() { return find(view, isTile); });
         }
         return view;
@@ -256,11 +258,13 @@ TestCase {
             { tag: "setup key", build: function() { return setup(SetupView.Step.KEY); } },
             { tag: "setup albums", build: function() { return setup(SetupView.Step.PHOTOS, "album"); } },
             { tag: "setup people", build: function() { return setup(SetupView.Step.PHOTOS, "people"); } },
+            { tag: "setup themes", build: function() { return setup(SetupView.Step.PHOTOS, "themes"); } },
             { tag: "connection new", build: connection },
             { tag: "connection stored", build: connected },
             { tag: "connection refused", build: refused },
             { tag: "photos albums", build: function() { return photos("album"); } },
             { tag: "photos people", build: function() { return photos("people"); } },
+            { tag: "photos themes", build: function() { return photos("themes"); } },
             { tag: "look", build: function() { return page("configLook.qml"); } }
         ];
     }

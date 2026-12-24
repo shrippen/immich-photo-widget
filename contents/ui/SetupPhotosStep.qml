@@ -13,7 +13,7 @@ SetupStep {
     required property var link
     property string serverUrl
     property int revision
-    // { contentSource, albumId, albumName, personId, personName }
+    // The settings of Source.valuesOf()
     property var choice: ({})
     property var lacking: []
 
@@ -23,15 +23,7 @@ SetupStep {
     readonly property var _source: Source.row(choice.contentSource)
 
     function focusFirst() {
-        cards.focusChosen();
-    }
-
-    // By source: what the key does not allow.
-    function _notes(rights) {
-        const notes = {};
-        Source.SOURCES.filter(function(source) { return rights.includes(source.right); })
-            .forEach(function(source) { notes[source.kind] = texts.missing([source.right]); });
-        return notes;
+        picking.focusChosen();
     }
 
     heading: i18n("Choose your photos, then press “Done”.")
@@ -55,50 +47,25 @@ SetupStep {
         objectName: "chooseNote"
         readonly property bool lacksRight: step.lacking.includes(step._source.right)
         Layout.fillWidth: true
-        visible: step._source.setting !== Source.Setting.NONE && (lacksRight || !step.choice[step._source.setting])
+        visible: lacksRight
+                 || (picking.ask !== "" && Source.chosen(step._source.kind, step.choice).length === 0)
         kind: lacksRight ? KanteCallout.Kind.Warn : KanteCallout.Kind.Info
-        text: {
-            if (lacksRight) {
-                return texts.missing([step._source.right]);
-            }
-            return step._source.setting === Source.Setting.ALBUM
-                   ? i18n("Choose at least one album.") : i18n("Choose at least one person.");
-        }
+        text: lacksRight ? texts.missing([step._source.right]) : picking.ask
         Accessible.role: Accessible.AlertMessage
         Accessible.name: text
     }
 
-    SourceCards {
-        id: cards
-        Layout.fillWidth: true
-        kind: step.choice.contentSource || ""
-        notes: step._notes(step.lacking)
-        onChosen: function(kind) {
-            step.picked({ contentSource: kind });
-        }
-    }
-
-    AlbumPicker {
+    SourceChoice {
+        id: picking
         link: step.link
-        wanted: step._source.setting === Source.Setting.ALBUM && !step.lacking.includes(step._source.right)
         serverUrl: step.serverUrl
         revision: step.revision
-        idText: step.choice.albumId || ""
-        names: step.choice.albumName || []
-        onChosen: function(idText, names) {
-            step.picked({ albumId: idText, albumName: names });
-        }
-    }
-
-    PeoplePicker {
-        link: step.link
-        wanted: step._source.setting === Source.Setting.PERSON && !step.lacking.includes(step._source.right)
-        serverUrl: step.serverUrl
-        revision: step.revision
-        idText: step.choice.personId || ""
-        names: step.choice.personName || []
-        onChosen: function(idText, names) {
-            step.picked({ personId: idText, personName: names });
+        values: step.choice
+        lacking: step.lacking
+        // The note above says what is missing.
+        unallowed: SourceChoice.Unallowed.HIDDEN
+        onPicked: function(changes) {
+            step.picked(changes);
         }
     }
 }

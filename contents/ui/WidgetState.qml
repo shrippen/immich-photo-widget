@@ -1,7 +1,6 @@
 import QtQuick
 
 import "Addresses.js" as Addresses
-import "Choice.js" as Choice
 import "ErrorKinds.js" as Errors
 import "PhotoSource.js" as Source
 import "ViewModes.js" as Views
@@ -53,10 +52,7 @@ QtObject {
         widgetId: state.widgetId
         serverUrl: state._serverUrl
         kind: state.settings.contentSource
-        ids: {
-            const setting = Source.row(kind).setting;
-            return setting === Source.Setting.NONE ? [] : Choice.ids(state.settings[setting]);
-        }
+        ids: Source.chosen(kind, state.settings)
         count: state.settings.photoCount
         useAll: state.settings.useAllPhotos
         // The photo of the day comes from all photos, not only from the newest ones.

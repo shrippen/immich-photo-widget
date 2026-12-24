@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -11,12 +12,31 @@ SettingsPage {
     id: photosPage
 
     readonly property bool isDaily: cfg_viewMode === Views.View.DAILY
-    readonly property string choiceSetting: Source.row(cfg_contentSource).setting
-    readonly property bool isAlbum:     choiceSetting === Source.Setting.ALBUM
-    readonly property bool isPeople:    choiceSetting === Source.Setting.PERSON
 
     // The steps of "Look for new photos", in seconds
     readonly property var refreshSteps: [60, 300, 3600, 86400]
+
+    // The optional rights the stored key does not have; the card of the source says so.
+    property var _lacking: []
+
+    // Plasma writes the settings one by one, so the question waits until both are there.
+    onCfg_serverUrlChanged: Qt.callLater(_askRights)
+    onCfg_keyRevisionChanged: Qt.callLater(_askRights)
+    Component.onCompleted: Qt.callLater(_askRights)
+
+    function _askRights() {
+        _lacking = [];
+        const server = cfg_serverUrl;
+        if (server === "" || cfg_keyRevision <= 0) {
+            return;
+        }
+        serverLink.checkStored(server, function(err, lacking) {
+            // Without an answer the pickers tell what is wrong.
+            if (!err && server === photosPage.cfg_serverUrl) {
+                photosPage._lacking = lacking;
+            }
+        });
+    }
 
     // ------------------------------------------------------------------
     // Helpers
@@ -52,45 +72,19 @@ SettingsPage {
             wrapMode: Text.Wrap
         }
 
-        SourceCards {
-            Layout.fillWidth: true
-            kind: cfg_contentSource
-            onChosen: function(kind) {
-                cfg_contentSource = kind;
-            }
-        }
-
-        // ── Album multi-picker ─────────────────────────────────────────
-        AlbumPicker {
+        SourceChoice {
             link: serverLink
-            wanted: isAlbum
             serverUrl: cfg_serverUrl
             revision: cfg_keyRevision
-            idText: cfg_albumId
-            names: cfg_albumName
+            values: Source.valuesOf(photosPage, "cfg_")
+            lacking: photosPage._lacking
             onFocused: function(tile) {
                 photosPage.reveal(tile);
             }
-            onChosen: function(idText, names) {
-                cfg_albumId = idText;
-                cfg_albumName = names;
-            }
-        }
-
-        // ── People multi-picker ────────────────────────────────────────
-        PeoplePicker {
-            link: serverLink
-            wanted: isPeople
-            serverUrl: cfg_serverUrl
-            revision: cfg_keyRevision
-            idText: cfg_personId
-            names: cfg_personName
-            onFocused: function(tile) {
-                photosPage.reveal(tile);
-            }
-            onChosen: function(idText, names) {
-                cfg_personId = idText;
-                cfg_personName = names;
+            onPicked: function(changes) {
+                for (const name in changes) {
+                    photosPage["cfg_" + name] = changes[name];
+                }
             }
         }
 
@@ -140,6 +134,13 @@ SettingsPage {
                     onValueModified: cfg_photoCount = value
                     Accessible.name: i18n("Number of photos")
                 }
+            }
+
+            QQC2.Label {
+                Layout.fillWidth: true
+                visible: cfg_contentSource === Source.Kind.THEMES
+                text: i18n("Themes show at most the %1 best photos per theme.", Source.BEST_MATCHES)
+                wrapMode: Text.Wrap
             }
 
             KanteSettingRow {

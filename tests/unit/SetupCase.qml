@@ -25,6 +25,8 @@ TestCase {
             property var albumName: []
             property string personId: ""
             property var personName: []
+            property string themes: ""
+            property string themeWord: ""
             property int photoCount: 5
             property bool useAllPhotos: false
             property bool shufflePhotos: false

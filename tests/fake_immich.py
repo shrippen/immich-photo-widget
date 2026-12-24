@@ -50,6 +50,12 @@ WEB_PAGE, NOTHING, SILENT = "web", "nothing", "silent"
 # first failure, `fail=late` answers rightly, but too late, `fail=drop` not at all.
 CHANGES = {}
 
+# POST /search/smart ranks every photo, as Immich does: those of BEST first. `smart=off` answers as
+# with the search by picture content switched off, `smart=none` as a server without it. The query
+# "nothing" finds nothing, as before the server has looked at the photos; "many" ranks FAVORITES,
+# "posed" the photos of POSED.
+# GET /v4/api/requests?bodies=1 has the searches' bodies.
+
 # `hold=search` keeps every answer to a path that starts so until the next /change.
 HOLD_LIMIT = 30
 
@@ -67,6 +73,9 @@ HOLD_LIMIT = 30
 
 # GET /v4/api/change?redirect=http://localhost:18283 sends the ping on to that computer.
 
+# GET /v4/api/change?memories=own,late puts these photos on this day a year ago instead of the
+# ones below; memories=none has nothing to remember.
+
 # The favorite marks written by the widget, until the next /change: { "own": True }
 MARKED = {}
 
@@ -74,6 +83,12 @@ MARKED = {}
 REQUESTS = []
 # For the tests alone.
 TEST_PATHS = ("requests", "change", "source", "database")
+# [path, body] of every search: GET /v4/api/requests?bodies=1
+SEARCHED = []
+# The photos a smart search ranks first, by its query
+BEST = {"snow": ["other-album"]}
+SEARCH_OFF = "Smart search is not enabled"
+MAX_SIZE = 1000
 # The same with the key that came along: GET /v4/api/requests?keys=1
 KEYED = []
 
@@ -92,6 +107,11 @@ ASSETS = [
 ]
 # Joins the shared album when a test sets `added`.
 LATE_ASSET = asset("late", albums=["shared"])
+# What Immich remembers: (years ago, photos), newest first as the server sends them. Like Immich
+# up to v2 it has videos, and the fake also sends archived ones: the widget leaves both out.
+MEMORIES = [(1, ["own", "video", "archived"]), (6, ["daughters", "other-album"])]
+
+
 def source(name):
     """A page of the widget, its translations or its settings."""
     folders = {TRANSLATIONS: PAGES.parent.parent / "translate", SETTINGS: PAGES.parent / "config"}
@@ -398,7 +418,7 @@ class Handler(BaseHTTPRequestHandler):
     def for_tests(self, path, query):
         """What a test asks of the server itself; these never fail."""
         if path == "requests":
-            return self.answer((REQUESTS, KEYED)["keys" in query])
+            return self.answer(SEARCHED if "bodies" in query else (REQUESTS, KEYED)["keys" in query])
         if path == "change":
             CHANGES.clear()
             CHANGES.update(query)
@@ -419,8 +439,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.for_tests(path, query)
         if path == "server/ping":
             return self.answer({"res": "pong"})
-        if path == "api-keys/me":
-            return self.key_record()
+        records = {"api-keys/me": self.key_record, "memories": lambda: self.memories(version, query)}
+        if path in records:
+            return records[path]()
         if path == "albums":
             return self.answer(album_list(version, query))
         if parts[0] == "albums":
@@ -506,6 +527,25 @@ class Handler(BaseHTTPRequestHandler):
             body["assets"] = [shaped(a, version, True) for a in inside]
         return self.answer(body)
 
+    def memories(self, version, query):
+        """GET /memories. `for` is the day; Immich 3.0 wants a time on it, v4 none, v2 takes both."""
+        day, _, clock = query.get("for", "").partition("T")
+        if (version == 3 and not clock) or (version >= 4 and clock):
+            return self.answer({"message": "for: Invalid input"}, 400)
+
+        years = MEMORIES
+        if "memories" in CHANGES:
+            years = [] if CHANGES["memories"] == "none" else [(1, changed("memories"))]
+
+        known = {a["id"]: a for a in listed(ASSETS + [LATE_ASSET] + POSED)}
+        body = []
+        for ago, names in years:
+            year = int(day[:4]) - ago
+            found = [dict(shaped(known[n], version, False), isTrashed=False) for n in names if n in known]
+            body.append({"id": f"memory-{year}", "type": "on_this_day", "data": {"year": year},
+                         "assets": found})
+        return self.answer(body)
+
     def people(self, page):
         everyone = [{"id": f"p{n}", "name": "" if n == 0 else f"Person {n}"} for n in range(PEOPLE)]
         start = (page - 1) * PEOPLE_PAGE
@@ -518,6 +558,9 @@ class Handler(BaseHTTPRequestHandler):
         chosen = query.get("albumIds", []) + query.get("personIds", [])
         if version is None or not self.is_allowed(path, chosen):
             return None
+        SEARCHED.append([self.path, query])
+        if path == "search/smart":
+            return self.smart(query, version)
 
         person = (query.get("personIds") or [None])[0]
         everything = POSED if query.get("albumIds") == ["posed"] else ASSETS
@@ -533,6 +576,28 @@ class Handler(BaseHTTPRequestHandler):
         if path == "search/random":
             return self.answer(found[:size])
         return self.answer({"message": "Not found"}, 404)
+
+    def smart(self, query, version):
+        """POST /search/smart: no threshold, the best first. Without `filter` or `cursor` every
+        version counts pages, v4 too."""
+        off = CHANGES.get("smart")
+        if off == "none":
+            return self.answer({"message": "Cannot POST " + self.path}, 404)
+        if off == "off":
+            return self.answer({"message": SEARCH_OFF, "statusCode": 400}, 400)
+
+        words, size = query.get("query", ""), query.get("size", 100)
+        if not words or not 1 <= size <= MAX_SIZE:
+            return self.answer({"message": "Bad Request"}, 400)
+        pools = {"nothing": [], "many": FAVORITE_ASSETS, "posed": POSED}
+        pool = listed(pools.get(words, ASSETS))
+        best = BEST.get(words, [])
+        found = sorted((shaped(a, version, query.get("withExif")) for a in pool if matches(a, query, version)),
+                       key=lambda a: best.index(a["id"]) if a["id"] in best else len(best))
+        number = query.get("page", 1)
+        start = (number - 1) * size
+        following = str(number + 1) if len(found) > start + size else None
+        return self.answer({"assets": {"items": found[start:start + size], "nextPage": following}})
 
     def page(self, found, query, size, version):
         """v2 and v3 count pages, v4 hands out a cursor."""

@@ -210,6 +210,75 @@ msgstr "Bare bilder fra albumene dine."
 msgid "Photos with certain people."
 msgstr "Bilder med bestemte personer."
 
+msgid "Themes"
+msgstr "Temaer"
+
+msgid "Photos that show what you pick."
+msgstr "Bilder som viser det du velger."
+
+msgid "Beach"
+msgstr "Strand"
+
+msgid "Snow"
+msgstr "Snø"
+
+msgid "Mountains"
+msgstr "Fjell"
+
+msgid "Flowers"
+msgstr "Blomster"
+
+msgid "Animals"
+msgstr "Dyr"
+
+msgid "Food"
+msgstr "Mat"
+
+msgid "Celebrations"
+msgstr "Fester"
+
+msgid "Or type a word of your own:"
+msgstr "Eller skriv et eget ord:"
+
+msgid "Not the right photos? Try the English word."
+msgstr "Passer ikke bildene? Prøv det engelske ordet."
+
+msgid "e.g. bicycle"
+msgstr "f.eks. sykkel"
+
+msgid "Choose at least one theme or type a word."
+msgstr "Velg minst ett tema eller skriv et ord."
+
+msgid "No theme chosen"
+msgstr "Ingen tema valgt"
+
+msgid "Please choose a theme in the settings."
+msgstr "Velg et tema i innstillingene."
+
+msgid "Themes not possible"
+msgstr "Temaer er ikke mulig"
+
+msgid "Your photo server cannot search inside pictures. Please choose another source in the settings."
+msgstr "Bildeserveren din kan ikke søke i innholdet i bilder. Velg en annen kilde i innstillingene."
+
+msgid "Nothing found"
+msgstr "Ingenting funnet"
+
+msgid "Image search not answering"
+msgstr "Bildesøket svarer ikke"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "Bildesøket på fotoserveren din svarer ikke akkurat nå. Miniprogrammet fortsetter å prøve; eller velg en annen kilde i innstillingene."
+
+msgid "Themes show at most the %1 best photos per theme."
+msgstr "Temaer viser høyst de %1 beste bildene per tema."
+
+msgid "No photos for your themes yet. New photos appear here by themselves."
+msgstr "Ingen bilder til temaene dine ennå. Nye bilder dukker opp her av seg selv."
+
+msgid "No photos for “%1” yet. New photos appear here by themselves."
+msgstr "Ingen bilder til «%1» ennå. Nye bilder dukker opp her av seg selv."
+
 msgid "New photo: %1"
 msgstr "Nytt bilde: %1"
 
@@ -526,3 +595,17 @@ msgstr "nåværende"
 
 msgid "upcoming"
 msgstr "kommer"
+
+msgid "On this day"
+msgstr "På denne dagen"
+
+msgid "Photos from this day in earlier years."
+msgstr "Bilder fra denne dagen i tidligere år."
+
+msgid "show photos from earlier years"
+msgstr "vise bilder fra tidligere år"
+
+msgid "%1 year ago"
+msgid_plural "%1 years ago"
+msgstr[0] "for %1 år siden"
+msgstr[1] "for %1 år siden"

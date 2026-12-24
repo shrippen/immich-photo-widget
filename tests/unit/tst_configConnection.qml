@@ -540,6 +540,17 @@ TestCase {
         verify(card(page).visible);
     }
 
+    // Keys from before “On this day” lack its right: said only once that source is chosen.
+    function test_memoryRight() {
+        change("rights=asset.read,asset.view,asset.update,album.read,person.read");
+        const note = "The key is missing: memory.read (show photos from earlier years). Everything else works.";
+        const page = openStored("key");
+        tryVerify(function() { return card(page).visible; });
+        verify(!says(page, note));
+        page.cfg_contentSource = "memories";
+        tryVerify(function() { return says(page, note); });
+    }
+
     // A key from before there were faces to read is not nagged.
     function test_missingFaceRight() {
         change("rights=asset.read,asset.view,asset.update,album.read,person.read");

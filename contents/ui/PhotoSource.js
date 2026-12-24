@@ -1,11 +1,13 @@
 .pragma library
+.import "Choice.js" as Choice
 .import "ErrorKinds.js" as Errors
 .import "ImmichApi.js" as API
 .import "Permissions.js" as Permissions
+.import "Themes.js" as Themes
 
 // Turns the chosen source into batches of photos, so a library of any size stays small in
-// memory. A source is a list of streams, one per album or person; each batch takes the next page
-// of every stream.
+// memory. A source is a list of streams, one per album, person or theme; each batch takes the
+// next page of every stream.
 //
 //   settings ──open()──► source { streams } ──nextBatch()──► photos, again and again
 
@@ -13,29 +15,47 @@ var Kind = {
     RECENT: "recent",
     FAVORITES: "favorites",
     RANDOM: "random",
+    MEMORIES: "memories",
     ALBUM: "album",
-    PEOPLE: "people"
+    PEOPLE: "people",
+    THEMES: "themes"
 };
 
-// The setting that holds the chosen ids of a source.
-var Setting = {
-    NONE: "",
-    ALBUM: "albumId",
-    PERSON: "personId"
+// What a source lets the user choose. SourceChoice.qml has what to choose from for each.
+//   settings      the names of the settings that hold the choice
+//   read(values)  the chosen ids, from what has those settings as properties
+var Pick = {
+    NONE: { settings: [], read: function() { return []; } },
+    ALBUM: {
+        settings: ["albumId", "albumName"],
+        read: function(values) { return Choice.ids(values.albumId || ""); }
+    },
+    PERSON: {
+        settings: ["personId", "personName"],
+        read: function(values) { return Choice.ids(values.personId || ""); }
+    },
+    THEMES: {
+        settings: ["themes", "themeWord"],
+        read: function(values) { return Themes.chosen(values.themes || "", values.themeWord || ""); }
+    }
 };
 
-// How the photos of a source are read: page by page, as random picks, or an album as a whole.
+// How the photos of a source are read: page by page, as random picks, an album as a whole,
+// what Immich remembers for today, or the best matches of a search by picture content.
 var Reading = {
     PAGES: "pages",
     RANDOM: "random",
-    ALBUM: "album"
+    ALBUM: "album",
+    MEMORIES: "memories",
+    SMART: "smart"
 };
 
 // One row per source, in the order of the settings:
 //   filters(ids)  one search filter per stream
 //   reading       see Reading
-//   setting       where the choice is stored; NONE: nothing to choose
+//   pick          see Pick
 //   missing       the error while nothing is chosen
+//   empty         the error when the source has no photo
 //   canBeGone     whether the server may lose what was chosen
 //   right         what the key needs for the choice, beyond what every source needs; "": nothing
 var SOURCES = [
@@ -43,8 +63,9 @@ var SOURCES = [
         kind: Kind.RECENT,
         filters: function() { return [{}]; },
         reading: Reading.PAGES,
-        setting: Setting.NONE,
+        pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: false,
         right: ""
     },
@@ -52,8 +73,9 @@ var SOURCES = [
         kind: Kind.FAVORITES,
         filters: function() { return [{ isFavorite: true }]; },
         reading: Reading.PAGES,
-        setting: Setting.NONE,
+        pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: false,
         right: ""
     },
@@ -61,17 +83,30 @@ var SOURCES = [
         kind: Kind.RANDOM,
         filters: function() { return [{}]; },
         reading: Reading.RANDOM,
-        setting: Setting.NONE,
+        pick: Pick.NONE,
         missing: Errors.ErrorKind.NONE,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: false,
         right: ""
+    },
+    {
+        kind: Kind.MEMORIES,
+        // For the newest photos, shown on a day without any to remember.
+        filters: function() { return [{}]; },
+        reading: Reading.MEMORIES,
+        pick: Pick.NONE,
+        missing: Errors.ErrorKind.NONE,
+        empty: Errors.ErrorKind.EMPTY,
+        canBeGone: false,
+        right: Permissions.Right.MEMORIES
     },
     {
         kind: Kind.ALBUM,
         filters: function(ids) { return ids.map(function(id) { return { albumIds: [id] }; }); },
         reading: Reading.ALBUM,
-        setting: Setting.ALBUM,
+        pick: Pick.ALBUM,
         missing: Errors.ErrorKind.NO_ALBUM,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: true,
         right: Permissions.Right.ALBUMS
     },
@@ -80,35 +115,98 @@ var SOURCES = [
         // One stream each: several ids in one search mean "all of them in one photo".
         filters: function(ids) { return ids.map(function(id) { return { personIds: [id] }; }); },
         reading: Reading.PAGES,
-        setting: Setting.PERSON,
+        pick: Pick.PERSON,
         missing: Errors.ErrorKind.NO_PERSON,
+        empty: Errors.ErrorKind.EMPTY,
         canBeGone: true,
         right: Permissions.Right.PEOPLE
+    },
+    {
+        kind: Kind.THEMES,
+        filters: function(ids) { return ids.map(Themes.filter); },
+        reading: Reading.SMART,
+        pick: Pick.THEMES,
+        missing: Errors.ErrorKind.NO_THEME,
+        empty: Errors.ErrorKind.NO_MATCH,
+        canBeGone: false,
+        right: ""
     }
 ];
 
 const BATCH_SIZE = 250;
+// The most photos of one theme. Immich ranks every photo and sets no limit: after its best come
+// ever less fitting ones. As many as Immich itself sends where none is asked for.
+const BEST_MATCHES = 100;
 
 // The row of a source; an unknown one, e.g. a typo in the config file, counts as recent.
 function row(kind) {
     return SOURCES.find(function(source) { return source.kind === kind; }) || SOURCES[0];
 }
 
-// settings: { server, key, kind, ids, count (null: all photos), shuffle }
+// The settings of each choice, e.g. [["albumId", "albumName"], …]
+function picks() {
+    return SOURCES.map(function(source) { return source.pick.settings; })
+                  .filter(function(settings) { return settings.length > 0; });
+}
+
+// Source and choices out of what has the settings as properties, e.g. a page with prefix "cfg_"
+function valuesOf(settings, prefix = "") {
+    const values = {};
+    ["contentSource"].concat(...picks()).forEach(function(name) {
+        values[name] = settings[prefix + name];
+    });
+    return values;
+}
+
+// The chosen ids of a source
+function chosen(kind, settings) {
+    return row(kind).pick.read(settings);
+}
+
+// The word of one's own among the chosen ids, "" without one
+function wordOf(ids) {
+    // Only where nothing else is searched for, so a message can name it.
+    return ids.length === 1 ? Themes.word(ids) : "";
+}
+
+// The day on this computer's calendar, not the one of UTC, e.g. "2026-12-24"
+function dayOf(date) {
+    return Qt.formatDate(date, "yyyy-MM-dd");
+}
+
+// Whether the source is of an earlier day; only what Immich remembers has one.
+function isOutdated(source) {
+    return source.day !== "" && source.day !== dayOf(new Date());
+}
+
+// How many photos one request asks for
+function _sizeOf(source, count) {
+    if (source.reading === Reading.SMART) {
+        return Math.min(count || BEST_MATCHES, BEST_MATCHES);
+    }
+    return count === null || source.reading === Reading.ALBUM ? BATCH_SIZE : count;
+}
+
+// settings: { server, key, kind, ids, count (null: all photos), shuffle, hidden (ids, optional) }
 function open(settings) {
     const source = row(settings.kind);
     const isAlbum = source.reading === Reading.ALBUM;
-    const wantsAll = settings.count === null || isAlbum;
+    // Only the best are wanted: one page, never random ones.
+    const isSmart = source.reading === Reading.SMART;
+    const wantsAll = !isSmart && (settings.count === null || isAlbum);
     const isRandom = source.reading === Reading.RANDOM || (settings.shuffle && wantsAll);
 
     return {
         settings: settings,
         random: isRandom,
+        day: source.reading === Reading.MEMORIES ? dayOf(new Date()) : "",
+        // The ids of that day's memories, none where the newest photos stand in.
+        remembered: [],
         // One page of `count` photos, or pages until the end.
         single: !wantsAll && !isRandom,
         // Counts the batches asked for; the answer to an earlier one is dropped.
         turn: 0,
-        size: settings.count === null || isAlbum ? BATCH_SIZE : settings.count,
+        size: _sizeOf(source, settings.count),
         streams: source.filters(settings.ids).map(function(filter) {
             return { filter: filter, next: null, done: false, tried: false };
         })
@@ -157,7 +255,7 @@ function _search(source, stream, callback) {
         return;
     }
 
-    API.searchPage(s.server, s.key, stream.filter, source.size, stream.next, function(err, page) {
+    const read = function(err, page) {
         if (err) {
             callback(err, null);
             return;
@@ -167,12 +265,41 @@ function _search(source, stream, callback) {
             next: page.next,
             done: source.single || page.next === null
         }));
+    };
+    if (row(s.kind).reading === Reading.SMART) {
+        API.searchSmart(s.server, s.key, stream.filter, source.size, read);
+        return;
+    }
+    API.searchPage(s.server, s.key, stream.filter, source.size, stream.next, read);
+}
+
+// A day without a photo to remember, or with all of them hidden, goes on as "recent" does.
+function _remember(source, stream, callback) {
+    const s = source.settings;
+    source.remembered = [];
+    API.memoryPhotos(s.server, s.key, source.day, function(err, photos) {
+        if (err) {
+            callback(err, null);
+            return;
+        }
+        const hidden = s.hidden || [];
+        if (photos.every(function(p) { return hidden.includes(p.id); })) {
+            _search(source, stream, callback);
+            return;
+        }
+        source.remembered = photos.map(function(p) { return p.id; });
+        callback(null, _step(stream, photos, { done: true }));
     });
 }
 
 function _readStream(source, stream, callback) {
     const s = source.settings;
-    if (row(s.kind).reading !== Reading.ALBUM || stream.tried) {
+    const reading = row(s.kind).reading;
+    if (reading === Reading.MEMORIES && !stream.tried) {
+        _remember(source, stream, callback);
+        return;
+    }
+    if (reading !== Reading.ALBUM || stream.tried) {
         _search(source, stream, callback);
         return;
     }
