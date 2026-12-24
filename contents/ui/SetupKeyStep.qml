@@ -32,6 +32,9 @@ SetupStep {
         field.forceActiveFocus(Qt.TabFocusReason);
     }
 
+    // A key is for the address it was typed for, never for another one.
+    onServerChanged: field.clear()
+
     heading: i18n("Make a key in Immich and paste it here.")
 
     // A hint, not a message: as a callout it pushes the field out of a small widget.

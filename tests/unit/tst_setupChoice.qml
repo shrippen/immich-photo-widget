@@ -102,4 +102,13 @@ SetupCase {
         compare(s.settings[data.ids], data.id);
         compare(s.settings[data.names], ["Old"]);
     }
+
+    // A stored text without a single id is no choice.
+    function test_noId() {
+        const s = open({ contentSource: "album", albumId: "," });
+        toPhotos(s);
+        verify(!item(s, "next").enabled);
+        verify(item(s, "chooseNote").visible);
+        compare(item(s, "chooseNote").text, "Choose at least one album.");
+    }
 }

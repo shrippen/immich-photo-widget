@@ -22,14 +22,33 @@ SetupCase {
         compare(stored(), "");
     }
 
-    function test_serverGoneAtKey() {
+    // The same words as in step 1, with their hint about http.
+    function test_serverGoneAtKey_data() {
+        return [
+            { tag: "http typed", address: server, says: "Please check it or leave out http://." },
+            { tag: "bare", address: host, says: "No photo server answers at this address. Please check it." }
+        ];
+    }
+
+    function test_serverGoneAtKey(data) {
         const s = open();
-        toKey(s);
+        toKey(s, data.address);
         change("fail=503");
         item(s, "key").text = "key";
         next(s);
         tryCompare(item(s, "problem"), "visible", true);
-        compare(problem(s), "No photo server answers at this address. Please check it.");
+        verify(problem(s).endsWith(data.says), problem(s));
+    }
+
+    // A stored https address which no longer answers
+    function test_httpsGoneAtKey() {
+        store("key", "https://127.0.0.1:18283/v4");
+        const s = open({ serverUrl: "https://127.0.0.1:18283/v4", keyRevision: 1, setupOpen: true });
+        back(s);
+        reach(s, SetupView.Step.KEY);
+        item(s, "key").text = "key";
+        next(s);
+        tryVerify(function() { return problem(s).includes("starts with “http://”"); });
     }
 
     function test_lockedWallet() {
