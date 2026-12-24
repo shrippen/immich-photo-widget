@@ -11,6 +11,8 @@ T.AbstractButton {
 
     // The photo on screen as a data URI, "" while there is none.
     property string photo: ""
+    // Of this photo, see PhotoCaption
+    property var info: null
     property int orientation: Qt.Horizontal
     // Whether the full view is open, and whether it was when the press began: Plasma closes it as
     // soon as it loses the focus, and the click that follows would open it again.
@@ -28,7 +30,8 @@ T.AbstractButton {
     focusPolicy: Qt.TabFocus
     padding: Kirigami.Units.smallSpacing / 2
     Accessible.role: Accessible.Button
-    Accessible.name: i18n("Show photo")
+    // With date and place where known, e.g. "Show photo, Hamburg, June 2019".
+    Accessible.name: [i18n("Show photo"), words.text].filter(Boolean).join(", ")
     Accessible.onPressAction: {
         _remember();
         clicked();
@@ -41,6 +44,14 @@ T.AbstractButton {
     Keys.onEnterPressed: {
         _remember();
         clicked();
+    }
+
+    // For its words alone: the date and place as the caption writes them.
+    PhotoCaption {
+        id: words
+        visible: false
+        info: compact.info
+        showPeople: false
     }
 
     MouseArea {
