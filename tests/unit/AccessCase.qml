@@ -220,7 +220,10 @@ TestCase {
         fields[0].text = server;
         fields[1].text = "typo";
         controls(view).find(function(c) { return c.text === "Connect"; }).clicked();
-        tryVerify(function() { return find(view, isCallout); });
+        // Refused, not only asked: "Connecting…" is a callout, too.
+        tryVerify(function() {
+            return find(view, function(i) { return isCallout(i) && i.text.includes("API key"); });
+        });
         return view;
     }
 
