@@ -21,8 +21,6 @@ COPIES = {"Kante", "KantePlasma"}
 OWN_STYLE = re.compile(r'"#[0-9a-fA-F]{3,8}"|\bQt\.rgba\b|\bfont\.family\b'
                        r'|\bQt\.(?:alpha|darker|lighter)\(Kirigami\.|\bborder\.width:\s*\d'
                        r'|\bKirigami\.Theme\.(?:smallFont|focusColor)\b')
-# Files that still have their own, each with why.
-OWN_STYLE_LEFT = {}
 PLUGIN = json.loads((ROOT / "metadata.json").read_text(encoding="utf-8"))["KPlugin"]
 DOMAIN = f"plasma_applet_{PLUGIN['Id']}"
 LANGS = sorted(po.stem for po in (ROOT / "translate").glob("*.po"))
@@ -184,7 +182,7 @@ class Package(unittest.TestCase):
     def test_no_own_colours_or_fonts(self):
         offending = {f.name for f in own_files("*") if f.suffix in (".qml", ".js")
                      and OWN_STYLE.search(f.read_text(encoding="utf-8"))}
-        self.assertEqual(offending, set(OWN_STYLE_LEFT))
+        self.assertEqual(offending, set())
 
     def test_kante_stays_system(self):
         # System is the default: nothing chooses another kind. Its update check asks GitHub.
