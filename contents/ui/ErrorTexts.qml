@@ -293,8 +293,8 @@ QtObject {
     }
 
     // The same in the setup.
-    function setupRefusal(error) {
-        return _rows[error.kind].setup || refusal(error);
+    function setupRefusal(error, typed = "") {
+        return _rows[error.kind].setup || refusal(error, typed);
     }
 
     function settingsText(kind) {

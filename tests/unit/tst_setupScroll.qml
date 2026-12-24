@@ -119,4 +119,19 @@ TestCase {
         item(view, "key").forceActiveFocus(Qt.TabFocusReason);
         tryVerify(function() { return isSeen(view, "problem"); });
     }
+
+    // Another sentence in a message already there is scrolled to as well.
+    function test_newWords() {
+        const view = atKey();
+        item(view, "key").text = "wrong";
+        item(view, "next").clicked();
+        tryVerify(function() { return item(view, "problem").visible; });
+        wait(200);
+        item(view, "openImmich").forceActiveFocus(Qt.TabFocusReason);
+        wait(100);
+        scrollDown(view);
+        verify(!isSeen(view, "problem"));
+        view._problem = "Something else is wrong now.";
+        tryVerify(function() { return isSeen(view, "problem"); });
+    }
 }

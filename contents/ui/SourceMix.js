@@ -205,6 +205,17 @@ function _ask(source, part, isShort) {
             part.isStale = !!err;
             isDone(err);
         });
+    } else if (Pool.isReading(part)) {
+        if (part.reads >= Pool.ROUND_READS) {
+            return;
+        }
+        // The round goes with the list there is.
+        part.isBusy = true;
+        part.isSlow = true;
+        Pool.resume(part, function(err) {
+            part.isStale = !!err;
+            isDone(err);
+        });
     } else if (isShort && !part.isRead && part.fills < MAX_FILLS) {
         part.isBusy = true;
         part.fills++;
@@ -224,6 +235,7 @@ function _prepare(source) {
             source.parts[at] = part = Pool.make(part.kind, part.settings);
         }
         part.fills = 0;
+        part.reads = 0;
         part.isStale = part.isStale || source.isRenewing;
         // With nothing to show, or after a while, a failed one is asked again.
         if (source.isRenewing || isEmpty || Date.now() - part.failedAt >= retry) {
@@ -288,8 +300,14 @@ function nextBatch(source, callback, hidden = []) {
         }
         const plan = _plan(source, hidden);
         source.parts.forEach(function(part, at) {
-            _ask(source, part, plan.takes[at].photos.length < plan.share);
+            // An answer at once has run step() again: that one goes on.
+            if (source.wake === step) {
+                _ask(source, part, plan.takes[at].photos.length < plan.share);
+            }
         });
+        if (source.wake !== step) {
+            return;
+        }
         const hasSome = plan.takes.some(function(take) { return take.photos.length > 0; });
         const isAwaited = source.parts.some(function(part) {
             return part.isBusy && !(hasSome && (isLate || part.isSlow));

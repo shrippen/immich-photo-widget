@@ -5,6 +5,7 @@ import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 import "Kante"
 import "KantePlasma"
+import "Addresses.js" as Addresses
 import "ErrorKinds.js" as Errors
 import "PhotoSource.js" as Source
 
@@ -32,6 +33,8 @@ Rectangle {
     // What was typed, and the address the server answered at.
     property string _address: ""
     property string _server: ""
+    // The stored address, as last seen
+    property string _known: ""
     // What is shown as chosen: the settings, and over them what was picked here (_choice). Only
     // what was picked is stored with "Done".
     readonly property var _stored: Source.valuesOf(settings)
@@ -86,6 +89,8 @@ Rectangle {
         settings: setup.settings
         onTaking: function(used) {
             setup._server = used;
+            // Written by the setup itself, so no news to _takeStored.
+            setup._know(used);
             // First of all, so the photos do not show in between.
             setup.settings.setupOpen = true;
         }
@@ -198,9 +203,11 @@ Rectangle {
                 _isSentBack = true;
                 step = SetupView.Step.ADDRESS;
             }
-            _problem = errorTexts.setupRefusal(err);
+            _problem = errorTexts.setupRefusal(err, _address);
             return;
         }
+        // Stored now: typed without https:// it would pass for another address.
+        _address = settings.serverUrl;
         _lacking = lacking;
         // The field and its key go with the step.
         step = SetupView.Step.PHOTOS;
@@ -218,10 +225,68 @@ Rectangle {
         settings.setupOpen = false;
     }
 
+    // With or without "http://" it is the same server.
+    function _isSame(address, otherAddress) {
+        return Addresses.shownAddress(_link.cleanUrl(address))
+               === Addresses.shownAddress(_link.cleanUrl(otherAddress));
+    }
+
+    // The stored address from now on. Albums and people picked here belong to the server before.
+    function _know(url) {
+        if (!_isSame(url, _known)) {
+            _dropPicks();
+        }
+        _known = url;
+    }
+
+    // An address stored meanwhile, e.g. on the settings page, is newer than the one here, unless
+    // another one was typed. A question about the old one no longer counts: its answer would
+    // write the old address back.
+    function _takeStored() {
+        const url = _link.cleanUrl(settings.serverUrl);
+        // Known already, or none: the last one stays what typed ones are compared with.
+        if (url === "" || url === _known) {
+            return;
+        }
+        const before = _known;
+        _know(url);
+        const typed = step === SetupView.Step.ADDRESS ? page.item.address.trim() : _server;
+        if (typed !== "" && !_isSame(typed, before)) {
+            return;
+        }
+
+        _flow.cancel();
+        _address = settings.serverUrl;
+        _server = _known;
+        _problem = "";
+        _isAway = false;
+        if (step === SetupView.Step.PHOTOS) {
+            _lacking = [];
+            _askStored();
+        }
+    }
+
+    // Albums and people picked here are the old server's; source and themes hold on any.
+    function _dropPicks() {
+        const kept = Object.assign({}, _choice);
+        for (const name of Source.Pick.ALBUM.settings.concat(Source.Pick.PERSON.settings)) {
+            delete kept[name];
+        }
+        _choice = kept;
+    }
+
+    Connections {
+        target: setup.settings
+        function onServerUrlChanged() {
+            setup._takeStored();
+        }
+    }
+
     // Begins at the first open step.
     Component.onCompleted: {
         _address = settings.serverUrl;
         _server = _link.cleanUrl(settings.serverUrl);
+        _known = _server;
         if (!_isKept) {
             return;
         }

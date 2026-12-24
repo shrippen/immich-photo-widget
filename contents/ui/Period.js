@@ -131,7 +131,7 @@ function inTurns(lists, most) {
 // Reads the next photos of one stream which is limited: of the next few years in the order of the
 // slices, and of further ones until there are `most`, or any where no number is wanted.
 // slices: [{ limits, next, done }]; ask(limits, next, callback(err, { photos, next, done }))
-// callback(err, { photos, isCut, apply() }); apply() moves the slices on.
+// callback(err, { photos, isCut, asked (slices), apply() }); apply() moves the slices on.
 function read(slices, ask, most, callback) {
     const asked = [];
     const answers = [];
@@ -145,7 +145,8 @@ function read(slices, ask, most, callback) {
         let error = null;
         const isEnough = most === Infinity ? found > 0 : found >= most;
         if (waiting === 0 || isEnough) {
-            callback(null, { photos: inTurns(lists, most), isCut: found > most, apply: function() {
+            callback(null, { photos: inTurns(lists, most), isCut: found > most, asked: asked,
+                             apply: function() {
                 answers.forEach(function(a) { Object.assign(a.slice, a.state); });
             } });
             return;

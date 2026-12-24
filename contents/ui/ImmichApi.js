@@ -186,7 +186,33 @@ function checkKey(server, key, callback) {
 // ---------------------------------------------------------------------------
 
 function _photoQuery(filter, size) {
-    return Object.assign({ size: size }, PHOTO_FILTER, filter);
+    // withExif: before v2.5 only there do the searches tell the shape of a photo.
+    return Object.assign({ size: size, withExif: true }, PHOTO_FILTER, filter);
+}
+
+// The values of exifInfo.orientation that turn a photo on its side.
+const SIDEWAYS = ["5", "6", "7", "8", "-90", "90"];
+
+// The shape of a photo as it is seen, e.g. { width: 3000, height: 4000 }, or null where Immich
+// tells none. From v2.5 `width` and `height` are turned as seen already; before there are only
+// the numbers of the file and how to turn them.
+function _shapeOf(asset) {
+    if (asset.width > 0 && asset.height > 0) {
+        return { width: asset.width, height: asset.height };
+    }
+    const exif = asset.exifInfo || {};
+    if (!(exif.exifImageWidth > 0 && exif.exifImageHeight > 0)) {
+        return null;
+    }
+    const isTurned = SIDEWAYS.includes(String(exif.orientation));
+    return { width: isTurned ? exif.exifImageHeight : exif.exifImageWidth,
+             height: isTurned ? exif.exifImageWidth : exif.exifImageHeight };
+}
+
+// The photos of a list, each with its `shape` where known.
+function _shaped(assets) {
+    assets.forEach(function(asset) { asset.shape = _shapeOf(asset); });
+    return assets;
 }
 
 // Whether a photo is still shown: error GONE when it was deleted, trashed, archived or locked.
@@ -223,12 +249,14 @@ function searchPage(server, key, filter, size, next, callback) {
         } else if (found.nextPage) {
             following = { page: Number(found.nextPage) };
         }
-        callback(null, { photos: found.items, next: following });
+        callback(null, { photos: _shaped(found.items), next: following });
     });
 }
 
 function searchRandom(server, key, filter, size, callback) {
-    _json(server, key, "search/random", _photoQuery(filter, size), callback);
+    _json(server, key, "search/random", _photoQuery(filter, size), function(err, photos) {
+        callback(err, err ? null : _shaped(photos));
+    });
 }
 
 // Immich's answer, with status 400, while searching by picture content is switched off
@@ -262,8 +290,14 @@ function searchSmart(server, key, filter, size, callback) {
             return;
         }
         const found = data.assets;
-        callback(null, { photos: found.items, next: found.nextPage ? { page: Number(found.nextPage) } : null });
+        callback(null, { photos: _shaped(found.items), next: found.nextPage ? { page: Number(found.nextPage) } : null });
     });
+}
+
+// Shared with people. Immich also calls an album shared which only has a public link.
+function _isShared(album) {
+    return album.shared === true
+           && (album.albumUsers || []).some(function(u) { return u.role !== "owner"; });
 }
 
 // An album: { name, shared, photos }. The photos as the server lists them, or null from v3 on, where
@@ -276,8 +310,8 @@ function readAlbum(server, key, albumId, callback) {
         }
         callback(null, {
             name: album.albumName || "",
-            shared: album.shared === true,
-            photos: Array.isArray(album.assets) ? album.assets.filter(_isShown) : null
+            shared: _isShared(album),
+            photos: Array.isArray(album.assets) ? _shaped(album.assets.filter(_isShown)) : null
         });
     });
 }
@@ -303,7 +337,7 @@ function memoryPhotos(server, key, day, callback) {
                 photos.push(a);
             });
         });
-        callback(null, photos);
+        callback(null, _shaped(photos));
     };
 
     _askMemories(server, key, day, function(err, memories) {
@@ -412,6 +446,11 @@ function readPhoto(server, key, assetId, faces, callback) {
             const info = _infoOf(asset);
             if (boxes !== null) {
                 info.faces = boxes;
+            }
+            // Kept with the photo, so kept ones pair too.
+            const shape = _shapeOf(asset);
+            if (shape !== null) {
+                info.shape = shape;
             }
             callback(null, { isFavorite: asset.isFavorite === true, info: info, refusedFaces: isRefused });
         });

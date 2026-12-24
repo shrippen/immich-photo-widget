@@ -41,7 +41,7 @@ QtObject {
     property string widgetId: ""
 
     // What came of it
-    readonly property var photos: _news.woven(_unhidden(_list))
+    readonly property var photos: _unhidden(_list)
     // There are photos, but each one is hidden.
     readonly property bool allHidden: !loading && _list.length > 0 && photos.length === 0
     // The source the photos are of; it lags behind chosenSource until the list is emptied.
@@ -100,6 +100,8 @@ QtObject {
     }
     property var _source: null
     readonly property AskOnce _askOnce: AskOnce {}
+    // The source of the question asked at once: its answer is no regular list.
+    property var _question: null
     property int _batches: 0
     property bool _trimmed: false
     // Due for a refresh, which waits for the end of the list.
@@ -157,6 +159,7 @@ QtObject {
     onPhotosChanged: _askOnce.see(photos)
 
     onHiddenChanged: {
+        _askOnce.hide(hidden);
         _keeper.forget(Array.from(hidden));
         Qt.callLater(_fillUp);
     }
@@ -202,7 +205,7 @@ QtObject {
     // At once; an answer with nothing new is said as "all hidden" or "empty", with the usual pauses.
     function _askAnew() {
         if (_askOnce.take()) {
-            _restart(null);
+            _question = _restart(null);
         } else if (_all.length === 0) {
             _replace([], null);
         }
@@ -298,18 +301,20 @@ QtObject {
         return true;
     }
 
-    // The slideshow has reached the last photo.
-    function reachedEnd() {
+    // The slideshow has reached the last photo. shown: the ids on screen, which stay in front of
+    // a list begun anew; without them the last photo does.
+    function reachedEnd(shown) {
         // Kept photos just start over.
         if (loading || !_source || _keeper.standIn !== null) {
             return;
         }
+        const front = shown || photos.slice(-1).map(function(p) { return p.id; });
         // A mix goes round after round, each in place of the last.
         if (Mix.isMix(_source)) {
             if (_stale) {
                 Mix.renew(_source);
             }
-            _load(_source, _nextRound);
+            _load(_source, function(batch) { feed._nextRound(batch, front); });
             return;
         }
         // Random photos never end by themselves.
@@ -318,7 +323,7 @@ QtObject {
             return;
         }
         if (_trimmed || _stale) {
-            _restart(photos[photos.length - 1]);
+            _restart(photos.filter(function(p) { return front.includes(p.id); }));
         }
     }
 
@@ -462,9 +467,20 @@ QtObject {
         return _records.isFavorite(assetId);
     }
 
-    // A new one of a shared album which was not the photo of a day yet, or ""; it is now.
-    function takeNew(list) {
-        return _news.takeNew(list);
+    // The ids of all which are new in a shared album
+    function newOnes() {
+        return _news.newOnes(hidden);
+    }
+
+    // The new photo to show before the list goes on, "" for none; not one of `barred`. None
+    // while the kept photos stand in.
+    function interlude(barred) {
+        return _keeper.standIn === null ? _news.nextInterlude(photos.length, barred.concat(hidden)) : "";
+    }
+
+    // These are on screen now.
+    function sawPhotos(ids) {
+        _news.count(ids);
     }
 
     // With isMemory where today remembers the photo, isNew and album where it is new.
@@ -488,7 +504,7 @@ QtObject {
         _records.toggleFavorite(assetId, callback);
     }
 
-    // From the top. The photo on screen, if given, stays in front, so it is not cut short.
+    // From the top. The photos on screen, if given, stay in front, so they are not cut short.
     function _restart(current) {
         const source = Mix.open({
             server: serverUrl,
@@ -512,10 +528,14 @@ QtObject {
             _batches = 1;
             _trimmed = false;
             _stale = false;
+            if (source !== _question) {
+                _askOnce.renew();
+            }
             _replace(batch, current);
             _fillUp();
             refreshed();
         });
+        return source;
     }
 
     function _load(source, accept) {
@@ -535,6 +555,8 @@ QtObject {
             if (err) {
                 _log.report(err);
                 Mix.cancel(source);
+                // Its next try is a regular one.
+                _question = null;
                 error = err.kind;
                 _again = function() { _load(source, accept); };
                 // Nothing to show yet: the kept photos stand in. A refused key shows none.
@@ -558,14 +580,13 @@ QtObject {
             (source.failures || []).forEach(_log.report);
             // Without the new ones it does not name: their hearts may be older than what is known.
             _records.listArrived(batch, asked);
-            const listed = _news.added(batch);
-            accept(listed);
+            accept(batch);
             if (_keeper.standIn !== null) {
                 _leaveKept();
             }
             _records.keepOnly(_all.map(function(p) { return p.id; }));
-            _keeper.listed(serverUrl, listSource, _unhidden(listed).map(function(p) { return p.id; }));
-            _checkKept(source, listed);
+            _keeper.listed(serverUrl, listSource, _unhidden(batch).map(function(p) { return p.id; }));
+            _checkKept(source, batch);
             _endOutage();
             // The server is there: a photo on screen that could not be looked up can be now.
             _records.lookUpOnScreen();
@@ -613,12 +634,14 @@ QtObject {
             _all = batch;
             return;
         }
-        _all = [current].concat(batch.filter(function(p) { return p.id !== current.id; }));
+        const front = current.map(function(p) { return p.id; });
+        _all = current.concat(batch.filter(function(p) { return !front.includes(p.id); }));
     }
 
-    function _nextRound(batch) {
+    // front: the ids on screen, which lead the round, see reachedEnd
+    function _nextRound(batch, front) {
         _stale = false;
-        _replace(batch, photos[photos.length - 1]);
+        _replace(batch, photos.filter(function(p) { return front.includes(p.id); }));
         _fillUp();
     }
 

@@ -112,7 +112,7 @@ FocusScope {
 
         BarButton {
             objectName: "favorite"
-            visible: bar.fitting >= bar.favoriteRank
+            visible: !bar.actions.isPair && bar.fitting >= bar.favoriteRank
             text: bar.actions.isFavorite ? i18n("Remove from favorites") : i18n("Add to favorites")
             // Breeze "love" is a filled red heart in large sizes, so the pale one is another icon.
             icon.name: bar.actions.isFavorite ? "love" : "love-symbolic"
@@ -123,7 +123,8 @@ FocusScope {
 
         BarButton {
             objectName: "large"
-            visible: bar.canEnlarge && bar.fitting > bar.favoriteRank
+            // Without the favorite it moves up.
+            visible: bar.canEnlarge && bar.fitting >= bar.favoriteRank + (bar.actions.isPair ? 0 : 1)
             text: i18n("View large")
             icon.name: "view-fullscreen"
             onClicked: bar.actions.showLarge()

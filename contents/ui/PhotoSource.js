@@ -426,7 +426,10 @@ function _searchWithin(source, stream, callback) {
                 _ask(source, Object.assign({}, stream.filter, limits), next, answer);
             }, done);
         };
-        const most = source.single && source.settings.count || Infinity;
+        // A number is filled from as many years as it takes; an album is read as a whole.
+        const isNumber = source.single
+            || source.random && row(source.settings.kind).reading !== Reading.ALBUM;
+        const most = isNumber && source.settings.count || Infinity;
         Period.read(slices, ask, most, function(readErr, read) {
             if (readErr) {
                 callback(readErr, null);
@@ -440,6 +443,11 @@ function _searchWithin(source, stream, callback) {
             }
             callback(null, { photos: read.photos, move: function() {
                 read.apply();
+                // Random photos of the other years next, else it would be the same few each time.
+                if (source.random) {
+                    stream.slices = slices.filter(function(s) { return !read.asked.includes(s); })
+                                          .concat(read.asked);
+                }
                 const isRead = slices.every(function(s) { return s.done; });
                 // Cut to the count, or more behind a page: not all of the choice was named.
                 const isAll = isRead && !read.isCut && slices.every(function(s) { return s.next === null; });

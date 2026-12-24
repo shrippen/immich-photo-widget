@@ -44,6 +44,18 @@ Item {
         return any(photos.filter(function(p) { return p.from === from; })).id;
     }
 
+    // A new photo of a shared album which has not had its day yet, else any.
+    function _choose(photos, unusable) {
+        const fresh = feed.newOnes().find(function(id) {
+            return id !== unusable && !Store.wasHad(dailyView.widgetId, id);
+        });
+        if (fresh === undefined) {
+            return _draw(photos);
+        }
+        Store.markHad(widgetId, fresh, _day);
+        return fresh;
+    }
+
     // Takes a photo for today, but not the unusable one.
     function _pick(unusable) {
         const others = feed.photos.filter(function(p) { return p.id !== unusable; });
@@ -52,7 +64,7 @@ Item {
             _pickPassing(photos);
             return;
         }
-        const photo = feed.takeNew(photos) || _draw(photos);
+        const photo = _choose(photos, unusable);
         Store.save(widgetId, sourceId, _day, photo);
         fader.show(photo);
         // Tomorrow's choice comes from a fresh list.
@@ -96,8 +108,22 @@ Item {
         }
     }
 
+    // This one may not be seen any more: it leaves the screen at once, and is not waited for.
+    function _discard(id) {
+        // Also below or above a fade; then off the screen, where it stands there alone.
+        fader.keep(function(other) { return other !== id; });
+        if (fader.coming().includes(id)) {
+            fader.cancel();
+        }
+        if (fader.shownId === id) {
+            fader.vacate();
+        }
+    }
+
     // Shows the photo of today; the list may have changed since it was picked.
     function update() {
+        // Hidden goes at once, also while another one is on its way.
+        feed.hidden.forEach(function(id) { dailyView._discard(id); });
         _isMissed = fader.busy;
         if (feed.photos.length === 0 || fader.busy) {
             return;
@@ -110,9 +136,6 @@ Item {
         fader.resetSkips();
         _day = Store.dayOf(new Date(), resetHour);
         const stored = Store.load(widgetId, sourceId, _day);
-        if (feed.hidden.includes(fader.shownId)) {
-            fader.clear();
-        }
         // Today's one cannot be had, e.g. a new day began without the server: take a kept one.
         const isOutOfReach = stored === fader.failedId && !feed.photos.some(function(p) { return p.id === stored; });
         if (stored !== "" && !isOutOfReach && !feed.hidden.includes(stored)) {
@@ -133,6 +156,13 @@ Item {
 
     Connections {
         target: dailyView.feed
+        // Deleted or archived: the same, and it is not today's any more.
+        function onDropped(assetId) {
+            if (Store.load(dailyView.widgetId, dailyView.sourceId, dailyView._day) === assetId) {
+                Store.forget(dailyView.widgetId);
+            }
+            dailyView._discard(assetId);
+        }
         function onPhotosChanged() {
             if (dailyView.feed.photos.length === 0) {
                 fader.clear();
