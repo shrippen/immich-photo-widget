@@ -48,8 +48,18 @@ Rectangle {
     // The optional rights the key does not have
     property var _lacking: []
 
+    // What a key already in the wallet for the typed address does. OFFERED where another part
+    // shares the wallet, e.g. the wallpaper: a key the widget stored need not be typed again.
+    enum WalletKey { IGNORED, OFFERED }
+    property int walletKey: SetupView.WalletKey.IGNORED
+    // The address whose key was found in the wallet, "" for none
+    property string _walletServer: ""
+
+    // The settings name this address and its key.
+    readonly property bool _isStored: settings.keyRevision > 0
+                                      && _link.cleanUrl(settings.serverUrl) === _server
     // The key is in the wallet for this address.
-    readonly property bool _isKept: settings.keyRevision > 0 && _link.cleanUrl(settings.serverUrl) === _server
+    readonly property bool _isKept: _isStored || _walletServer !== "" && _walletServer === _server
     readonly property bool _canGoOn: {
         if (_isBusy || !page.item) {
             return false;
@@ -132,7 +142,17 @@ Rectangle {
                 return;
             }
             _server = server;
+            _lookInWallet(server);
             step = SetupView.Step.KEY;
+        });
+    }
+
+    function _lookInWallet(server) {
+        if (walletKey !== SetupView.WalletKey.OFFERED || _isStored) {
+            return;
+        }
+        _link.hasKey(server, function(has) {
+            _walletServer = has ? server : "";
         });
     }
 
@@ -141,10 +161,21 @@ Rectangle {
         const key = typed.trim();
         _problem = "";
         if (key === "") {
-            _flow.checkStored(_server, _keyTaken);
+            _flow.checkStored(_server, _storedTaken);
             return;
         }
         _flow.connectTo(_server, key, _keyTaken);
+    }
+
+    // The key of the wallet works; where the settings do not name it yet, they do now.
+    function _storedTaken(err, lacking) {
+        if (!err && !_isStored) {
+            // In the order of a new connection, see onTaking.
+            settings.setupOpen = true;
+            settings.serverUrl = _server;
+            settings.keyRevision++;
+        }
+        _keyTaken(err, lacking);
     }
 
     function _keyTaken(err, lacking) {

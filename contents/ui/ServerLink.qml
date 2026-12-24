@@ -136,6 +136,12 @@ QtObject {
         }));
     }
 
+    // Whether the wallet has a key for this address already, e.g. stored by the widget.
+    // callback(has): false also where the wallet stays locked
+    function hasKey(url, callback) {
+        _keys.load(cleanUrl(url), function(ok, key) { callback(ok && key !== ""); });
+    }
+
     // Whether the server still takes the stored key. callback(error, lacking)
     function checkStored(url, callback) {
         _withKey(API.checkKey, url, _connecting, callback);
