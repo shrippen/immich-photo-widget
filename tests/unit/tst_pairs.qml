@@ -141,6 +141,19 @@ TestCase {
         step(s.view, "advance", "broad-3");
     }
 
+    // One in between stands alone; back from it comes the pair before, on from it what follows.
+    function test_between() {
+        const s = start(["broad-1", "tall-2", "broad-3", "tall-4", "broad-5"]);
+        tryCompare(s.view, "shownId", "broad-1");
+        step(s.view, "advance", "tall-2+tall-4");
+        s.feed.between = "tall-new";
+        step(s.view, "advance", "tall-new");
+        step(s.view, "goBack", "tall-2+tall-4");
+        s.feed.between = "tall-new";
+        step(s.view, "advance", "tall-new");
+        step(s.view, "advance", "broad-3");
+    }
+
     // The last one stands beside an earlier one: the list still asks for more.
     function test_asksForMoreBeforeAPartnerAtTheEnd() {
         const s = start(["broad-1", "tall-2", "tall-3"]);
@@ -546,7 +559,7 @@ TestCase {
             API.searchRandom(at, "key", { personIds: ["models"] }, 10, done);
         })), expected);
         if (data.tag === "v2") {
-            compare(shapes(read(function(done) { API.albumPhotos(at, "key", "posed", done); })), expected);
+            compare(shapes(read(function(done) { API.readAlbum(at, "key", "posed", done); })), expected);
         }
         const got = read(function(done) { API.readPhoto(at, "key", "turned-c", API.Faces.SKIP, done); });
         compare([got.info.shape.width, got.info.shape.height], [6, 12]);

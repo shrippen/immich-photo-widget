@@ -311,6 +311,13 @@ def matches(item, query, version):
     return query.get("type") in (None, item["type"])
 
 
+def pool_of(query):
+    """The photos a search looks through."""
+    person = (query.get("personIds") or [None])[0]
+    everything = POSED if query.get("albumIds") == ["posed"] else library()
+    return listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, everything))
+
+
 def changed(name):
     """The photos a change names."""
     return CHANGES.get(name, "").split(",")
@@ -623,10 +630,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "search/smart":
             return self.smart(query, version)
 
-        person = (query.get("personIds") or [None])[0]
-        everything = POSED if query.get("albumIds") == ["posed"] else library()
-        pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, everything))
-        found = [a for a in pool if matches(a, query, version)]
+        found = [a for a in pool_of(query) if matches(a, query, version)]
         if query.get("order") == "asc":
             found.sort(key=lambda a: a["fileCreatedAt"])
         found = [shaped(a, version, query.get("withExif")) for a in found]

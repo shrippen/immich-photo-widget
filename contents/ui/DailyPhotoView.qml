@@ -45,8 +45,10 @@ Item {
     }
 
     // A new photo of a shared album which has not had its day yet, else any.
-    function _choose(photos) {
-        const fresh = feed.newOnes(photos).find(function(id) { return !Store.wasHad(dailyView.widgetId, id); });
+    function _choose(photos, unusable) {
+        const fresh = feed.newOnes().find(function(id) {
+            return id !== unusable && !Store.wasHad(dailyView.widgetId, id);
+        });
         if (fresh === undefined) {
             return _draw(photos);
         }
@@ -62,7 +64,7 @@ Item {
             _pickPassing(photos);
             return;
         }
-        const photo = _choose(photos);
+        const photo = _choose(photos, unusable);
         Store.save(widgetId, sourceId, _day, photo);
         fader.show(photo);
         // Tomorrow's choice comes from a fresh list.

@@ -5,7 +5,7 @@ import "../../contents/ui/DailyStore.js" as Store
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/SourceMix.js" as Mix
 
-// What came new into a chosen shared album: first, then every fourth photo, with a sticker.
+// What came new into a chosen shared album: now and then in between, with a sticker.
 FeedServerCase {
     id: test
     name: "NewPhotos"
@@ -18,6 +18,7 @@ FeedServerCase {
 
     Component { id: newsOf; NewPhotos {} }
     Component { id: views; DailyPhotoView { width: 100; height: 100 } }
+    Component { id: slideshows; SlideshowView { width: 200; height: 150; intervalSeconds: 3600 } }
 
     function i18n(text) {
         const args = Array.from(arguments).slice(1);
@@ -91,7 +92,7 @@ FeedServerCase {
         compare(list.info("daughters").album, "shared");
         verify(!isNew(list, "own"));
         compare(ids(list).filter(function(id) { return id === "daughters"; }).length, 1);
-        compare(ids(list)[1], "daughters");
+        compare(list.newOnes(), ["daughters"]);
     }
 
     // An old photo that came today counts, also outside the period.
@@ -102,13 +103,14 @@ FeedServerCase {
     function test_period(data) {
         change("uploaded=daughters:" + ago(0) + "&taken=daughters:2001-01-01,own:" + ago(5));
         const list = loaded(album({ period: "year" }, data.version));
-        compare(ids(list), ["own", "daughters"]);
+        compare(ids(list), ["own"]);
+        compare(list.newOnes(), ["daughters"]);
     }
 
     function test_mix() {
         change("many=20&uploaded=daughters:" + ago(1));
         const list = loaded(feed({ kind: "recent album", ids: ["album:shared"], count: 4 }));
-        compare(ids(list)[1], "daughters");
+        compare(list.newOnes(), ["daughters"]);
     }
 
     function test_lookupFails() {
@@ -139,7 +141,6 @@ FeedServerCase {
         const before = searched();
         for (let turn = 0; turn < 10; turn++) {
             onward();
-            verify(ids(list).includes("daughters"));
         }
         compare(lookups(before), []);
         list.refresh();
@@ -169,7 +170,7 @@ FeedServerCase {
         const before = searched();
         list.refresh();
         onward();
-        tryVerify(function() { return ids(list).includes("daughters"); });
+        tryVerify(function() { return list.newOnes().includes("daughters"); });
         verify(isNew(list, "daughters"));
         compare(lookups(before).length, 1);
     }
@@ -185,14 +186,13 @@ FeedServerCase {
         verify(!isNew(list, "daughters"));
     }
 
-    // The next load brings a photo that has just come, right after the one on screen.
+    // The next load brings a photo that has just come.
     function test_refresh() {
         change("");
         const list = loaded(album({}));
         change("added=1&uploaded=late:" + ago(0));
         list.refresh();
-        tryVerify(function() { return ids(list).includes("late"); });
-        compare(ids(list)[1], "late");
+        tryVerify(function() { return list.newOnes().includes("late"); });
     }
 
     function test_otherSettings() {
@@ -215,40 +215,73 @@ FeedServerCase {
         Mix.nextBatch(source, function() { got.done = true; });
         news.forget();
         tryVerify(function() { return got.done; });
-        compare(news.photos(), []);
+        compare(news.newOnes(), []);
     }
 
     function photo(id, days) {
         return { id: id, createdAt: new Date(Date.now() - days * 86400000).toISOString() };
     }
 
-    // Every fourth a new one, in turn; all others stay, in their order.
-    function test_woven() {
-        const news = createTemporaryObject(newsOf, test);
-        const old = [];
-        for (let i = 0; i < 9; i++) {
-            old.push(photo("o" + i, 30));
+    // The walk of a slideshow through `listed` old photos; returns what came in between, by step.
+    function walk(news, steps, listed = 30) {
+        const between = {};
+        for (let step = 0; step < steps; step++) {
+            const next = news.nextInterlude(listed, []);
+            if (next !== "") {
+                between[step] = next;
+            }
+            news.count([next || "old-" + step]);
         }
-        const list = old.concat([photo("a", 1), photo("b", 2)]);
-        compare(news.woven(list), list);
-        news.learn("x", "Family", list);
-        compare(news.woven(list).map(function(p) { return p.id; }).join(),
-                "o0,a,o1,o2,o3,b,o4,o5,o6,a,o7,o8");
+        return between;
     }
 
-    // More new ones than there is room for: none is left out.
-    function test_wovenManyNew() {
+    function newsWith(photos) {
         const news = createTemporaryObject(newsOf, test);
-        const list = [photo("o", 30), photo("a", 1), photo("b", 1), photo("c", 1)];
-        news.learn("x", "Family", list);
-        compare(news.woven(list).map(function(p) { return p.id; }).join(), "o,a,b,c");
+        news.learn("x", "Family", photos);
+        return news;
+    }
+
+    // Every fourth step one of several new ones, in turn.
+    function test_inTurn() {
+        const photos = [];
+        for (let i = 0; i < 6; i++) {
+            photos.push(photo("n" + i, 1));
+        }
+        const between = walk(newsWith(photos), 48);
+        compare(Object.keys(between).join(), "0,4,8,12,16,20,24,28,32,36,40,44");
+        compare(Object.values(between).slice(0, 6).sort().join(), "n0,n1,n2,n3,n4,n5");
+        compare(Object.values(between).slice(6).join(), Object.values(between).slice(0, 6).join());
+    }
+
+    // The only new one comes back after twelve other photos.
+    function test_apart() {
+        compare(Object.keys(walk(newsWith([photo("a", 1)]), 40)).join(), "0,13,26,39");
+    }
+
+    function test_shortList() {
+        compare(Object.keys(walk(newsWith([photo("a", 1)]), 40, 11)), []);
+    }
+
+    // One that has just come is next, before those waiting for their turn.
+    function test_arrival() {
+        const news = newsWith([photo("a", 2), photo("b", 2), photo("c", 2), photo("d", 2)]);
+        walk(news, 2);
+        news.learn("y", "Trip", [photo("late", 0)]);
+        compare(news.nextInterlude(30, []), "late");
+    }
+
+    // On screen or coming next anyway: not in between as well.
+    function test_barred() {
+        const news = newsWith([photo("a", 1)]);
+        compare(news.nextInterlude(30, ["a"]), "");
+        compare(news.nextInterlude(30, []), "a");
     }
 
     // A week, also without the server.
     function test_week() {
         const news = createTemporaryObject(newsOf, test);
         news.learn("x", "Family", [photo("a", 6.9), photo("b", 7.1)]);
-        compare(news.photos().map(function(p) { return p.id; }), ["a"]);
+        compare(news.newOnes(), ["a"]);
         compare(news.mark({ taken: "" }, "a").album, "Family");
         compare(news.mark({ taken: "" }, "b").isNew, undefined);
         compare(news.mark(null, "a"), null);
@@ -303,6 +336,183 @@ FeedServerCase {
         const list = loaded(album({}, data.version));
         compare(lookups(before), []);
         verify(!isNew(list, "daughters"));
+    }
+
+    function until(isDone) {
+        const end = Date.now() + 5000;
+        while (!isDone() && Date.now() < end) {
+            wait(1);
+        }
+        verify(isDone());
+    }
+
+    // A slideshow of the shared album with `count` photos, `fresh` of them new.
+    function watch(count, fresh, changes = {}) {
+        change(news(count, fresh));
+        const list = loaded(feed(Object.assign(
+            { kind: "album", ids: ["shared"], useAll: true, shuffle: false }, changes)));
+        const view = createTemporaryObject(slideshows, test, { feed: list });
+        until(function() { return view.shownId !== ""; });
+        return view;
+    }
+
+    // e.g. "extra=shared:30&uploaded=shared-0020:2026-12-23"
+    function news(count, fresh) {
+        return "extra=shared:" + count + "&uploaded="
+            + fresh.map(function(n) { return name(n) + ":" + ago(1); }).join();
+    }
+
+    function name(n) {
+        return "shared-" + String(n).padStart(4, "0");
+    }
+
+    function turn(view, act) {
+        const before = view.shownId;
+        act();
+        until(function() { return view.shownId !== before && view.shownId !== ""; });
+        return view.shownId;
+    }
+
+    function on(view) {
+        return turn(view, function() { view.advance(); });
+    }
+
+    function at(view, id) {
+        return view.feed.photos.findIndex(function(p) { return p.id === id; });
+    }
+
+    // On until one comes in between, far into the list.
+    function untilBetween(view, place) {
+        for (let n = 0; n < 200; n++) {
+            on(view);
+            if (view._extra !== "" && at(view, view._place.id) >= place) {
+                return;
+            }
+        }
+        fail("nothing came in between");
+    }
+
+    function follower(view, id) {
+        return view.feed.photos[(at(view, id) + 1) % view.feed.photos.length].id;
+    }
+
+    // The list stays as it is, and the walk goes on where it was.
+    function test_between() {
+        const view = watch(30, [20]);
+        // Two more than added.
+        compare(view.feed.photos.length, 32);
+        let anchor = view.shownId;
+        compare(on(view), name(20));
+        compare(on(view), follower(view, anchor));
+        untilBetween(view, 10);
+        anchor = view._place.id;
+        compare(turn(view, function() { view.goBack(); }), anchor);
+        compare(on(view), follower(view, anchor));
+    }
+
+    function test_hideBetween() {
+        const view = watch(42, [30]);
+        untilBetween(view, 12);
+        const anchor = view._place.id;
+        const shown = view.shownId;
+        const expected = follower(view, anchor) === shown ? follower(view, shown) : follower(view, anchor);
+        turn(view, function() { view.feed.hidden = [shown]; });
+        compare(view.shownId, expected);
+        for (let n = 0; n < 30; n++) {
+            verify(on(view) !== shown);
+        }
+    }
+
+    // A second new one found at a refresh: next, and then on from the same place.
+    function test_refreshFarIn() {
+        const view = watch(42, [30]);
+        for (let n = 0; n < 17; n++) {
+            on(view);
+        }
+        const anchor = view._place.id;
+        change(news(42, [30, 35]));
+        view.feed.refresh();
+        until(function() { return view.feed.newOnes().length === 2 && !view.feed.loading; });
+        compare(on(view), name(35));
+        compare(on(view), follower(view, anchor));
+    }
+
+    function test_jump() {
+        const view = watch(42, [5]);
+        turn(view, function() { view.showPhoto(name(25)); });
+        compare(view._place.index, at(view, name(25)));
+        let line = name(25);
+        for (let n = 0; n < 8; n++) {
+            const next = on(view);
+            if (view._extra === "") {
+                compare(next, follower(view, line));
+                line = next;
+            }
+        }
+    }
+
+    // Many new ones in a mix: a quarter in between, and the walk through the list loses none.
+    function test_manyInMix() {
+        const fresh = [];
+        for (let n = 12; n < 62; n++) {
+            fresh.push(n);
+        }
+        const view = watch(62, fresh, { kind: "favorites album", ids: ["album:shared"], useAll: false, count: 30 });
+        const seen = {};
+        let between = 0;
+        const steps = 320;
+        for (let n = 0; n < steps; n++) {
+            seen[on(view)] = true;
+            between += view._extra !== "" ? 1 : 0;
+            // As between two turns: rounds read in the background may arrive.
+            wait(5);
+        }
+        verify(between > steps * 0.2 && between <= steps * 0.26, "between: " + between);
+        const missing = [];
+        for (let n = 0; n < 62; n++) {
+            if (!seen[name(n)]) {
+                missing.push(n);
+            }
+        }
+        compare(missing, []);
+    }
+
+    // Random walks with fixed seeds: nothing twice in a row, nothing hidden, none left out.
+    function test_randomWalks_data() {
+        return [{ tag: "1", seed: 1 }, { tag: "2", seed: 2 }, { tag: "3", seed: 3 }];
+    }
+
+    function test_randomWalks(data) {
+        let state = data.seed;
+        const roll = function(sides) {
+            state = (state * 48271) % 2147483647;
+            return state % sides;
+        };
+        const view = watch(20 + roll(10), [roll(20), 2 + roll(17)]);
+        const hidden = [];
+        for (let n = 0; n < 60; n++) {
+            const before = view.shownId;
+            const what = roll(20);
+            if (what < 3) {
+                turn(view, function() { view.goBack(); });
+            } else if (what === 3) {
+                const photos = view.feed.photos.filter(function(p) { return p.id !== before; });
+                turn(view, function() { view.showPhoto(photos[roll(photos.length)].id); });
+            } else if (what === 4 && hidden.length < 3) {
+                hidden.push(before);
+                turn(view, function() { view.feed.hidden = hidden.slice(); });
+            } else {
+                on(view);
+            }
+            verify(view.shownId !== before);
+            verify(!hidden.includes(view.shownId));
+        }
+
+        const seen = {};
+        for (let n = 0; n < view.feed.photos.length * 2; n++) {
+            seen[on(view)] = true;
+        }
+        compare(view.feed.photos.filter(function(p) { return !seen[p.id]; }), []);
     }
 
     function find(item, name) {

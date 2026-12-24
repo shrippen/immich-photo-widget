@@ -41,7 +41,7 @@ QtObject {
     property string widgetId: ""
 
     // What came of it
-    readonly property var photos: _news.woven(_unhidden(_list))
+    readonly property var photos: _unhidden(_list)
     // There are photos, but each one is hidden.
     readonly property bool allHidden: !loading && _list.length > 0 && photos.length === 0
     // The source the photos are of; it lags behind chosenSource until the list is emptied.
@@ -467,9 +467,20 @@ QtObject {
         return _records.isFavorite(assetId);
     }
 
-    // The ids of those of `list` which are new in a shared album
-    function newOnes(list) {
-        return _news.newOnes(list);
+    // The ids of all which are new in a shared album
+    function newOnes() {
+        return _news.newOnes(hidden);
+    }
+
+    // The new photo to show before the list goes on, "" for none; not one of `barred`. None
+    // while the kept photos stand in.
+    function interlude(barred) {
+        return _keeper.standIn === null ? _news.nextInterlude(photos.length, barred.concat(hidden)) : "";
+    }
+
+    // These are on screen now.
+    function sawPhotos(ids) {
+        _news.count(ids);
     }
 
     // With isMemory where today remembers the photo, isNew and album where it is new.
@@ -569,14 +580,13 @@ QtObject {
             (source.failures || []).forEach(_log.report);
             // Without the new ones it does not name: their hearts may be older than what is known.
             _records.listArrived(batch, asked);
-            const listed = _news.added(batch);
-            accept(listed);
+            accept(batch);
             if (_keeper.standIn !== null) {
                 _leaveKept();
             }
             _records.keepOnly(_all.map(function(p) { return p.id; }));
-            _keeper.listed(serverUrl, listSource, _unhidden(listed).map(function(p) { return p.id; }));
-            _checkKept(source, listed);
+            _keeper.listed(serverUrl, listSource, _unhidden(batch).map(function(p) { return p.id; }));
+            _checkKept(source, batch);
             _endOutage();
             // The server is there: a photo on screen that could not be looked up can be now.
             _records.lookUpOnScreen();

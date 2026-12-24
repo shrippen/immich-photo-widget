@@ -6,6 +6,9 @@ import "ErrorKinds.js" as Errors
 /**
  * One photo after the other, two portraits side by side where the area is wide, see PhotoPairs; it
  * can be paused, and it can rest, e.g. on battery. shownId is the first of two.
+ *
+ * Going on, a new photo of a shared album comes in between now and then, see NewPhotos. The walk
+ * stays where it was: _place is the last photo of the list, and it goes on behind that.
  */
 Item {
     id: slideshowView
@@ -49,6 +52,8 @@ Item {
     readonly property string _askedId: _place.id
     // The photo asked for to stand beside it, "" for none.
     property string _askedSecond: ""
+    // The photo asked for in between, "" for one of the list.
+    property string _extra: ""
     // A turn came due while resting; it is made once afterwards.
     property bool _isDue: false
 
@@ -66,8 +71,9 @@ Item {
     // Shows this one now and goes on from there.
     function showPhoto(id) {
         const at = _at(id);
-        // From a jump it goes on forward.
+        // From a jump it goes on forward, from there.
         _step = 1;
+        _extra = "";
         // One that stands beside an earlier photo comes with that one.
         const holder = at >= 0 && !_isSingle ? pairs.holder(feed.photos, at) : -1;
         fader.resetSkips();
@@ -128,16 +134,22 @@ Item {
 
     function _show(id) {
         const at = _at(id);
-        _place = at >= 0 ? { id: id, index: at, isLost: false }
-                         : { id: id, index: _place.index, isLost: _place.isLost };
+        if (id !== _extra) {
+            _extra = "";
+            _place = at >= 0 ? { id: id, index: at, isLost: false }
+                             : { id: id, index: _place.index, isLost: _place.isLost };
+        }
         // Loaded already, as one of the two: nothing to fetch or to fade.
         if (isEnlarged && !fader.busy && fader.holds(id)) {
             fader.pick(id);
+            feed.sawPhotos([id]);
             _awaitTurn();
             return;
         }
         const booking = _step > 0 ? PhotoPairs.Booking.NEW : PhotoPairs.Booking.KEPT;
-        _askedSecond = _isSingle ? "" : pairs.partner(feed.photos, at, booking);
+        // One in between stands alone.
+        _askedSecond = _isSingle || _extra !== "" ? "" : pairs.partner(feed.photos, at, booking);
+        feed.sawPhotos([id, _askedSecond].filter(Boolean));
         fader.show(id, _askedSecond);
         if (fader.busy) {
             _home = null;
@@ -150,6 +162,16 @@ Item {
             return;
         }
         _step = step;
+        const isBetween = _extra !== "";
+        if (step > 0 && !isBetween && _showInterlude()) {
+            return;
+        }
+        _extra = "";
+        // Back from one in between: the photo before it.
+        if (step < 0 && isBetween && !_place.isLost) {
+            _show(_place.id);
+            return;
+        }
         // Forward from a lost photo, its follower is next, unless that one is on screen already,
         // alone or beside another.
         const at = _place.index;
@@ -158,6 +180,20 @@ Item {
         const next = _ownPlace((at + (isNext ? 0 : step) + count) % count, step) % count;
         _show(feed.photos[next].id);
         _askAtEnd();
+    }
+
+    // Shows a new photo in between, if one is due.
+    function _showInterlude() {
+        // On screen, or coming next anyway
+        const from = _place.index + (_place.isLost ? 0 : 1);
+        const next = [from, from + 1].map(function(at) { return feed.photos[at % feed.photos.length].id; });
+        const extra = feed.interlude(next.concat([fader.shownId, fader.partnerId]));
+        if (extra === "") {
+            return false;
+        }
+        _extra = extra;
+        _show(extra);
+        return true;
     }
 
     // Shows the photo an outage kept away, if it is still in the list.
@@ -221,7 +257,12 @@ Item {
 
         // Gone or hidden goes at once; merely no longer listed, it stays while it is held.
         const isOut = function(id) { return gone.includes(id) || slideshowView.feed.hidden.includes(id); };
-        const stays = function(id) { return !isOut(id) && (slideshowView._isHeld || slideshowView._at(id) >= 0); };
+        // One in between need not be in the list.
+        const isListed = function(id) {
+            return slideshowView._at(id) >= 0
+                   || id === slideshowView._extra && slideshowView.feed.newOnes().includes(id);
+        };
+        const stays = function(id) { return !isOut(id) && (slideshowView._isHeld || isListed(id)); };
         const loaded = fader.loaded();
         const coming = fader.coming();
         const kept = loaded.filter(stays);

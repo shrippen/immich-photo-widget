@@ -33,8 +33,20 @@ QtObject {
         photoError = "";
     }
 
-    function newOnes(list) {
+    function newOnes() {
         return [];
+    }
+
+    // Comes in between once.
+    property string between: ""
+
+    function interlude(barred) {
+        const id = between;
+        between = "";
+        return id;
+    }
+
+    function sawPhotos(ids) {
     }
 
     function showsKept() {

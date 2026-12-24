@@ -4,16 +4,23 @@ import QtQuick
  * What came new into the chosen shared albums. Immich does not say when a photo joined an album,
  * so the day it came to the server counts.
  *
- *   PhotoSource ─learn─► NewPhotos ─added()──► the batch: also the new ones it does not name
- *                                  ├─woven()─► PhotoFeed.photos: every fourth a new one
- *                                  └─mark()──► the sticker on the photo
+ *   PhotoSource ─learn─► NewPhotos ─mark()───────────► the sticker on the photo
+ *                                  ├─newOnes()───────► the photo of the day
+ *                                  └─nextInterlude()─► the slideshow, between two of its list
+ *
+ *   list        1   2   3   4   5   6   7
+ *   on screen   1   2   3   N   4   5   6   M   7
+ *
+ * The list itself stays as it is.
  */
 QtObject {
     id: news
 
     readonly property int days: 7
-    // Every how many photos a new one comes
+    // Every how many photos of the slideshow a new one comes in between
     readonly property int every: 4
+    // So many other photos come before the same new one returns; shorter lists get none.
+    readonly property int apart: 12
     readonly property int _dayMs: 86400000
 
     // Goes up with forget(): an answer asked for before that tells nothing any more.
@@ -22,6 +29,19 @@ QtObject {
     property var _albums: ({})
     // Whose turn it is to be asked
     property int _turn: 0
+    // Photos seen so far, and at which of them each was seen last, e.g. { "1a2b": 7 }
+    property int _seen: 0
+    property var _seenAt: ({})
+    property string _last: ""
+    // Photos of the list since the last one in between
+    property int _since: 0
+    property string _asked: ""
+    // When each new photo became known, e.g. { "1a2b": 2 }, and those not seen since
+    property int _arrivals: 0
+    property var _arrivedAt: ({})
+    property var _waiting: []
+    // One of the waiting comes at the next step.
+    property bool _isDue: false
 
     // A photo that came after this is new, e.g. "2026-12-17T09:00:00.000Z"
     function since() {
@@ -47,6 +67,19 @@ QtObject {
         const albums = Object.assign({}, _albums);
         albums[albumId] = entry;
         _albums = albums;
+        _arrive(entry.photos);
+    }
+
+    function _arrive(photos) {
+        const added = photos.map(function(p) { return p.id; })
+                            .filter(function(id) { return news._arrivedAt[id] === undefined; });
+        if (added.length === 0) {
+            return;
+        }
+        _arrivals++;
+        added.forEach(function(id) { news._arrivedAt[id] = news._arrivals; });
+        _waiting = _waiting.concat(added);
+        _isDue = true;
     }
 
     // One of them per load, one after the other
@@ -65,55 +98,56 @@ QtObject {
         return found;
     }
 
-    function photos() {
-        return Object.values(_found()).map(function(f) { return f.photo; });
-    }
-
-    // The batch and, behind it, the new photos it does not name, e.g. old ones of a large album
-    function added(batch) {
-        const named = new Set(batch.map(function(p) { return p.id; }));
-        // In a mix each photo tells its source.
-        const isMix = batch.some(function(p) { return p.from !== undefined; });
-        const more = photos().filter(function(p) { return !named.has(p.id); })
-                             .map(function(p) { return isMix ? Object.assign({}, p, { from: "album" }) : p; });
-        return more.length > 0 ? batch.concat(more) : batch;
-    }
-
-    // Puts the new ones after the first and then every fourth place, in turn. All others stay.
-    function woven(list) {
-        const found = _found();
-        const fresh = list.filter(function(p) { return found[p.id] !== undefined; });
-        const others = list.filter(function(p) { return found[p.id] === undefined; });
-        if (fresh.length === 0 || others.length === 0) {
-            return list;
-        }
-
-        const out = [];
-        let placed = 0;
-        others.forEach(function(photo) {
-            // Second place first: the one in front is on screen.
-            if (out.length % news.every === 1) {
-                out.push(fresh[placed++ % fresh.length]);
-            }
-            out.push(photo);
-        });
-        // More new ones than places for them
-        return out.concat(fresh.slice(placed));
-    }
-
     // info with isNew and the album's name where the photo is new; info may be null.
     function mark(info, assetId) {
         const found = _found()[assetId];
         return info && found ? Object.assign({ isNew: true, album: found.album }, info) : info;
     }
 
-    // The ids of the new ones among them
-    function newOnes(list) {
-        const found = _found();
-        return list.map(function(p) { return p.id; })
-                   .filter(function(id) { return found[id] !== undefined; });
+    // The ids of all which are new, without those of `barred`
+    function newOnes(barred = []) {
+        return Object.keys(_found()).filter(function(id) { return !barred.includes(id); });
     }
 
+    // These are on screen now, e.g. two side by side: one step of the walk.
+    function count(ids) {
+        if (ids[0] === _last) {
+            return;
+        }
+        _last = ids[0];
+        _seen++;
+        ids.forEach(function(id) { news._seenAt[id] = news._seen; });
+        _waiting = _waiting.filter(function(id) { return !ids.includes(id); });
+        _since = ids[0] === _asked ? 0 : _since + 1;
+        _asked = "";
+    }
+
+    function _isRested(id) {
+        return _seenAt[id] === undefined || _seen - _seenAt[id] >= apart;
+    }
+
+    // The longest unseen first, the latest arrived of several.
+    function _order(a, b) {
+        return (_seenAt[a] || 0) - (_seenAt[b] || 0) || _arrivedAt[b] - _arrivedAt[a];
+    }
+
+    // The new photo to show before the list goes on, "" for none. listed: how many photos the
+    // list has; barred: those on screen, coming next anyway or hidden.
+    function nextInterlude(listed, barred) {
+        if (listed < apart) {
+            return "";
+        }
+        const rested = newOnes(barred).filter(_isRested).sort(_order);
+        const first = _isDue ? rested.find(function(id) { return news._waiting.includes(id); }) : undefined;
+        const next = first || (_since >= every - 1 ? rested[0] : undefined);
+        if (next === undefined) {
+            _isDue = _isDue && _waiting.length > 0;
+            return "";
+        }
+        _isDue = false;
+        _asked = next;
+        return next;
+    }
     function drop(assetId) {
         Object.keys(_albums).forEach(function(albumId) {
             const entry = _albums[albumId];
@@ -125,5 +159,14 @@ QtObject {
     function forget() {
         age++;
         _albums = {};
+        _seen = 0;
+        _seenAt = {};
+        _last = "";
+        _since = 0;
+        _asked = "";
+        _arrivals = 0;
+        _arrivedAt = {};
+        _waiting = [];
+        _isDue = false;
     }
 }
