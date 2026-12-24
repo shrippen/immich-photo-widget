@@ -114,6 +114,16 @@ AccessCase {
         compare(faults.join("; "), "");
     }
 
+    // Qt tells no name for a password field: it needs a label beside it, or a description.
+    function test_passwords() {
+        const key = findChild(setup(SetupView.Step.KEY), "key");
+        verify(key.Accessible.labelledBy, "setup: no label");
+        compare(key.Accessible.labelledBy.text, "Make a key in Immich and paste it here.");
+
+        const fields = controls(connection()).filter(function(c) { return c instanceof T.TextField; });
+        compare(fields[1].Accessible.description, "Key");
+    }
+
     // ── The focus is seen ────────────────────────────────────────────
 
     // Controls whose focus mark the widget or Kante draws; the others are the platform's.

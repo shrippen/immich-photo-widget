@@ -289,6 +289,8 @@ SettingsPage {
                 Keys.onReturnPressed: connectionPage._enter()
                 Keys.onEnterPressed: connectionPage._enter()
                 Accessible.name: i18n("Key")
+                // Qt tells no name for a password field, only this.
+                Accessible.description: i18n("Key")
                 Layout.fillWidth: true
             }
 
