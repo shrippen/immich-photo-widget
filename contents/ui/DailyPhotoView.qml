@@ -23,6 +23,8 @@ Item {
 
     property string _day: ""
     property double _checkedAt: 0
+    // An update() came while a photo was on its way: made up once that shows.
+    property bool _isMissed: false
     // Shown while only kept photos are there, and not stored: { day, photo }
     property var _passing: ({ day: "", photo: "" })
 
@@ -78,14 +80,25 @@ Item {
         _checkedAt = now;
         feed.checkPhoto(id, _life.bind(function(err) {
             const isToday = Store.load(widgetId, sourceId, _day) === id;
-            if (err && err.kind === Errors.ErrorKind.GONE && isToday && feed.photos.length > 0) {
-                _pick(id);
+            if (err && err.kind === Errors.ErrorKind.GONE && isToday) {
+                _replaceGone(id);
             }
         }));
     }
 
+    function _replaceGone(id) {
+        // Not today's any more, also where no other one is stored, e.g. with yesterday's list.
+        Store.forget(widgetId);
+        feed.drop(id);
+        // The changed list may have brought another one already.
+        if (!fader.busy && feed.photos.length > 0) {
+            _pick(id);
+        }
+    }
+
     // Shows the photo of today; the list may have changed since it was picked.
     function update() {
+        _isMissed = fader.busy;
         if (feed.photos.length === 0 || fader.busy) {
             return;
         }
@@ -158,8 +171,13 @@ Item {
         anchors.fill: parent
         feed: dailyView.feed
 
-        // A new list may have come while this one loaded.
-        onShown: Qt.callLater(dailyView.update)
+        // E.g. a new list came while this one loaded. Not after every photo: one that stands in
+        // for a failing photo of the day would give way to it at once, again and again.
+        onShown: {
+            if (dailyView._isMissed) {
+                Qt.callLater(dailyView.update);
+            }
+        }
 
         // Deleted or damaged: take another one.
         onSkipped: function(id) {
