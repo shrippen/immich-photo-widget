@@ -23,7 +23,7 @@ SetupStep {
     readonly property var _source: Source.row(choice.contentSource)
 
     function focusFirst() {
-        cards.focusChosen();
+        picking.focusChosen();
     }
 
     heading: i18n("Choose your photos, then press “Done”.")
@@ -48,50 +48,24 @@ SetupStep {
         readonly property bool lacksRight: step.lacking.includes(step._source.right)
         Layout.fillWidth: true
         visible: lacksRight
-                 || (step._source.setting !== Source.Setting.NONE && !step.choice[step._source.setting])
+                 || (picking.ask !== "" && Source.chosen(step._source.kind, step.choice).length === 0)
         kind: lacksRight ? KanteCallout.Kind.Warn : KanteCallout.Kind.Info
-        text: {
-            if (lacksRight) {
-                return texts.missing([step._source.right]);
-            }
-            return step._source.setting === Source.Setting.ALBUM
-                   ? i18n("Choose at least one album.") : i18n("Choose at least one person.");
-        }
+        text: lacksRight ? texts.missing([step._source.right]) : picking.ask
         Accessible.role: Accessible.AlertMessage
         Accessible.name: text
     }
 
-    SourceCards {
-        id: cards
-        Layout.fillWidth: true
-        kind: step.choice.contentSource || ""
+    SourceChoice {
+        id: picking
+        link: step.link
+        serverUrl: step.serverUrl
+        revision: step.revision
+        values: step.choice
         lacking: step.lacking
-        onChosen: function(kind) {
-            step.picked({ contentSource: kind });
-        }
-    }
-
-    AlbumPicker {
-        link: step.link
-        wanted: step._source.setting === Source.Setting.ALBUM && !step.lacking.includes(step._source.right)
-        serverUrl: step.serverUrl
-        revision: step.revision
-        idText: step.choice.albumId || ""
-        names: step.choice.albumName || []
-        onChosen: function(idText, names) {
-            step.picked({ albumId: idText, albumName: names });
-        }
-    }
-
-    PeoplePicker {
-        link: step.link
-        wanted: step._source.setting === Source.Setting.PERSON && !step.lacking.includes(step._source.right)
-        serverUrl: step.serverUrl
-        revision: step.revision
-        idText: step.choice.personId || ""
-        names: step.choice.personName || []
-        onChosen: function(idText, names) {
-            step.picked({ personId: idText, personName: names });
+        // The note above says what is missing.
+        unallowed: SourceChoice.Unallowed.HIDDEN
+        onPicked: function(changes) {
+            step.picked(changes);
         }
     }
 }

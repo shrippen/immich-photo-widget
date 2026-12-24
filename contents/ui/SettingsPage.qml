@@ -2,6 +2,8 @@ import QtQuick
 import org.kde.kcmutils as KCM
 import org.kde.plasma.plasmoid
 
+import "PhotoSource.js" as Source
+
 // The base of every settings page. Plasma hands each page all settings of
 // contents/config/main.xml with their defaults and warns about each one the page
 // does not declare. cfg_ properties are synced with the KConfig keys.
@@ -45,7 +47,7 @@ KCM.SimpleKCM {
     property var _taken: ({})
     // What belongs together is never taken one from each side.
     readonly property var _connection: ["serverUrl", "keyRevision"]
-    readonly property var _groups: [_connection, ["albumId", "albumName"], ["personId", "personName"]]
+    readonly property var _groups: [_connection].concat(Source.picks())
 
     readonly property Connections _outside: Connections {
         target: settingsPage._config
