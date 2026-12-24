@@ -9,14 +9,19 @@ READY_TRIES=50
 
 python3 -m unittest discover -s tests
 
+# The widget's database of the tests, never the user's.
+XDG_DATA_HOME="$(mktemp -d)"
+export XDG_DATA_HOME
+
 python3 tests/fake_immich.py &
 SERVER=$!
-trap 'kill "$SERVER"' EXIT
+trap 'kill "$SERVER"; rm -rf "$XDG_DATA_HOME"' EXIT
 
 sleep 0.3
 if ! kill -0 "$SERVER" 2>/dev/null; then
     echo "The fake server did not start: is port 18283 in use?" >&2
     trap - EXIT
+    rm -rf "$XDG_DATA_HOME"
     exit 1
 fi
 
