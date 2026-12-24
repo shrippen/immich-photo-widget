@@ -202,6 +202,9 @@ Item {
             y: note._beside ? (parent.height - height) / 2 : 0
             text: note._text
             wrapMode: Text.Wrap
+            // Smaller where the sentence does not fit; cut only when even that is too little.
+            fontSizeMode: Text.Fit
+            minimumPointSize: KanteStyle.smallFont.pointSize
             elide: Text.ElideRight
             Accessible.role: Accessible.AlertMessage
             Accessible.name: note._text

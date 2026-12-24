@@ -66,6 +66,20 @@ TestCase {
         verify(liesIn(findChild(note, "noticeButton"), callout), "button outside the callout");
     }
 
+    // In a small widget a long sentence gets smaller rather than cut off.
+    function test_wholeSentence() {
+        const sentence = "Your key may not change photos. The settings show which permission is missing.";
+        words = { [sentence]: sentence + " " + sentence + " " + sentence };
+        const actions = createTemporaryObject(actionSets, test);
+        const note = createTemporaryObject(notes, test, { actions: actions, room: 204, roomHeight: 120 });
+        actions.noticed(PhotoActions.Notice.NOT_ALLOWED);
+        wait(settleTime);
+
+        const text = findChild(note, "noticeText");
+        verify(text.visible);
+        verify(!text.truncated, "cut off at " + text.fontInfo.pointSize);
+    }
+
     function liesIn(item, note) {
         const at = item.mapToItem(note, 0, 0);
         // Half a pixel: texts have fractions.
