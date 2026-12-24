@@ -81,6 +81,11 @@ Rectangle {
         id: errorTexts
     }
 
+    // For Qt.callLater: by then “Done” may have taken the setup away.
+    readonly property Lifetime _life: Lifetime {}
+    readonly property var _askAgainLater: _life.bind(function() { setup._askAgain(); })
+    readonly property var _revealLater: _life.bind(function() { setup._reveal(); })
+
     // Text nothing here takes would leave the widget, and on the desktop open its search, which
     // shows it: e.g. a key typed while its field is locked.
     Keys.onPressed: function(event) {
@@ -258,7 +263,7 @@ Rectangle {
     Connections {
         target: setup.feed
         function onLoadingChanged() {
-            Qt.callLater(setup._askAgain);
+            Qt.callLater(setup._askAgainLater);
         }
     }
 
@@ -345,7 +350,7 @@ Rectangle {
     Connections {
         target: setup.Window.window
         function onActiveFocusItemChanged() {
-            Qt.callLater(setup._reveal);
+            Qt.callLater(setup._revealLater);
         }
     }
 
