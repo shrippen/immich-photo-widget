@@ -5,6 +5,7 @@
 set -euo pipefail
 OUT="${SHOT_DIR:-$(cd "$(dirname "$0")/.." && pwd)/dist/shots}"
 source "$(dirname "$0")/common.sh"
+source "$(dirname "$0")/session.sh"
 mkdir -p "${OUT}"
 
 UI="${PACKAGE}/contents/ui"
@@ -26,7 +27,7 @@ PY
 LOG="${WORK}/viewer.log"
 mkdir -m 700 "${WORK}/run"
 XDG_RUNTIME_DIR="${WORK}/run" QT_QPA_PLATFORMTHEME=kde QT_LOGGING_TO_CONSOLE=1 QT_FORCE_STDERR_LOGGING=1 \
-    timeout --kill-after=3 90 dbus-run-session -- \
+    setsid timeout --kill-after=3 90 dbus-run-session -- \
     kwin_wayland --virtual --width 1920 --height 1200 --no-lockscreen --exit-with-session \
     "env QT_QPA_PLATFORM=wayland plasmoidviewer -a ${PACKAGE} -f planar -s 640x480" >"${LOG}" 2>&1 &
 SESSION=$!
@@ -35,8 +36,7 @@ SESSION=$!
 while kill -0 "${SESSION}" 2>/dev/null && ! grep -qE "DEMO_SHOTS_DONE|DEMO_SHOT_FAILED" "${LOG}"; do
     sleep 0.5
 done
-kill "${SESSION}" 2>/dev/null || true
-wait "${SESSION}" 2>/dev/null || true
+end_session "${SESSION}"
 grep -o "DEMO_SHOT.*" "${LOG}" || true
 if ! grep -q "DEMO_SHOTS_DONE" "${LOG}"; then
     echo "The screenshots did not finish:" >&2
