@@ -140,6 +140,34 @@ TestCase {
         return findChild(s.view, kind);
     }
 
+    Component {
+        id: goingViews
+        Loader {
+            property QtObject settings
+            property QtObject feed
+            width: 360
+            height: 300
+            sourceComponent: SetupView {
+                settings: parent.settings
+                feed: parent.feed
+            }
+        }
+    }
+
+    // “Done” takes the setup away while it still has something to do later.
+    function test_goneWithWorkLeft() {
+        failOnWarning(/TypeError/);
+        const settings = createTemporaryObject(configs, test);
+        const feed = createTemporaryObject(quietFeeds, test);
+        const holder = createTemporaryObject(goingViews, test, { settings: settings, feed: feed });
+        wait(50);
+
+        feed.loading = true;
+        findChild(holder.item, "address").focus = false;
+        holder.active = false;
+        wait(100);
+    }
+
     // The screen reader hears each step with its number.
     function test_stepNames() {
         const s = open();

@@ -91,13 +91,21 @@ QtObject {
             if (server !== state._serverUrl) {
                 return;
             }
-            _waitsForKey = false;
             _walletLocked = !ok;
             if (!ok) {
                 _keyLog.report({ kind: Errors.ErrorKind.LOCKED });
             }
             feed.apiKey = key;
+            // After the list, which starts over later: until then it still says “not connected”,
+            // and a frame could show that.
+            Qt.callLater(_endWait, server);
         });
+    }
+
+    function _endWait(server) {
+        if (server === _serverUrl) {
+            _waitsForKey = false;
+        }
     }
 
     // Later, so that several reasons at once ask for the wallet's password only once.

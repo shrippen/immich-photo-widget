@@ -135,18 +135,26 @@ SettingsPage {
         _statusKind = kind;
     }
 
-    // The fields go when the card comes. The keyboard must not stay on them unseen, nor land on
-    // “Change”, which a second or held Enter would press: it waits on the card.
+    // Fields and card take each other's place. The keyboard must not stay on the unseen one. From
+    // the fields it waits on the card, not on “Change”, which a second or held Enter would press;
+    // from a refused card it goes to the key, where there is something to do.
     on_ShowsCardChanged: {
-        if (!_showsCard) {
-            return;
+        if (_showsCard && _hasKeyboard(fieldForm)) {
+            card.forceActiveFocus(Qt.TabFocusReason);
         }
+        if (!_showsCard && _hasKeyboard(card)) {
+            apiKeyField.forceActiveFocus(Qt.TabFocusReason);
+        }
+    }
+
+    // On this part of the page or inside it
+    function _hasKeyboard(part) {
         for (let item = Window.activeFocusItem; item; item = item.parent) {
-            if (item === fieldForm) {
-                card.forceActiveFocus(Qt.TabFocusReason);
-                return;
+            if (item === part) {
+                return true;
             }
         }
+        return false;
     }
 
     // Enter connects, or goes on to the empty key. The window never gets it: it would press “OK”

@@ -81,6 +81,27 @@ Rectangle {
         id: errorTexts
     }
 
+    // For Qt.callLater: by then “Done” may have taken the setup away.
+    readonly property Lifetime _life: Lifetime {}
+    readonly property var _askAgainLater: _life.bind(function() { setup._askAgain(); })
+    readonly property var _revealLater: _life.bind(function() { setup._reveal(); })
+
+    // Text nothing here takes would leave the widget, and on the desktop open its search, which
+    // shows it: e.g. a key typed while its field is locked.
+    Keys.onPressed: function(event) {
+        event.accepted = setup._isText(event);
+    }
+
+    // Typed or pasted. The way out and the shortcuts are not.
+    function _isText(event) {
+        if (event.matches(StandardKey.Paste)) {
+            return true;
+        }
+        const shortcuts = Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier;
+        const ways = [Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_Escape];
+        return event.text !== "" && !(event.modifiers & shortcuts) && !ways.includes(event.key);
+    }
+
     function back() {
         _link.cancel();
         _turn++;
@@ -242,7 +263,7 @@ Rectangle {
     Connections {
         target: setup.feed
         function onLoadingChanged() {
-            Qt.callLater(setup._askAgain);
+            Qt.callLater(setup._askAgainLater);
         }
     }
 
@@ -329,102 +350,108 @@ Rectangle {
     Connections {
         target: setup.Window.window
         function onActiveFocusItemChanged() {
-            Qt.callLater(setup._reveal);
+            Qt.callLater(setup._revealLater);
         }
     }
 
-    ColumnLayout {
+    // A button which locks, or a step which goes, hands the keyboard to the next focus scope:
+    // without this one that is outside the setup, and typed text goes with it.
+    FocusScope {
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
-        spacing: Kirigami.Units.smallSpacing
 
-        // 1 Address · 2 Key · 3 Photos
-        KanteSteps {
-            objectName: "steps"
-            Layout.alignment: Qt.AlignHCenter
-            Layout.fillWidth: true
-            Layout.maximumWidth: implicitWidth
-            model: setup._names
-            current: setup.step
-            // Kante fills in the numbers of each step itself.
-            stepText: i18n("Step %1 of %2", "%1", "%2")
-            stateNames: ({ done: i18n("done"), current: i18n("current"), upcoming: i18n("upcoming") })
-            Accessible.name: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
-        }
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: Kirigami.Units.largeSpacing
+            spacing: Kirigami.Units.smallSpacing
 
-        Flickable {
-            id: view
-            objectName: "view"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
-            contentWidth: width
-            contentHeight: page.height
-            // The layout moved while a new message waits.
-            onContentHeightChanged: {
-                if (settle.running) {
-                    settle.restart();
-                }
-            }
-            boundsBehavior: Flickable.StopAtBounds
-            // The first layout, or a resized window
-            onHeightChanged: resized.restart()
-
-            PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
-                id: scrollBar
-            }
-
-            Loader {
-                id: page
-                objectName: "page"
-                // The room of the scroll bar is always kept: a width that hangs on the height can flip
-                // for ever, as narrower album tiles are lower.
-                width: view.width - scrollBar.width
-                sourceComponent: [addressStep, keyStep, photosStep][setup.step]
-                onLoaded: {
-                    view.contentY = 0;
-                    // A key still being typed must not show in the address: Tab leads to it.
-                    if (setup._isSentBack) {
-                        setup._isSentBack = false;
-                        view.forceActiveFocus();
-                    } else {
-                        item.focusFirst();
-                    }
-                    // A step can open with a message, e.g. a moved server.
-                    settle.restart();
-                }
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-
-            KantePlasmaButton {
-                objectName: "back"
-                visible: setup.step !== SetupView.Step.ADDRESS
-                text: i18n("Back")
-                icon.name: "go-previous"
-                onClicked: setup.back()
-            }
-
-            Item {
+            // 1 Address · 2 Key · 3 Photos
+            KanteSteps {
+                objectName: "steps"
+                Layout.alignment: Qt.AlignHCenter
                 Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+                model: setup._names
+                current: setup.step
+                // Kante fills in the numbers of each step itself.
+                stepText: i18n("Step %1 of %2", "%1", "%2")
+                stateNames: ({ done: i18n("done"), current: i18n("current"), upcoming: i18n("upcoming") })
+                Accessible.name: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
             }
 
-            PlasmaComponents3.BusyIndicator {
-                visible: setup._isBusy
-                running: visible
-                Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-                Accessible.name: i18n("Checking the connection…")
+            Flickable {
+                id: view
+                objectName: "view"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                contentWidth: width
+                contentHeight: page.height
+                // The layout moved while a new message waits.
+                onContentHeightChanged: {
+                    if (settle.running) {
+                        settle.restart();
+                    }
+                }
+                boundsBehavior: Flickable.StopAtBounds
+                // The first layout, or a resized window
+                onHeightChanged: resized.restart()
+
+                PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
+                    id: scrollBar
+                }
+
+                Loader {
+                    id: page
+                    objectName: "page"
+                    // The room of the scroll bar is always kept: a width that hangs on the height can flip
+                    // for ever, as narrower album tiles are lower.
+                    width: view.width - scrollBar.width
+                    sourceComponent: [addressStep, keyStep, photosStep][setup.step]
+                    onLoaded: {
+                        view.contentY = 0;
+                        // A key still being typed must not show in the address: Tab leads to it.
+                        if (setup._isSentBack) {
+                            setup._isSentBack = false;
+                            view.forceActiveFocus();
+                        } else {
+                            item.focusFirst();
+                        }
+                        // A step can open with a message, e.g. a moved server.
+                        settle.restart();
+                    }
+                }
             }
 
-            KantePlasmaButton {
-                objectName: "next"
-                text: setup.step === SetupView.Step.PHOTOS ? i18n("Done") : i18n("Next")
-                icon.name: setup.step === SetupView.Step.PHOTOS ? "dialog-ok-apply" : "go-next"
-                enabled: setup._canGoOn
-                onClicked: setup.next()
+            RowLayout {
+                Layout.fillWidth: true
+
+                KantePlasmaButton {
+                    objectName: "back"
+                    visible: setup.step !== SetupView.Step.ADDRESS
+                    text: i18n("Back")
+                    icon.name: "go-previous"
+                    onClicked: setup.back()
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+
+                PlasmaComponents3.BusyIndicator {
+                    visible: setup._isBusy
+                    running: visible
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                    Accessible.name: i18n("Checking the connection…")
+                }
+
+                KantePlasmaButton {
+                    objectName: "next"
+                    text: setup.step === SetupView.Step.PHOTOS ? i18n("Done") : i18n("Next")
+                    icon.name: setup.step === SetupView.Step.PHOTOS ? "dialog-ok-apply" : "go-next"
+                    enabled: setup._canGoOn
+                    onClicked: setup.next()
+                }
             }
         }
     }

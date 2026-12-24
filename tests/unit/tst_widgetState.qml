@@ -123,6 +123,19 @@ TestCase {
         tryPhotos(state);
     }
 
+    // A frame may come between the key and the list's start: it must not say “not connected”.
+    function test_keyBeforeList() {
+        keep(server, "key");
+        DBus.SessionBus.isHeld = true;
+        const state = start();
+        wait(50);
+        DBus.SessionBus.release();
+
+        compare(state.error, "");
+        compare(state.status, WidgetState.Status.LOADING);
+        tryPhotos(state);
+    }
+
     function test_noServer() {
         const state = start({ serverUrl: "" });
         tryStatus(state, WidgetState.Status.FAILED, Errors.ErrorKind.NOT_CONNECTED);
