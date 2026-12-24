@@ -606,6 +606,12 @@ msgstr "Wszystkie zdjęcia tutaj są ukryte. Przycisk pokaże je znowu."
 msgid "View large"
 msgstr "Zobacz w powiększeniu"
 
+msgid "View the first photo large"
+msgstr "Zobacz pierwsze zdjęcie w powiększeniu"
+
+msgid "View the second photo large"
+msgstr "Zobacz drugie zdjęcie w powiększeniu"
+
 msgid "Close"
 msgstr "Zamknij"
 

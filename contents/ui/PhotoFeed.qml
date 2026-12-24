@@ -298,18 +298,20 @@ QtObject {
         return true;
     }
 
-    // The slideshow has reached the last photo.
-    function reachedEnd() {
+    // The slideshow has reached the last photo. shown: the ids on screen, which stay in front of
+    // a list begun anew; without them the last photo does.
+    function reachedEnd(shown) {
         // Kept photos just start over.
         if (loading || !_source || _keeper.standIn !== null) {
             return;
         }
+        const front = shown || photos.slice(-1).map(function(p) { return p.id; });
         // A mix goes round after round, each in place of the last.
         if (Mix.isMix(_source)) {
             if (_stale) {
                 Mix.renew(_source);
             }
-            _load(_source, _nextRound);
+            _load(_source, function(batch) { feed._nextRound(batch, front); });
             return;
         }
         // Random photos never end by themselves.
@@ -318,7 +320,7 @@ QtObject {
             return;
         }
         if (_trimmed || _stale) {
-            _restart(photos[photos.length - 1]);
+            _restart(photos.filter(function(p) { return front.includes(p.id); }));
         }
     }
 
@@ -482,7 +484,7 @@ QtObject {
         _records.toggleFavorite(assetId, callback);
     }
 
-    // From the top. The photo on screen, if given, stays in front, so it is not cut short.
+    // From the top. The photos on screen, if given, stay in front, so they are not cut short.
     function _restart(current) {
         const source = Mix.open({
             server: serverUrl,
@@ -610,12 +612,14 @@ QtObject {
             _all = batch;
             return;
         }
-        _all = [current].concat(batch.filter(function(p) { return p.id !== current.id; }));
+        const front = current.map(function(p) { return p.id; });
+        _all = current.concat(batch.filter(function(p) { return !front.includes(p.id); }));
     }
 
-    function _nextRound(batch) {
+    // front: the ids on screen, which lead the round, see reachedEnd
+    function _nextRound(batch, front) {
         _stale = false;
-        _replace(batch, photos[photos.length - 1]);
+        _replace(batch, photos.filter(function(p) { return front.includes(p.id); }));
         _fillUp();
     }
 

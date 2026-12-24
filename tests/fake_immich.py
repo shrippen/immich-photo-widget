@@ -52,7 +52,8 @@ CHANGES = {}
 
 # POST /search/smart ranks every photo, as Immich does: those of BEST first. `smart=off` answers as
 # with the search by picture content switched off, `smart=none` as a server without it. The query
-# "nothing" finds nothing, as before the server has looked at the photos; "many" ranks FAVORITES.
+# "nothing" finds nothing, as before the server has looked at the photos; "many" ranks FAVORITES,
+# "posed" the photos of POSED.
 # GET /v4/api/requests?bodies=1 has the searches' bodies.
 
 # `taken=own:2026-12-20,daughters:2015-01-01` gives photos these days, all others are of TAKEN.
@@ -131,6 +132,24 @@ def search_database(folder, secret, control):
     return {"secret": any(form.encode() in data for form in forms), "control": control.encode() in data}
 
 
+def shaped(item, version, with_exif):
+    """A photo with what Immich tells of its shape: `width` and `height` from v3 on (in truth
+    from v2.5), turned as seen; the numbers of the file only with exifInfo."""
+    kind = kind_of(item["id"])
+    if kind not in SHAPES:
+        return item
+    width, height = SHAPES[kind]
+    out = dict(item)
+    if version >= 3:
+        out.update(width=width, height=height)
+    if with_exif:
+        turned = kind == TURNED
+        exif = {"exifImageWidth": height if turned else width, "exifImageHeight": width if turned else height,
+                "orientation": ON_ITS_SIDE if turned else "1"}
+        out["exifInfo"] = dict(out.get("exifInfo") or {}, **exif)
+    return out
+
+
 def person(name, hidden=False):
     return {"id": "p-" + str(name), "name": name, "isHidden": hidden}
 
@@ -161,13 +180,24 @@ EDITED_SHAPE = (12, 4)
 EDITED_FACE_PICTURE = (1200, 400)
 EDITED_FACES = [(300, 40, 600, 200)]
 # Other shapes than the square, by the start of the id.
-SHAPES = {"tall": (6, 12), "broad": (12, 6)}
+SHAPES = {"tall": (6, 12), "broad": (12, 6), "turned": (6, 12)}
+# Such a file lies on its side: its exifInfo has these numbers, `width` and `height` are as seen.
+TURNED, ON_ITS_SIDE = "turned", "6"
+
+
+def kind_of(name):
+    """What the id says of the shape; slow-tall-1 is tall, too."""
+    return name.removeprefix("slow-").split("-")[0]
+
+
 # Answers for the record of such a photo come late.
 LATE_RECORD = "tardy"
 
 FAVORITE_ASSETS = [asset(f"favorite-{n:04}", favorite=True) for n in range(FAVORITES)]
+# Photos with a shape to tell, in the album "posed" and on the person "models".
+POSED = [asset(name, albums=["posed"]) for name in ("tall-a", "broad-b", "turned-c")]
 # Persons with many photos, for lists of several pages: "most" is on 250 of the 300 of "many".
-TAGGED = {"many": FAVORITE_ASSETS[:300], "most": FAVORITE_ASSETS[50:300]}
+TAGGED = {"many": FAVORITE_ASSETS[:300], "most": FAVORITE_ASSETS[50:300], "models": POSED}
 
 
 # Immich sends thumbnails as WebP unless set otherwise: one gray pixel.
@@ -401,7 +431,7 @@ class Handler(BaseHTTPRequestHandler):
         # cover-…, the many albums, stay PNG: a picture for every Qt.
         if name.startswith("webp") or size == "thumbnail" and not name.startswith("cover-"):
             return self.answer(WEBP, mime="image/webp")
-        return self.answer(png(name, *SHAPES.get(name.split("-")[0], ())), mime="image/png")
+        return self.answer(png(name, *SHAPES.get(kind_of(name), ())), mime="image/png")
 
     def redirects(self, path):
         """Sends the ping on, once: the target does not send it on again."""
@@ -477,6 +507,7 @@ class Handler(BaseHTTPRequestHandler):
         for field, value in (("localDateTime", taken), ("exifInfo", exif), ("people", people)):
             if value is not None:
                 body[field] = value
+        body = shaped(body, version, body.get("exifInfo") is not None)
         if is_edited(name):
             body["isEdited"] = True
         if version < 3:
@@ -515,13 +546,14 @@ class Handler(BaseHTTPRequestHandler):
         return self.answer(dict(asset(name), isFavorite=MARKED[name]))
 
     def album(self, name, version):
-        inside = [a for a in listed(library()) if name in a["albums"]]
-        if not any(name in a["albums"] for a in library()) and name != EMPTY_ALBUM:
+        inside = [a for a in listed(library() + POSED) if name in a["albums"]]
+        if not any(name in a["albums"] for a in library() + POSED) and name != EMPTY_ALBUM:
             return self.answer({"message": "Not found or no album.read access"}, 400)
 
         body = {"id": name, "albumName": name}
         if version < 3:
-            body["assets"] = inside
+            # An album has exifInfo without being asked.
+            body["assets"] = [shaped(a, version, True) for a in inside]
         return self.answer(body)
 
     def memories(self, version, query):
@@ -534,11 +566,11 @@ class Handler(BaseHTTPRequestHandler):
         if "memories" in CHANGES:
             years = [] if CHANGES["memories"] == "none" else [(1, changed("memories"))]
 
-        known = {a["id"]: a for a in listed(ASSETS + [LATE_ASSET])}
+        known = {a["id"]: a for a in listed(ASSETS + [LATE_ASSET] + POSED)}
         body = []
         for ago, names in years:
             year = int(day[:4]) - ago
-            found = [dict(known[n], isTrashed=False) for n in names if n in known]
+            found = [dict(shaped(known[n], version, False), isTrashed=False) for n in names if n in known]
             body.append({"id": f"memory-{year}", "type": "on_this_day", "data": {"year": year},
                          "assets": found})
         return self.answer(body)
@@ -560,10 +592,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.smart(query, version)
 
         person = (query.get("personIds") or [None])[0]
-        pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, library()))
+        everything = POSED if query.get("albumIds") == ["posed"] else library()
+        pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, everything))
         found = [a for a in pool if matches(a, query, version)]
         if query.get("order") == "asc":
             found.sort(key=lambda a: a["fileCreatedAt"])
+        found = [shaped(a, version, query.get("withExif")) for a in found]
         size = query.get("size", PAGE_SIZE)
         if path == "search/metadata":
             body = {"assets": self.page(found, query, size, version)}
@@ -587,9 +621,10 @@ class Handler(BaseHTTPRequestHandler):
         words, size = query.get("query", ""), query.get("size", 100)
         if not words or not 1 <= size <= MAX_SIZE:
             return self.answer({"message": "Bad Request"}, 400)
-        pool = [] if words == "nothing" else listed(FAVORITE_ASSETS if words == "many" else library())
+        pools = {"nothing": [], "many": FAVORITE_ASSETS, "posed": POSED}
+        pool = listed(pools.get(words, library()))
         best = BEST.get(words, [])
-        found = sorted((a for a in pool if matches(a, query, version)),
+        found = sorted((shaped(a, version, query.get("withExif")) for a in pool if matches(a, query, version)),
                        key=lambda a: best.index(a["id"]) if a["id"] in best else len(best))
         number = query.get("page", 1)
         start = (number - 1) * size

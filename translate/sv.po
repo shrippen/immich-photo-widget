@@ -602,6 +602,12 @@ msgstr "Du har dolt alla foton här. Knappen visar dem igen."
 msgid "View large"
 msgstr "Visa stort"
 
+msgid "View the first photo large"
+msgstr "Visa det första fotot stort"
+
+msgid "View the second photo large"
+msgstr "Visa det andra fotot stort"
+
 msgid "Close"
 msgstr "Stäng"
 

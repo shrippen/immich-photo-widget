@@ -167,6 +167,32 @@ FeedServerCase {
         compare(Object.keys(seen).filter(function(id) { return id.startsWith("favorite"); }).length, 30);
     }
 
+    // Two portraits side by side, also over the change of a round: neither comes again at once.
+    function test_pairs_data() {
+        return [{ tag: "a round which moves on", size: 9 }, { tag: "the same round", size: 3 }];
+    }
+
+    function test_pairs(data) {
+        change("extra=a:" + data.size);
+        const list = createTemporaryObject(feeds, test, {
+            serverUrl: server, apiKey: "key", kind: "album themes", ids: ["album:a", "themes:=posed"], count: 3
+        });
+        const view = createTemporaryObject(slideshows, test, { feed: list, width: 640, height: 360 });
+        const seen = function() { return [view.shownId, view.partnerId].filter(Boolean); };
+        let pairs = 0;
+        for (let turn = 0; turn < 40; turn++) {
+            tryVerify(function() { return view.shownId !== "" && view.isCovering && !list.loading; });
+            const before = seen();
+            pairs += before.length > 1 ? 1 : 0;
+            view.advance();
+            tryVerify(function() { return view.shownId !== before[0]; });
+            tryVerify(function() { return view.isCovering; });
+            verify(seen().every(function(id) { return !before.includes(id); }),
+                   "turn " + turn + ": " + before + " -> " + seen());
+        }
+        verify(pairs > 2, pairs);
+    }
+
     // The same numbers on every run
     function chance(seed) {
         let state = seed;
