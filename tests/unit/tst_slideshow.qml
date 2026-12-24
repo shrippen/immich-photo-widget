@@ -239,6 +239,20 @@ TestCase {
         tryCompare(s.view, "shownId", "five");
     }
 
+    // The same going forward: not back to the photo on screen.
+    function test_goneAfterNewListAhead() {
+        const s = start(["one", "two", "three", "slow-four", "five"]);
+        tryCompare(s.view, "shownId", "one");
+        s.view.showPhoto("three");
+        tryCompare(s.view, "shownId", "three");
+        s.view.advance();
+        compare(s.view._askedId, "slow-four");
+
+        s.feed.list(["one", "two", "three", "five"]);
+        s.feed.drop("slow-four");
+        tryCompare(s.view, "shownId", "five");
+    }
+
     // A new list has lost the photo "Back" asks for before it is found to be gone.
     function test_goneAfterNewList() {
         const s = start(["one", "two", "three", "slow-four", "five", "six"]);
