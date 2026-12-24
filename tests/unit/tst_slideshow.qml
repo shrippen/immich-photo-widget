@@ -278,4 +278,21 @@ TestCase {
         s.feed.drop("two");
         tryCompare(s.view, "shownId", "three");
     }
+
+    // The photo on its way appears after the one on screen has left the list, in a pause or rest.
+    function test_nextAfterTheListLostTheOneBefore_data() {
+        return [{ tag: "paused", hold: "paused" }, { tag: "resting", hold: "isResting" }];
+    }
+
+    function test_nextAfterTheListLostTheOneBefore(data) {
+        const s = start(["one", "slow-two", "three"]);
+        tryCompare(s.view, "shownId", "one");
+        s.view.advance();
+        s.view[data.hold] = true;
+        s.feed.list(["slow-two", "three"]);
+        tryCompare(s.view, "shownId", "slow-two");
+
+        s.view.advance();
+        tryCompare(s.view, "shownId", "three");
+    }
 }

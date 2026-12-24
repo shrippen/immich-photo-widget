@@ -576,6 +576,12 @@ msgstr "Ви приховали тут усі фото. Кнопка повер�
 msgid "View large"
 msgstr "Переглянути великим"
 
+msgid "View the first photo large"
+msgstr "Переглянути перше фото великим"
+
+msgid "View the second photo large"
+msgstr "Переглянути друге фото великим"
+
 msgid "Close"
 msgstr "Закрити"
 

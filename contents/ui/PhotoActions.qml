@@ -23,7 +23,7 @@ QtObject {
     // Something to tell for a moment.
     signal noticed(int notice)
     signal settingsRequested()
-    signal largeRequested()
+    signal largeRequested(string photoId)
 
     readonly property string photoId: view ? view.shownId : ""
     // The setup has taken the widget: nothing is done with a photo then.
@@ -31,6 +31,11 @@ QtObject {
     readonly property bool hasPhoto: photoId !== "" && !isSettingUp
     readonly property bool canBrowse: hasPhoto && view.canBrowse
     readonly property bool paused: canBrowse && view.paused
+    // The photo beside it, "" while one is seen. With two, the heart and hiding wait for the large
+    // view, where it is clear which one is meant.
+    readonly property string partnerId: hasPhoto && view.partnerId || ""
+    readonly property bool isPair: partnerId !== ""
+    readonly property var partnerInfo: feed.info(partnerId)
     readonly property bool isFavorite: feed.isFavorite(photoId)
     // Date, place and people of the photo on screen, or null.
     readonly property var info: feed.info(photoId)
@@ -39,6 +44,13 @@ QtObject {
     property string _lastHidden: ""
 
     onPhotoIdChanged: feed.lookUp(photoId)
+    onPartnerIdChanged: feed.askAbout(partnerId)
+    // A new list forgets what was told of an edited photo, see PhotoRecords.
+    onPartnerInfoChanged: {
+        if (partnerInfo === null) {
+            feed.askAbout(partnerId);
+        }
+    }
 
     function next() {
         view.advance();
@@ -57,8 +69,9 @@ QtObject {
         view.showPhoto(id);
     }
 
-    function showLarge() {
-        largeRequested();
+    // id: one of the two on screen; without it the first
+    function showLarge(id) {
+        largeRequested(id || photoId);
     }
 
     function toggleFavorite() {

@@ -292,8 +292,9 @@ QtObject {
         return true;
     }
 
-    // The slideshow has reached the last photo.
-    function reachedEnd() {
+    // The slideshow has reached the last photo. shown: the ids on screen, which stay in front of
+    // a list begun anew; without them the last photo does.
+    function reachedEnd(shown) {
         // Kept photos just start over.
         if (loading || !_source || _keeper.standIn !== null) {
             return;
@@ -304,7 +305,8 @@ QtObject {
             return;
         }
         if (_trimmed || _stale) {
-            _restart(photos[photos.length - 1]);
+            const front = shown || [photos[photos.length - 1].id];
+            _restart(photos.filter(function(p) { return front.includes(p.id); }));
         }
     }
 
@@ -465,7 +467,7 @@ QtObject {
         _records.toggleFavorite(assetId, callback);
     }
 
-    // From the top. The photo on screen, if given, stays in front, so it is not cut short.
+    // From the top. The photos on screen, if given, stay in front, so they are not cut short.
     function _restart(current) {
         const source = Source.open({
             server: serverUrl,
@@ -584,7 +586,8 @@ QtObject {
             _all = batch;
             return;
         }
-        _all = [current].concat(batch.filter(function(p) { return p.id !== current.id; }));
+        const front = current.map(function(p) { return p.id; });
+        _all = current.concat(batch.filter(function(p) { return !front.includes(p.id); }));
     }
 
     function _append(batch) {

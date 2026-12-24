@@ -1,20 +1,33 @@
 import QtQuick
+import org.kde.kirigami as Kirigami
 
 import "ErrorKinds.js" as Errors
 
-/** One photo after the other; it can be paused, and it can rest, e.g. on battery. */
+/**
+ * One photo after the other, two portraits side by side where the area is wide, see PhotoPairs; it
+ * can be paused, and it can rest, e.g. on battery. shownId is the first of two.
+ */
 Item {
     id: slideshowView
 
     required property var feed
     property int intervalSeconds: 5
     readonly property string shownId: fader.shownId
+    readonly property string partnerId: fader.partnerId
+    // The large view is open: one photo at a time, through the list.
+    property bool isEnlarged: false
+    // Whether somebody can see the area, e.g. not behind a closed popup in a panel.
+    property bool isAreaSeen: true
+    // Two only side by side where both are seen.
+    readonly property bool _isSingle: isEnlarged || !isAreaSeen
     readonly property string shownSource: fader.shownSource
     readonly property var shownFaces: fader.shownFaces
     readonly property bool isCovering: fader.isCovering
 
     // There is another photo to go to; the one on screen need not be in the list any more.
-    readonly property bool canBrowse: feed.photos.some(function(p) { return p.id !== fader.shownId; })
+    readonly property bool canBrowse: feed.photos.some(function(p) {
+        return p.id !== fader.shownId && p.id !== fader.partnerId;
+    })
     property bool paused: false
     // No change of photos for now; the user's pause is another matter.
     property bool isResting: false
@@ -23,16 +36,19 @@ Item {
     // The longest a pause leaves a missing photo missing, in seconds.
     readonly property int catchUpSeconds: 30
 
-    property int _index: 0
+    // Where the walk stands: at `index` of the list, on the photo asked for last. Lost: that one
+    // has left the list, and the walk stands before the one that followed it, now at `index`.
+    property var _place: ({ id: "", index: 0, isLost: false })
+    // The place of the two that are loaded, to go on from after one was looked at large.
+    property var _home: null
     property int _step: 1
     // The list as it was, to find what follows a photo that left it.
     property var _before: []
-    // A pause holds a photo the list has lost; _index is then the one that follows it.
-    property bool _isLost: false
-    // The photo on screen that the server no longer shows.
-    property string _goneId: ""
-    // The photo last asked for: the one on its way while the fader is busy.
-    property string _askedId: ""
+    // Photos the server no longer shows, until the list without them has come.
+    property var _gone: []
+    readonly property string _askedId: _place.id
+    // The photo asked for to stand beside it, "" for none.
+    property string _askedSecond: ""
     // A turn came due while resting; it is made once afterwards.
     property bool _isDue: false
 
@@ -43,18 +59,36 @@ Item {
         _isDue = false;
     }
 
+    function _at(id) {
+        return feed.photos.findIndex(function(p) { return p.id === id; });
+    }
+
     // Shows this one now and goes on from there.
     function showPhoto(id) {
-        const at = feed.photos.findIndex(function(p) { return p.id === id; });
-        _index = at >= 0 ? at : _index;
+        const at = _at(id);
         // From a jump it goes on forward.
         _step = 1;
-        _isLost = false;
+        // One that stands beside an earlier photo comes with that one.
+        const holder = at >= 0 && !_isSingle ? pairs.holder(feed.photos, at) : -1;
         fader.resetSkips();
-        _show(id);
+        _show(holder >= 0 ? feed.photos[holder].id : id);
         // A jump to the end asks for more, as a turn does.
-        if (at === feed.photos.length - 1) {
-            feed.reachedEnd();
+        _askAtEnd();
+    }
+
+    // The first place from `at` on, going `step`, with a turn of its own: a photo beside an
+    // earlier one has had it. Past the end where none follows; the first always has its own.
+    function _ownPlace(at, step) {
+        while (!_isSingle && at >= 0 && at < feed.photos.length && pairs.holder(feed.photos, at) >= 0) {
+            at += step;
+        }
+        return at;
+    }
+
+    function _askAtEnd() {
+        if (_ownPlace(_place.index + 1, 1) >= feed.photos.length) {
+            // What is on screen or on its way stays, should the list begin anew.
+            feed.reachedEnd([_askedId, _askedSecond].filter(Boolean));
         }
     }
 
@@ -93,8 +127,21 @@ Item {
     }
 
     function _show(id) {
-        _askedId = id;
-        fader.show(id);
+        const at = _at(id);
+        _place = at >= 0 ? { id: id, index: at, isLost: false }
+                         : { id: id, index: _place.index, isLost: _place.isLost };
+        // Loaded already, as one of the two: nothing to fetch or to fade.
+        if (isEnlarged && !fader.busy && fader.holds(id)) {
+            fader.pick(id);
+            _awaitTurn();
+            return;
+        }
+        const booking = _step > 0 ? PhotoPairs.Booking.NEW : PhotoPairs.Booking.KEPT;
+        _askedSecond = _isSingle ? "" : pairs.partner(feed.photos, at, booking);
+        fader.show(id, _askedSecond);
+        if (fader.busy) {
+            _home = null;
+        }
     }
 
     function _go(step) {
@@ -103,23 +150,21 @@ Item {
             return;
         }
         _step = step;
-        // Forward from a lost photo, the follower is already at _index.
-        const move = _isLost && step > 0 ? 0 : step;
-        _isLost = false;
-        _index = (_index + move + count) % count;
-        _show(feed.photos[_index].id);
-        if (_index === count - 1) {
-            feed.reachedEnd();
-        }
+        // Forward from a lost photo, its follower is next, unless that one is on screen already,
+        // alone or beside another.
+        const at = _place.index;
+        const onScreen = [fader.shownId, fader.partnerId];
+        const isNext = _place.isLost && step > 0 && !onScreen.includes(feed.photos[at].id);
+        const next = _ownPlace((at + (isNext ? 0 : step) + count) % count, step) % count;
+        _show(feed.photos[next].id);
+        _askAtEnd();
     }
 
     // Shows the photo an outage kept away, if it is still in the list.
     function _retryFailed() {
-        const at = feed.photos.findIndex(function(p) { return p.id === fader.failedId; });
-        if (at < 0 || fader.busy) {
+        if (_at(fader.failedId) < 0 || fader.busy) {
             return;
         }
-        _index = at;
         _show(fader.failedId);
     }
 
@@ -129,24 +174,28 @@ Item {
             return;
         }
         fader.resetSkips();
-        if (feed.photos.some(function(p) { return p.id === fader.failedId; })) {
+        if (_at(fader.failedId) >= 0) {
             _retryFailed();
             return;
         }
-        _show(feed.photos[_index].id);
+        _show(feed.photos[_place.index].id);
     }
 
     // Asks whether the photo on screen may still be shown: it may have left the newest or the
     // choice only, or be gone for good. Then the next one comes, also in a pause. Without a
     // clear answer it stays until asked again.
     function _checkShown() {
-        const id = fader.shownId;
+        _check(fader.partnerId);
+        _check(fader.shownId);
+    }
+
+    function _check(id) {
         if (id === "") {
             return;
         }
         feed.checkPhoto(id, _life.bind(function(err) {
             // Too late: the user has gone on.
-            const isStale = id !== fader.shownId || fader.busy;
+            const isStale = !fader.holds(id) || fader.busy;
             if (!err || err.kind !== Errors.ErrorKind.GONE || isStale) {
                 return;
             }
@@ -154,89 +203,114 @@ Item {
         }));
     }
 
-    // A new list goes on from the photo on screen, or starts at the top when it is not in there.
+    // Where the list and the fader are brought together, after a new list, a removed or a hidden
+    // photo, and nowhere else. For each photo it holds, loaded or on its way, it is asked whether
+    // it stays, and what does not leaves the fader at once; then one thing follows: nothing, the
+    // rest stands alone, or another photo comes.
     function _onPhotos() {
-        const photos = feed.photos;
         const before = _before;
-        _before = photos;
-        if (photos.length === 0) {
-            _goneId = "";
+        const gone = _gone;
+        _before = feed.photos;
+        _gone = [];
+        if (feed.photos.length === 0) {
             fader.clear();
             return;
         }
-        if (fader.shownId === _goneId || feed.hidden.includes(fader.shownId)) {
-            _goneId = "";
-            _leaveHidden(before);
+        _place = _moved(_place, before);
+        _home = _home && _moved(_home, before);
+
+        // Gone or hidden goes at once; merely no longer listed, it stays while it is held.
+        const isOut = function(id) { return gone.includes(id) || slideshowView.feed.hidden.includes(id); };
+        const stays = function(id) { return !isOut(id) && (slideshowView._isHeld || slideshowView._at(id) >= 0); };
+        const loaded = fader.loaded();
+        const coming = fader.coming();
+        const kept = loaded.filter(stays);
+        // Seen alone, it is followed by the list, not by the one loaded beside it.
+        const isScreenLeft = kept.length === 0 || _isSingle && !kept.includes(fader.shownId);
+        const isToVanish = isScreenLeft && loaded.some(isOut);
+        fader.keep(stays);
+        if (coming.length > 0) {
+            _onTheWay(coming, stays, isToVanish);
             return;
         }
-        // Gone on its way here: the one on screen stays until the follower is there.
-        if (fader.busy && _askedId === _goneId) {
-            _goneId = "";
-            _goOn(before, _askedId, _step);
+        if (!isScreenLeft) {
             return;
         }
 
-        const current = photos.findIndex(function(p) { return p.id === fader.shownId; });
-        // A held photo stays until the user or the next turn goes on.
-        _isLost = current < 0 && _isHeld && fader.shownId !== "";
-        if (_isLost) {
-            _index = _following(before, fader.shownId, 1);
-            return;
-        }
-        _index = Math.max(current, 0);
-        if (current < 0) {
-            fader.resetSkips();
-            _show(photos[0].id);
-        }
-    }
-
-    // Where in the list the photo is that followed `left` in the list before; with step -1 the one
-    // that preceded it.
-    function _following(before, left, step) {
-        const way = step < 0 ? before.slice().reverse() : before;
-        const at = way.findIndex(function(p) { return p.id === left; });
-        // A new list may have lost `left` before: then the one on screen tells the place.
-        const from = at >= 0 ? at : way.findIndex(function(p) { return p.id === fader.shownId; });
-        // Without either, _index is the follower of `left` already, so with step -1 the one
-        // before _index is next. That is counted from the other end in the reversed list.
-        const lost = step < 0 ? before.length - 1 - _index : _index - 1;
-        const start = from >= 0 ? from : lost;
-        const order = way.slice(start + 1).concat(way.slice(0, start + 1));
-        const ids = feed.photos.map(function(p) { return p.id; });
-        const next = order.find(function(p) { return ids.includes(p.id); });
-        return next ? ids.indexOf(next.id) : 0;
-    }
-
-    // A hidden or gone photo goes at once, and the one that followed it comes.
-    function _leaveHidden(before) {
-        const left = fader.shownId;
-        fader.clear();
-        _goOn(before, left, 1);
-    }
-
-    function _goOn(before, left, step) {
-        const ids = feed.photos.map(function(p) { return p.id; });
-        // A failure on the way there goes on the same way.
-        _step = step;
-        _index = _following(before, left, step);
-        _isLost = false;
         fader.resetSkips();
-        _show(ids[_index]);
-        if (_index === ids.length - 1) {
-            feed.reachedEnd();
+        if (isToVanish) {
+            fader.clear();
+            _go(1);
+            return;
         }
+        // Not there any more, or nothing there yet: from the top.
+        _show(feed.photos[0].id);
+    }
+
+    // The same for the photos on their way. isToVanish: what is on screen may not stay.
+    function _onTheWay(coming, stays, isToVanish) {
+        const waited = coming.filter(stays);
+        // Gone or hidden leaves the screen without waiting for the next one. First: the next one
+        // may stand there as soon as the others are given up.
+        if (isToVanish) {
+            fader.vacate();
+        }
+        if (waited.length > 0) {
+            fader.giveUp(coming.filter(function(id) { return !waited.includes(id); }));
+            return;
+        }
+        fader.cancel();
+        _go(_step);
+    }
+
+    // A place in the list before, as it is in the list now.
+    function _moved(place, before) {
+        const own = _at(place.id);
+        if (own >= 0) {
+            return { id: place.id, index: own, isLost: false };
+        }
+        const stood = before[place.index];
+        if (!stood) {
+            return { id: place.id, index: 0, isLost: false };
+        }
+        const still = _at(stood.id);
+        return { id: place.id, index: still >= 0 ? still : _following(before, stood.id), isLost: true };
+    }
+
+    // Where in the list the photo is that followed `left` in the list before.
+    function _following(before, left) {
+        const at = before.findIndex(function(p) { return p.id === left; });
+        const order = before.slice(at + 1).concat(before.slice(0, at + 1));
+        const next = order.find(function(p) { return slideshowView._at(p.id) >= 0; });
+        return next ? _at(next.id) : 0;
+    }
+
+    // Both again, if they are still loaded, and on from their place, also where one of them was
+    // looked at large; a photo on its way keeps the place it was asked for.
+    on_IsSingleChanged: {
+        if (_isSingle) {
+            return;
+        }
+        fader.unpick();
+        if (_home && !fader.busy) {
+            _place = _home;
+        }
+    }
+
+    PhotoPairs {
+        id: pairs
+        area: Qt.size(fader.width, fader.height)
+        gap: Kirigami.Units.smallSpacing
+        unfit: fader.unfit
     }
 
     Component.onCompleted: _onPhotos()
 
     Connections {
         target: slideshowView.feed
-        // Whoever found out, the view or the strip: the one on screen goes, unless the user is
-        // on the way to another already; the one on the way there, too.
+        // Whoever found out, the view or the strip: the list without it follows.
         function onDropped(assetId) {
-            if (assetId === (fader.busy ? _askedId : fader.shownId)) {
-                slideshowView._goneId = assetId;
-            }
+            slideshowView._gone.push(assetId);
         }
         function onPhotosChanged() {
             slideshowView._onPhotos();
@@ -256,9 +330,15 @@ Item {
         id: fader
         anchors.fill: parent
         feed: slideshowView.feed
+        isSingle: slideshowView._isSingle
 
         onShown: {
             fader.resetSkips();
+            // A partner that did not come has its own turn again.
+            if (slideshowView._askedSecond !== "" && fader.secondId === "") {
+                pairs.forget(slideshowView._askedId);
+            }
+            slideshowView._home = fader.loaded().length > 1 ? slideshowView._place : null;
             slideshowView._awaitTurn();
         }
 
