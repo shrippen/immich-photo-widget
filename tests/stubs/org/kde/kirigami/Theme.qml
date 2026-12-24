@@ -12,4 +12,9 @@ QtObject {
     readonly property color highlightColor: "blue"
     readonly property color highlightedTextColor: "white"
     readonly property color focusColor: "cyan"
+    // Read by KanteStyle, which forwards the theme.
+    readonly property color linkColor: "navy"
+    readonly property color visitedLinkColor: "purple"
+    readonly property font defaultFont: Qt.application.font
+    readonly property font smallFont: Qt.application.font
 }

@@ -410,7 +410,7 @@ TestCase {
         tryCompare(s.view, "shownId", "own");
         const undo = findChild(overlay, "noticeButton");
         const text = findChild(overlay, "noticeText");
-        compare(undo.parent.parent.visible, false);
+        compare(findChild(overlay, "notice").visible, false);
 
         s.actions.hide();
         compare(text.text, "This photo is no longer shown.");
@@ -418,9 +418,9 @@ TestCase {
         tryCompare(s.view, "shownId", "other-album");
         mouseClick(undo);
         tryCompare(s.view, "shownId", "own");
-        compare(undo.parent.parent.visible, false);
+        compare(findChild(overlay, "notice").visible, false);
 
-        const note = undo.parent.parent;
+        const note = findChild(overlay, "notice");
         note.duration = 100;
         s.actions.noticed(PhotoActions.Notice.FAILED);
         compare(text.text, "That did not work. Please try again later.");
@@ -457,13 +457,15 @@ TestCase {
 
         s.actions.noticed(data.notice);
         const undo = findChild(overlay, "noticeButton");
-        const text = findChild(overlay, "noticeText");
-        const note = undo.parent.parent;
+        const words = findChild(overlay, "noticeText").text;
+        const note = findChild(overlay, "notice");
         const bar = findChild(overlay, "back").parent.parent;
         wait(50);
+        // In Kante's callout or the tight form; null where only the button is left.
+        const text = labelIn(note, words);
         verify(liesIn(note, overlay), "note " + [note.x, note.y, note.width, note.height]);
         for (const item of [text, undo]) {
-            verify(!item.visible || liesIn(item, note), item.objectName);
+            verify(!item || !item.visible || liesIn(item, note), "outside the note");
         }
         verify(!bar.visible || note.y + note.height <= bar.y, "covers the bar");
 
@@ -472,14 +474,15 @@ TestCase {
         if (isUndo) {
             compare(undo.Accessible.name, "Undo");
         }
-        verify(isUndo || text.visible);
-        if (isUndo && text.visible) {
-            const apart = undo.x >= text.x + text.width || undo.y >= text.y + text.height;
+        verify(isUndo || text !== null);
+        if (isUndo && text) {
+            const button = undo.mapToItem(text, 0, 0);
+            const apart = button.x >= text.width || button.y >= text.height;
             verify(apart, "button on the text");
         }
         // Room for everything: nothing is left out or cut, and the bar stays.
         if (data.width >= 480) {
-            verify(text.visible && !text.truncated && bar.visible);
+            verify(text !== null && !text.truncated && bar.visible);
         }
     }
 
@@ -549,6 +552,20 @@ TestCase {
         return null;
     }
 
+    // The visible Text with these words; a callout carries them, too.
+    function labelIn(item, text) {
+        if (item.text === text && item.visible && item.truncated !== undefined) {
+            return item;
+        }
+        for (const child of item.children) {
+            const found = labelIn(child, text);
+            if (found) {
+                return found;
+            }
+        }
+        return null;
+    }
+
     function test_allHiddenMessage_data() {
         return [{ tag: "150x110", size: [150, 110] }, { tag: "480x320", size: [480, 320] }];
     }
@@ -565,7 +582,7 @@ TestCase {
         verify(note.visible);
         const button = findChild(overlay, "button");
         compare(button.visible, false);
-        note.parent.parent.duration = 100;
+        findChild(overlay, "notice").duration = 100;
         s.actions.noticed(PhotoActions.Notice.HIDDEN);
 
         // Which of heading and sentence has room depends on the font: one of them does.
@@ -595,18 +612,20 @@ TestCase {
         const text = findChild(overlay, "noticeText");
         compare(text.Accessible.name,
                 "Your key may not change photos. The settings show which permission is missing.");
-        verify(text.visible);
-        verify(liesIn(button.parent.parent, overlay));
+        wait(50);
+        const seen = labelIn(findChild(overlay, "notice"), text.text);
+        verify(seen !== null);
+        verify(liesIn(findChild(overlay, "notice"), overlay));
         compare(button.visible, data.takesThere);
         if (!data.takesThere) {
             return;
         }
-        verify(!text.truncated);
+        verify(!seen.truncated);
         compare(button.Accessible.name, "Open settings");
 
         mouseClick(button);
         compare(asked.count, 1);
-        compare(button.parent.parent.visible, false);
+        compare(findChild(overlay, "notice").visible, false);
         compare(s.settings.hiddenPhotos.length, 0);
     }
 

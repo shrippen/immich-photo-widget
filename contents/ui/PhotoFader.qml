@@ -51,6 +51,11 @@ Item {
         _request++;
         const request = _request;
         _pendingId = id;
+        // A picture asked for before and still being read must not pass for this one. While
+        // fading, the back one is the old photo.
+        if (!fade.running) {
+            _back.source = "";
+        }
         watchdog.restart();
         fader.feed.loadPhoto(id, _life.bind(function(err, dataUri) {
             if (request !== fader._request) {

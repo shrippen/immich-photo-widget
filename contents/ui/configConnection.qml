@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
+import "Kante"
 import "ErrorKinds.js" as Errors
 
 SettingsPage {
@@ -19,7 +20,7 @@ SettingsPage {
     Component.onCompleted: Qt.callLater(_askOnce)
 
     property string _status: ""
-    property color  _statusColor: Kirigami.Theme.textColor
+    property int    _statusKind: KanteCallout.Kind.Info
     property bool   _isConnecting: false
     // At the fields although connected: after "Change".
     property bool   _isEditing: false
@@ -93,10 +94,10 @@ SettingsPage {
     }
 
     // The end of an attempt to connect.
-    function _finish(text, color) {
+    function _finish(text, kind) {
         _isConnecting = false;
         _status = text;
-        _statusColor = color;
+        _statusKind = kind;
     }
 
     // Finds the server, checks the key and keeps it in the wallet.
@@ -108,7 +109,7 @@ SettingsPage {
         _refusal = "";
         _isConnecting = true;
         _status = i18n("Connecting…");
-        _statusColor = Kirigami.Theme.textColor;
+        _statusKind = KanteCallout.Kind.Info;
         if (typed.includes("://")) {
             serverUrlField.text = serverLink.cleanUrl(typed);
             _connectTo(serverUrlField.text, key, turn, typed);
@@ -120,7 +121,7 @@ SettingsPage {
                 return;
             }
             if (err) {
-                _finish(errorTexts.refusal(err, typed), Kirigami.Theme.negativeTextColor);
+                _finish(errorTexts.refusal(err, typed), KanteCallout.Kind.Danger);
                 return;
             }
             serverUrlField.text = server;
@@ -135,7 +136,7 @@ SettingsPage {
                 return;
             }
             if (err) {
-                _finish(errorTexts.refusal(err, typed), Kirigami.Theme.negativeTextColor);
+                _finish(errorTexts.refusal(err, typed), KanteCallout.Kind.Danger);
                 return;
             }
             apiKeyField.clear();
@@ -145,7 +146,7 @@ SettingsPage {
             cfg_serverUrl = used;
             cfg_keyRevision++;
             _isEditing = false;
-            _finish(i18n("Connected. Press “OK” to see your photos."), Kirigami.Theme.positiveTextColor);
+            _finish(i18n("Connected. Press “OK” to see your photos."), KanteCallout.Kind.Ok);
         });
     }
 
@@ -191,32 +192,25 @@ SettingsPage {
             onRetryRequested: connectionPage._ask()
         }
 
-        QQC2.Label {
+        KanteCallout {
             visible: !connectionPage._showsCard && connectionPage._refusal !== ""
-            text: connectionPage._refusal
-            wrapMode: Text.Wrap
             Layout.fillWidth: true
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-            color: Kirigami.Theme.negativeTextColor
+            kind: KanteCallout.Kind.Danger
+            text: connectionPage._refusal
         }
 
-        QQC2.Label {
+        KanteCallout {
             visible: connectionPage._showsCard && connectionPage._lacking.length > 0
                      && connectionPage._check === ConnectionCard.Check.CONNECTED
-            text: i18n("%1. Everything else works.", rightTexts.missing(connectionPage._lacking))
-            wrapMode: Text.Wrap
             Layout.fillWidth: true
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-            color: Kirigami.Theme.neutralTextColor
+            kind: KanteCallout.Kind.Warn
+            text: i18n("%1. Everything else works.", rightTexts.missing(connectionPage._lacking))
         }
 
-        QQC2.Label {
+        KanteCallout {
             visible: serverLink.isPlainAtHome(cfg_serverUrl)
-            text: i18n("Not encrypted, which is common in your own network.")
-            wrapMode: Text.Wrap
             Layout.fillWidth: true
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-            font: Kirigami.Theme.smallFont
+            text: i18n("Not encrypted, which is common in your own network.")
         }
 
         // ── Fields ─────────────────────────────────────────────────────
@@ -224,7 +218,7 @@ SettingsPage {
             visible: !connectionPage._showsCard
             Layout.fillWidth: true
 
-            QQC2.TextField {
+            KanteTextField {
                 id: serverUrlField
                 Kirigami.FormData.label: i18n("Address:")
                 placeholderText: "https://photos.example.com"
@@ -232,7 +226,7 @@ SettingsPage {
                 Layout.fillWidth: true
             }
 
-            QQC2.TextField {
+            KanteTextField {
                 id: apiKeyField
                 Kirigami.FormData.label: i18n("Key:")
                 placeholderText: cfg_keyRevision > 0 ? i18n("Saved in the wallet") : i18n("Paste your Immich API key here")
@@ -243,36 +237,28 @@ SettingsPage {
             RowLayout {
                 Kirigami.FormData.label: ""
 
-                QQC2.Button {
+                KanteButton {
                     text: i18n("Connect")
                     icon.name: "network-connect"
                     enabled: serverUrlField.text !== "" && apiKeyField.text !== "" && !connectionPage._isConnecting
                     onClicked: connectionPage._connect()
-                    Keys.onReturnPressed: clicked()
-                    Keys.onEnterPressed: clicked()
                 }
 
-                QQC2.Button {
+                KanteButton {
                     text: i18n("Cancel")
                     icon.name: "dialog-cancel"
                     visible: connectionPage._isEditing
                     onClicked: connectionPage._cancel()
-                    Keys.onReturnPressed: clicked()
-                    Keys.onEnterPressed: clicked()
                 }
             }
         }
 
-        QQC2.Label {
+        // Plain text, as every callout: it may name a computer that a server redirects to.
+        KanteCallout {
             visible: _status !== ""
-            text: _status
-            // May name a computer that a server redirects to.
-            textFormat: Text.PlainText
-            wrapMode: Text.Wrap
             Layout.fillWidth: true
-            // A long sentence wraps instead of widening the page beyond the window.
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-            color: _statusColor
+            kind: _statusKind
+            text: _status
         }
 
         Disclosure {

@@ -295,7 +295,8 @@ PhotosCase {
     function spareLines(item) {
         const last = labels(item).pop();
         const bottom = last.mapToItem(item, 0, last.height).y;
-        return (item.height - item.bottomPadding - bottom) / last.height * last.lineCount;
+        // Not bottomPadding: that takes up what a short name leaves.
+        return (item.height - item.padding - bottom) / last.height * last.lineCount;
     }
 
     // A person has no count: no line is kept free for it.
@@ -356,11 +357,64 @@ PhotosCase {
         picker(page)._rows = [{ entryId: "a", entryName: name, count: 1, pictureId: "" }];
         const item = tiles(page)[0];
 
-        const shown = labels(picker(page)).concat(labels(item)).filter(function(l) { return l.text === name; });
+        const shown = labels(picker(page)).concat(labels(item)).filter(function(l) {
+            // A tile's name has an unseen space after "&".
+            return l.text.replace(/\u200b/g, "") === name;
+        });
         compare(shown.length, 2);
         shown.forEach(function(label) { compare(label.textFormat, Text.PlainText); });
-        compare(item.hint.contentItem.text, name);
-        compare(item.hint.contentItem.textFormat, Text.PlainText);
+        compare(item.tip.contentItem.text, name);
+        compare(item.tip.contentItem.textFormat, Text.PlainText);
+    }
+
+    // "&" in a name is a letter like any other: no Alt shortcut, shown as written.
+    function test_ampersandInName() {
+        const page = connected("album");
+        picker(page)._rows = ["Oma & Opa", "R&B"].map(function(name, row) {
+            return { entryId: "id" + row, entryName: name, count: -1, pictureId: "" };
+        });
+        const item = tile(page, "R&B");
+        compare(item.Accessible.name, "R&B");
+        waitForRendering(page);
+
+        keyClick(Qt.Key_B, Qt.AltModifier);
+        keyClick(Qt.Key_Space, Qt.AltModifier);
+        wait(100);
+        verify(!item.isChosen);
+        verify(!tile(page, "Oma & Opa").isChosen);
+
+        // What is seen, without what cannot be seen
+        const seen = labels(item).map(function(l) { return l.text.replace(/\u200b/g, ""); });
+        compare(seen, ["R&B"]);
+    }
+
+    // Name and count stand right under the picture, also where the tile has room for two lines.
+    function test_nameUnderPicture() {
+        const page = connected("album");
+        picker(page)._rows = [{ entryId: "a", entryName: "Sea", count: 1, pictureId: "" }];
+        tryVerify(function() { return tiles(page).length === 1; });
+        const item = tiles(page)[0];
+        const picture = findAll(item, function(i) { return i.objectName === "cover"; })[0];
+        const name = labels(item)[0];
+
+        tryVerify(function() {
+            const gap = name.mapToItem(item, 0, 0).y - picture.mapToItem(item, 0, picture.height).y;
+            return gap >= 0 && gap <= 10;
+        });
+    }
+
+    // A name whose letters come from another, higher font stays inside its tile.
+    function test_higherFontFits() {
+        const page = connected("album");
+        const name = "สมชาย ใจดี สมหญิง รักไทย กรุงเทพ มหานคร";
+        picker(page)._rows = [{ entryId: "a", entryName: name, count: 24, pictureId: "" }];
+        tryVerify(function() { return tiles(page).length === 1; });
+        const item = tiles(page)[0];
+
+        tryVerify(function() {
+            const last = labels(item).pop();
+            return last.mapToItem(item, 0, last.height).y <= item.height - item.padding;
+        });
     }
 
     function test_loadFails_data() {

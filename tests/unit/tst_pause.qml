@@ -423,6 +423,131 @@ TestCase {
         compare(s.view.shownId, "own");
     }
 
+    // Answers about photos come when the test says so.
+    Component {
+        id: heldFeeds
+        FakeFeed {
+            property var held: []
+
+            function checkPhoto(id, callback) {
+                held.push({ id: id, answer: callback });
+            }
+        }
+    }
+
+    // The strip asks about a tile, and by the answer its photo is the one on screen.
+    function test_goneTileShown_data() {
+        return [{ tag: "paused", isPaused: true }, { tag: "running", isPaused: false }];
+    }
+
+    function test_goneTileShown(data) {
+        const settings = make(configs);
+        const feed = make(heldFeeds);
+        feed.photos = photos(["a", "b", "c", "d"]);
+        const view = make(slideshows, { feed: feed });
+        const actions = make(actionSets, { feed: feed, settings: settings, view: view });
+        until(function() { return view.shownId === "a"; });
+        make(larges, { actions: actions, feed: feed, widgetState: make(states, { feed: feed }) });
+        if (data.isPaused) {
+            actions.togglePause();
+        }
+
+        feed.refreshed();
+        const asked = feed.held.find(function(q) { return q.id === "b"; });
+        verify(asked !== undefined);
+        view.showPhoto("b");
+        until(function() { return view.shownId === "b"; });
+        asked.answer({ kind: Errors.ErrorKind.GONE });
+
+        // The one that followed it, not the start of the list.
+        until(function() { return view.shownId === "c"; });
+        verify(!isListed({ feed: feed }, "b"));
+        compare(view.paused, data.isPaused);
+    }
+
+    // The last photo was gone and is back, e.g. restored from the trash: a photo like any other.
+    function test_goneAndBack() {
+        const settings = make(configs);
+        const feed = make(feeds);
+        feed.photos = photos(["a"]);
+        const view = make(slideshows, { feed: feed });
+        until(function() { return view.shownId === "a"; });
+
+        feed.drop("a");
+        compare(view.shownId, "");
+        feed.photos = photos(["a", "b"]);
+        until(function() { return view.shownId === "a"; });
+        feed.photos = photos(["a", "b", "c"]);
+        wait(50);
+        compare(view.shownId, "a");
+    }
+
+    // The strip's answer, or a tile gone, while that very photo is on its way to the screen.
+    function test_goneWhileLoading_data() {
+        return [{ tag: "paused", isPaused: true }, { tag: "running", isPaused: false }];
+    }
+
+    function test_goneWhileLoading(data) {
+        const feed = make(feeds);
+        feed.photos = photos(["a", "b", "c", "d"]);
+        const view = make(slideshows, { feed: feed, paused: data.isPaused });
+        until(function() { return view.shownId === "a"; });
+
+        view.showPhoto("c");
+        feed.drop("c");
+        until(function() { return view.shownId !== "a"; });
+        wait(50);
+        // The one that followed it, as for a shown one.
+        compare(view.shownId, "d");
+    }
+
+    function test_goneBehindTheUser() {
+        const feed = make(feeds);
+        feed.photos = photos(["a", "b", "c", "d"]);
+        const view = make(slideshows, { feed: feed });
+        until(function() { return view.shownId === "a"; });
+
+        view.showPhoto("b");
+        view.showPhoto("d");
+        feed.drop("b");
+        until(function() { return view.shownId !== "a"; });
+        wait(50);
+        compare(view.shownId, "d");
+    }
+
+    // Pictures come when the test says so.
+    Component {
+        id: slowFeeds
+        FakeFeed {
+            property var held: ({})
+
+            function loadPhoto(id, callback) {
+                held[id] = callback;
+            }
+        }
+    }
+
+    // Gone when its picture is there already, but not yet read: it must not pass for the next.
+    function test_goneWhileRead() {
+        // PNG: Qt reads it without another package.
+        const picture = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAAAAACMmsGiAAAAC0lEQVR42mNgwAQAABQAAe5aaQkAAAAASUVORK5CYII=";
+        const feed = make(slowFeeds);
+        feed.photos = photos(["a", "b", "c"]);
+        const view = make(slideshows, { feed: feed });
+        feed.held.a(null, picture);
+        until(function() { return view.shownId === "a"; });
+        // The fade of the first photo ends.
+        wait(1000);
+
+        view.showPhoto("b");
+        feed.held.b(null, picture);
+        feed.drop("b");
+        wait(100);
+        compare(view.shownId, "a");
+        feed.held.c(null, picture);
+        until(function() { return view.shownId === "c"; });
+    }
+
     function change(query) {
         const xhr = new XMLHttpRequest();
         xhr.open("GET", "http://127.0.0.1:18283/v4/api/change?" + query, false);

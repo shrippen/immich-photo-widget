@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
+import "Kante"
 import "PhotoSource.js" as Source
 import "Steps.js" as Steps
 import "ViewModes.js" as Views
@@ -38,15 +38,14 @@ SettingsPage {
         spacing: Kirigami.Units.largeSpacing
 
         // Plasma opens this page first, so somebody new lands here.
-        Kirigami.InlineMessage {
+        KanteCallout {
             Layout.fillWidth: true
             visible: cfg_serverUrl === "" || cfg_keyRevision <= 0
             text: i18n("Connect to your photo server first: choose “%1” on the left.", i18n("Connection"))
         }
 
-        Kirigami.Heading {
+        KanteSectionLabel {
             Layout.fillWidth: true
-            level: 2
             text: i18n("What should be shown?")
             wrapMode: Text.Wrap
         }
@@ -93,8 +92,6 @@ SettingsPage {
             }
         }
 
-        Kirigami.Separator { Layout.fillWidth: true }
-
         PaceSlider {
             Layout.fillWidth: true
             viewMode: cfg_viewMode
@@ -105,55 +102,59 @@ SettingsPage {
             }
         }
 
-        Kirigami.Separator { Layout.fillWidth: true }
-
         // ── Rarely needed ──────────────────────────────────────────────
         Disclosure {
             Layout.fillWidth: true
             title: i18n("More")
 
-            Kirigami.FormLayout {
+            SwitchRow {
+                title: i18n("Shuffle")
+                checked: cfg_shufflePhotos
+                onToggled: cfg_shufflePhotos = checked
+            }
+
+            SwitchRow {
+                title: i18n("All photos")
+                checked: cfg_useAllPhotos
+                onToggled: cfg_useAllPhotos = checked
+            }
+
+            KanteSettingRow {
                 Layout.fillWidth: true
+                title: i18n("Number of photos")
 
-                QQC2.CheckBox {
-                    Kirigami.FormData.label: i18n("Order:")
-                    text: i18n("Shuffle")
-                    checked: cfg_shufflePhotos
-                    onToggled: cfg_shufflePhotos = checked
-                }
-
-                QQC2.SpinBox {
-                    Kirigami.FormData.label: i18n("Number of photos:")
+                KanteSpinBox {
                     from: 1; to: 500
                     value: cfg_photoCount
                     enabled: !cfg_useAllPhotos
                     onValueModified: cfg_photoCount = value
-                    Accessible.name: i18n("Number of photos:")
+                    Accessible.name: i18n("Number of photos")
                 }
+            }
 
-                QQC2.CheckBox {
-                    Kirigami.FormData.label: ""
-                    text: i18n("All photos")
-                    checked: cfg_useAllPhotos
-                    onToggled: cfg_useAllPhotos = checked
-                }
+            KanteSettingRow {
+                Layout.fillWidth: true
+                title: i18n("Look for new photos")
 
-                QQC2.ComboBox {
-                    Kirigami.FormData.label: i18n("Look for new photos:")
+                KanteComboBox {
                     model: [i18n("every minute"), i18n("every 5 minutes"), i18n("every hour"), i18n("every day")]
                     currentIndex: Steps.nearest(photosPage.refreshSteps, cfg_refreshInterval)
                     onActivated: cfg_refreshInterval = photosPage.refreshSteps[currentIndex]
-                    Accessible.name: i18n("Look for new photos:")
+                    Accessible.name: i18n("Look for new photos")
                 }
+            }
 
-                QQC2.SpinBox {
-                    Kirigami.FormData.label: i18n("New photo at:")
-                    visible: photosPage.isDaily
+            KanteSettingRow {
+                Layout.fillWidth: true
+                visible: photosPage.isDaily
+                title: i18n("New photo at")
+
+                KanteSpinBox {
                     from: 0; to: 23
                     value: cfg_dailyResetHour
                     textFromValue: function(value) { return i18n("%1 o’clock", value); }
                     onValueModified: cfg_dailyResetHour = value
-                    Accessible.name: i18n("New photo at:")
+                    Accessible.name: i18n("New photo at")
                 }
             }
         }

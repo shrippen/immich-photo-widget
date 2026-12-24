@@ -15,9 +15,6 @@ msgstr "接続"
 msgid "Paste your Immich API key here"
 msgstr "Immich API キーをここに貼り付けてください"
 
-msgid "Order:"
-msgstr "順序："
-
 msgid "Shuffle"
 msgstr "シャッフル"
 
@@ -69,8 +66,8 @@ msgid "1 person"
 msgid_plural "%1 people selected"
 msgstr[0] "%1 人選択中"
 
-msgid "Opacity:"
-msgstr "不透明度："
+msgid "Opacity"
+msgstr "不透明度"
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Immich ウェブインターフェースで API キーを生成してください："
@@ -243,17 +240,17 @@ msgstr "5秒"
 msgid "More"
 msgstr "その他"
 
-msgid "Number of photos:"
-msgstr "写真の枚数:"
+msgid "Number of photos"
+msgstr "写真の枚数"
 
 msgid "All photos"
 msgstr "すべての写真"
 
-msgid "Look for new photos:"
-msgstr "新しい写真を確認:"
+msgid "Look for new photos"
+msgstr "新しい写真を確認"
 
-msgid "New photo at:"
-msgstr "写真を切り替える時刻:"
+msgid "New photo at"
+msgstr "写真を切り替える時刻"
 
 msgid "%1 o’clock"
 msgstr "%1時"
@@ -318,8 +315,8 @@ msgstr "お気に入りから削除"
 msgid "Only your own photos can be favorites."
 msgstr "お気に入りにできるのは自分の写真だけです。"
 
-msgid "Frame:"
-msgstr "フレーム:"
+msgid "Frame"
+msgstr "フレーム"
 
 msgid "Rounded corners, no frame"
 msgstr "角丸、フレームなし"
@@ -330,8 +327,8 @@ msgstr "Plasma のフレーム"
 msgid "Passepartout"
 msgstr "マット"
 
-msgid "On the photo:"
-msgstr "写真上:"
+msgid "On the photo"
+msgstr "写真上"
 
 msgid "Date and place"
 msgstr "日付と場所"
@@ -501,3 +498,12 @@ msgstr "写真 %1/%2"
 
 msgid "Photo"
 msgstr "写真"
+
+msgid "done"
+msgstr "完了"
+
+msgid "current"
+msgstr "現在"
+
+msgid "upcoming"
+msgstr "これから"

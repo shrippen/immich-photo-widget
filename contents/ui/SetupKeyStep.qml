@@ -4,6 +4,9 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 import org.kde.plasma.extras as PlasmaExtras
 
+import "Kante"
+import "KantePlasma"
+
 /** Step 2: the key, with the way to it in Immich. */
 SetupStep {
     id: step
@@ -22,12 +25,15 @@ SetupStep {
 
     signal accepted()
 
+    input: field
+
     function focusFirst() {
         field.forceActiveFocus(Qt.TabFocusReason);
     }
 
     heading: i18n("Make a key in Immich and paste it here.")
 
+    // A hint, not a message: as a callout it pushes the field out of a small widget.
     PlasmaComponents3.Label {
         objectName: "plainNote"
         Layout.fillWidth: true
@@ -48,13 +54,11 @@ SetupStep {
         Accessible.description: step.stepText
     }
 
-    PlasmaComponents3.Button {
+    KantePlasmaButton {
         objectName: "openImmich"
         text: i18n("Open Immich")
         icon.name: "internet-services"
         onClicked: Qt.openUrlExternally(step.keyPage)
-        Keys.onReturnPressed: clicked()
-        Keys.onEnterPressed: clicked()
     }
 
     KeyDrawing {

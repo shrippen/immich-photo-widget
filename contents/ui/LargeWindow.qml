@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Window
 
+import "Kante"
+
 /**
  * The window of the large photo: without a frame, over the panels, on the screen of the widget.
  * Declared once per widget, so it goes with it; its content exists only while it is open.
@@ -32,7 +34,7 @@ Window {
     // Not a dialog of the desktop or the panel: those would keep it below others.
     transientParent: null
     title: i18n("Photo")
-    color: "black"
+    color: KanteStyle.stageColor
     visible: false
 
     Loader {

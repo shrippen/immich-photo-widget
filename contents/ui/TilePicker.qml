@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
+import "Kante"
 import "Choice.js" as Choice
 import "ErrorKinds.js" as Errors
 
@@ -231,14 +232,12 @@ ColumnLayout {
         color: Kirigami.Theme.negativeTextColor
     }
 
-    QQC2.Button {
+    KanteButton {
         id: retry
         visible: picker._connection !== "" && picker._progress === TilePicker.Progress.Failed
         text: i18n("Try again")
         icon.name: "view-refresh"
         onClicked: picker._load()
-        Keys.onReturnPressed: clicked()
-        Keys.onEnterPressed: clicked()
     }
 
     ErrorTexts {
@@ -261,18 +260,20 @@ ColumnLayout {
     }
 
     // One line as a tile's label lays it out; with some fonts that is higher than the font's
-    // line spacing (Noto Sans: 17 and 16), and a second line stuck out of the tile.
+    // line spacing (Noto Sans: 17 and 16), and a second line stuck out of the tile. All names on
+    // it: letters from a fallback font, e.g. Thai, can make a line higher still.
     QQC2.Label {
         id: oneLine
         visible: false
-        text: " "
-        font.bold: true
+        text: " " + picker._all.map(function(entry) { return entry.entryName; }).join(" ")
+        textFormat: Text.PlainText
+        font.weight: Font.DemiBold
     }
 
     // As the names on the tiles are written
     FontMetrics {
         id: nameMetrics
-        font.bold: true
+        font.weight: Font.DemiBold
     }
 
     QQC2.ScrollView {
@@ -299,9 +300,9 @@ ColumnLayout {
             readonly property int room: cellWidth - Kirigami.Units.smallSpacing * 5
             // Albums: two lines of name and the count
             readonly property int lines: picker.shape === ChoiceTile.Shape.Face ? picker._faceLines(room) : 3
-            // Picture, the lines, and the space around them
+            // Picture, the lines, and the space around and between them
             cellHeight: Math.round(room * 0.75) + Math.ceil(oneLine.implicitHeight) * lines
-                        + Kirigami.Units.smallSpacing * 6
+                        + Kirigami.Units.smallSpacing * 5 + KanteStyle.unit(4) * 3
             boundsBehavior: Flickable.StopAtBounds
             // Only what is on screen exists, so only its pictures are asked for.
             reuseItems: true

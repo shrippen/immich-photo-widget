@@ -15,9 +15,6 @@ msgstr "Yhteys"
 msgid "Paste your Immich API key here"
 msgstr "Liitä Immich API-avain tähän"
 
-msgid "Order:"
-msgstr "Järjestys:"
-
 msgid "Shuffle"
 msgstr "Satunnaista"
 
@@ -72,8 +69,8 @@ msgid_plural "%1 people selected"
 msgstr[0] "1 henkilö"
 msgstr[1] "%1 henkilöä valittu"
 
-msgid "Opacity:"
-msgstr "Peittävyys:"
+msgid "Opacity"
+msgstr "Peittävyys"
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Luo API-avain Immich-verkkokäyttöliittymässä:"
@@ -246,17 +243,17 @@ msgstr "5 sekuntia"
 msgid "More"
 msgstr "Lisää"
 
-msgid "Number of photos:"
-msgstr "Kuvien määrä:"
+msgid "Number of photos"
+msgstr "Kuvien määrä"
 
 msgid "All photos"
 msgstr "Kaikki kuvat"
 
-msgid "Look for new photos:"
-msgstr "Etsi uusia kuvia:"
+msgid "Look for new photos"
+msgstr "Etsi uusia kuvia"
 
-msgid "New photo at:"
-msgstr "Uusi kuva kello:"
+msgid "New photo at"
+msgstr "Uusi kuva kello"
 
 msgid "%1 o’clock"
 msgstr "%1.00"
@@ -321,8 +318,8 @@ msgstr "Poista suosikeista"
 msgid "Only your own photos can be favorites."
 msgstr "Vain omat kuvasi voivat olla suosikkeja."
 
-msgid "Frame:"
-msgstr "Kehys:"
+msgid "Frame"
+msgstr "Kehys"
 
 msgid "Rounded corners, no frame"
 msgstr "Pyöristetyt kulmat, ei kehystä"
@@ -333,8 +330,8 @@ msgstr "Plasma-kehys"
 msgid "Passepartout"
 msgstr "Paspartuuri"
 
-msgid "On the photo:"
-msgstr "Kuvan päällä:"
+msgid "On the photo"
+msgstr "Kuvan päällä"
 
 msgid "Date and place"
 msgstr "Päivämäärä ja paikka"
@@ -505,3 +502,12 @@ msgstr "Kuva %1/%2"
 
 msgid "Photo"
 msgstr "Kuva"
+
+msgid "done"
+msgstr "valmis"
+
+msgid "current"
+msgstr "nykyinen"
+
+msgid "upcoming"
+msgstr "tulossa"

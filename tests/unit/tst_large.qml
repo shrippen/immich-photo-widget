@@ -356,7 +356,8 @@ TestCase {
 
         findChild(large, "close").forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Return);
-        compare(s.closes.count, 1);
+        // Kante presses an own button with a short animation.
+        tryCompare(s.closes, "count", 1);
     }
 
     // ---- One state with the widget ----
@@ -401,8 +402,9 @@ TestCase {
     function test_hideLastSays() {
         const s = listed(["one"]);
         const large = openLarge(s);
+        const note = findChild(large, "notice");
         const message = findChild(large, "message");
-        findChild(large, "noticeButton").parent.parent.duration = 300;
+        note.duration = 300;
         keyClick(Qt.Key_Delete);
         s.state.error = Errors.ErrorKind.ALL_HIDDEN;
         // "Undo" first.
@@ -422,7 +424,7 @@ TestCase {
         s.feed.server = "http://127.0.0.1:9";
         keyClick(Qt.Key_Delete);
         tryCompare(s.feed, "photoError", Errors.ErrorKind.UNREACHABLE);
-        findChild(large, "noticeButton").parent.parent.visible = false;
+        findChild(large, "notice").visible = false;
 
         const heading = findChild(large, "heading");
         tryCompare(heading, "visible", true);
@@ -664,6 +666,20 @@ TestCase {
         const asked = feed.asks;
         wait(300);
         compare(feed.asks, asked);
+        strip.destroy();
+        wait(0);
+    }
+
+    // Tiles ask a moment after they are made; by then the strip can have made them anew.
+    function test_stripTileGoneBeforeAsking() {
+        const feed = createTemporaryObject(awayFeeds, test,
+            { photos: numbered(3).map(function(id) { return { id: id }; }) });
+        failOnWarning(/ReferenceError|TypeError/);
+        const strip = createTemporaryObject(strips, test, { feed: feed });
+        compare(tiles(strip).length, 3);
+        strip.width = 0;
+        wait(50);
+        compare(feed.asks, 0);
         strip.destroy();
         wait(0);
     }

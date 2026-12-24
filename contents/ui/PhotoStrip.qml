@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 
+import "Kante"
 import "ErrorKinds.js" as Errors
 
 /**
@@ -38,6 +39,9 @@ Item {
     readonly property int _first: Math.max(0, Math.min(_at - Math.floor(shown / 2), count - shown))
 
     implicitHeight: tileHeight
+
+    // The theme's accent, lighter where it would sink into the dark stage.
+    readonly property color _accent: KanteStyle.readable(KanteStyle.accentColor, KanteStyle.stageColor, 3)
 
     function _locate() {
         const at = feed.photos.findIndex(function(p) { return p.id === strip.currentId; });
@@ -105,18 +109,19 @@ Item {
         readonly property bool isCurrent: pictureId === strip.currentId
         property string uri: ""
 
+        // Fetch is called a moment later; a tile gone by then must not run it.
+        readonly property Lifetime _life: Lifetime {}
+        readonly property var fetchLater: _life.bind(fetch)
+
         function fetch() {
-            // Called late: the strip can be gone by then.
-            if (!pictures) {
-                return;
-            }
             uri = pictures.uri(pictureId);
             pictures.ask(tile);
         }
 
         width: strip.tileWidth
         height: strip.tileHeight
-        padding: 2
+        // The frame's room: under the picture it would not show.
+        padding: KanteStyle.lineWidth * 2
         focusPolicy: Qt.TabFocus
         Accessible.role: Accessible.Button
         Accessible.name: i18n("Photo %1 of %2", strip._first + index + 1, strip.count)
@@ -129,15 +134,15 @@ Item {
         // Once all is in place: a tile about to move must not ask for its first photo.
         onPictureIdChanged: {
             uri = pictures.uri(pictureId);
-            Qt.callLater(fetch);
+            Qt.callLater(fetchLater);
         }
-        Component.onCompleted: Qt.callLater(fetch)
+        Component.onCompleted: Qt.callLater(fetchLater)
 
         Connections {
             target: strip
             function onAskAgain() {
                 if (tile.uri === "") {
-                    Qt.callLater(tile.fetch);
+                    Qt.callLater(tile.fetchLater);
                 }
             }
         }
@@ -171,15 +176,17 @@ Item {
                 height: width
                 visible: tile.uri === ""
                 source: "image-x-generic"
+                color: KanteStyle.stageTextColor
+                isMask: true
             }
         }
 
         background: Rectangle {
             color: "transparent"
             radius: Kirigami.Units.cornerRadius
-            // Thicker with the keyboard focus: both colors can be the same.
-            border.width: tile.visualFocus ? 4 : tile.isCurrent ? 2 : 0
-            border.color: tile.visualFocus ? Kirigami.Theme.focusColor : Kirigami.Theme.highlightColor
+            border.width: tile.visualFocus || tile.isCurrent ? tile.padding : 0
+            // Light for the keyboard focus, the accent for the photo on screen.
+            border.color: tile.visualFocus ? KanteStyle.stageTextColor : strip._accent
         }
     }
 

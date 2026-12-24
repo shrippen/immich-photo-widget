@@ -217,7 +217,9 @@ PhotosCase {
     }
 
     function box(page, text) {
-        return findAll(page, function(i) { return i instanceof QQC2.CheckBox && i.text === text; })[0];
+        return findAll(page, function(i) {
+            return i instanceof QQC2.Switch && i.Accessible.name === text;
+        })[0];
     }
 
     // The number of photos, then the hour.
@@ -235,7 +237,8 @@ PhotosCase {
 
         more(page).forceActiveFocus(Qt.TabFocusReason);
         keyClick(Qt.Key_Return);
-        verify(box(page, "Shuffle").visible);
+        // Kante presses an own button with a short animation.
+        tryVerify(function() { return box(page, "Shuffle").visible; });
         verify(!spins(page)[1].visible);
 
         mouseClick(box(page, "Shuffle"));

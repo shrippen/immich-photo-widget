@@ -52,10 +52,10 @@ TestCase {
     }
 
     function button(page, style) {
-        return find(page, function(i) { return i instanceof QQC2.RadioButton && i.objectName === style; });
+        return find(page, function(i) { return i instanceof QQC2.AbstractButton && i.objectName === style; });
     }
 
-    // The cut photo of the preview; a radio button has the name "rounded", too.
+    // The cut photo of the preview, the first one; a tile has the name "rounded", too.
     function photoLayer(page) {
         return find(page, function(i) { return i.objectName === "photo"; }).parent;
     }
@@ -92,7 +92,7 @@ TestCase {
         ];
     }
 
-    // Each button chooses its frame, and the preview shows it.
+    // Each tile chooses its frame, and the preview shows it.
     function test_frames(data) {
         const page = openPage();
         page.cfg_frameStyle = data.tag === "rounded" ? "plasma" : "rounded";
@@ -130,7 +130,7 @@ TestCase {
         compare(page.cfg_frameStyle, "rounded");
     }
 
-    // The preview shows what the two boxes switch on.
+    // The preview shows what the two switches switch on.
     function test_caption() {
         const page = openPage();
         const text = part(page, "caption");
@@ -144,6 +144,37 @@ TestCase {
         keyClick(Qt.Key_Return);
         compare(page.cfg_showPeople, false);
         compare(text.text, "");
+    }
+
+    // The whole line switches, once, also where the switch itself is hit.
+    function test_wholeRow_data() {
+        return [{ tag: "dateAndPlace", cfg: "cfg_showDateAndPlace" }, { tag: "people", cfg: "cfg_showPeople" }];
+    }
+
+    function test_wholeRow(data) {
+        const page = openPage();
+        const box = part(page, data.tag);
+        // The row, seen from the switch in it
+        let row = box.parent;
+        while (row.isSetting !== true) {
+            row = row.parent;
+        }
+
+        mouseClick(row, 10, row.height / 2);
+        compare(page[data.cfg], false);
+        compare(box.checked, false);
+
+        mouseClick(row, row.width / 2, row.height / 2);
+        compare(page[data.cfg], true);
+
+        mouseClick(box);
+        compare(page[data.cfg], false);
+        compare(box.checked, false);
+
+        const touch = touchEvent(row);
+        touch.press(0, row, 10, row.height / 2).commit();
+        touch.release(0, row, 10, row.height / 2).commit();
+        compare(page[data.cfg], true);
     }
 
     function test_opacity() {

@@ -15,9 +15,6 @@ msgstr "连接"
 msgid "Paste your Immich API key here"
 msgstr "在此粘贴您的 Immich API 密钥"
 
-msgid "Order:"
-msgstr "排序："
-
 msgid "Shuffle"
 msgstr "随机排列"
 
@@ -69,8 +66,8 @@ msgid "1 person"
 msgid_plural "%1 people selected"
 msgstr[0] "已选择 %1 人"
 
-msgid "Opacity:"
-msgstr "不透明度："
+msgid "Opacity"
+msgstr "不透明度"
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "在 Immich 网页界面中生成 API 密钥："
@@ -243,17 +240,17 @@ msgstr "5秒"
 msgid "More"
 msgstr "更多"
 
-msgid "Number of photos:"
-msgstr "照片数量："
+msgid "Number of photos"
+msgstr "照片数量"
 
 msgid "All photos"
 msgstr "所有照片"
 
-msgid "Look for new photos:"
-msgstr "检查新照片："
+msgid "Look for new photos"
+msgstr "检查新照片"
 
-msgid "New photo at:"
-msgstr "换新照片时间："
+msgid "New photo at"
+msgstr "换新照片时间"
 
 msgid "%1 o’clock"
 msgstr "%1点"
@@ -318,8 +315,8 @@ msgstr "取消收藏"
 msgid "Only your own photos can be favorites."
 msgstr "只有你自己的照片可以收藏。"
 
-msgid "Frame:"
-msgstr "边框："
+msgid "Frame"
+msgstr "边框"
 
 msgid "Rounded corners, no frame"
 msgstr "圆角，无边框"
@@ -330,8 +327,8 @@ msgstr "Plasma 边框"
 msgid "Passepartout"
 msgstr "卡纸衬边"
 
-msgid "On the photo:"
-msgstr "照片上："
+msgid "On the photo"
+msgstr "照片上"
 
 msgid "Date and place"
 msgstr "日期和地点"
@@ -501,3 +498,12 @@ msgstr "第 %1 张，共 %2 张"
 
 msgid "Photo"
 msgstr "照片"
+
+msgid "done"
+msgstr "已完成"
+
+msgid "current"
+msgstr "当前"
+
+msgid "upcoming"
+msgstr "待完成"

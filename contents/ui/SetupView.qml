@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Kante"
+import "KantePlasma"
 import "Choice.js" as Choice
 import "ErrorKinds.js" as Errors
 import "PhotoSource.js" as Source
@@ -46,6 +48,8 @@ Rectangle {
     property bool _isBusy: false
     // Step 3 could not ask for the key's rights, the server is not there.
     property bool _isAway: false
+    // How long the layout has to rest before a new message is scrolled to, in ms
+    readonly property int _settleTime: 50
     // Until it is asked again
     property int _pause: 0
     // The optional rights the key does not have
@@ -246,16 +250,76 @@ Rectangle {
         }
     }
 
-    // What has the focus is scrolled into view.
-    function _reveal() {
+    // The focused item, if it is part of the step
+    function _focused() {
         const item = Window.activeFocusItem;
         for (let up = item; up; up = up.parent) {
             if (up === view.contentItem) {
-                const top = item.mapToItem(view.contentItem, 0, 0).y;
-                const lowest = top + item.height - view.height;
-                view.contentY = Math.max(0, Math.min(top, Math.max(view.contentY, lowest)));
-                return;
+                return item;
             }
+        }
+        return null;
+    }
+
+    function _top(item) {
+        return item.mapToItem(view.contentItem, 0, 0).y;
+    }
+
+    // As little as needed; of what is higher than the view, the top shows.
+    function _scrollTo(top, bottom) {
+        view.contentY = Math.max(0, Math.min(top, Math.max(view.contentY, bottom - view.height)));
+    }
+
+    // What has the focus is scrolled into view.
+    function _reveal() {
+        // Before the first layout there is nothing to scroll by; it would push the step's
+        // first words out of view.
+        const item = view.height > 0 ? _focused() : null;
+        if (!item) {
+            return;
+        }
+
+        // The field a message is about: the message must not leave the view.
+        if (page.item && item === page.item.input && page.item.problem !== "") {
+            _showProblem();
+            return;
+        }
+        _scrollTo(_top(item), _top(item) + item.height);
+    }
+
+    // The message, and with it what has the focus, if both fit.
+    function _showProblem() {
+        if (view.height <= 0 || !page.item || page.item.problem === "") {
+            return;
+        }
+
+        const top = _top(page.item.notice);
+        let bottom = top + page.item.notice.height;
+        const item = _focused();
+        if (item && _top(item) + item.height - top <= view.height) {
+            bottom = Math.max(bottom, _top(item) + item.height);
+        }
+        _scrollTo(top, bottom);
+    }
+
+    // A timer goes with the step; a queued call would outlive a setup that closes.
+    Timer {
+        id: resized
+        interval: 0
+        onTriggered: setup._reveal()
+    }
+
+    // A new message has its place only after the layout: wait until the step rests.
+    Timer {
+        id: settle
+        interval: setup._settleTime
+        onTriggered: setup._showProblem()
+    }
+
+    Connections {
+        target: page.item
+        function onProblemChanged() {
+            settle.restart();
         }
     }
 
@@ -272,36 +336,36 @@ Rectangle {
         spacing: Kirigami.Units.smallSpacing
 
         // 1 Address · 2 Key · 3 Photos
-        Row {
+        KanteSteps {
             objectName: "steps"
             Layout.alignment: Qt.AlignHCenter
-            spacing: Kirigami.Units.largeSpacing
-
-            Accessible.role: Accessible.StaticText
+            Layout.fillWidth: true
+            Layout.maximumWidth: implicitWidth
+            model: setup._names
+            current: setup.step
+            // Kante fills in the numbers of each step itself.
+            stepText: i18n("Step %1 of %2", "%1", "%2")
+            stateNames: ({ done: i18n("done"), current: i18n("current"), upcoming: i18n("upcoming") })
             Accessible.name: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
-
-            Repeater {
-                model: setup._names
-
-                PlasmaComponents3.Label {
-                    required property string modelData
-                    required property int index
-
-                    text: (index + 1) + " " + modelData
-                    font.bold: index === setup.step
-                    color: index <= setup.step ? Kirigami.Theme.textColor : Kirigami.Theme.disabledTextColor
-                }
-            }
         }
 
         Flickable {
             id: view
+            objectName: "view"
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             contentWidth: width
             contentHeight: page.height
+            // The layout moved while a new message waits.
+            onContentHeightChanged: {
+                if (settle.running) {
+                    settle.restart();
+                }
+            }
             boundsBehavior: Flickable.StopAtBounds
+            // The first layout, or a resized window
+            onHeightChanged: resized.restart()
 
             PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
                 id: scrollBar
@@ -309,11 +373,16 @@ Rectangle {
 
             Loader {
                 id: page
-                width: view.width - (view.contentHeight > view.height ? scrollBar.width : 0)
+                objectName: "page"
+                // The room of the scroll bar is always kept: a width that hangs on the height can flip
+                // for ever, as narrower album tiles are lower.
+                width: view.width - scrollBar.width
                 sourceComponent: [addressStep, keyStep, photosStep][setup.step]
                 onLoaded: {
                     view.contentY = 0;
                     item.focusFirst();
+                    // A step can open with a message, e.g. a moved server.
+                    settle.restart();
                 }
             }
         }
@@ -321,14 +390,12 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
 
-            PlasmaComponents3.Button {
+            KantePlasmaButton {
                 objectName: "back"
                 visible: setup.step !== SetupView.Step.ADDRESS
                 text: i18n("Back")
                 icon.name: "go-previous"
                 onClicked: setup.back()
-                Keys.onReturnPressed: clicked()
-                Keys.onEnterPressed: clicked()
             }
 
             Item {
@@ -343,14 +410,12 @@ Rectangle {
                 Accessible.name: i18n("Checking the connection…")
             }
 
-            PlasmaComponents3.Button {
+            KantePlasmaButton {
                 objectName: "next"
                 text: setup.step === SetupView.Step.PHOTOS ? i18n("Done") : i18n("Next")
                 icon.name: setup.step === SetupView.Step.PHOTOS ? "dialog-ok-apply" : "go-next"
                 enabled: setup._canGoOn
                 onClicked: setup.next()
-                Keys.onReturnPressed: clicked()
-                Keys.onEnterPressed: clicked()
             }
         }
     }

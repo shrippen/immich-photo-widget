@@ -15,9 +15,6 @@ msgstr "Connexion"
 msgid "Paste your Immich API key here"
 msgstr "Collez votre clé API Immich ici"
 
-msgid "Order:"
-msgstr "Ordre :"
-
 msgid "Shuffle"
 msgstr "Mélanger"
 
@@ -72,8 +69,8 @@ msgid_plural "%1 people selected"
 msgstr[0] "1 personne"
 msgstr[1] "%1 personnes sélectionnées"
 
-msgid "Opacity:"
-msgstr "Opacité :"
+msgid "Opacity"
+msgstr "Opacité"
 
 msgid "Generate an API key in the Immich web interface:"
 msgstr "Générez une clé API dans l’interface web d’Immich :"
@@ -246,17 +243,17 @@ msgstr "5 secondes"
 msgid "More"
 msgstr "Plus"
 
-msgid "Number of photos:"
-msgstr "Nombre de photos :"
+msgid "Number of photos"
+msgstr "Nombre de photos"
 
 msgid "All photos"
 msgstr "Toutes les photos"
 
-msgid "Look for new photos:"
-msgstr "Chercher de nouvelles photos :"
+msgid "Look for new photos"
+msgstr "Chercher de nouvelles photos"
 
-msgid "New photo at:"
-msgstr "Nouvelle photo à :"
+msgid "New photo at"
+msgstr "Nouvelle photo à"
 
 msgid "%1 o’clock"
 msgstr "%1 h"
@@ -321,8 +318,8 @@ msgstr "Retirer des favoris"
 msgid "Only your own photos can be favorites."
 msgstr "Seules vos propres photos peuvent être des favorites."
 
-msgid "Frame:"
-msgstr "Cadre :"
+msgid "Frame"
+msgstr "Cadre"
 
 msgid "Rounded corners, no frame"
 msgstr "Coins arrondis, sans cadre"
@@ -333,8 +330,8 @@ msgstr "Cadre Plasma"
 msgid "Passepartout"
 msgstr "Passe-partout"
 
-msgid "On the photo:"
-msgstr "Sur la photo :"
+msgid "On the photo"
+msgstr "Sur la photo"
 
 msgid "Date and place"
 msgstr "Date et lieu"
@@ -505,3 +502,12 @@ msgstr "Photo %1 sur %2"
 
 msgid "Photo"
 msgstr "Photo"
+
+msgid "done"
+msgstr "terminée"
+
+msgid "current"
+msgstr "en cours"
+
+msgid "upcoming"
+msgstr "à venir"

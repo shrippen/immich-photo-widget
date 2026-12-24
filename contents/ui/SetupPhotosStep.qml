@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
-import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Kante"
 import "Permissions.js" as Permissions
 import "PhotoSource.js" as Source
 
@@ -41,21 +40,21 @@ SetupStep {
         id: texts
     }
 
-    PlasmaComponents3.Label {
+    KanteCallout {
         objectName: "heartNote"
         Layout.fillWidth: true
         visible: step.lacking.includes(Permissions.Right.HEART)
+        kind: KanteCallout.Kind.Warn
         text: texts.missing([Permissions.Right.HEART])
-        wrapMode: Text.Wrap
-        color: Kirigami.Theme.neutralTextColor
     }
 
     // Why "Done" is not ready: a missing right, else nothing chosen yet.
-    PlasmaComponents3.Label {
+    KanteCallout {
         objectName: "chooseNote"
         readonly property bool lacksRight: step.lacking.includes(step._source.right)
         Layout.fillWidth: true
         visible: step._source.setting !== Source.Setting.NONE && (lacksRight || !step.choice[step._source.setting])
+        kind: lacksRight ? KanteCallout.Kind.Warn : KanteCallout.Kind.Info
         text: {
             if (lacksRight) {
                 return texts.missing([step._source.right]);
@@ -63,7 +62,6 @@ SetupStep {
             return step._source.setting === Source.Setting.ALBUM
                    ? i18n("Choose at least one album.") : i18n("Choose at least one person.");
         }
-        wrapMode: Text.Wrap
     }
 
     SourceCards {
