@@ -4,6 +4,7 @@ import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui"
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
+import "../../contents/ui/PhotoStore.js" as Store
 
 // Without a photo on screen, the widget and the large view say why or show that they are at it.
 // Nothing stands in for the state of the widget here.
@@ -183,6 +184,49 @@ TestCase {
         const s = start();
         tryVerify(function() { return s.state.feed.photos.length > 0; });
         check(s);
+    }
+
+    function stop() {
+        made.forEach(function(object) { object.destroy(); });
+        made = [];
+        wait(0);
+    }
+
+    function says(s, sentence) {
+        for (const view of [s.widget, s.large]) {
+            tryCompare(part(view, "sentence"), "text", sentence);
+        }
+    }
+
+    // A new key took the kept photos: both views say why there are none, also after a restart.
+    function test_lostToNewKey() {
+        const lost = "The API key was changed, so the photos kept here were removed. "
+                   + "New ones come once the photo server answers.";
+        const away = "The photo server does not answer. The photos come back by themselves.";
+        Store.release("");
+        change("fail=drop");
+        // Nothing was kept yet, so nothing is lost.
+        says(start(), away);
+        stop();
+
+        change("");
+        const first = start();
+        tryVerify(function() { return first.view.shownId !== ""; });
+        // Until the photo is written.
+        wait(1300);
+        stop();
+
+        Store.countNewKey(server);
+        change("fail=drop");
+        says(start(), lost);
+        stop();
+        says(start(), lost);
+        stop();
+
+        change("");
+        const back = start();
+        tryVerify(function() { return back.view.shownId !== ""; });
+        tryCompare(back.state.feed, "lostToNewKey", false);
     }
 
     // The message stays while it tries again, with the indicator beside it.

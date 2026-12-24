@@ -130,7 +130,7 @@ msgid "Please connect again in the settings."
 msgstr "Maak opnieuw verbinding in de instellingen."
 
 msgid "The settings list what the API key must be allowed to do."
-msgstr "In de instellingen staat wat de API-sleutel mag doen."
+msgstr "In de instellingen staat wat de API-sleutel moet mogen doen."
 
 msgid "Please choose something else in the settings."
 msgstr "Kies iets anders in de instellingen."
@@ -367,6 +367,9 @@ msgstr "Opnieuw controleren"
 
 msgid "The photo server does not answer. The photos come back by themselves."
 msgstr "De fotoserver antwoordt niet. De foto's komen vanzelf terug."
+
+msgid "The API key was changed, so the photos kept here were removed. New ones come once the photo server answers."
+msgstr "De API-sleutel is gewijzigd, daarom zijn de foto's die hier bewaard waren verwijderd. Er komen nieuwe zodra de fotoserver antwoordt."
 
 msgid "All photos hidden"
 msgstr "Alle foto's verborgen"

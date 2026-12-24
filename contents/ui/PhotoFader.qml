@@ -133,7 +133,7 @@ Item {
         shownId = _pendingId;
         _pendingId = "";
         _failedId = "";
-        feed.photoArrived();
+        feed.photoArrived(shownId, String(image.source));
         shown(shownId);
     }
 

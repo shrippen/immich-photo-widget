@@ -1,0 +1,404 @@
+import QtCore
+import QtQuick
+import QtTest
+import org.kde.plasma.workspace.dbus as DBus
+import "../../contents/ui"
+import "../../contents/ui/ImmichApi.js" as API
+import "../../contents/ui/ErrorKinds.js" as Errors
+import "../../contents/ui/DailyStore.js" as DailyStore
+
+// The server or the network is away: the photos shown before go on, also after a restart.
+OfflineCase {
+    id: test
+    name: "Offline"
+
+    function idsOf(feed) {
+        return feed.photos.map(function(p) { return p.id; }).sort().join();
+    }
+
+    function test_awayAtStart_data() {
+        setWidget();
+        return [{ tag: "drop" }, { tag: "503" }];
+    }
+
+    function test_awayAtStart(data) {
+        setWidget();
+        const ids = seen(3);
+        change("fail=" + data.tag);
+        const s = start();
+
+        tryVerify(function() { return s.view.shownId !== ""; });
+        compare(idsOf(s.feed), ids.slice().sort().join());
+        compare(s.view.shownId, ids[2]);
+        verify(s.feed.error !== Errors.ErrorKind.NONE);
+        // Date, place and heart come along.
+        tryVerify(function() { return s.view.isCovering; });
+        compare(s.feed.info(ids[2]), null);
+        verify(ids.includes(next(s)));
+    }
+
+    function test_infoComesAlong() {
+        setWidget();
+        const first = start();
+        tryVerify(function() { return first.view.shownId !== ""; });
+        const id = first.view.shownId;
+        first.feed.lookUp(id);
+        tryVerify(function() { return first.feed.info(id) !== null; });
+        wait(written);
+        first.view.destroy();
+        first.feed.destroy();
+
+        change("fail=drop");
+        const s = start();
+        tryVerify(function() { return s.view.shownId === id; });
+        compare(s.feed.info(id).place, "Hamburg");
+        compare(s.feed.isFavorite(id), true);
+    }
+
+    function test_awayWhileRunning_data() {
+        setWidget();
+        return [{ tag: "drop" }, { tag: "503" }];
+    }
+
+    function test_awayWhileRunning(data) {
+        setWidget();
+        const s = start();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        const ids = [s.view.shownId, next(s), next(s)];
+        wait(written);
+        change("fail=" + data.tag);
+
+        // The first turn finds out, the following ones show kept photos.
+        s.view.advance();
+        tryVerify(function() { return s.feed.photos.length === 3; });
+        verify(s.feed.photoError !== Errors.ErrorKind.NONE);
+        for (let i = 0; i < 4; i++) {
+            wait(50);
+            verify(ids.includes(next(s)));
+        }
+        verify(s.feed.photoError !== Errors.ErrorKind.NONE);
+
+        // Back: the list of before, and the photo on screen stays.
+        const shown = s.view.shownId;
+        change("");
+        tryVerify(function() { return s.feed.photos.length === 30; });
+        compare(s.feed.photoError, Errors.ErrorKind.NONE);
+        wait(200);
+        compare(s.view.shownId, shown);
+    }
+
+    // Started without the server: the list that comes does not cut the photo on screen.
+    function test_comesBackAfterStart() {
+        setWidget();
+        const ids = seen(2, { kind: "random" });
+        change("fail=drop");
+        const s = start({ kind: "random" });
+        tryVerify(function() { return s.view.shownId === ids[1]; });
+        const shown = [];
+        s.feed.photosChanged.connect(function() { shown.push(s.view.shownId); });
+
+        change("");
+        retryNow(s.feed);
+        tryCompare(s.feed, "error", Errors.ErrorKind.NONE);
+        wait(200);
+        compare(s.view.shownId, ids[1]);
+        verify(s.feed.photos.some(function(p) { return p.id === ids[1]; }));
+    }
+
+    function test_hiddenIsForgotten() {
+        setWidget();
+        const ids = seen(2);
+        const s = start({ hidden: [ids[0]] });
+        tryVerify(function() { return s.view.shownId !== ""; });
+        wait(written);
+        s.view.destroy();
+        s.feed.destroy();
+
+        change("fail=drop");
+        const feed = newFeed();
+        tryVerify(function() { return feed.photos.length > 0; });
+        verify(!feed.photos.some(function(p) { return p.id === ids[0]; }));
+    }
+
+    function test_goneIsForgotten() {
+        setWidget();
+        const ids = seen(2);
+        const s = start();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        change("deleted=" + ids[1]);
+        let answered = false;
+        s.feed.checkPhoto(ids[1], function() { answered = true; });
+        tryVerify(function() { return answered; });
+        wait(written);
+        s.view.destroy();
+        s.feed.destroy();
+
+        change("fail=drop");
+        const feed = newFeed();
+        tryVerify(function() { return feed.photos.length > 0; });
+        verify(!feed.photos.some(function(p) { return p.id === ids[1]; }));
+    }
+
+    function test_refusedKeyShowsNone() {
+        setWidget();
+        seen(2);
+        const feed = newFeed({ apiKey: "revoked" });
+        tryCompare(feed, "error", Errors.ErrorKind.KEY);
+        compare(feed.photos.length, 0);
+    }
+
+    // With the real state: the key from the wallet, and none of it while that is locked.
+    function test_widgetState() {
+        setWidget();
+        let stored = false;
+        createTemporaryObject(stores, test).save(server, "key", function(ok) { stored = ok; });
+        tryVerify(function() { return stored; });
+        seen(2);
+        change("fail=drop");
+
+        const state = createTemporaryObject(states, test,
+            { settings: createTemporaryObject(configs, test), widgetId: widget });
+        tryVerify(function() { return state.feed.photos.length === 2; });
+        compare(state.error, Errors.ErrorKind.UNREACHABLE);
+
+        DBus.SessionBus.isLocked = true;
+        const locked = createTemporaryObject(states, test,
+            { settings: createTemporaryObject(configs, test), widgetId: widget });
+        tryCompare(locked, "error", Errors.ErrorKind.LOCKED);
+        wait(200);
+        compare(locked.feed.photos.length, 0);
+    }
+
+    function test_photoOfTheDay() {
+        setWidget();
+        const first = daily();
+        tryVerify(function() { return first.view.shownId !== ""; });
+        const id = first.view.shownId;
+        wait(written);
+        first.view.destroy();
+        first.feed.destroy();
+
+        change("fail=drop");
+        const s = daily();
+        tryVerify(function() { return s.view.shownId === id; });
+    }
+
+    // A new day begins while the server is away: a kept photo, not yesterday's error.
+    function test_newDayOffline() {
+        setWidget();
+        const s = daily();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        const id = s.view.shownId;
+        wait(written);
+        change("fail=drop");
+
+        // A photo that does not come tells that the server is away.
+        s.feed.loadPhoto("favorite-0029", function() {});
+        tryVerify(function() { return s.feed.photos.length === 1; });
+        DailyStore.forget(widget);
+        s.view.update();
+        compare(s.view.shownId, id);
+        compare(DailyStore.load(widget, s.feed.chosenSource, DailyStore.dayOf(new Date(), 0)), "");
+    }
+
+    // The key is in no file of the database, neither as it is nor hashed.
+    function test_keyIsNotStored() {
+        setWidget();
+        const key = "key-read-only";
+        // Saved as the setup does, which counts it as another key.
+        connect(server, key);
+        const ids = seen(2, { apiKey: key });
+        const folder = String(StandardPaths.writableLocation(StandardPaths.AppDataLocation))
+            .replace("file://", "") + "/QML/OfflineStorage";
+        let found = null;
+        API._json(server, "", "database?path=" + encodeURIComponent(folder) + "&secret=" + key
+                  + "&control=" + ids[0], null, function(err, answer) { found = answer; });
+        tryVerify(function() { return found !== null; });
+        // The right file: it has the photo.
+        compare(found.control, true);
+        compare(found.secret, false);
+    }
+
+    // One photo whose transfer breaks off, the server being there: skipped, no stand-in.
+    function test_oneBrokenPhoto() {
+        setWidget();
+        const s = start();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        next(s);
+        wait(written);
+        change("fail=drop&only=favorite-0002");
+        const before = requests().length;
+        const shown = [];
+        s.view.shownIdChanged.connect(function() { shown.push(s.view.shownId); });
+        s.view.intervalSeconds = 1;
+
+        tryVerify(function() { return shown.length >= 3; }, 8000);
+        // Qt itself sends a dropped request again.
+        const asked = requests().slice(before).filter(function(path) { return path.includes("favorite-0002"); });
+        verify(asked.length <= 4, asked.length + " requests");
+        compare(s.feed.photos.length, 30);
+    }
+
+    // Another source while kept photos stand in: the new one never comes with the old photos.
+    function test_noOldListForNewSource() {
+        setWidget();
+        const s = daily();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        wait(written);
+        change("fail=drop");
+        s.view.destroy();
+        const slides = createTemporaryObject(slideshows, test, { feed: s.feed });
+        tryVerify(function() { return slides.shownId !== ""; });
+        slides.advance();
+        tryVerify(function() { return s.feed.photoError !== Errors.ErrorKind.NONE; });
+        tryVerify(function() { return s.feed.photos.length === 1; });
+        slides.destroy();
+        wait(0);
+
+        const old = s.feed.chosenSource;
+        const stale = [];
+        s.feed.photosChanged.connect(function() {
+            if (s.feed.listSource !== old && s.feed.photos.length > 0) {
+                stale.push(s.feed.photos.length);
+            }
+        });
+        const view = createTemporaryObject(dailies, test, { feed: s.feed });
+        s.feed.kind = "recent";
+        tryVerify(function() { return s.feed.listSource === s.feed.chosenSource; });
+        wait(200);
+        compare(stale.length, 0);
+        compare(DailyStore.load(widget, s.feed.chosenSource, DailyStore.dayOf(new Date(), 0)), "");
+    }
+
+    // Gone at the server, and shown by no list since: asked about, without a word in the log.
+    function test_goneMeanwhile() {
+        setWidget();
+        seen(6);
+        change("deleted=favorite-0000&trashed=favorite-0001&archived=favorite-0002"
+               + "&locked=favorite-0003&removed=favorite-0004");
+        failOnWarning(/Immich Photo Widget/);
+        const feed = newFeed();
+        tryVerify(function() { return keptIds("favorites") === "favorite-0004,favorite-0005"; });
+        verify(feed.photos.length > 0);
+    }
+
+    // A list read to its end tells by itself what has left.
+    function test_leftACompleteList() {
+        setWidget();
+        const album = { kind: "album", ids: ["shared"] };
+        seen(2, album);
+        compare(keptIds("album shared"), "daughters,own");
+        change("removed=daughters");
+        const before = requests().length;
+        newFeed(album);
+        tryVerify(function() { return keptIds("album shared") === "own"; });
+        compare(requests().slice(before).filter(function(p) { return p.includes("assets/daughters"); }).length, 0);
+    }
+
+    // Two persons, the last page of the one naming only photos of the other: they stay.
+    function test_lastPageOnlyKnown() {
+        setWidget();
+        const people = { kind: "people", ids: ["many", "most"], useAll: true };
+        // Which person answers first is open, so which photos these are.
+        const ids = seen(2, people).sort().join();
+        const feed = newFeed(people);
+        tryVerify(function() { return hasLoaded(feed) && !feed.loading; });
+        compare(feed.photos.length, 300);
+
+        feed.reachedEnd();
+        tryCompare(feed, "loading", false);
+        compare(keptIds("people many most"), ids);
+    }
+
+    // The server takes the request and says nothing: kept photos, while the list is still awaited.
+    function test_silentServer() {
+        setWidget();
+        const ids = seen(2);
+        change("hold=search");
+        const s = start();
+        tryVerify(function() { return s.view.shownId === ids[1]; }, 8000);
+        compare(s.feed.photos.length, 2);
+        compare(s.feed.loading, true);
+
+        change("");
+        tryCompare(s.feed, "loading", false);
+        compare(s.feed.photos.length, 30);
+        compare(s.view.shownId, ids[1]);
+    }
+
+    function renewed(feed) {
+        feed.refresh();
+        tryCompare(feed, "loading", false);
+    }
+
+    // A list with nothing missing must not put off the question for a day.
+    function test_archivedAfterTheStart() {
+        setWidget();
+        const s = start();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        next(s);
+        next(s);
+        wait(written);
+        renewed(s.feed);
+        change("archived=favorite-0000");
+        renewed(s.feed);
+        renewed(s.feed);
+        tryVerify(function() { return keptIds("favorites") === "favorite-0001,favorite-0002"; });
+    }
+
+    // A random list leaves photos out by chance, which says nothing about them.
+    function test_randomListsAskOnce() {
+        setWidget();
+        const s = start({ kind: "random" });
+        tryVerify(function() { return s.view.shownId !== ""; });
+        const left = s.view.shownId;
+        next(s);
+        wait(written);
+        const before = requests().length;
+        // Not to have to reach the end each time.
+        s.feed.keepsPlace = false;
+        for (let i = 0; i < 6; i++) {
+            change(i % 2 === 0 ? "removed=" + left : "");
+            renewed(s.feed);
+            wait(100);
+        }
+
+        const asked = requests().slice(before);
+        compare(asked.filter(function(path) { return path.endsWith("/assets/" + left); }).length, 1);
+    }
+
+    // A record the server answers with an error every time does not keep the others from theirs.
+    function test_oneRecordFails() {
+        setWidget();
+        seen(6);
+        change("removed=favorite-0000,favorite-0001,favorite-0002,favorite-0003,favorite-0004"
+               + "&deleted=favorite-0002&fail=500&only=favorite-0004");
+        newFeed();
+        tryVerify(function() { return !keptIds("favorites").includes("favorite-0002"); });
+    }
+
+    // The list takes its time: a kept photo shows, but it is not today's choice.
+    function test_slowListOfTheDay() {
+        setWidget();
+        seen(3);
+        change("hold=search");
+        const s = daily();
+        tryVerify(function() { return s.view.shownId !== ""; }, 8000);
+        const passing = s.view.shownId;
+        const today = DailyStore.dayOf(new Date(), 0);
+        compare(DailyStore.load(widget, s.feed.chosenSource, today), "");
+        for (let i = 0; i < 5; i++) {
+            s.view.update();
+            wait(100);
+            compare(s.view.shownId, passing);
+        }
+
+        wait(1000);
+        change("");
+        tryCompare(s.feed, "loading", false);
+        tryVerify(function() { return DailyStore.load(widget, s.feed.chosenSource, today) !== ""; });
+        const chosen = DailyStore.load(widget, s.feed.chosenSource, today);
+        verify(s.feed.photos.some(function(p) { return p.id === chosen; }));
+        tryCompare(s.view, "shownId", chosen);
+    }
+}

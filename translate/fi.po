@@ -368,6 +368,9 @@ msgstr "Tarkista uudelleen"
 msgid "The photo server does not answer. The photos come back by themselves."
 msgstr "Kuvapalvelin ei vastaa. Kuvat palaavat itsestään."
 
+msgid "The API key was changed, so the photos kept here were removed. New ones come once the photo server answers."
+msgstr "API-avain vaihtui, joten tallennetut kuvat poistettiin. Uusia tulee, kun kuvapalvelin vastaa."
+
 msgid "All photos hidden"
 msgstr "Kaikki kuvat piilotettu"
 
