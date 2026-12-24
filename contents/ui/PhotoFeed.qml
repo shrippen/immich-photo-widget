@@ -28,7 +28,8 @@ QtObject {
     property bool keepsPlace: true
     // Ids of photos this widget never shows.
     property var hidden: []
-    // Nobody looks: the timers' turns wait, and each one that came is made up once.
+    // Nobody looks: the timers' turns and the question whether the server is back wait, and each
+    // one that came is made up once.
     property bool isUnwatched: false
     // Tells the kept photos of several widgets apart.
     property string widgetId: ""
@@ -83,6 +84,7 @@ QtObject {
     property bool _isRetryDue: false
     property bool _isRefreshDue: false
     property bool _isLookDue: false
+    property bool _isProbeDue: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
 
@@ -179,6 +181,11 @@ QtObject {
         if (_isLookDue) {
             _isLookDue = false;
             _tryLookAgain();
+        }
+        // Does nothing while a list is on its way: that one tells.
+        if (_isProbeDue) {
+            _isProbeDue = false;
+            _probe();
         }
     }
 
@@ -373,6 +380,10 @@ QtObject {
     function _probe() {
         // A list on its way tells, too, and with it what has left.
         if (loading || _keeper.standIn === null || _keeper.standIn.length === 0) {
+            return;
+        }
+        if (isUnwatched) {
+            _isProbeDue = true;
             return;
         }
         _watch.ask(_keeper.shownId || _keeper.standIn[0].id, function(err) {
