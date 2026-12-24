@@ -95,7 +95,19 @@ QtObject {
         }
     }
 
+    // The screen locker; without one it does not answer.
+    property bool hasScreenSaver: true
+    property bool isScreenLocked: false
+    signal screenLockChanged(bool isLocked)
+
+    function lockScreen(isLocked) {
+        isScreenLocked = isLocked;
+        screenLockChanged(isLocked);
+    }
+
     function reset() {
+        hasScreenSaver = true;
+        isScreenLocked = false;
         wallet = "kdewallet";
         isLocked = false;
         isCancelled = false;
@@ -129,6 +141,11 @@ QtObject {
     function asyncCall(message) {
         const reply = (isAtOnce ? _ready : _pending).createObject(null);
         replies++;
+        if (message.service === "org.freedesktop.ScreenSaver") {
+            const isPlain = !isBoolWrapped;
+            reply.answer(!hasScreenSaver, isPlain ? isScreenLocked : { value: isScreenLocked });
+            return reply;
+        }
         if (isHeld || message.member === holdAt) {
             held.push({ message: message, reply: reply });
             return reply;
