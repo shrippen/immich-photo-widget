@@ -32,29 +32,19 @@ LeaveCase {
         return list.length > 1 ? list : rest;
     }
 
-    function test_anyOrder_data() {
-        return [1, 2, 3].map(function(start) { return { tag: "start " + start, start: start }; });
-    }
-
-    function test_anyOrder(data) {
-        state = data.start;
-        const made = make(pool);
-        const feed = made.feed;
-        const view = made.view;
-        let dropped = [];
-        let hidden = [];
-        let banned = [];
-        const done = [];
+    // The things a step may do to this view, and what had to go by the steps so far.
+    function actionsFor(feed, view) {
+        const gone = { dropped: [], hidden: [], banned: [] };
 
         // What has to go after a change of the list.
         const judge = function() {
             const listed = feed.photos.map(function(p) { return p.id; });
             const isHeld = view.paused || view.isResting;
-            banned = pool.filter(function(id) {
-                if (dropped.includes(id) || hidden.includes(id)) {
+            gone.banned = pool.filter(function(id) {
+                if (gone.dropped.includes(id) || gone.hidden.includes(id)) {
                     return true;
                 }
-                return !listed.includes(id) && (!isHeld || banned.includes(id));
+                return !listed.includes(id) && (!isHeld || gone.banned.includes(id));
             });
         };
 
@@ -78,11 +68,11 @@ LeaveCase {
             // The server does not show it any more; the view finds out by asking.
             archive: function() {
                 const id = view.shownId;
-                if (dropped.length >= 3 || id === "") {
+                if (gone.dropped.length >= 3 || id === "") {
                     return;
                 }
                 feed.archived = [id];
-                const isFound = function() { dropped = dropped.concat([id]); judge(); };
+                const isFound = function() { gone.dropped = gone.dropped.concat([id]); judge(); };
                 feed.dropped.connect(isFound);
                 feed.refreshed();
                 feed.dropped.disconnect(isFound);
@@ -93,26 +83,44 @@ LeaveCase {
                 view.showPhoto(other);
             },
             list: function() {
-                feed.photos = photos(newList(dropped, hidden));
+                feed.photos = photos(newList(gone.dropped, gone.hidden));
                 judge();
             },
             drop: function() {
-                if (dropped.length >= 3) {
-                    dropped = [];
+                if (gone.dropped.length >= 3) {
+                    gone.dropped = [];
                     return;
                 }
                 const id = random(2) && view.shownId || pick(feed.photos).id;
-                dropped = dropped.concat([id]);
+                gone.dropped = gone.dropped.concat([id]);
                 feed.drop(id);
                 judge();
             },
             hide: function() {
-                hidden = hidden.length < 2 ? hidden.concat([random(2) && view.shownId || pick(pool)]) : [];
-                feed.hidden = hidden;
-                feed.photos = photos(newList(dropped, hidden));
+                gone.hidden = gone.hidden.length < 2
+                    ? gone.hidden.concat([random(2) && view.shownId || pick(pool)]) : [];
+                feed.hidden = gone.hidden;
+                feed.photos = photos(newList(gone.dropped, gone.hidden));
                 judge();
             }
         };
+
+        return { actions: actions, gone: gone };
+    }
+
+    function test_anyOrder_data() {
+        return [1, 2, 3].map(function(start) { return { tag: "start " + start, start: start }; });
+    }
+
+    function test_anyOrder(data) {
+        state = data.start;
+        const made = make(pool);
+        const feed = made.feed;
+        const view = made.view;
+        const done = [];
+
+        const walk = actionsFor(feed, view);
+        const actions = walk.actions;
         const names = Object.keys(actions).concat(["next", "large", "large", "list"]);
 
         for (let step = 0; step < steps; step++) {
@@ -128,11 +136,11 @@ LeaveCase {
             const log = "step " + step + " (" + done.slice(-8).join(" ") + "): ";
             const isAlone = view.partnerId === "";
             compare(held(view).filter(function(id) {
-                return banned.includes(id) && !(isAlone && id === view.shownId);
+                return walk.gone.banned.includes(id) && !(isAlone && id === view.shownId);
             }), [], log + "held");
-            verify(!banned.includes(view.partnerId), log + "beside: " + view.partnerId);
-            verify(!banned.includes(view.shownId) || view.partnerId === "", log + "paired: " + seen(view));
-            const out = dropped.concat(hidden);
+            verify(!walk.gone.banned.includes(view.partnerId), log + "beside: " + view.partnerId);
+            verify(!walk.gone.banned.includes(view.shownId) || view.partnerId === "", log + "paired: " + seen(view));
+            const out = walk.gone.dropped.concat(walk.gone.hidden);
             verify(!out.includes(view.shownId) && !out.includes(view.partnerId), log + "seen: " + seen(view));
         }
     }
