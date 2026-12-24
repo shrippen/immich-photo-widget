@@ -227,6 +227,17 @@ Item {
         }
     }
 
+    // A photo has appeared: a list that lost the one before it in a pause no longer counts, the
+    // way goes on from the one that is there now.
+    function _foundAgain() {
+        const at = feed.photos.findIndex(function(p) { return p.id === fader.shownId; });
+        if (at < 0) {
+            return;
+        }
+        _index = at;
+        _isLost = false;
+    }
+
     Component.onCompleted: _onPhotos()
 
     Connections {
@@ -259,6 +270,7 @@ Item {
 
         onShown: {
             fader.resetSkips();
+            slideshowView._foundAgain();
             slideshowView._awaitTurn();
         }
 
