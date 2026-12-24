@@ -1,0 +1,514 @@
+# Polish translation for immich-photo-widget
+msgid ""
+msgstr ""
+"Project-Id-Version: immich-photo-widget 1.0\n"
+"Language: pl\n"
+"Language-Team: Polish\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Connection"
+msgstr "Połączenie"
+
+msgid "Paste your Immich API key here"
+msgstr "Wklej tutaj swój klucz API Immich"
+
+msgid "Shuffle"
+msgstr "Losowa kolejność"
+
+msgid "Recent"
+msgstr "Ostatnie"
+
+msgid "Favorites"
+msgstr "Ulubione"
+
+msgid "Random"
+msgstr "Losowe"
+
+msgid "People"
+msgstr "Osoby"
+
+msgid "No albums selected"
+msgstr "Nie wybrano albumów"
+
+msgid "1 album"
+msgid_plural "%1 albums selected"
+msgstr[0] "1 album"
+msgstr[1] "Wybrano %1 albumy"
+msgstr[2] "Wybrano %1 albumów"
+
+msgid "Unnamed Album"
+msgstr "Album bez nazwy"
+
+msgid "No longer there"
+msgstr "Już tego nie ma"
+
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] "1 element"
+msgstr[1] "%1 elementy"
+msgstr[2] "%1 elementów"
+
+msgid "Connect to your photo server first: choose “%1” on the left."
+msgstr "Najpierw połącz się ze swoim serwerem zdjęć: wybierz po lewej „%1”."
+
+msgid "There are no albums here yet."
+msgstr "Nie ma tu jeszcze albumów."
+
+msgid "People appear here once you have given them a name in Immich."
+msgstr "Osoby pojawią się tutaj, gdy nadasz im imię w Immich."
+
+msgid "Nothing found."
+msgstr "Nic nie znaleziono."
+
+msgid "No people selected"
+msgstr "Nie wybrano osób"
+
+msgid "1 person"
+msgid_plural "%1 people selected"
+msgstr[0] "1 osoba"
+msgstr[1] "Wybrano %1 osoby"
+msgstr[2] "Wybrano %1 osób"
+
+msgid "Opacity"
+msgstr "Krycie"
+
+msgid "Generate an API key in the Immich web interface:"
+msgstr "Utwórz klucz API w interfejsie WWW Immich:"
+
+msgid "Account Settings → API Keys → New API Key"
+msgstr "Ustawienia konta → Klucze API → Nowy Klucz API"
+
+msgid "Connect"
+msgstr "Połącz"
+
+msgid "Connecting…"
+msgstr "Łączenie…"
+
+msgid "Connected. Press “OK” to see your photos."
+msgstr "Połączono. Naciśnij „OK”, aby zobaczyć swoje zdjęcia."
+
+msgid "Saved in the wallet"
+msgstr "Zapisany w portfelu"
+
+msgid "Open settings"
+msgstr "Otwórz ustawienia"
+
+msgid "Try again"
+msgstr "Spróbuj ponownie"
+
+msgid "No connection"
+msgstr "Brak połączenia"
+
+msgid "Access refused"
+msgstr "Odmowa dostępu"
+
+msgid "Not allowed"
+msgstr "Brak uprawnień"
+
+msgid "Selection is gone"
+msgstr "Wybór już nie istnieje"
+
+msgid "Server problem"
+msgstr "Problem z serwerem"
+
+msgid "Not connected yet"
+msgstr "Jeszcze nie połączono"
+
+msgid "No album chosen"
+msgstr "Nie wybrano albumu"
+
+msgid "No person chosen"
+msgstr "Nie wybrano osoby"
+
+msgid "No photos yet"
+msgstr "Nie ma jeszcze zdjęć"
+
+msgid "Wallet locked"
+msgstr "Portfel zablokowany"
+
+msgid "Please connect again in the settings."
+msgstr "Połącz się ponownie w ustawieniach."
+
+msgid "The settings list what the API key must be allowed to do."
+msgstr "W ustawieniach znajdziesz, na co klucz API musi pozwalać."
+
+msgid "Please choose something else in the settings."
+msgstr "Wybierz coś innego w ustawieniach."
+
+msgid "Please unlock the KDE wallet and try again."
+msgstr "Odblokuj portfel KDE i spróbuj ponownie."
+
+msgid "New photos appear here by themselves."
+msgstr "Nowe zdjęcia pojawią się tu same."
+
+msgid "The widget tries again by itself."
+msgstr "Widżet sam spróbuje ponownie."
+
+msgid "The photo server does not answer. Is this computer online?"
+msgstr "Serwer zdjęć nie odpowiada. Czy ten komputer ma internet?"
+
+msgid "The photo server does not accept the API key. Please connect again in the settings."
+msgstr "Serwer zdjęć nie przyjmuje klucza API. Połącz się ponownie w ustawieniach."
+
+msgid "The API key may not show these photos. The settings list the permissions it needs."
+msgstr "Ten klucz API nie może pokazywać tych zdjęć. Potrzebne uprawnienia są wypisane w ustawieniach."
+
+msgid "Connect to your photo server in the settings to see your photos here."
+msgstr "Połącz się w ustawieniach ze swoim serwerem zdjęć, aby zobaczyć tu swoje zdjęcia."
+
+msgid "Please choose an album in the settings."
+msgstr "Wybierz album w ustawieniach."
+
+msgid "Please choose a person in the settings."
+msgstr "Wybierz osobę w ustawieniach."
+
+msgid "The photo server does not know this API key. Please copy it again."
+msgstr "Serwer zdjęć nie zna tego klucza API. Skopiuj go jeszcze raz."
+
+msgid "The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."
+msgstr "Nie udało się zapisać klucza API. Odblokuj portfel KDE i jeszcze raz naciśnij „Połącz”."
+
+msgid "The KDE wallet with the API key is locked. Please unlock it and try again."
+msgstr "Portfel KDE z kluczem API jest zablokowany. Odblokuj go i spróbuj ponownie."
+
+msgid "There is no working Immich server at this address. Please check it."
+msgstr "Pod tym adresem nie działa serwer Immich. Sprawdź adres."
+
+msgid "The photo server does not answer. Please check the address. At home it often starts with “http://”."
+msgstr "Serwer zdjęć nie odpowiada. Sprawdź adres. W sieci domowej często zaczyna się od „http://”."
+
+msgid "The photo server has a problem. Please try again later."
+msgstr "Serwer zdjęć ma problem. Spróbuj ponownie później."
+
+msgid "Photos"
+msgstr "Zdjęcia"
+
+msgid "Look"
+msgstr "Wygląd"
+
+msgid "Preview"
+msgstr "Podgląd"
+
+msgid "What should be shown?"
+msgstr "Co ma być pokazywane?"
+
+msgid "Albums"
+msgstr "Albumy"
+
+msgid "What you took most recently."
+msgstr "Twoje najnowsze zdjęcia."
+
+msgid "Everything with a heart."
+msgstr "Wszystko z serduszkiem."
+
+msgid "A mix from all years."
+msgstr "Mieszanka ze wszystkich lat."
+
+msgid "Only photos from your albums."
+msgstr "Tylko zdjęcia z twoich albumów."
+
+msgid "Photos with certain people."
+msgstr "Zdjęcia z wybranymi osobami."
+
+msgid "New photo: %1"
+msgstr "Nowe zdjęcie: %1"
+
+msgid "every 5 seconds"
+msgstr "co 5 sekund"
+
+msgid "every 10 seconds"
+msgstr "co 10 sekund"
+
+msgid "every 30 seconds"
+msgstr "co 30 sekund"
+
+msgid "every minute"
+msgstr "co minutę"
+
+msgid "every 5 minutes"
+msgstr "co 5 minut"
+
+msgid "every 10 minutes"
+msgstr "co 10 minut"
+
+msgid "every hour"
+msgstr "co godzinę"
+
+msgid "every day"
+msgstr "codziennie"
+
+msgid "5 seconds"
+msgstr "5 sekund"
+
+msgid "More"
+msgstr "Więcej"
+
+msgid "Number of photos"
+msgstr "Liczba zdjęć"
+
+msgid "All photos"
+msgstr "Wszystkie zdjęcia"
+
+msgid "Look for new photos"
+msgstr "Szukaj nowych zdjęć"
+
+msgid "New photo at"
+msgstr "Nowe zdjęcie o"
+
+msgid "%1 o’clock"
+msgstr "%1:00"
+
+msgid "Address:"
+msgstr "Adres:"
+
+msgid "Key:"
+msgstr "Klucz:"
+
+msgid "Connected to %1"
+msgstr "Połączono z %1"
+
+msgid "Change"
+msgstr "Zmień"
+
+msgid "How to get the key"
+msgstr "Jak zdobyć klucz"
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Previous photo"
+msgstr "Poprzednie zdjęcie"
+
+msgid "Next photo"
+msgstr "Następne zdjęcie"
+
+msgid "Pause"
+msgstr "Wstrzymaj"
+
+msgid "Resume"
+msgstr "Wznów"
+
+msgid "Don't show this photo again"
+msgstr "Nie pokazuj więcej tego zdjęcia"
+
+msgid "Show hidden photos again"
+msgstr "Pokaż znów ukryte zdjęcia"
+
+msgid "Choose photos…"
+msgstr "Wybierz zdjęcia…"
+
+msgid "That did not work. Please try again later."
+msgstr "Nie udało się. Spróbuj ponownie później."
+
+msgid "This photo is no longer shown."
+msgstr "To zdjęcie nie będzie już pokazywane."
+
+msgid "Undo"
+msgstr "Cofnij"
+
+msgid "Add to favorites"
+msgstr "Dodaj do ulubionych"
+
+msgid "Remove from favorites"
+msgstr "Usuń z ulubionych"
+
+msgid "Only your own photos can be favorites."
+msgstr "Tylko twoje własne zdjęcia mogą być ulubione."
+
+msgid "Frame"
+msgstr "Ramka"
+
+msgid "Rounded corners, no frame"
+msgstr "Zaokrąglone rogi, bez ramki"
+
+msgid "Plasma frame"
+msgstr "Ramka Plazmy"
+
+msgid "Passepartout"
+msgstr "Passe-partout"
+
+msgid "On the photo"
+msgstr "Na zdjęciu"
+
+msgid "Date and place"
+msgstr "Data i miejsce"
+
+msgid "%1, %2"
+msgstr "%1, %2"
+
+msgid "MMMM yyyy"
+msgstr "MMMM yyyy"
+
+msgid "%1 and %2"
+msgstr "%1 i %2"
+
+msgid "%1, %2 and %3"
+msgstr "%1, %2 i %3"
+
+msgid "%2 and %1 other"
+msgid_plural "%2 and %1 others"
+msgstr[0] "%2 i %1 inna osoba"
+msgstr[1] "%2 i %1 inne osoby"
+msgstr[2] "%2 i %1 innych osób"
+
+msgid "Show photo"
+msgstr "Pokaż zdjęcie"
+
+msgid "Checking the connection…"
+msgstr "Sprawdzanie połączenia…"
+
+msgid "%1 is not answering right now."
+msgstr "%1 teraz nie odpowiada."
+
+msgid "Check again"
+msgstr "Sprawdź ponownie"
+
+msgid "The photo server does not answer. The photos come back by themselves."
+msgstr "Serwer zdjęć nie odpowiada. Zdjęcia same wrócą."
+
+msgid "All photos hidden"
+msgstr "Wszystkie zdjęcia ukryte"
+
+msgid "Your key may not change photos. The settings show which permission is missing."
+msgstr "Twój klucz nie może zmieniać zdjęć. W ustawieniach zobaczysz, którego uprawnienia brakuje."
+
+msgid "Address"
+msgstr "Adres"
+
+msgid "Key"
+msgstr "Klucz"
+
+msgid "Step %1 of %2"
+msgstr "Krok %1 z %2"
+
+msgid "Back"
+msgstr "Wstecz"
+
+msgid "Next"
+msgstr "Dalej"
+
+msgid "Done"
+msgstr "Gotowe"
+
+msgid "Type the address of your photo server."
+msgstr "Wpisz adres swojego serwera zdjęć."
+
+msgid "For example: %1"
+msgstr "Na przykład: %1"
+
+msgid "No photo server answers at this address. Please check it."
+msgstr "Pod tym adresem nie odpowiada żaden serwer zdjęć. Sprawdź adres."
+
+msgid "No photo server answers at this address. Please check it or leave out http://."
+msgstr "Pod tym adresem nie odpowiada żaden serwer zdjęć. Sprawdź adres lub pomiń http://."
+
+msgid "Make a key in Immich and paste it here."
+msgstr "Utwórz klucz w Immich i wklej go tutaj."
+
+msgid "Paste the key here"
+msgstr "Wklej klucz tutaj"
+
+msgid "Open Immich"
+msgstr "Otwórz Immich"
+
+msgid "Tick these permissions for the key:"
+msgstr "Zaznacz dla klucza te uprawnienia:"
+
+msgid "The key could not be saved. Please unlock the KDE wallet and press “Next” again."
+msgstr "Nie udało się zapisać klucza. Odblokuj portfel KDE i jeszcze raz naciśnij „Dalej”."
+
+msgid "Choose your photos, then press “Done”."
+msgstr "Wybierz zdjęcia, a potem naciśnij „Gotowe”."
+
+msgid "Choose at least one album."
+msgstr "Wybierz co najmniej jeden album."
+
+msgid "Choose at least one person."
+msgstr "Wybierz co najmniej jedną osobę."
+
+msgid "Set up photos"
+msgstr "Ustaw zdjęcia"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "API Keys"
+msgstr "Klucze API"
+
+msgid "Authorized devices"
+msgstr "Autoryzowane urządzenia"
+
+msgid "New API Key"
+msgstr "Nowy Klucz API"
+
+msgid "find photos"
+msgstr "wyszukiwanie zdjęć"
+
+msgid "show photos"
+msgstr "pokazywanie zdjęć"
+
+msgid "set the heart"
+msgstr "dawanie serduszka"
+
+msgid "choose albums"
+msgstr "wybór albumów"
+
+msgid "choose people"
+msgstr "wybór osób"
+
+msgid "%1 (optional)"
+msgstr "%1 (opcjonalnie)"
+
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
+
+msgid "The key is missing: %1"
+msgstr "Kluczowi brakuje: %1"
+
+msgid "%1. Everything else works."
+msgstr "%1. Reszta działa."
+
+msgid "No key is stored for this photo server. Please paste your API key."
+msgstr "Dla tego serwera zdjęć nie zapisano klucza. Wklej swój klucz API."
+
+msgid "%1. Allow this for the key in Immich and try again."
+msgstr "%1. Zezwól na to kluczowi w Immich i spróbuj ponownie."
+
+msgid "The photo server can only be reached unencrypted. If you want that anyway, type this address: %1"
+msgstr "Z serwerem zdjęć można połączyć się tylko bez szyfrowania. Jeśli mimo to tego chcesz, wpisz ten adres: %1"
+
+msgid "The photo server has moved. Type this address: %1"
+msgstr "Serwer zdjęć został przeniesiony. Wpisz ten adres: %1"
+
+msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
+msgstr "Serwer zdjęć został przeniesiony, ale nowego adresu nie można tu pokazać. Zapytaj osobę, która go skonfigurowała."
+
+msgid "Not encrypted, which is common in your own network."
+msgstr "Bez szyfrowania, co jest normalne we własnej sieci."
+
+msgid "You hid every photo here. The button shows them again."
+msgstr "Wszystkie zdjęcia tutaj są ukryte. Przycisk pokaże je znowu."
+
+msgid "View large"
+msgstr "Zobacz w powiększeniu"
+
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "Photo %1 of %2"
+msgstr "Zdjęcie %1 z %2"
+
+msgid "Photo"
+msgstr "Zdjęcie"
+
+msgid "done"
+msgstr "gotowe"
+
+msgid "current"
+msgstr "bieżący"
+
+msgid "upcoming"
+msgstr "przed tobą"

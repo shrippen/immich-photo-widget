@@ -285,9 +285,6 @@ msgstr "一時停止"
 msgid "Resume"
 msgstr "再開"
 
-msgid "Favorite"
-msgstr "お気に入り"
-
 msgid "Don't show this photo again"
 msgstr "この写真を今後表示しない"
 

@@ -23,6 +23,14 @@ META = {
     "nb": ("Norwegian Bokm\u00e5l", "nb", "nplurals=2; plural=(n != 1);"),
     "fi": ("Finnish", "fi", "nplurals=2; plural=(n != 1);"),
     "sv": ("Swedish", "sv", "nplurals=2; plural=(n != 1);"),
+    "nl": ("Dutch", "nl", "nplurals=2; plural=(n != 1);"),
+    "pl": ("Polish", "pl",
+           "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"),
+    "pt_BR": ("Portuguese (Brazil)", "pt_BR", "nplurals=2; plural=(n > 1);"),
+    "ru": ("Russian", "ru",
+           "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"),
+    "uk": ("Ukrainian", "uk",
+           "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"),
 }
 
 # Read STRINGS list directly from translations.json keys of the first language

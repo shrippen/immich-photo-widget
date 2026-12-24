@@ -288,9 +288,6 @@ msgstr "Pause"
 msgid "Resume"
 msgstr "Weiter"
 
-msgid "Favorite"
-msgstr "Lieblingsfoto"
-
 msgid "Don't show this photo again"
 msgstr "Dieses Foto nicht mehr zeigen"
 
