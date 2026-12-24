@@ -34,7 +34,7 @@ TestCase {
     }
     Component {
         id: desktops
-        Item {
+        FocusScope {
             width: 360
             height: 300
             property alias view: setup
@@ -129,6 +129,74 @@ TestCase {
         typeKey();
         compare(outside, []);
         compare(item(desktop, "address").text, server);
+    }
+
+    function test_nextPressed_data() {
+        return [
+            { tag: "address, click", step: SetupView.Step.ADDRESS, isClick: true },
+            { tag: "address, space", step: SetupView.Step.ADDRESS, isClick: false },
+            { tag: "key, click", step: SetupView.Step.KEY, isClick: true },
+            { tag: "key, space", step: SetupView.Step.KEY, isClick: false }
+        ];
+    }
+
+    // "Next" locks while its answer is on the way: the keyboard stays in the setup, and no field
+    // that shows what is typed gets it.
+    function test_nextPressed(data) {
+        let desktop = null;
+        if (data.step === SetupView.Step.KEY) {
+            desktop = atKey();
+            item(desktop, "key").text = "typo";
+        } else {
+            desktop = createTemporaryObject(desktops, test);
+            item(desktop, "address").text = server;
+        }
+        change(data.step === SetupView.Step.KEY ? "hold=api-keys" : "hold=server/ping");
+        const button = item(desktop, "next");
+        tryVerify(function() { return button.enabled; });
+        outside = [];
+
+        if (data.isClick) {
+            mouseClick(button);
+        } else {
+            button.forceActiveFocus(Qt.TabFocusReason);
+            keyClick(Qt.Key_Space);
+        }
+        tryVerify(function() { return !button.enabled; });
+
+        typeKey();
+        compare(outside, []);
+        const address = item(desktop, "address");
+        if (address) {
+            compare(address.text, server);
+            verify(!address.activeFocus);
+        }
+
+        change("");
+        tryCompare(desktop.view, "_isBusy", false);
+        wait(50);
+        outside = [];
+        keyClick("z");
+        compare(outside, []);
+        if (item(desktop, "address")) {
+            compare(item(desktop, "address").text, server);
+        }
+    }
+
+    // “Done” locks while it has the keyboard, e.g. when a choice is taken back.
+    function test_doneLocks() {
+        const desktop = atKey();
+        keyClick(Qt.Key_Return);
+        tryCompare(desktop.view, "step", SetupView.Step.PHOTOS);
+        const done = item(desktop, "next");
+        tryVerify(function() { return done.enabled; });
+        done.forceActiveFocus(Qt.TabFocusReason);
+
+        desktop.settings.contentSource = "album";
+        verify(!done.enabled);
+        outside = [];
+        typeKey();
+        compare(outside, []);
     }
 
     // What is not text stays the desktop's: the way out and its shortcuts.
