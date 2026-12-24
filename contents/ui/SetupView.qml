@@ -45,7 +45,7 @@ Rectangle {
     property var _choice: ({})
     readonly property var _shown: Object.assign({}, _stored, _choice)
     property string _problem: ""
-    property bool _isBusy: false
+    readonly property bool _isBusy: _flow.asking !== ConnectFlow.Asking.NOTHING
     // Step 3 could not ask for the key's rights, the server is not there.
     property bool _isAway: false
     // The step went back without being asked to.
@@ -56,8 +56,6 @@ Rectangle {
     property int _pause: 0
     // The optional rights the key does not have
     property var _lacking: []
-    // Counts the questions; the answer to an earlier one is dropped.
-    property int _turn: 0
 
     // The key is in the wallet for this address.
     readonly property bool _isKept: settings.keyRevision > 0 && _link.cleanUrl(settings.serverUrl) === _server
@@ -73,6 +71,16 @@ Rectangle {
     }
 
     readonly property ServerLink _link: ServerLink {}
+
+    readonly property ConnectFlow _flow: ConnectFlow {
+        link: setup._link
+        settings: setup.settings
+        onTaking: function(used) {
+            setup._server = used;
+            // First of all, so the photos do not show in between.
+            setup.settings.setupOpen = true;
+        }
+    }
 
     color: Kirigami.Theme.backgroundColor
     radius: Kirigami.Units.cornerRadius
@@ -103,9 +111,7 @@ Rectangle {
     }
 
     function back() {
-        _link.cancel();
-        _turn++;
-        _isBusy = false;
+        _flow.cancel();
         _problem = "";
         _isAway = false;
         step--;
@@ -127,49 +133,28 @@ Rectangle {
         }
     }
 
-    // Marks a question as on its way. done(error, result, more) is only called for the latest one.
-    function _ask(done) {
-        const turn = ++_turn;
-        _isBusy = true;
-        _problem = "";
-        return function(err, result, more) {
-            if (turn !== _turn) {
-                return;
-            }
-            _isBusy = false;
-            done(err, result, more);
-        };
-    }
-
     function _findServer() {
         _address = page.item.address.trim();
-        _link.findServer(_address, _ask(function(err, server) {
+        _problem = "";
+        _flow.findServer(_address, function(err, server) {
             if (err) {
                 _problem = errorTexts.refusal(err, _address);
                 return;
             }
             _server = server;
             step = SetupView.Step.KEY;
-        }));
+        });
     }
 
     // An empty field keeps the saved key.
     function _takeKey(typed) {
         const key = typed.trim();
+        _problem = "";
         if (key === "") {
-            _link.checkStored(_server, _ask(_keyTaken));
+            _flow.checkStored(_server, _keyTaken);
             return;
         }
-        _link.connectTo(_server, key, _ask(function(err, lacking, used) {
-            if (!err) {
-                _server = used;
-                // First of all, so the photos do not show in between.
-                settings.setupOpen = true;
-                settings.serverUrl = _server;
-                settings.keyRevision++;
-            }
-            _keyTaken(err, lacking);
-        }));
+        _flow.connectTo(_server, key, _keyTaken);
     }
 
     function _keyTaken(err, lacking) {
@@ -215,18 +200,14 @@ Rectangle {
     // is away there is nothing to do but wait and ask again.
     function _askStored() {
         _pause = feed ? feed.firstRetry : 0;
-        _link.checkStored(_server, _ask(_rightsTold));
+        _problem = "";
+        _flow.checkStored(_server, _rightsTold);
     }
 
     // Asks without showing that it does: the sentence stays until there is an answer.
     function _askQuietly() {
-        const turn = _turn;
         _isAway = false;
-        _link.checkStored(_server, function(err, lacking) {
-            if (turn === _turn) {
-                _rightsTold(err, lacking);
-            }
-        });
+        _flow.checkQuietly(_server, _rightsTold);
     }
 
     function _rightsTold(err, lacking) {
