@@ -351,6 +351,20 @@ TestCase {
         item(p, "key").text = key;
     }
 
+    // At the size of Plasma's window: the way back must not be below the edge.
+    function test_cancelInView() {
+        const p = connectedPage();
+        p.height = p.implicitHeight;
+        p._change();
+        tryVerify(function() { return item(p, "address") !== null; });
+        // Once the layout rests
+        wait(200);
+        const cancel = item(p, "cancelChange");
+        verify(cancel.visible);
+        const bottom = cancel.mapToItem(p, 0, cancel.height).y;
+        verify(bottom <= p.height, bottom + " of " + p.height);
+    }
+
     // Once connected anew there is nothing to take back: no button promises it.
     function test_noCancelOnceConnected() {
         const p = connectedPage();

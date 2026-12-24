@@ -192,6 +192,8 @@ QQC2.ScrollView {
         // Tells whether there is a battery to speak of; only a slideshow pauses on it.
         OptionalPart {
             id: power
+            // Takes no room in the column.
+            visible: false
             active: page.cfg_viewMode === Views.View.SLIDESHOW
             source: "PowerWatch.qml"
         }
@@ -217,8 +219,9 @@ QQC2.ScrollView {
             id: setupLoader
             objectName: "setupLoader"
             Layout.fillWidth: true
-            // So its buttons show in Plasma's window at its first size.
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 20
+            // So its buttons, and “Cancel” below, show in Plasma's window at its first size.
+            Layout.preferredHeight: page.implicitHeight - (page._canCancel
+                                    ? cancelChange.implicitHeight + column.spacing : 0)
             visible: page._isSettingUp
             active: page._isSettingUp || page._isCancelled
             sourceComponent: SetupView {
@@ -238,6 +241,7 @@ QQC2.ScrollView {
         }
 
         KanteButton {
+            id: cancelChange
             objectName: "cancelChange"
             visible: page._isSettingUp && page._canCancel
             text: i18n("Cancel")
