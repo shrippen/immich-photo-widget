@@ -81,6 +81,22 @@ Rectangle {
         id: errorTexts
     }
 
+    // Text nothing here takes would leave the widget, and on the desktop open its search, which
+    // shows it: e.g. a key typed while its field is locked.
+    Keys.onPressed: function(event) {
+        event.accepted = setup._isText(event);
+    }
+
+    // Typed or pasted. The way out and the shortcuts are not.
+    function _isText(event) {
+        if (event.matches(StandardKey.Paste)) {
+            return true;
+        }
+        const shortcuts = Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier;
+        const ways = [Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_Escape];
+        return event.text !== "" && !(event.modifiers & shortcuts) && !ways.includes(event.key);
+    }
+
     function back() {
         _link.cancel();
         _turn++;
