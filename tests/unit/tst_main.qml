@@ -66,7 +66,7 @@ TestCase {
 
         const code = request.responseText
             .replace(/Plasmoid\.backgroundHints:[^\n]*\n[^\n]*\n/, "")
-            .replace(/Plasmoid\.icon:[^\n]*\n/, "")
+            .replace("Plasmoid.icon:", "property string logoUrl:").replace("logo: Plasmoid.icon", "logo: root.logoUrl")
             .replace(/Plasmoid\.contextualActions:[^\n]*\n/, "")
             .replace("PlasmoidItem {", "PlasmoidItem { property alias spiedActions: photoActions; "
                      + "property alias spiedMenu: photoMenu; property alias spiedLarge: largeWindow");
@@ -100,6 +100,16 @@ TestCase {
     function test_panel() {
         const widget = load(PlasmaCore.Types.Horizontal);
         compare(shown(widget, 600, 500), widget.compactRepresentation);
+    }
+
+    // No photo in the panel: the logo of the package stands there. That the package
+    // holds the file is in tests/test_package.py.
+    function test_logoInPanel() {
+        const widget = load(PlasmaCore.Types.Horizontal);
+        const compact = createTemporaryObject(widget.compactRepresentation, test);
+        const logo = findChild(compact, "logo");
+        verify(logo.visible);
+        verify(String(logo.source).endsWith("/contents/icons/widget.svg"), logo.source);
     }
 
     // Also from the large view of a panel widget that was never opened.
