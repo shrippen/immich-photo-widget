@@ -160,8 +160,8 @@ FeedCase {
         const view = createTemporaryObject(views, test, {
             feed: feed, widgetId: "onThisDay" + Date.now(), sourceId: feed.chosenSource
         });
-        until(function() { return view.shownId !== ""; });
-        compare(view.shownId, "own");
+        // One of yesterday's may show meanwhile.
+        until(function() { return view.shownId === "own"; });
     }
 
     function test_yearsAgo_data() {
@@ -225,6 +225,94 @@ FeedCase {
         const feed = makeFeed({ hidden: ["daughters"] });
         until(function() { return feed.photos.length > 0; });
         compare(ids(feed), "other-album own");
+    }
+
+    function remembers(feed, id) {
+        feed.lookUp(id);
+        until(function() { return feed.info(id) !== null; });
+        return feed.info(id).isMemory === true;
+    }
+
+    // Every memory hidden and also the newest photos: asked once more, then "all hidden" stays.
+    function test_allHiddenIsNewest_data() {
+        return [
+            { tag: "one photo", memories: "own", count: 1, hidden: ["own"] },
+            { tag: "small library", memories: "own,other-album", count: 30, hidden: ["own", "other-album"] }
+        ];
+    }
+    function test_allHiddenIsNewest(data) {
+        change("memories=" + data.memories);
+        const feed = makeFeed({ count: data.count });
+        until(function() { return feed.photos.length > 0; });
+
+        const before = requests().length;
+        feed.hidden = data.hidden;
+        wait(1000);
+        compare(asked(before).length, 1);
+        verify(feed.allHidden);
+        verify(!feed.loading);
+    }
+
+    // Another source without its choice, or no key: nothing to ask at midnight.
+    function test_newDayNothingChosen_data() {
+        return [
+            { tag: "no album", changes: { kind: "album" }, error: Errors.ErrorKind.NO_ALBUM },
+            { tag: "no key", changes: { apiKey: "" }, error: Errors.ErrorKind.NOT_CONNECTED }
+        ];
+    }
+    function test_newDayNothingChosen(data) {
+        const feed = makeFeed();
+        until(function() { return feed.photos.length > 0; });
+        makeOld(feed);
+        for (const name in data.changes) {
+            feed[name] = data.changes[name];
+        }
+        until(function() { return feed.error === data.error; });
+
+        const before = requests().length;
+        lookAtClock(feed);
+        wait(100);
+        verify(!feed.loading);
+        compare(feed.error, data.error);
+        compare(requests().length, before + 1);
+    }
+
+    // The new list names the same photos: what is remembered is new all the same.
+    function test_sameIdsNewDay_data() {
+        return [
+            { tag: "no longer", before: "own", after: "none", was: true },
+            { tag: "now", before: "none", after: "own", was: false }
+        ];
+    }
+    function test_sameIdsNewDay(data) {
+        change("memories=" + data.before);
+        const feed = makeFeed({ count: 1 });
+        until(function() { return ids(feed) === "own"; });
+        compare(remembers(feed, "own"), data.was);
+
+        change("memories=" + data.after);
+        makeOld(feed);
+        lookAtClock(feed);
+        until(function() { return !feed.loading; });
+        compare(ids(feed), "own");
+        compare(remembers(feed, "own"), !data.was);
+    }
+
+    // The list ends after midnight, before the clock was looked at: the photo kept in front is
+    // yesterday's.
+    function test_endAfterMidnight() {
+        change("memories=daughters");
+        const feed = makeFeed({ shuffle: true, useAll: true });
+        until(function() { return ids(feed) === "daughters"; });
+        verify(remembers(feed, "daughters"));
+        feed.refresh();
+
+        change("memories=own");
+        makeOld(feed);
+        feed.reachedEnd();
+        until(function() { return ids(feed) === "daughters own"; });
+        verify(remembers(feed, "own"));
+        verify(!remembers(feed, "daughters"));
     }
 
     // Outlives the step, which asks it while it goes.

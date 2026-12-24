@@ -71,8 +71,6 @@ QtObject {
     // The photo asked about last, which is the one on screen; it can be in no list.
     property string _onScreen: ""
     property var _source: null
-    // The day by the last look at the clock: a list of another one has nothing to remember.
-    property string _today: ""
     property int _batches: 0
     property bool _trimmed: false
     // Due for a refresh, which waits for the end of the list.
@@ -112,12 +110,9 @@ QtObject {
         onTriggered: feed.refresh()
     }
 
-    // Looks at the clock instead of waiting for midnight: a long timer stands still in sleep.
-    readonly property Timer _calendar: Timer {
-        interval: 60000
-        repeat: true
-        running: feed._source !== null
-        onTriggered: feed.isOutdated()
+    readonly property MemoryDay _memory: MemoryDay {
+        source: feed._source
+        onLooked: feed.isOutdated()
     }
 
     readonly property ServerWatch _watch: ServerWatch {
@@ -160,7 +155,7 @@ QtObject {
         }
         if (Source.hasMore(_source)) {
             _load(_source, _append);
-        } else if (_all.some(function(p) { return p.isMemory; })) {
+        } else if (_memory.isMade()) {
             // Every memory of the day is hidden: asked anew, the newest photos come.
             _restart(null);
         }
@@ -196,6 +191,8 @@ QtObject {
         _infos = {};
         _asked = {};
         _watch.reset();
+        // Nothing of the old source is asked for again, e.g. where no album is chosen now.
+        _source = null;
         _all = [];
         _keeper.standIn = null;
         // After the photos: whoever finds the new source finds none of the old ones.
@@ -245,8 +242,7 @@ QtObject {
 
     // Whether the list is of an earlier day; then today's is asked for, unless it is on its way.
     function isOutdated() {
-        _today = Source.dayOf(new Date());
-        if (!_source || !Source.isOutdated(_source)) {
+        if (!_memory.isPast()) {
             return false;
         }
         if (!loading && !_retry.running) {
@@ -491,13 +487,9 @@ QtObject {
         return _favorites[assetId] === true;
     }
 
-    // Date, place and people of a photo, or null while unknown; isMemory: remembered today, also
-    // for a kept one.
+    // Date, place and people of a photo, or null while unknown; isMemory: remembered today.
     function info(assetId) {
-        const known = _infos[assetId] || null;
-        const isMemory = _source !== null && _source.day === _today
-            && _all.some(function(p) { return p.id === assetId && p.isMemory; });
-        return known && isMemory ? Object.assign({ isMemory: true }, known) : known;
+        return _memory.mark(_infos[assetId] || null, assetId);
     }
 
     // For the photo on screen: its details stay, and are asked again after a failure.
@@ -611,7 +603,7 @@ QtObject {
             hidden: hidden
         });
         _load(source, function(batch) {
-            _today = Source.dayOf(new Date());
+            _memory.look();
             _source = source;
             _batches = 1;
             _trimmed = false;

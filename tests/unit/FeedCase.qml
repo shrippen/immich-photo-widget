@@ -87,12 +87,12 @@ TestCase {
 
     // As a list loaded on an earlier day.
     function makeOld(feed) {
-        feed._today = feed._source.day = "2000-01-01";
+        feed._memory.today = feed._source.day = "2000-01-01";
     }
 
     // Instead of waiting for the next look at the clock.
     function lookAtClock(feed) {
-        feed._calendar.triggered();
+        feed._memory.looked();
     }
 
     // Lets a feed that never loaded ask again on refresh().

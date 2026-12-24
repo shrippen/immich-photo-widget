@@ -128,6 +128,8 @@ function open(settings) {
         settings: settings,
         random: isRandom,
         day: source.reading === Reading.MEMORIES ? dayOf(new Date()) : "",
+        // The ids of that day's memories, none where the newest photos stand in.
+        remembered: [],
         // One page of `count` photos, or pages until the end.
         single: !wantsAll && !isRandom,
         // Counts the batches asked for; the answer to an earlier one is dropped.
@@ -197,6 +199,7 @@ function _search(source, stream, callback) {
 // A day without a photo to remember, or with all of them hidden, goes on as "recent" does.
 function _remember(source, stream, callback) {
     const s = source.settings;
+    source.remembered = [];
     API.memoryPhotos(s.server, s.key, source.day, function(err, photos) {
         if (err) {
             callback(err, null);
@@ -207,6 +210,7 @@ function _remember(source, stream, callback) {
             _search(source, stream, callback);
             return;
         }
+        source.remembered = photos.map(function(p) { return p.id; });
         callback(null, _step(stream, photos, { done: true }));
     });
 }

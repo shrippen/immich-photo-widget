@@ -382,7 +382,7 @@ function _askMemories(server, key, when, callback) {
 }
 
 // callback(error, photos): what Immich remembers for `day`, e.g. "2026-12-24", of all earlier
-// years, the oldest first; each marked with isMemory. Immich 3.0 wants a time on the day and
+// years, the oldest first. Immich 3.0 wants a time on the day and
 // says 400 without; before and after, the day alone does.
 function memoryPhotos(server, key, day, callback) {
     const read = function(err, memories) {
@@ -393,7 +393,7 @@ function memoryPhotos(server, key, day, callback) {
         const photos = [];
         memories.sort(function(a, b) { return a.data.year - b.data.year; }).forEach(function(memory) {
             memory.assets.filter(function(a) { return !a.isTrashed && _isShown(a); }).forEach(function(a) {
-                photos.push(Object.assign({ isMemory: true }, a));
+                photos.push(a);
             });
         });
         callback(null, photos);
