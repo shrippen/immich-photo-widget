@@ -649,3 +649,6 @@ msgstr "这段时间没有照片。请在设置中更改时间范围。"
 
 msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
 msgstr "照片服务器的图片搜索暂时没有响应。系统会自动重试；也可以在设置中选择其他来源。"
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "每个来源出现次数相同。每轮张数与最少的来源相同，至少 %1 张。"

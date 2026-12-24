@@ -16,6 +16,8 @@ SetupStep {
     // The settings of Source.valuesOf()
     property var choice: ({})
     property var lacking: []
+    // See SourceChoice.Limit
+    property int limit: SourceChoice.Limit.NAMED
 
     // The settings that change with a click
     signal picked(var changes)
@@ -67,6 +69,7 @@ SetupStep {
         revision: step.revision
         values: step.choice
         lacking: step.lacking
+        limit: step.limit
         // The note above says what is missing.
         unallowed: SourceChoice.Unallowed.HIDDEN
         onPicked: function(changes) {

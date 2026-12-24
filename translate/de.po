@@ -654,3 +654,6 @@ msgstr "Keine Fotos aus dieser Zeit. Bitte ändere den Zeitraum in den Einstellu
 
 msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
 msgstr "Die Bildsuche deines Fotoservers antwortet gerade nicht. Es wird von selbst erneut versucht; oder wähle in den Einstellungen eine andere Quelle."
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "Alle kommen gleich oft dran. Pro Runde so viele, wie die kleinste hat, mindestens %1."

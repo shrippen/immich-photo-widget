@@ -654,3 +654,6 @@ msgstr "Tältä ajalta ei ole kuvia. Vaihda ajanjaksoa asetuksissa."
 
 msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
 msgstr "Kuvapalvelimesi kuvahaku ei juuri nyt vastaa. Sitä yritetään uudelleen itsestään, tai valitse asetuksissa toinen lähde."
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "Kaikki tulevat yhtä usein. Kierrosta kohden niin monta kuin pienimmässä on, vähintään %1."

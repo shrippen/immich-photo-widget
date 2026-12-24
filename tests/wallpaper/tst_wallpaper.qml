@@ -314,6 +314,26 @@ TestCase {
         verify(p.cfg_contentSource.includes("favorites"), p.cfg_contentSource);
     }
 
+    function said(of, found = []) {
+        if (typeof of.text === "string" && of.visible) {
+            found.push(of.text);
+        }
+        Array.from(of.children).forEach(function(child) { said(child, found); });
+        return found.join(" ");
+    }
+
+    // A mix is shared out without naming a setting which only the widget has.
+    function test_mixNamesNoNumber() {
+        const p = atChoice();
+        item(p, "favorites").clicked();
+        tryVerify(function() { return said(item(p, "setupLoader")).includes("equally often"); });
+        verify(!said(item(p, "setupLoader")).includes("Number of photos"));
+
+        item(p, "next").clicked();
+        tryVerify(function() { return said(item(p, "choices")).includes("equally often"); });
+        verify(!said(item(p, "choices")).includes("Number of photos"));
+    }
+
     function connectedPage() {
         store();
         const p = page({ cfg_serverUrl: server, cfg_keyRevision: 1, cfg_viewMode: "slideshow",

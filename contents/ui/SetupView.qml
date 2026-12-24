@@ -53,6 +53,9 @@ Rectangle {
     enum Picks { ON_DONE, AT_ONCE }
     property int picks: SetupView.Picks.ON_DONE
 
+    // See SourceChoice.Limit
+    property int limit: SourceChoice.Limit.NAMED
+
     // What a key already in the wallet for the typed address does. OFFERED where another part
     // shares the wallet, e.g. the wallpaper: a key the widget stored need not be typed again.
     enum WalletKey { IGNORED, OFFERED }
@@ -423,6 +426,7 @@ Rectangle {
             revision: setup.settings.keyRevision
             choice: setup._shown
             lacking: setup._lacking
+            limit: setup.limit
             problem: setup._problem
             stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
             onPicked: function(changes) {

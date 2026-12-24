@@ -73,12 +73,17 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: Kirigami.Units.largeSpacing
 
+    // Whether the page has the setting "Number of photos": the wallpaper's has not.
+    enum Limit { NAMED, UNNAMED }
+    property int limit: SourceChoice.Limit.NAMED
+    readonly property string _howShared: limit === SourceChoice.Limit.NAMED
+        ? i18n("Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”.", Mix.MIN_SHARE)
+        : i18n("Each comes equally often. Per turn as many as the smallest one has, at least %1.", Mix.MIN_SHARE)
+
     QQC2.Label {
         Layout.fillWidth: true
         // How a mix is shared out, once there is one
-        text: picking._kinds.length > 1
-              ? i18n("Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”.", Mix.MIN_SHARE)
-              : i18n("You can choose more than one.")
+        text: picking._kinds.length > 1 ? picking._howShared : i18n("You can choose more than one.")
         wrapMode: Text.Wrap
     }
 

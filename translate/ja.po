@@ -649,3 +649,6 @@ msgstr "この期間の写真はありません。設定で期間を変更して
 
 msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
 msgstr "写真サーバーの画像検索が今は応答しません。自動でもう一度試します。または設定で別のソースを選んでください。"
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "どれも同じ回数で表示します。1 回につき、いちばん少ないものの枚数ずつ、最低 %1 枚です。"

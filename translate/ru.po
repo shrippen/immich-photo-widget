@@ -659,3 +659,6 @@ msgstr "Фото за это время нет. Измените период в
 
 msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
 msgstr "Поиск по картинкам на вашем фотосервере сейчас не отвечает. Попытка повторится сама; или выберите другой источник в настройках."
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "Все показываются одинаково часто. За круг столько, сколько в самом маленьком, но не меньше %1."

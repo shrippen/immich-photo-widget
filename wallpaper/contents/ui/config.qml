@@ -225,6 +225,7 @@ QQC2.ScrollView {
                 settings: chosen
                 walletKey: SetupView.WalletKey.OFFERED
                 picks: SetupView.Picks.AT_ONCE
+                limit: SourceChoice.Limit.UNNAMED
             }
             // Somebody who wants to change the connection means the address: the question about
             // the old key must not hold it up.
@@ -303,6 +304,7 @@ QQC2.ScrollView {
                     revision: page.cfg_keyRevision
                     values: Source.valuesOf(page, "cfg_")
                     lacking: page._lacking
+                    limit: SourceChoice.Limit.UNNAMED
                     onPicked: function(changes) {
                         for (const name in changes) {
                             page["cfg_" + name] = changes[name];
