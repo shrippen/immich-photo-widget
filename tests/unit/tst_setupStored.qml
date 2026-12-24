@@ -176,4 +176,41 @@ SetupCase {
         verify(!item(s, "next").enabled);
         verify(item(s, "chooseNote").visible);
     }
+
+    // Back to step 1, another address typed, connected
+    function reconnect(s, address) {
+        back(s);
+        back(s);
+        toKey(s, address);
+        item(s, "key").text = "key";
+        next(s);
+        reach(s, SetupView.Step.PHOTOS);
+    }
+
+    function test_picksOfOwnAddress() {
+        const s = open();
+        toPhotos(s);
+        pick(s, "album");
+        reconnect(s, other);
+        compare(s.view._choice.albumId, undefined);
+        verify(!item(s, "next").enabled);
+    }
+
+    // The same server, written without http://
+    function test_picksStay_data() {
+        return [{ tag: "typed here" }, { tag: "stored elsewhere" }];
+    }
+
+    function test_picksStay(data) {
+        const s = open();
+        toPhotos(s);
+        pick(s, "album");
+        const picked = s.view._choice.albumId;
+        if (data.tag === "typed here") {
+            reconnect(s, host);
+        } else {
+            s.settings.serverUrl = host;
+        }
+        compare(s.view._choice.albumId, picked);
+    }
 }

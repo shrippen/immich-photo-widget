@@ -5,6 +5,7 @@ import org.kde.plasma.components 3.0 as PlasmaComponents3
 
 import "Kante"
 import "KantePlasma"
+import "Addresses.js" as Addresses
 import "ErrorKinds.js" as Errors
 import "PhotoSource.js" as Source
 
@@ -184,6 +185,10 @@ Rectangle {
     function _takeStored() {
         const before = _known;
         _known = _link.cleanUrl(settings.serverUrl);
+        // Another server, whoever stored it; with or without "http://" it is the same one.
+        if (Addresses.shownAddress(_known) !== Addresses.shownAddress(before)) {
+            _dropPicks();
+        }
         // Written by the setup itself, or no address at all
         if (_known === "" || _known === _server) {
             return;
@@ -198,7 +203,6 @@ Rectangle {
         _server = _known;
         _problem = "";
         _isAway = false;
-        _dropPicks();
         if (step === SetupView.Step.PHOTOS) {
             _lacking = [];
             _askStored();
