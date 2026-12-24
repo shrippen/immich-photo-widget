@@ -300,4 +300,24 @@ FeedCase {
         compare(found.control, true);
         compare(found.secret, false);
     }
+
+    // One photo whose transfer breaks off, the server being there: skipped, no stand-in.
+    function test_oneBrokenPhoto() {
+        setWidget();
+        const s = start();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        next(s);
+        wait(written);
+        change("fail=drop&only=favorite-0002");
+        const before = requests().length;
+        const shown = [];
+        s.view.shownIdChanged.connect(function() { shown.push(s.view.shownId); });
+        s.view.intervalSeconds = 1;
+
+        tryVerify(function() { return shown.length >= 3; }, 8000);
+        // Qt itself sends a dropped request again.
+        const asked = requests().slice(before).filter(function(path) { return path.includes("favorite-0002"); });
+        verify(asked.length <= 4, asked.length + " requests");
+        compare(s.feed.photos.length, 30);
+    }
 }
