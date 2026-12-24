@@ -66,7 +66,7 @@ Vorschlag: Die Adressregeln ziehen unverändert in eine eigene Datei, samt der A
 Beleg: `contents/ui/ImmichApi.js:36-171`; `contents/ui/configConnection.qml:230-232`; `contents/ui/SetupKeyStep.qml:66`.
 
 ### 6. Eine Fotoquelle mit eigener Auswahl ist in Einstellungen und Einrichtung getrennt eingebaut
-Behoben: #NR
+Behoben: #71
 Seit dem letzten Audit gibt es eine Tabelle der Quellen. Für Quellen ohne Auswahl reicht sie fast aus. Für solche mit Auswahl, wie Alben und Menschen, sind die Listen aber auf beiden Seiten einzeln eingebaut, und die zugehörigen Einstellungen sind an mehreren Stellen von Hand aufgezählt.
 
 Teurer wird: „Themen“, „Quellen mischen“ und jede weitere Quelle, bei der man etwas auswählt.
