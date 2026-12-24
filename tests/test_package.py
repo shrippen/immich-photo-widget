@@ -231,6 +231,12 @@ class PackageScript(unittest.TestCase):
         self.assertNotIn(b"DemoShots", code)
         self.assertNotIn(b'callback(true, "demo")', code)
 
+    def test_holds_its_icon(self):
+        # Plasma reads "/icons/x.svg" as a file below contents/ of the package.
+        self.assertTrue(PLUGIN["Icon"].startswith("/"), PLUGIN["Icon"])
+        with zipfile.ZipFile(self.pack()) as package:
+            ET.fromstring(package.read("contents" + PLUGIN["Icon"]))
+
     def test_name_tells_the_version_inside(self):
         meta = self.copy / "metadata.json"
         text = meta.read_text(encoding="utf-8")
