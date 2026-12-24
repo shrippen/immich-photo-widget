@@ -128,6 +128,13 @@ TestCase {
         return findChild(button, "buttonTip");
     }
 
+    // A new key took the kept photos: that says nothing about the picture search.
+    function test_newKeySearchAway() {
+        const view = show({ problem: Errors.ErrorKind.SEARCH_AWAY, lostToNewKey: true });
+        const sentence = find(view, function(i) { return i.objectName === "sentence"; });
+        verify(sentence.text.startsWith("The picture search"), sentence.text);
+    }
+
     function test_allHidden() {
         const view = show({ problem: Errors.ErrorKind.ALL_HIDDEN });
         verify(label(view, "All photos hidden"));

@@ -273,8 +273,8 @@ msgstr "Wyszukiwanie obrazów nie odpowiada"
 msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
 msgstr "Wyszukiwanie obrazów na twoim serwerze zdjęć teraz nie odpowiada. Widżet próbuje dalej; możesz też wybrać inne źródło w ustawieniach."
 
-msgid "Themes show at most the %1 best photos."
-msgstr "Motywy pokazują najwyżej %1 najlepszych zdjęć."
+msgid "Themes show at most the %1 best photos per theme."
+msgstr "Motywy pokazują najwyżej %1 najlepszych zdjęć na motyw."
 
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "Nie ma jeszcze zdjęć do twoich motywów. Nowe zdjęcia pojawią się tu same."

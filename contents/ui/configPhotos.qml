@@ -139,7 +139,7 @@ SettingsPage {
             QQC2.Label {
                 Layout.fillWidth: true
                 visible: cfg_contentSource === Source.Kind.THEMES
-                text: i18n("Themes show at most the %1 best photos.", Source.BEST_MATCHES)
+                text: i18n("Themes show at most the %1 best photos per theme.", Source.BEST_MATCHES)
                 wrapMode: Text.Wrap
             }
 

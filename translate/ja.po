@@ -267,8 +267,8 @@ msgstr "画像検索が応答しません"
 msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
 msgstr "写真サーバーの画像検索が現在応答していません。ウィジェットは再試行を続けます。設定で別の表示元を選ぶこともできます。"
 
-msgid "Themes show at most the %1 best photos."
-msgstr "テーマでは、よく合う写真を最大 %1 枚表示します。"
+msgid "Themes show at most the %1 best photos per theme."
+msgstr "テーマごとに、よく合う写真を最大 %1 枚表示します。"
 
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "テーマに合う写真はまだありません。新しい写真は自動でここに表示されます。"
