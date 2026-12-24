@@ -124,6 +124,16 @@ TestCase {
         compare(ids(), "new");
     }
 
+    // Too old is never offered, swept or not.
+    function test_oldOnesAreNotOffered() {
+        keep("a");
+        Database.run(function(tx) {
+            tx.executeSql("UPDATE kept_photo SET shown = ?", [Date.now() - Store.MAX_AGE_MS - 1000]);
+        });
+        compare(ids(), "");
+        compare(Store.picture(nas + " recent", "a"), "");
+    }
+
     function test_infoAndHeart() {
         keep("a");
         compare(Store.photos(nas + " recent")[0].info, null);

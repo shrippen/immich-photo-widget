@@ -32,6 +32,30 @@ QtObject {
     property var _known: ({})
     property bool _isFull: false
     property double _replacedAt: 0
+    // Whose claim it is, and when what is too old was last dropped.
+    property string _widget: ""
+    property string _source: ""
+    property double _sweptAt: 0
+    readonly property int _sweepEvery: 24 * 60 * 60 * 1000
+
+    // Looks at the clock: a timer of a whole day stands still while the computer sleeps.
+    readonly property Timer _daily: Timer {
+        interval: 60 * 60 * 1000
+        repeat: true
+        running: keeper._source !== ""
+        onTriggered: {
+            if (Date.now() - keeper._sweptAt >= keeper._sweepEvery) {
+                keeper._sweep();
+            }
+        }
+    }
+
+    // A claim drops what is too old, too.
+    function _sweep() {
+        _write();
+        _sweptAt = Date.now();
+        Store.claim(_widget, _source, _sweptAt);
+    }
 
     readonly property Timer _later: Timer {
         interval: keeper.writeDelay
@@ -49,8 +73,9 @@ QtObject {
     }
 
     function claim(widget, source) {
-        _write();
-        Store.claim(widget, source, Date.now());
+        _widget = widget;
+        _source = source;
+        _sweep();
 
         const known = {};
         Store.photos(source).forEach(function(p) {

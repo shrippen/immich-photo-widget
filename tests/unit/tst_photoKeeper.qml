@@ -130,6 +130,19 @@ TestCase {
         compare(Store.photos(source)[0].id, "later");
     }
 
+    // A widget that runs for weeks sweeps once a day.
+    function test_sweepsWhileRunning() {
+        const keeper = started();
+        round(keeper);
+        sql("UPDATE kept_photo SET shown = ? WHERE photo = 'a'", [Date.now() - Store.MAX_AGE_MS - 1000]);
+        const count = function() { return sql("SELECT COUNT(*) AS n FROM kept_photo").item(0).n; };
+        keeper._daily.triggered();
+        compare(count(), 3);
+        keeper._sweptAt -= 24 * 60 * 60 * 1000;
+        keeper._daily.triggered();
+        compare(count(), 2);
+    }
+
     // A source with nothing kept does not wait, e.g. after another album was chosen.
     function test_fullStoreNewSource() {
         fill();

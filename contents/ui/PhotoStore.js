@@ -164,7 +164,8 @@ function photos(source) {
     let found = [];
     _run(function(tx) {
         const rows = tx.executeSql("SELECT photo, info, favorite, shown FROM kept_photo WHERE source = ? "
-                                   + "ORDER BY shown DESC, rowid DESC", [source]).rows;
+                                   + "AND shown >= ? ORDER BY shown DESC, rowid DESC",
+                                   [source, Date.now() - MAX_AGE_MS]).rows;
         found = _list(rows).map(function(row) {
             // LocalStorage gives NULL as "" or null.
             return {
@@ -182,8 +183,8 @@ function photos(source) {
 function picture(source, photo) {
     let uri = "";
     _run(function(tx) {
-        const rows = tx.executeSql("SELECT uri FROM kept_photo WHERE source = ? AND photo = ?",
-                                   [source, photo]).rows;
+        const rows = tx.executeSql("SELECT uri FROM kept_photo WHERE source = ? AND photo = ? AND shown >= ?",
+                                   [source, photo, Date.now() - MAX_AGE_MS]).rows;
         uri = rows.length > 0 ? rows.item(0).uri : "";
     });
     return uri;

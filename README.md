@@ -55,9 +55,10 @@ Then choose under **Photos** what to show and how often, and under **Look** fram
 ## Without a connection
 
 Some of the photos shown lately, with date, place and names, are kept on your computer and shown
-while the photo server cannot be reached: at most 60 photos and 40 MB, none longer than 90 days. They lie in
-`~/.local/share/plasmashell/QML/OfflineStorage/Databases/` (file `dd3ddf038818a7e1de4d3bf82833de94.sqlite`);
-deleting that file removes them.
+while the photo server cannot be reached: at most 60 photos and 40 MB, none longer than 90 days
+after it was last shown. They lie in `~/.local/share/plasmashell/QML/OfflineStorage/Databases/`
+(file `dd3ddf038818a7e1de4d3bf82833de94.sqlite`); deleting that file removes them. Removing the
+last widget leaves the file: delete it yourself.
 
 ## Development
 
