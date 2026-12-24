@@ -257,6 +257,20 @@ TestCase {
         compare(urlChanges.count, data.url === "" ? 0 : 1);
     }
 
+    // The card names the server without the scheme.
+    function test_cardHost_data() {
+        return [
+            { tag: "https", url: "https://photos.example.org", host: "photos.example.org" },
+            { tag: "http, port, folder", url: "http://nas:2283/immich", host: "nas:2283/immich" },
+            { tag: "slashes, any case", url: "HTTPS://nas.lan//", host: "nas.lan" }
+        ];
+    }
+
+    function test_cardHost(data) {
+        const page = openPage({ cfg_serverUrl: data.url });
+        compare(card(page).host, data.host);
+    }
+
     function test_checked_data() {
         return [
             { tag: "address first", first: "cfg_serverUrl", second: "cfg_keyRevision" },
