@@ -253,6 +253,141 @@ FeedCase {
         verify(!feed.loading);
     }
 
+    // As the views do for a photo the server no longer shows.
+    function lose(feed, how, id, memories) {
+        change(how + "=" + id + "&memories=" + memories);
+        feed.drop(id);
+    }
+
+    // One way of running out, see test_noMemoryLeft_data.
+    function loseMemories(feed, data) {
+        switch (data.way) {
+        case "hidden":
+            feed.hidden = ["daughters"];
+            return;
+        case "archived":
+        case "deleted":
+        case "trashed":
+            lose(feed, data.way, "daughters", data.memories);
+            return;
+        case "refresh":
+            change("archived=daughters&memories=daughters");
+            feed.refresh();
+            // A list in the middle of a mix waits: the view asks about its photo.
+            if (data.all) {
+                feed.drop("daughters");
+            }
+            return;
+        case "one by one":
+            lose(feed, "archived", "daughters", data.memories);
+            compare(ids(feed), "own");
+            change("archived=daughters,own&memories=" + data.memories);
+            feed.drop("own");
+            return;
+        case "hidden and gone":
+            feed.hidden = ["own"];
+            lose(feed, "archived", "daughters", data.memories);
+            return;
+        case "new day":
+            makeOld(feed);
+            lose(feed, "archived", "daughters", data.memories);
+            return;
+        default:
+            feed.drop("daughters");
+        }
+    }
+
+    // Every way the memories run out: the newest photos come, asked for once.
+    function test_noMemoryLeft_data() {
+        const ways = [
+            { way: "hidden", left: "own other-album" },
+            { way: "archived", left: "own other-album" },
+            { way: "deleted", left: "own other-album" },
+            { way: "trashed", left: "own other-album" },
+            { way: "refresh", left: "own other-album" },
+            { way: "one by one", memories: "daughters,own", left: "other-album" },
+            { way: "hidden and gone", memories: "daughters,own", left: "other-album" },
+            { way: "new day", left: "own other-album" },
+            // The server's memories still name it: not taken again, so no asking without end.
+            { way: "still named", left: "own other-album" }
+        ];
+        const rows = [];
+        ways.forEach(function(w) {
+            rows.push(Object.assign({ tag: w.way, all: false, memories: "daughters" }, w));
+            rows.push(Object.assign({ tag: w.way + ", all mixed", all: true, memories: "daughters" }, w));
+        });
+        return rows;
+    }
+    function test_noMemoryLeft(data) {
+        change("memories=" + data.memories);
+        const feed = makeFeed({ useAll: data.all, shuffle: data.all });
+        until(function() { return feed.photos.length > 0; });
+        const before = requests().length;
+
+        loseMemories(feed, data);
+
+        const sorted = function(text) { return text.split(" ").sort().join(" "); };
+        tryVerify(function() { return !feed.loading && sorted(ids(feed)) === sorted(data.left); });
+        wait(300);
+        compare(asked(before).length, 1);
+        compare(feed.error, Errors.ErrorKind.NONE);
+        verify(!feed.allHidden);
+    }
+
+    // Without an answer for the memories: said and tried again with the usual pauses, no loop.
+    function test_noMemoryLeftNoAnswer_data() {
+        const rows = [];
+        [["hidden", 503], ["gone", 503], ["hidden", 403], ["gone", 403]].forEach(function(r) {
+            const name = r[0] + (r[1] === 403 ? ", right gone" : ", server away");
+            rows.push({ tag: name, way: r[0], fail: r[1], all: false });
+            rows.push({ tag: name + ", all mixed", way: r[0], fail: r[1], all: true });
+        });
+        return rows;
+    }
+    function test_noMemoryLeftNoAnswer(data) {
+        change("memories=daughters");
+        const feed = makeFeed({ useAll: data.all, shuffle: data.all, firstRetry: 100000 });
+        until(function() { return feed.photos.length > 0; });
+
+        change("fail=" + data.fail + "&only=memories&memories=daughters");
+        const before = requests().length;
+        if (data.way === "hidden") {
+            feed.hidden = ["daughters"];
+        } else {
+            feed.drop("daughters");
+        }
+        until(function() { return isWaiting(feed); });
+        feed.hidden = ["daughters", "own"];
+        feed.drop("daughters");
+        feed.refresh();
+        wait(300);
+
+        // One for the empty list; refresh() looks by itself.
+        compare(asked(before).length, 2);
+        verify(feed.error !== Errors.ErrorKind.NONE);
+        verify(isWaiting(feed));
+    }
+
+    // The photo of the day is the only memory and is archived: one of the newest follows.
+    function test_dailyOnlyMemoryGone_data() {
+        return [{ tag: "one of the day", all: false }, { tag: "all mixed", all: true }];
+    }
+    function test_dailyOnlyMemoryGone(data) {
+        change("memories=daughters");
+        const feed = makeFeed({ keepsPlace: false, useAll: data.all, shuffle: data.all });
+        const view = createTemporaryObject(views, test, {
+            feed: feed, widgetId: "memory-gone-" + Date.now(), sourceId: feed.chosenSource
+        });
+        until(function() { return view.shownId === "daughters" && view.isCovering; });
+        const before = requests().length;
+
+        change("archived=daughters&memories=daughters");
+        view._checkedAt = 0;
+        view.update();
+        tryVerify(function() { return view.shownId !== "daughters" && view.shownId !== ""; });
+        compare(asked(before).length, 1);
+    }
+
     // Another source without its choice, or no key: nothing to ask at midnight.
     function test_newDayNothingChosen_data() {
         return [

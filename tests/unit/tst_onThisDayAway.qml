@@ -166,6 +166,69 @@ OfflineCase {
         tryVerify(function() { return view.shownId === "own"; });
     }
 
+    // Kept photos stand in, all of them get hidden, then the server is back: the newest photos.
+    function test_keptRunOut_data() {
+        return [{ tag: "one of the day", all: false }, { tag: "all mixed", all: true }];
+    }
+    function test_keptRunOut(data) {
+        setWidget();
+        change("memories=daughters");
+        seen(1, memories);
+
+        change("fail=drop");
+        const s = start({ kind: "memories", useAll: data.all, shuffle: data.all });
+        tryVerify(function() { return s.view.shownId === "daughters"; });
+        s.feed.hidden = ["daughters"];
+        wait(100);
+
+        change("memories=daughters");
+        retryNow(s.feed);
+        tryVerify(function() { return s.view.shownId === "own" || s.view.shownId === "other-album"; });
+    }
+
+    // Yesterday's list, today's not to be had, and the photo of the day is gone: another one
+    // stays, without asking for the gone one again and again.
+    function test_dailyGoneWhileOutdated_data() {
+        return [{ tag: "archived", how: "archived" }, { tag: "deleted", how: "deleted" }];
+    }
+    function test_dailyGoneWhileOutdated(data) {
+        setWidget();
+        const s = daily(memories);
+        tryVerify(function() { return s.view.shownId !== "" && s.view.isCovering; });
+        const first = s.view.shownId;
+        makeOld(s.feed);
+        change("fail=503&only=memories");
+        change(data.how + "=" + first + "&fail=503&only=memories");
+
+        s.view._checkedAt = 0;
+        s.view.update();
+        tryVerify(function() { return s.view.shownId !== "" && s.view.shownId !== first; });
+        const second = s.view.shownId;
+        const before = requests().length;
+        wait(2000);
+        s.view.update();
+        wait(500);
+
+        compare(s.view.shownId, second);
+        compare(requests().slice(before).filter(function(p) { return p.includes(first); }).length, 0);
+    }
+
+    // The same where the picture itself is gone before the check says so.
+    function test_dailySkippedWhileOutdated() {
+        setWidget();
+        const s = daily(memories);
+        tryVerify(function() { return s.view.shownId !== "" && s.view.isCovering; });
+        const first = s.view.shownId;
+        makeOld(s.feed);
+        change("deleted=" + first + "&fail=503&only=memories");
+
+        const before = requests().length;
+        s.view.showPhoto("missing-photo");
+        wait(2000);
+        verify(requests().slice(before).filter(function(p) { return p.includes("missing-photo"); }).length < 5);
+        verify(s.view.shownId !== "missing-photo");
+    }
+
     // Hidden after midnight while today's list does not come: another photo, not an empty widget.
     function test_dailyHiddenWhileOutdated() {
         setWidget();

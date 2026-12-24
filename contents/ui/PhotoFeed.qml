@@ -91,6 +91,8 @@ QtObject {
         onLooked: feed.isOutdated()
     }
     property var _source: null
+    // Ids the server no longer shows: not taken as memories again, also if it still names them.
+    property var _gone: []
     property int _batches: 0
     property bool _trimmed: false
     // Due for a refresh, which waits for the end of the list.
@@ -174,15 +176,20 @@ QtObject {
         _standIn.catchUp();
     }
 
-    // Goes on loading while all photos loaded so far are hidden.
+    // The one way on once no photo is left to show, e.g. all hidden or gone from Immich: the next
+    // part of the list, or for memories a new list, which then brings the newest photos.
     function _fillUp() {
-        if (loading || !_source || _all.length === 0 || _unhidden(_all).length > 0) {
+        if (loading || !_source || _unhidden(_all).length > 0) {
             return;
         }
         if (Source.hasMore(_source)) {
-            _load(_source, _append);
-        } else if (_memory.isMade()) {
-            // Every memory of the day is hidden: asked anew, the newest photos come.
+            if (_all.length > 0) {
+                _load(_source, _append);
+            }
+            return;
+        }
+        // A list that just failed has its own retry, with its pauses.
+        if (_memory.isMade() && !_retry.running) {
             _restart(null);
         }
     }
@@ -215,6 +222,7 @@ QtObject {
         _standIn.reset();
         // Nothing of the old source is asked for again, e.g. where no album is chosen now.
         _source = null;
+        _gone = [];
         _all = [];
         _keeper.standIn = null;
         // After the photos: whoever finds the new source finds none of the old ones.
@@ -357,13 +365,14 @@ QtObject {
     function drop(assetId) {
         dropped(assetId);
         _keeper.forget([assetId]);
+        _gone = _gone.concat([assetId]);
         // Only kept photos on screen so far: the list is not empty, it is not there.
         if (_keeper.standIn !== null && _all.length === 0) {
             return;
         }
         const left = _all.filter(function(p) { return p.id !== assetId; });
-        // Nothing left: said and tried again as for an empty list.
-        if (left.length === 0) {
+        // Nothing left: said and tried again as for an empty list. Memories go on, see _fillUp.
+        if (left.length === 0 && !_memory.isMade()) {
             _replace(left, null);
             return;
         }
@@ -462,7 +471,7 @@ QtObject {
             ids: ids,
             count: useAll ? null : count,
             shuffle: shuffle,
-            hidden: hidden
+            hidden: Array.from(hidden).concat(_gone)
         });
         _load(source, function(batch) {
             _memory.look();
