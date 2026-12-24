@@ -163,24 +163,63 @@ Item {
         return id !== "" && (id === shownId || _ids.includes(id));
     }
 
-    // One of two has gone: the other stays, without a fade. One on its way is not waited for.
-    function lose(id) {
-        const coming = busy ? _coming.find(function(p) { return p.id === id; }) : undefined;
-        const isOneOfTwo = coming && !coming.isBroken
-            && _coming.some(function(p) { return p !== coming && !p.isBroken; });
-        if (isOneOfTwo) {
-            _miss(coming, Errors.ErrorKind.GONE);
-        }
+    // The photos it holds: those loaded for the screen, seen or not, and those on their way.
+    function loaded() {
+        return _ids.filter(Boolean);
+    }
 
-        const at = _ids.indexOf(id);
-        if (id === "" || at < 0 || _ids[1 - at] === "") {
+    function coming() {
+        return busy ? _coming.filter(function(p) { return !p.isBroken; }).map(function(p) { return p.id; }) : [];
+    }
+
+    // Of the loaded ones only these stay, at once and without a fade; none of them: nothing done,
+    // see vacate().
+    function keep(ids) {
+        const left = _ids.map(function(id) { return ids.includes(id) ? id : ""; });
+        if (!left.some(Boolean) || left.join() === _ids.join()) {
             return;
         }
-        const left = _ids.slice();
-        left[at] = "";
         _ids = left;
-        pick(left[1 - at]);
-        (at === 0 ? _front : _front.other).source = "";
+        pick(left.includes(shownId) ? shownId : left.find(Boolean));
+        [_front, _front.other].forEach(function(image, slot) {
+            if (left[slot] === "") {
+                image.source = "";
+            }
+        });
+    }
+
+    // These are not waited for, as long as another one is on its way.
+    function giveUp(ids) {
+        _coming.filter(function(p) { return ids.includes(p.id); }).forEach(function(photo) {
+            if (fader.coming().some(function(id) { return id !== photo.id; })) {
+                fader._miss(photo, Errors.ErrorKind.GONE);
+            }
+        });
+    }
+
+    // Nothing is on its way any more; what is on screen stays.
+    function cancel() {
+        _request++;
+        _pendingId = "";
+        watchdog.stop();
+        patience.stop();
+        // While fading, the back one is the old photo.
+        if (!fade.running) {
+            _empty(_back);
+        }
+    }
+
+    // Takes the photo off the screen at once; one on its way still comes.
+    function vacate() {
+        shownId = "";
+        _ids = ["", ""];
+        _isCovering = false;
+        // While fading, the old photo lies below the new one; nothing of one on its way is there.
+        if (fade.running) {
+            fade.stop();
+            _empty(_back);
+        }
+        _empty(_front);
     }
 
     function _empty(image) {
@@ -193,19 +232,12 @@ Item {
         _skips = 0;
     }
 
-    // Takes the photo away, e.g. when it was archived and nothing follows.
+    // Takes all away, e.g. when it was archived and nothing follows.
     function clear() {
-        _request++;
-        _pendingId = "";
+        cancel();
+        vacate();
         _failedId = "";
-        shownId = "";
-        _ids = ["", ""];
-        _isCovering = false;
-        watchdog.stop();
-        patience.stop();
-        fade.stop();
-        _empty(imageA);
-        _empty(imageB);
+        _empty(_back);
     }
 
     function _fail(kind) {
