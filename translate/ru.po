@@ -243,6 +243,9 @@ msgstr "Праздники"
 msgid "Or type a word of your own:"
 msgstr "Или введите своё слово:"
 
+msgid "Not the right photos? Try the English word."
+msgstr "Фото не подходят? Попробуйте английское слово."
+
 msgid "e.g. bicycle"
 msgstr "например, велосипед"
 

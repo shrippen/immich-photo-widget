@@ -240,6 +240,9 @@ msgstr "Feesten"
 msgid "Or type a word of your own:"
 msgstr "Of typ een eigen woord:"
 
+msgid "Not the right photos? Try the English word."
+msgstr "Kloppen de foto's niet? Probeer het Engelse woord."
+
 msgid "e.g. bicycle"
 msgstr "bijv. fiets"
 

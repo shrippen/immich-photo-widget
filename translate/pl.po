@@ -243,6 +243,9 @@ msgstr "Uroczystości"
 msgid "Or type a word of your own:"
 msgstr "Albo wpisz własne słowo:"
 
+msgid "Not the right photos? Try the English word."
+msgstr "Zdjęcia nie pasują? Spróbuj angielskiego słowa."
+
 msgid "e.g. bicycle"
 msgstr "np. rower"
 

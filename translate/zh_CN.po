@@ -237,6 +237,9 @@ msgstr "庆祝"
 msgid "Or type a word of your own:"
 msgstr "或输入你自己的词："
 
+msgid "Not the right photos? Try the English word."
+msgstr "照片不对？请试试英文单词。"
+
 msgid "e.g. bicycle"
 msgstr "例如：自行车"
 

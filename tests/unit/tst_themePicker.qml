@@ -63,6 +63,24 @@ PhotosCase {
         compare(page.cfg_themeWord, "ox");
     }
 
+    function test_englishHint_data() {
+        return [
+            { tag: "de_DE", hint: true },
+            { tag: "ja_JP", hint: true },
+            { tag: "en_US", hint: false },
+            { tag: "C", hint: false }
+        ];
+    }
+
+    // Under the field, and told with it, only where the surface is not English.
+    function test_englishHint(data) {
+        const page = open({});
+        themes(page).locale = data.tag;
+        const says = "Not the right photos? Try the English word.";
+        compare(findChild(themes(page), "englishHint").visible, data.hint);
+        compare(word(page).Accessible.description, data.hint ? says : "");
+    }
+
     // Every theme has a name and an icon of its own.
     function test_looks() {
         const page = open({});

@@ -243,6 +243,9 @@ msgstr "Свята"
 msgid "Or type a word of your own:"
 msgstr "Або введіть власне слово:"
 
+msgid "Not the right photos? Try the English word."
+msgstr "Фото не підходять? Спробуйте англійське слово."
+
 msgid "e.g. bicycle"
 msgstr "наприклад, велосипед"
 

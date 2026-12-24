@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Kante"
+
 import "Themes.js" as Themes
 
 /**
@@ -17,6 +19,8 @@ ColumnLayout {
     // The stored choice, e.g. "beach snow" and "Oldtimer"
     property string themes
     property string word
+    // Decides about the hint on English words, e.g. "de_DE"
+    property string locale: Qt.locale().name
 
     // Tiles beside each other, as many as fit
     readonly property int _tileWidth: Kirigami.Units.gridUnit * 6
@@ -30,6 +34,10 @@ ColumnLayout {
         food: { icon: "food", name: i18n("Food") },
         party: { icon: "food-cake", name: i18n("Celebrations") }
     })
+
+    // Immich's usual model knows little but English; an English surface needs no hint.
+    readonly property string _hint: /^(en|C$)/.test(locale)
+                                    ? "" : i18n("Not the right photos? Try the English word.")
 
     // The new choice, to be stored
     signal chosen(string themes)
@@ -79,5 +87,18 @@ ColumnLayout {
         placeholderText: i18n("e.g. bicycle")
         onTextEdited: picker.typed(text)
         Accessible.name: wordLabel.text
+        Accessible.description: picker._hint
+    }
+
+    PlasmaComponents3.Label {
+        objectName: "englishHint"
+        Layout.fillWidth: true
+        visible: picker._hint !== ""
+        text: picker._hint
+        font: KanteStyle.smallFont
+        color: Kirigami.Theme.disabledTextColor
+        wrapMode: Text.Wrap
+        // The field says it.
+        Accessible.ignored: true
     }
 }

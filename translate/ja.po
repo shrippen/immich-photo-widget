@@ -237,6 +237,9 @@ msgstr "お祝い"
 msgid "Or type a word of your own:"
 msgstr "または好きな言葉を入力："
 
+msgid "Not the right photos? Try the English word."
+msgstr "写真が合わないときは、英語の言葉を試してください。"
+
 msgid "e.g. bicycle"
 msgstr "例：自転車"
 

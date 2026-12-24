@@ -240,6 +240,9 @@ msgstr "Feste"
 msgid "Or type a word of your own:"
 msgstr "Oder gib ein eigenes Wort ein:"
 
+msgid "Not the right photos? Try the English word."
+msgstr "Passen die Fotos nicht? Versuche das englische Wort."
+
 msgid "e.g. bicycle"
 msgstr "z. B. Fahrrad"
 
