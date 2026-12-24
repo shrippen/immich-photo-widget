@@ -14,13 +14,25 @@ SettingsPage {
         { style: Frames.Frame.PLASMA, name: i18n("Plasma frame") },
         { style: Frames.Frame.PASSEPARTOUT, name: i18n("Passepartout") }
     ]
-    // How wide a tile must be: its longest word unbroken, and a name on two lines.
+    // How wide a tile must be so that every name fits on two lines.
     readonly property real _tileRoom: KanteStyle.unit(20) + Math.max(..._frames.map(function(frame) {
-        const words = frame.name.split(/[ -]/).map(function(word) { return nameMetrics.advanceWidth(word); });
-        return Math.max(nameMetrics.advanceWidth(frame.name) * _twoLines, ...words);
+        return _twoLineWidth(frame.name);
     }))
-    // Of its length, what a name needs in width to take two lines, with room for the break
-    readonly property real _twoLines: 0.55
+
+    // The longer line of the best break, e.g. "Rounded corners," over "no frame". A name without
+    // a space or hyphen takes one line.
+    function _twoLineWidth(name) {
+        const words = name.match(/[^ -]*[ -]?/g).filter(Boolean);
+        const widths = words.map(function(word, at) {
+            const first = words.slice(0, at + 1).join("").trim();
+            const second = words.slice(at + 1).join("");
+            return Math.max(nameMetrics.advanceWidth(first), nameMetrics.advanceWidth(second));
+        });
+        return Math.ceil(Math.min(...widths));
+    }
+
+    // The arrow that leads on: to the left where the tiles stand right to left.
+    readonly property int _rightward: lookPage.LayoutMirroring.enabled ? -1 : 1
 
     // offset: -1 the frame before, 1 the frame after, around the ends
     function _move(from, offset) {
@@ -78,9 +90,9 @@ SettingsPage {
                     checked: cfg_frameStyle === modelData.style
                     onClicked: cfg_frameStyle = modelData.style
                     // As on the source cards: the arrow keys move the choice.
-                    Keys.onLeftPressed: lookPage._move(index, -1)
+                    Keys.onLeftPressed: lookPage._move(index, -lookPage._rightward)
                     Keys.onUpPressed: lookPage._move(index, -1)
-                    Keys.onRightPressed: lookPage._move(index, 1)
+                    Keys.onRightPressed: lookPage._move(index, lookPage._rightward)
                     Keys.onDownPressed: lookPage._move(index, 1)
 
                     media: LookPreview {

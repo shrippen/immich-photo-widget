@@ -37,5 +37,8 @@ for locale in en_US de_DE pl_PL ru_RU ja_JP; do
         QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs -input tests/locales
 done
 
+# Right to left, as with an Arabic system.
+QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs -input tests/mirrored -reverse
+
 # The large view opens on the widget's screen: only offscreen can be given two of them.
 QT_QPA_PLATFORM="offscreen:configfile=$PWD/tests/screens/two.json" "$RUNNER" -import tests/stubs -input tests/screens

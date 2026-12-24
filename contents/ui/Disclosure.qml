@@ -23,7 +23,7 @@ ColumnLayout {
         id: button
         flat: true
         text: disclosure.title
-        icon.name: disclosure._isOpen ? "arrow-down" : "arrow-right"
+        icon.name: disclosure._isOpen ? "arrow-down" : mirrored ? "arrow-left" : "arrow-right"
         // Open or closed, for who does not see the arrow. Not as checked: Qt puts the button's
         // own state over that when a screen reader starts.
         function _tell() {
