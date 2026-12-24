@@ -465,6 +465,9 @@ msgstr "wybór albumów"
 msgid "choose people"
 msgstr "wybór osób"
 
+msgid "keep faces in the picture"
+msgstr "nieprzycinanie twarzy"
+
 msgid "%1 (optional)"
 msgstr "%1 (opcjonalnie)"
 

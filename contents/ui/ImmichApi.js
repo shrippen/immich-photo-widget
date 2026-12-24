@@ -297,7 +297,7 @@ function _json(server, key, path, body, callback) {
 }
 
 // Asks for the key's own record: the server's ping would answer without a key, too.
-// callback(error, lacking): the optional rights the key does not have, see Permissions.js. A
+// callback(error, lacking): the optional rights to tell of that the key lacks, see Permissions.js. A
 // missing needed one is an error with the names in `missing`.
 function checkKey(server, key, callback) {
     _json(server, key, "api-keys/me", null, function(err, record) {
@@ -315,7 +315,7 @@ function checkKey(server, key, callback) {
             callback({ kind: Errors.ErrorKind.PERMISSION, detail: "missing permission", missing: needed }, null);
             return;
         }
-        callback(null, Permissions.missing(record.permissions, Permissions.OPTIONAL));
+        callback(null, Permissions.missing(record.permissions, Permissions.TOLD));
     });
 }
 
@@ -460,7 +460,8 @@ function readFavorite(server, key, assetId, callback) {
 
 // What the widget tells about one photo: callback(error, { isFavorite, info, refusedFaces }),
 // e.g. info { taken: "2019-06-15T14:00:00.000Z", place: "Hamburg", people: ["Lina"],
-// faces: [[0.4, 0.1, 0.6, 0.3]] }. refusedFaces: the key may not read faces.
+// faces: [[0.4, 0.1, 0.6, 0.3]] }, without `faces` when asking for them failed. refusedFaces: the
+// key may not read faces.
 function readPhoto(server, key, assetId, faces, callback) {
     _json(server, key, "assets/" + assetId, null, function(err, asset) {
         if (err) {
@@ -468,15 +469,17 @@ function readPhoto(server, key, assetId, faces, callback) {
             return;
         }
         _readFaces(server, key, asset, faces, function(boxes, isRefused) {
-            const info = Object.assign(_infoOf(asset), { faces: boxes });
+            const info = _infoOf(asset);
+            if (boxes !== null) {
+                info.faces = boxes;
+            }
             callback(null, { isFavorite: asset.isFavorite === true, info: info, refusedFaces: isRefused });
         });
     });
 }
 
-// callback(boxes, isRefused), see Framing. Up to v2 the record has the faces; from v3 on they are
-// asked for on their own, with the right face.read. Without them the photo is cut in the middle,
-// so an error is none.
+// callback(boxes, isRefused), see Framing; boxes are null when the request failed. Up to v2 the record has the faces; from v3 on they are
+// asked for on their own, with the right face.read. A key without it has none.
 function _readFaces(server, key, asset, faces, callback) {
     // The faces of an edited photo are placed on the edited one, the widget shows the original.
     if (asset.isEdited) {
@@ -495,7 +498,8 @@ function _readFaces(server, key, asset, faces, callback) {
 
     const request = { server: server, key: key, path: "faces?id=" + asset.id, accept: "application/json" };
     _sendOnce(request, function(xhr) { return _boxes(JSON.parse(xhr.responseText)); }, function(err, boxes) {
-        callback(boxes || [], !!err && err.kind === Errors.ErrorKind.PERMISSION);
+        const isRefused = !!err && err.kind === Errors.ErrorKind.PERMISSION;
+        callback(isRefused ? [] : boxes, isRefused);
     });
 }
 

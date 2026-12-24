@@ -9,11 +9,15 @@ var Right = {
     VIEW: "asset.view",
     HEART: "asset.update",
     ALBUMS: "album.read",
-    PEOPLE: "person.read"
+    PEOPLE: "person.read",
+    FACES: "face.read"
 };
 
 var NEEDED = [Right.FIND, Right.VIEW];
-var OPTIONAL = [Right.HEART, Right.ALBUMS, Right.PEOPLE];
+var OPTIONAL = [Right.HEART, Right.ALBUMS, Right.PEOPLE, Right.FACES];
+// The optional ones a stored key is told to lack. Not the faces: without the right photos are
+// only cut in the middle, and Immich v2 needs none for them.
+var TOLD = [Right.HEART, Right.ALBUMS, Right.PEOPLE];
 
 // Which of `wanted` the key lacks. A server which tells nothing about rights allows everything.
 function missing(granted, wanted) {

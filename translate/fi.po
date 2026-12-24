@@ -461,6 +461,9 @@ msgstr "albumien valinta"
 msgid "choose people"
 msgstr "henkilöiden valinta"
 
+msgid "keep faces in the picture"
+msgstr "kasvot pysyvät kuvassa"
+
 msgid "%1 (optional)"
 msgstr "%1 (valinnainen)"
 

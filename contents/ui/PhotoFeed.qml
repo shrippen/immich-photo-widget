@@ -484,12 +484,15 @@ QtObject {
 
     // callback(faces), once, as soon as the photo was looked up, see Framing.
     function askFaces(assetId, callback) {
-        if (assetId in _infos) {
-            callback(_infos[assetId].faces || []);
+        // Without faces their request failed, or the photo was kept before there were any: ask
+        // anew, but not a server that is away.
+        const known = _infos[assetId];
+        if (known && (known.faces || _keeper.standIn !== null)) {
+            callback(known.faces || []);
             return;
         }
         _awaiting[assetId] = (_awaiting[assetId] || []).concat([callback]);
-        askAbout(assetId);
+        _ask(assetId);
     }
 
     // Where the look-up failed, the kept photo may still know them.
@@ -505,7 +508,14 @@ QtObject {
     // has told about, e.g. the photo of the day from an older list. On its own for a photo
     // beside the one on screen, e.g. a tile of the strip: its details may be forgotten again.
     function askAbout(assetId) {
-        if (assetId === "" || assetId in _infos || _asked[assetId]) {
+        if (assetId === "" || assetId in _infos) {
+            return;
+        }
+        _ask(assetId);
+    }
+
+    function _ask(assetId) {
+        if (_asked[assetId]) {
             return;
         }
         const run = _run;

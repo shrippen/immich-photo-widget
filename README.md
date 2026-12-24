@@ -56,7 +56,7 @@ A new widget leads through it in three steps: address, key, photos. Later, the s
 - **Address** — e.g. `https://immich.example.com`
 - **Key** — an API key; generate one in Immich under Account Settings → API Keys, with
   `asset.read` and `asset.view`; optional are `asset.update` (heart), `album.read`, `person.read`
-  and, from Immich 3 on, `face.read` (cut photos around faces)
+  and `face.read` (keeps faces in the picture; Immich 2 needs no right for that)
 
 Press **Connect**. The key goes to KWallet, never into a file.
 

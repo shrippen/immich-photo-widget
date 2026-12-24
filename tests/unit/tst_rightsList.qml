@@ -33,8 +33,8 @@ TestCase {
         list.width = Math.ceil(names.implicitWidth) + Kirigami.Units.largeSpacing + room;
         waitForRendering(list);
         const shown = texts(list).filter(function(label) { return label.visible; });
-        compare(shown.length, 10);
-        return [0, 2, 4, 6, 8].map(function(at) {
+        compare(shown.length, 12);
+        return [0, 2, 4, 6, 8, 10].map(function(at) {
             return { name: shown[at], purpose: shown[at + 1], list: list };
         });
     }

@@ -83,6 +83,28 @@ FeedCase {
         verify(got.refusedFaces);
     }
 
+    function test_failedFacesAreLeftOut() {
+        change("fail=500&only=faces");
+        const got = read("v4", "tall-failed");
+        compare(got.info.faces, undefined);
+        compare(got.info.place, "Hamburg");
+        verify(!got.refusedFaces);
+    }
+
+    // The next showing asks again.
+    function test_failedFacesAreAskedAnew() {
+        const fader = makeFader(makeFeed(), 200, 250);
+        change("fail=500&only=faces&once=1");
+        fader.show("tall-again");
+        tryCompare(fader, "shownId", "tall-again");
+        compare(fader.shownFaces, []);
+        fader.show("tall-other");
+        tryCompare(fader, "shownId", "tall-other");
+        fader.show("tall-again");
+        tryCompare(fader, "shownId", "tall-again");
+        compare(fader.shownFaces, tall);
+    }
+
     // A key without the right is not asked again for every photo.
     function test_refusedFacesAreNotAskedAgain() {
         const feed = makeFeed();
