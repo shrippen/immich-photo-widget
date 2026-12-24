@@ -55,6 +55,7 @@ Vorschlag: Der vorhandene Scroll-Baustein lernt, auch eine Meldung im Bild zu ha
 Beleg: `contents/ui/SetupView.qml:277-355`; `contents/ui/FocusReveal.qml:13-35`.
 
 ### 5. Regeln für Adressen stehen mitten im Teil, der mit dem Server spricht
+Behoben: #67
 Die größte Datei des Widgets enthält zwei Dinge. Das eine sind die Anfragen an Immich. Das andere sind rund 130 Zeilen Regeln, die nur Text prüfen: Ist die Adresse im eigenen Netz, darf der Schlüssel dorthin, wie zeigt man sie an? Diese Regeln schützen den Schlüssel, sind dort aber schwer zu finden. Das Weglassen von „https://“ für die Anzeige steht zusätzlich in zwei Oberflächen-Dateien.
 
 Teurer wird: jede Anpassung an eine neue Immich-Version und jede Prüfung der Schutzregeln, weil man jeweils das andere mitlesen muss.
