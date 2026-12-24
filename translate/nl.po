@@ -520,3 +520,17 @@ msgstr "huidige"
 
 msgid "upcoming"
 msgstr "komt nog"
+
+msgid "On this day"
+msgstr "Op deze dag"
+
+msgid "Photos from this day in earlier years."
+msgstr "Foto's van deze dag uit eerdere jaren."
+
+msgid "show photos from earlier years"
+msgstr "foto's uit eerdere jaren tonen"
+
+msgid "%1 year ago"
+msgid_plural "%1 years ago"
+msgstr[0] "%1 jaar geleden"
+msgstr[1] "%1 jaar geleden"

@@ -35,6 +35,10 @@ done
 
 QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs -input tests/unit
 
+# East of UTC the day of the computer is not the one of UTC just after midnight.
+TZ="LOCAL-14" QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs \
+    -input tests/unit/tst_onThisDay.qml OnThisDay::test_localDay
+
 # Months and times as the system writes them, once for each locale. Qt brings the locales itself,
 # the system needs none of them.
 for locale in en_US de_DE pl_PL ru_RU ja_JP; do

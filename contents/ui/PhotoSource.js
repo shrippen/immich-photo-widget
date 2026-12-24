@@ -13,6 +13,7 @@ var Kind = {
     RECENT: "recent",
     FAVORITES: "favorites",
     RANDOM: "random",
+    MEMORIES: "memories",
     ALBUM: "album",
     PEOPLE: "people"
 };
@@ -24,11 +25,13 @@ var Setting = {
     PERSON: "personId"
 };
 
-// How the photos of a source are read: page by page, as random picks, or an album as a whole.
+// How the photos of a source are read: page by page, as random picks, an album as a whole, or
+// what Immich remembers for today.
 var Reading = {
     PAGES: "pages",
     RANDOM: "random",
-    ALBUM: "album"
+    ALBUM: "album",
+    MEMORIES: "memories"
 };
 
 // One row per source, in the order of the settings:
@@ -67,6 +70,16 @@ var SOURCES = [
         right: ""
     },
     {
+        kind: Kind.MEMORIES,
+        // For the newest photos, shown on a day without any to remember.
+        filters: function() { return [{}]; },
+        reading: Reading.MEMORIES,
+        setting: Setting.NONE,
+        missing: Errors.ErrorKind.NONE,
+        canBeGone: false,
+        right: Permissions.Right.MEMORIES
+    },
+    {
         kind: Kind.ALBUM,
         filters: function(ids) { return ids.map(function(id) { return { albumIds: [id] }; }); },
         reading: Reading.ALBUM,
@@ -94,7 +107,17 @@ function row(kind) {
     return SOURCES.find(function(source) { return source.kind === kind; }) || SOURCES[0];
 }
 
-// settings: { server, key, kind, ids, count (null: all photos), shuffle }
+// The day on this computer's calendar, not the one of UTC, e.g. "2026-12-24"
+function dayOf(date) {
+    return Qt.formatDate(date, "yyyy-MM-dd");
+}
+
+// Whether the source is of an earlier day; only what Immich remembers has one.
+function isOutdated(source) {
+    return source.day !== "" && source.day !== dayOf(new Date());
+}
+
+// settings: { server, key, kind, ids, count (null: all photos), shuffle, hidden (ids, optional) }
 function open(settings) {
     const source = row(settings.kind);
     const isAlbum = source.reading === Reading.ALBUM;
@@ -104,6 +127,9 @@ function open(settings) {
     return {
         settings: settings,
         random: isRandom,
+        day: source.reading === Reading.MEMORIES ? dayOf(new Date()) : "",
+        // The ids of that day's memories, none where the newest photos stand in.
+        remembered: [],
         // One page of `count` photos, or pages until the end.
         single: !wantsAll && !isRandom,
         // Counts the batches asked for; the answer to an earlier one is dropped.
@@ -170,9 +196,33 @@ function _search(source, stream, callback) {
     });
 }
 
+// A day without a photo to remember, or with all of them hidden, goes on as "recent" does.
+function _remember(source, stream, callback) {
+    const s = source.settings;
+    source.remembered = [];
+    API.memoryPhotos(s.server, s.key, source.day, function(err, photos) {
+        if (err) {
+            callback(err, null);
+            return;
+        }
+        const hidden = s.hidden || [];
+        if (photos.every(function(p) { return hidden.includes(p.id); })) {
+            _search(source, stream, callback);
+            return;
+        }
+        source.remembered = photos.map(function(p) { return p.id; });
+        callback(null, _step(stream, photos, { done: true }));
+    });
+}
+
 function _readStream(source, stream, callback) {
     const s = source.settings;
-    if (row(s.kind).reading !== Reading.ALBUM || stream.tried) {
+    const reading = row(s.kind).reading;
+    if (reading === Reading.MEMORIES && !stream.tried) {
+        _remember(source, stream, callback);
+        return;
+    }
+    if (reading !== Reading.ALBUM || stream.tried) {
         _search(source, stream, callback);
         return;
     }

@@ -85,6 +85,20 @@ TestCase {
         feed._source.settings.server = url;
     }
 
+    // As a list loaded on an earlier day.
+    function makeOld(feed) {
+        feed._memory.today = feed._source.day = "2000-01-01";
+    }
+
+    function isOld(feed) {
+        return feed._source.day === "2000-01-01";
+    }
+
+    // Instead of waiting for the next look at the clock.
+    function lookAtClock(feed) {
+        feed._memory.looked();
+    }
+
     // Instead of waiting for the next look for new photos.
     function refreshNow(feed) {
         feed._refresh.triggered();

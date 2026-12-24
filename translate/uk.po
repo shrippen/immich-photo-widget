@@ -524,3 +524,18 @@ msgstr "поточний"
 
 msgid "upcoming"
 msgstr "попереду"
+
+msgid "On this day"
+msgstr "Цього дня"
+
+msgid "Photos from this day in earlier years."
+msgstr "Фото, зняті цього дня в минулі роки."
+
+msgid "show photos from earlier years"
+msgstr "показ фото минулих років"
+
+msgid "%1 year ago"
+msgid_plural "%1 years ago"
+msgstr[0] "%1 рік тому"
+msgstr[1] "%1 роки тому"
+msgstr[2] "%1 років тому"

@@ -18,6 +18,28 @@ SettingsPage {
     // The steps of "Look for new photos", in seconds
     readonly property var refreshSteps: [60, 300, 3600, 86400]
 
+    // The optional rights the stored key does not have; the card of the source says so.
+    property var _lacking: []
+
+    // Plasma writes the settings one by one, so the question waits until both are there.
+    onCfg_serverUrlChanged: Qt.callLater(_askRights)
+    onCfg_keyRevisionChanged: Qt.callLater(_askRights)
+    Component.onCompleted: Qt.callLater(_askRights)
+
+    function _askRights() {
+        _lacking = [];
+        const server = cfg_serverUrl;
+        if (server === "" || cfg_keyRevision <= 0) {
+            return;
+        }
+        serverLink.checkStored(server, function(err, lacking) {
+            // Without an answer the pickers tell what is wrong.
+            if (!err && server === photosPage.cfg_serverUrl) {
+                photosPage._lacking = lacking;
+            }
+        });
+    }
+
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
@@ -55,6 +77,7 @@ SettingsPage {
         SourceCards {
             Layout.fillWidth: true
             kind: cfg_contentSource
+            lacking: photosPage._lacking
             onChosen: function(kind) {
                 cfg_contentSource = kind;
             }

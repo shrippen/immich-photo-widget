@@ -26,14 +26,6 @@ SetupStep {
         cards.focusChosen();
     }
 
-    // By source: what the key does not allow.
-    function _notes(rights) {
-        const notes = {};
-        Source.SOURCES.filter(function(source) { return rights.includes(source.right); })
-            .forEach(function(source) { notes[source.kind] = texts.missing([source.right]); });
-        return notes;
-    }
-
     heading: i18n("Choose your photos, then press “Done”.")
 
     RightTexts {
@@ -55,7 +47,8 @@ SetupStep {
         objectName: "chooseNote"
         readonly property bool lacksRight: step.lacking.includes(step._source.right)
         Layout.fillWidth: true
-        visible: step._source.setting !== Source.Setting.NONE && (lacksRight || !step.choice[step._source.setting])
+        visible: lacksRight
+                 || (step._source.setting !== Source.Setting.NONE && !step.choice[step._source.setting])
         kind: lacksRight ? KanteCallout.Kind.Warn : KanteCallout.Kind.Info
         text: {
             if (lacksRight) {
@@ -72,7 +65,7 @@ SetupStep {
         id: cards
         Layout.fillWidth: true
         kind: step.choice.contentSource || ""
-        notes: step._notes(step.lacking)
+        lacking: step.lacking
         onChosen: function(kind) {
             step.picked({ contentSource: kind });
         }

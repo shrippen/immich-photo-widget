@@ -233,6 +233,39 @@ function albumPhotos(server, key, albumId, callback) {
     });
 }
 
+function _askMemories(server, key, when, callback) {
+    const path = "memories?type=on_this_day&for=" + when;
+    const request = { server: server, key: key, path: path, accept: "application/json" };
+    _sendOnce(request, function(xhr) { return JSON.parse(xhr.responseText); }, callback);
+}
+
+// callback(error, photos): what Immich remembers for `day`, e.g. "2026-12-24", of all earlier
+// years, the oldest first. Immich 3.0 wants a time on the day and
+// says 400 without; before and after, the day alone does.
+function memoryPhotos(server, key, day, callback) {
+    const read = function(err, memories) {
+        if (err) {
+            callback(err, null);
+            return;
+        }
+        const photos = [];
+        memories.sort(function(a, b) { return a.data.year - b.data.year; }).forEach(function(memory) {
+            memory.assets.filter(function(a) { return !a.isTrashed && _isShown(a); }).forEach(function(a) {
+                photos.push(a);
+            });
+        });
+        callback(null, photos);
+    };
+
+    _askMemories(server, key, day, function(err, memories) {
+        if (!err || err.status !== HTTP_BAD_REQUEST) {
+            read(err, memories);
+            return;
+        }
+        _askMemories(server, key, day + "T00:00:00.000Z", read);
+    });
+}
+
 // ---------------------------------------------------------------------------
 // One photo
 // ---------------------------------------------------------------------------

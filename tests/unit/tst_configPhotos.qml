@@ -303,6 +303,16 @@ PhotosCase {
         compare(again.cfg_refreshInterval, data.seconds + 7);
     }
 
+    // A key from before “On this day”: its card says so here too, as in the setup.
+    function test_cardSaysRight() {
+        change("rights=asset.read,asset.view,asset.update,album.read,person.read");
+        store("key");
+        const page = openPage({ cfg_contentSource: "memories", cfg_serverUrl: server, cfg_keyRevision: 1 });
+        const card = findChild(page, "memories");
+        tryVerify(function() { return card.note.includes("memory.read"); });
+        compare(findChild(page, "album").note, "");
+    }
+
     // Only for the slideshow, and only where there is a battery.
     function test_pauseOnBattery_data() {
         return [

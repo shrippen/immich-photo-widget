@@ -86,7 +86,14 @@ QtObject {
         onAnswered: feed._serverAnswers()
         onFailed: kind => feed.photoError = kind
     }
+    readonly property MemoryDay _memory: MemoryDay {
+        source: feed._source
+        onLooked: feed.isOutdated()
+    }
     property var _source: null
+    readonly property AskOnce _askOnce: AskOnce {}
+    // The source of the question asked at once: its answer is no regular list.
+    property var _question: null
     property int _batches: 0
     property bool _trimmed: false
     // Due for a refresh, which waits for the end of the list.
@@ -140,7 +147,10 @@ QtObject {
         }
     }
 
+    onPhotosChanged: _askOnce.see(photos)
+
     onHiddenChanged: {
+        _askOnce.hide(hidden);
         _keeper.forget(Array.from(hidden));
         Qt.callLater(_fillUp);
     }
@@ -158,6 +168,8 @@ QtObject {
             _isRetryDue = false;
             _tryAgain();
         }
+        // A day that began meanwhile; before refresh(), which does nothing while this loads.
+        isOutdated();
         // Does nothing while the retry loads.
         if (_isRefreshDue) {
             _isRefreshDue = false;
@@ -168,13 +180,25 @@ QtObject {
         _standIn.catchUp();
     }
 
-    // Goes on loading while all photos loaded so far are hidden.
+    // No photo is left to show, e.g. all hidden or gone from Immich: the next part of the list,
+    // else it is asked for anew. A list that failed waits for its retry.
     function _fillUp() {
-        if (loading || !_source || _all.length === 0 || _unhidden(_all).length > 0) {
+        if (loading || _retry.running || !_source || _unhidden(_all).length > 0) {
             return;
         }
         if (Source.hasMore(_source)) {
             _load(_source, _append);
+            return;
+        }
+        _askAnew();
+    }
+
+    // At once; an answer with nothing new is said as "all hidden" or "empty", with the usual pauses.
+    function _askAnew() {
+        if (_askOnce.take()) {
+            _question = _restart(null);
+        } else if (_all.length === 0) {
+            _replace([], null);
         }
     }
 
@@ -204,8 +228,11 @@ QtObject {
         photoError = Errors.ErrorKind.NONE;
         error = _missing();
         _standIn.reset();
+        // Nothing of the old source is asked for again, e.g. where no album is chosen now.
+        _source = null;
         _all = [];
         _keeper.standIn = null;
+        _askOnce.reset();
         // After the photos: whoever finds the new source finds none of the old ones.
         listSource = chosenSource;
         _claimKept();
@@ -249,6 +276,18 @@ QtObject {
             return;
         }
         _restart(null);
+    }
+
+    // Whether the list is of an earlier day; then today's is asked for, unless it is on its way
+    // or nobody looks.
+    function isOutdated() {
+        if (!_memory.isPast()) {
+            return false;
+        }
+        if (!loading && !_retry.running && !isUnwatched) {
+            _restart(null);
+        }
+        return true;
     }
 
     // The slideshow has reached the last photo.
@@ -338,13 +377,7 @@ QtObject {
         if (_keeper.standIn !== null && _all.length === 0) {
             return;
         }
-        const left = _all.filter(function(p) { return p.id !== assetId; });
-        // Nothing left: said and tried again as for an empty list.
-        if (left.length === 0) {
-            _replace(left, null);
-            return;
-        }
-        _all = left;
+        _all = _all.filter(function(p) { return p.id !== assetId; });
         _fillUp();
     }
 
@@ -370,7 +403,8 @@ QtObject {
             server: serverUrl,
             id: assetId,
             uri: dataUri,
-            info: info(assetId),
+            // Without isMemory, which holds for today only.
+            info: _records.info(assetId),
             // No list names this photo, e.g. an older photo of the day: its look-up tells.
             thumbhash: thumbhash || _records.thumbhash(assetId),
             favorite: _records.heart(assetId)
@@ -408,8 +442,9 @@ QtObject {
         return _records.isFavorite(assetId);
     }
 
+    // With isMemory where today remembers the photo.
     function info(assetId) {
-        return _records.info(assetId);
+        return _memory.mark(_records.info(assetId), assetId);
     }
 
     function lookUp(assetId) {
@@ -436,17 +471,23 @@ QtObject {
             kind: kind,
             ids: ids,
             count: useAll ? null : count,
-            shuffle: shuffle
+            shuffle: shuffle,
+            hidden: hidden
         });
         _load(source, function(batch) {
+            _memory.look();
             _source = source;
             _batches = 1;
             _trimmed = false;
             _stale = false;
+            if (source !== _question) {
+                _askOnce.renew();
+            }
             _replace(batch, current);
             _fillUp();
             refreshed();
         });
+        return source;
     }
 
     function _load(source, accept) {
@@ -466,6 +507,8 @@ QtObject {
             if (err) {
                 _log.report(err);
                 Source.cancel(source);
+                // Its next try is a regular one.
+                _question = null;
                 error = err.kind;
                 _again = function() { _load(source, accept); };
                 // Nothing to show yet: the kept photos stand in. A refused key shows none.
@@ -548,6 +591,10 @@ QtObject {
         // Also a part with nothing new was read: from now on the whole list counts, see _checkKept.
         _batches++;
         if (added.length === 0) {
+            // Nothing more to read on for: not asked again for the next part.
+            if (_unhidden(_all).length === 0) {
+                _askAnew();
+            }
             return;
         }
         const all = _all.concat(added);

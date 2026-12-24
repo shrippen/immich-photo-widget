@@ -520,3 +520,17 @@ msgstr "nuvarande"
 
 msgid "upcoming"
 msgstr "kommande"
+
+msgid "On this day"
+msgstr "Den här dagen"
+
+msgid "Photos from this day in earlier years."
+msgstr "Foton från den här dagen tidigare år."
+
+msgid "show photos from earlier years"
+msgstr "visa foton från tidigare år"
+
+msgid "%1 year ago"
+msgid_plural "%1 years ago"
+msgstr[0] "för %1 år sedan"
+msgstr[1] "för %1 år sedan"

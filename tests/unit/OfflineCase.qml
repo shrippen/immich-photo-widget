@@ -90,8 +90,8 @@ FeedCase {
         DBus.SessionBus.reset();
     }
 
-    function daily() {
-        const feed = newFeed({ keepsPlace: false, shuffle: true });
+    function daily(changes) {
+        const feed = newFeed(Object.assign({ keepsPlace: false, shuffle: true }, changes));
         return { feed: feed, view: createTemporaryObject(dailies, test, { feed: feed }) };
     }
 

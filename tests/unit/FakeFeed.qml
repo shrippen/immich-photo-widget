@@ -16,6 +16,7 @@ QtObject {
     property var archived: []
     property string photoError: ""
     property string error: ""
+    property bool outdated: false
     property bool isUnwatched: false
 
     signal photoDue()
@@ -73,6 +74,10 @@ QtObject {
     }
 
     function reportPhoto(error) {
+    }
+
+    function isOutdated() {
+        return outdated;
     }
 
     function reachedEnd() {
