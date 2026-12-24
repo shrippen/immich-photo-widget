@@ -162,7 +162,7 @@ TestCase {
     }
 
     function test_loading() {
-        change("slow_list=1");
+        change("hold=search/metadata");
         const s = start();
         tryCompare(s.state.feed, "loading", true);
         check(s);
@@ -196,10 +196,14 @@ TestCase {
     function test_tryAgain(data) {
         change("fail=503");
         const s = start();
+        // Not FAILED alone: between the key and the first question it is "not connected" for a
+        // moment, and a loaded machine sees that.
+        tryCompare(s.state, "error", Errors.ErrorKind.SERVER);
         tryCompare(s.state, "status", WidgetState.Status.FAILED);
         check(s);
 
-        change("slow_list=1");
+        // Held until looked at: a late answer alone is over before a loaded machine looks.
+        change("hold=search/metadata");
         if (data.clicked) {
             mouseClick(part(s[data.clicked], "button"));
         } else {
@@ -213,6 +217,7 @@ TestCase {
             verify(part(view, "busy").visible);
         }
 
+        change("");
         tryVerify(function() { return s.view.shownId !== ""; });
         for (const view of [s.widget, s.large]) {
             verify(!part(view, "button").visible);
