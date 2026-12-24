@@ -33,8 +33,8 @@ QtObject {
         photoError = "";
     }
 
-    function takeNew(list) {
-        return "";
+    function newOnes(list) {
+        return [];
     }
 
     function showsKept() {

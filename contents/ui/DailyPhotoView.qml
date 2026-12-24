@@ -44,6 +44,16 @@ Item {
         return any(photos.filter(function(p) { return p.from === from; })).id;
     }
 
+    // A new photo of a shared album which has not had its day yet, else any.
+    function _choose(photos) {
+        const fresh = feed.newOnes(photos).find(function(id) { return !Store.wasHad(dailyView.widgetId, id); });
+        if (fresh === undefined) {
+            return _draw(photos);
+        }
+        Store.markHad(widgetId, fresh, _day);
+        return fresh;
+    }
+
     // Takes a photo for today, but not the unusable one.
     function _pick(unusable) {
         const others = feed.photos.filter(function(p) { return p.id !== unusable; });
@@ -52,7 +62,7 @@ Item {
             _pickPassing(photos);
             return;
         }
-        const photo = feed.takeNew(photos) || _draw(photos);
+        const photo = _choose(photos);
         Store.save(widgetId, sourceId, _day, photo);
         fader.show(photo);
         // Tomorrow's choice comes from a fresh list.

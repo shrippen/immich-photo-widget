@@ -22,8 +22,6 @@ QtObject {
     property var _albums: ({})
     // Whose turn it is to be asked
     property int _turn: 0
-    // { photo id: true } of those which were the photo of a day
-    property var _hadDay: ({})
 
     // A photo that came after this is new, e.g. "2026-12-17T09:00:00.000Z"
     function since() {
@@ -109,15 +107,11 @@ QtObject {
         return info && found ? Object.assign({ isNew: true, album: found.album }, info) : info;
     }
 
-    // The id of a new one among them that was not the photo of a day yet, or ""
-    function takeNew(list) {
+    // The ids of the new ones among them
+    function newOnes(list) {
         const found = _found();
-        const photo = list.find(function(p) { return found[p.id] !== undefined && !news._hadDay[p.id]; });
-        if (photo === undefined) {
-            return "";
-        }
-        _hadDay[photo.id] = true;
-        return photo.id;
+        return list.map(function(p) { return p.id; })
+                   .filter(function(id) { return found[id] !== undefined; });
     }
 
     function drop(assetId) {
@@ -131,6 +125,5 @@ QtObject {
     function forget() {
         age++;
         _albums = {};
-        _hadDay = {};
     }
 }

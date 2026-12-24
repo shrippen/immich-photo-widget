@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/DailyStore.js" as Store
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/SourceMix.js" as Mix
 
@@ -16,6 +17,7 @@ FeedServerCase {
     readonly property string june: Qt.locale().standaloneMonthName(5) + " 2019"
 
     Component { id: newsOf; NewPhotos {} }
+    Component { id: views; DailyPhotoView { width: 100; height: 100 } }
 
     function i18n(text) {
         const args = Array.from(arguments).slice(1);
@@ -258,12 +260,49 @@ FeedServerCase {
         compare([news.next(["a", "b"]), news.next(["a", "b"]), news.next(["a", "b"])], ["a", "b", "a"]);
     }
 
-    // The photo of the day: a new one which has not had a day yet.
-    function test_dayOnce() {
+    // The photo of the day: a new one which has not had a day yet, also after a restart.
+    function test_nextDay() {
+        change("uploaded=daughters:" + ago(1) + ",own:" + ago(1));
+        const widget = "news-" + Date.now();
+        const start = function() {
+            const list = createTemporaryObject(feeds, test,
+                                               { serverUrl: server, apiKey: "key", kind: "album", ids: ["shared"] });
+            const view = createTemporaryObject(views, test,
+                                               { feed: list, widgetId: widget, sourceId: list.chosenSource });
+            tryVerify(function() { return view.shownId !== "" && view.isCovering; });
+            return view;
+        };
+
+        const had = [];
+        for (let day = 0; day < 2; day++) {
+            const view = start();
+            had.push(view.shownId);
+            // The next day: nothing is stored for it.
+            Store.forget(widget);
+            view.feed.destroy();
+            view.destroy();
+        }
+        compare(had.sort(), ["daughters", "own"]);
+    }
+
+    function test_newOnes() {
         const news = createTemporaryObject(newsOf, test);
         const list = [photo("o", 30), photo("a", 1), photo("b", 1)];
         news.learn("x", "Family", list);
-        compare([news.takeNew(list), news.takeNew(list), news.takeNew(list)], ["a", "b", ""]);
+        compare(news.newOnes(list), ["a", "b"]);
+    }
+
+    // An own album with a public link and nobody else is not shared.
+    function test_onlyLinked_data() {
+        return test_versions_data();
+    }
+
+    function test_onlyLinked(data) {
+        change("linked=1&uploaded=daughters:" + ago(1));
+        const before = searched();
+        const list = loaded(album({}, data.version));
+        compare(lookups(before), []);
+        verify(!isNew(list, "daughters"));
     }
 
     function find(item, name) {

@@ -266,6 +266,12 @@ function searchSmart(server, key, filter, size, callback) {
     });
 }
 
+// Shared with people. Immich also calls an album shared which only has a public link.
+function _isShared(album) {
+    return album.shared === true
+           && (album.albumUsers || []).some(function(u) { return u.role !== "owner"; });
+}
+
 // An album: { name, shared, photos }. The photos as the server lists them, or null from v3 on, where
 // the search has them. Up to v2 the search leaves out other people's photos in a shared album.
 function readAlbum(server, key, albumId, callback) {
@@ -276,7 +282,7 @@ function readAlbum(server, key, albumId, callback) {
         }
         callback(null, {
             name: album.albumName || "",
-            shared: album.shared === true,
+            shared: _isShared(album),
             photos: Array.isArray(album.assets) ? album.assets.filter(_isShown) : null
         });
     });

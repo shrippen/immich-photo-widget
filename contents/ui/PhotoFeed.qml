@@ -465,9 +465,9 @@ QtObject {
         return _records.isFavorite(assetId);
     }
 
-    // A new one of a shared album which was not the photo of a day yet, or ""; it is now.
-    function takeNew(list) {
-        return _news.takeNew(list);
+    // The ids of those of `list` which are new in a shared album
+    function newOnes(list) {
+        return _news.newOnes(list);
     }
 
     // With isMemory where today remembers the photo, isNew and album where it is new.

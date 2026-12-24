@@ -215,6 +215,16 @@ def own_albums():
             ({"id": "second", "albumName": "second", "assetCount": 1, "albumThumbnailAssetId": None}, False)]
 
 
+def sharing(is_shared, version):
+    """Who an album is shared with. `linked=1` leaves a shared one with its public link alone:
+    Immich calls that shared, too. From v3 the users include the owner."""
+    linked = "linked" in CHANGES
+    users = [{"role": "owner", "user": {"id": OWN}}] if version >= 3 else []
+    if is_shared and not linked:
+        users.append({"role": "editor", "user": {"id": "daughter"}})
+    return {"shared": is_shared, "hasSharedLink": is_shared and linked, "albumUsers": users}
+
+
 def album_list(version, query):
     """GET /albums. Up to v2 it has only own albums, and with shared=true every shared one, also
     other people's. From v3 it has all, and `shared` means nothing."""
@@ -535,7 +545,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer({"message": "Not found or no album.read access"}, 400)
 
         is_shared = any(album["id"] == name and shared for album, shared in own_albums())
-        body = {"id": name, "albumName": name, "shared": is_shared}
+        body = dict({"id": name, "albumName": name}, **sharing(is_shared, version))
         if version < 3:
             body["assets"] = inside
         return self.answer(body)
