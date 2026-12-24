@@ -364,6 +364,11 @@ QtObject {
     // This photo is about to leave the list because the server no longer shows it.
     signal dropped(string assetId)
 
+    // Drops what is kept of this server, e.g. for a new key.
+    function forgetKept() {
+        _keeper.forgetServer(serverUrl);
+    }
+
     // Takes a photo the server no longer shows out of a list that was not asked for anew.
     function drop(assetId) {
         dropped(assetId);

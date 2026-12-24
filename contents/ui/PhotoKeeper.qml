@@ -165,6 +165,14 @@ QtObject {
         }
     }
 
+    function forgetServer(server) {
+        _write();
+        Store.forgetServer(server);
+        _known = {};
+        _isFull = false;
+        standIn = null;
+    }
+
     function forgetSource(source) {
         _write();
         Store.forgetSource(source);

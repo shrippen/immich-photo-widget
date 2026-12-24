@@ -205,6 +205,13 @@ function forgetGone(server, photo) {
     });
 }
 
+// E.g. a new key: it may be another account.
+function forgetServer(server) {
+    _run(function(tx) {
+        tx.executeSql("DELETE FROM kept_photo WHERE server = ?", [server]);
+    });
+}
+
 // The server says there is nothing in this source.
 function forgetSource(source) {
     _run(function(tx) {

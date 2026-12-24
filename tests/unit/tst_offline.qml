@@ -381,4 +381,29 @@ FeedCase {
         tryVerify(function() { return keptIds("album shared") === "own"; });
         compare(requests().slice(before).filter(function(p) { return p.includes("assets/daughters"); }).length, 0);
     }
+
+    // A new key may be another account: nothing of the old one stays, for any widget.
+    function test_newKey() {
+        setWidget();
+        let stored = false;
+        createTemporaryObject(stores, test).save(server, "key", function(ok) { stored = ok; });
+        tryVerify(function() { return stored; });
+        seen(2);
+        const photo = { widget: widget + "b", source: server + " recent", server: server, id: "other",
+                        uri: "data:x", info: null, favorite: null };
+        Store.keep(photo, Date.now());
+        Store.keep(Object.assign({}, photo, { widget: widget + "c", source: "https://nas recent",
+                                              server: "https://nas" }), Date.now());
+
+        const settings = createTemporaryObject(configs, test);
+        const state = createTemporaryObject(states, test, { settings: settings, widgetId: widget });
+        tryVerify(function() { return state.feed.photos.length > 0; });
+        // Not at the start.
+        compare(Store.photos(server + " favorites").length, 2);
+
+        settings.keyRevision = 2;
+        compare(keptIds("favorites"), "");
+        compare(keptIds("recent"), "");
+        compare(Store.photos("https://nas recent").length, 1);
+    }
 }

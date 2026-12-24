@@ -115,6 +115,8 @@ QtObject {
     readonly property Connections _newKey: Connections {
         target: state.settings
         function onKeyRevisionChanged() {
+            // The new key may be another account.
+            state.feed.forgetKept();
             Qt.callLater(state._loadKey);
         }
     }
