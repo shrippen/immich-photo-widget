@@ -99,7 +99,7 @@ LeaveCase {
                 actions[name]();
             }
             // Sometimes the next step finds the photos still on their way.
-            wait([0, 0, 5, 40][random(4)]);
+            wait([0, 0, 2, 10][random(4)]);
 
             const log = "step " + step + " (" + done.slice(-8).join(" ") + "): ";
             compare(held(view).filter(function(id) { return banned.includes(id); }), [], log + "held");

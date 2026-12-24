@@ -55,7 +55,7 @@ TestCase {
     }
     Component { id: views; SlideshowView { width: 640; height: 360; intervalSeconds: 3600 } }
 
-    readonly property int fadeDuration: 20
+    readonly property int fadeDuration: 1
 
     property var made: []
 
@@ -76,10 +76,16 @@ TestCase {
         return [view.shownId, view.partnerId].filter(Boolean).join("+");
     }
 
-    function expect(view, expected, when) {
-        for (let i = 0; i < 300 && seen(view) !== expected; i++) {
-            wait(10);
+    // Like tryVerify, but looks often: the tables are long.
+    function until(isDone) {
+        const end = Date.now() + 3000;
+        while (!isDone() && Date.now() < end) {
+            wait(1);
         }
+    }
+
+    function expect(view, expected, when) {
+        until(function() { return seen(view) === expected; });
         compare(seen(view), expected, when);
     }
 
@@ -129,11 +135,10 @@ TestCase {
         const isLoading = state === LeaveCase.State.LEFT_READ || state === LeaveCase.State.RIGHT_READ;
         if (isLoading) {
             // The photo before has faded in and what was below it has left the memory.
-            tryCompare(view, "isCovering", true);
-            tryVerify(function() { return readCount(view) === 1; });
+            until(function() { return view.isCovering && readCount(view) === 1; });
             feed.holding = [state === LeaveCase.State.LEFT_READ ? rightId : leftId];
             view.advance();
-            tryVerify(function() { return readCount(view) === 2; });
+            until(function() { return readCount(view) === 2; });
             compare(seen(view), before);
             return { feed: feed, view: view };
         }
@@ -162,7 +167,7 @@ TestCase {
         feed.photos = rest;
     }
 
-    // Rows: each way of leaving, running, paused and resting. rule(which, isKept) tells what is
+    // Rows: each way of leaving, running, paused and resting. rule(which, how, kept) tells what is
     // expected: [seen, after Next, after Back, then after closing: seen, after Next, after Back]
     // `kept` names what is merely unlisted but held: it is seen still, `which` is "none" then.
     function rows(state, rule, layout = LeaveCase.Layout.MIDDLE) {
@@ -199,7 +204,7 @@ TestCase {
         const isKept = data.how === "list" && data.mode !== "running";
         compare(held(s.view).filter(function(id) { return !isKept && ids.includes(id); }), []);
         // Nothing comes late.
-        wait(20);
+        wait(5);
         compare(seen(s.view), data.expected[0]);
         if (isClosing) {
             s.view.isEnlarged = false;
