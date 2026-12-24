@@ -224,10 +224,6 @@ SettingsPage {
         }
     }
 
-    FocusReveal {
-        flickable: connectionPage.flickable
-    }
-
     ColumnLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         spacing: Kirigami.Units.largeSpacing

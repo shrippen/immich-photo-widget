@@ -13,6 +13,17 @@ import org.kde.plasma.plasmoid
 KCM.SimpleKCM {
     id: settingsPage
 
+    // Every page scrolls along with the keyboard focus.
+    FocusReveal {
+        id: focusReveal
+        flickable: settingsPage.flickable
+    }
+
+    // For a page that scrolls on its own account, e.g. within a list of tiles
+    function reveal(item) {
+        focusReveal.show(item);
+    }
+
     // Address or key revision came from the widget.
     signal connectionTaken()
 

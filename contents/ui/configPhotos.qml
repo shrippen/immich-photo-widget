@@ -25,11 +25,6 @@ SettingsPage {
         id: serverLink
     }
 
-    FocusReveal {
-        id: focusReveal
-        flickable: photosPage.flickable
-    }
-
     // ------------------------------------------------------------------
     ColumnLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top }
@@ -67,7 +62,7 @@ SettingsPage {
             idText: cfg_albumId
             names: cfg_albumName
             onFocused: function(tile) {
-                focusReveal.show(tile);
+                photosPage.reveal(tile);
             }
             onChosen: function(idText, names) {
                 cfg_albumId = idText;
@@ -84,7 +79,7 @@ SettingsPage {
             idText: cfg_personId
             names: cfg_personName
             onFocused: function(tile) {
-                focusReveal.show(tile);
+                photosPage.reveal(tile);
             }
             onChosen: function(idText, names) {
                 cfg_personId = idText;

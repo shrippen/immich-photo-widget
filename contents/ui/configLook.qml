@@ -29,10 +29,6 @@ SettingsPage {
         tile.clicked();
     }
 
-    FocusReveal {
-        flickable: lookPage.flickable
-    }
-
     // As the names on the tiles are written
     FontMetrics {
         id: nameMetrics
