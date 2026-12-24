@@ -154,7 +154,7 @@ Rectangle {
                 _isSentBack = true;
                 step = SetupView.Step.ADDRESS;
             }
-            _problem = errorTexts.setupRefusal(err);
+            _problem = errorTexts.setupRefusal(err, _address);
             return;
         }
         _lacking = lacking;
