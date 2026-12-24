@@ -92,6 +92,8 @@ QtObject {
     }
     property var _source: null
     readonly property AskOnce _askOnce: AskOnce {}
+    // The source of the question asked at once: its answer is no regular list.
+    property var _question: null
     property int _batches: 0
     property bool _trimmed: false
     // Due for a refresh, which waits for the end of the list.
@@ -148,6 +150,7 @@ QtObject {
     onPhotosChanged: _askOnce.see(photos)
 
     onHiddenChanged: {
+        _askOnce.hide(hidden);
         _keeper.forget(Array.from(hidden));
         Qt.callLater(_fillUp);
     }
@@ -193,7 +196,7 @@ QtObject {
     // At once; an answer with nothing new is said as "all hidden" or "empty", with the usual pauses.
     function _askAnew() {
         if (_askOnce.take()) {
-            _restart(null);
+            _question = _restart(null);
         } else if (_all.length === 0) {
             _replace([], null);
         }
@@ -477,10 +480,14 @@ QtObject {
             _batches = 1;
             _trimmed = false;
             _stale = false;
+            if (source !== _question) {
+                _askOnce.renew();
+            }
             _replace(batch, current);
             _fillUp();
             refreshed();
         });
+        return source;
     }
 
     function _load(source, accept) {
@@ -500,6 +507,8 @@ QtObject {
             if (err) {
                 _log.report(err);
                 Source.cancel(source);
+                // Its next try is a regular one.
+                _question = null;
                 error = err.kind;
                 _again = function() { _load(source, accept); };
                 // Nothing to show yet: the kept photos stand in. A refused key shows none.
