@@ -90,4 +90,12 @@ TestCase {
         wait(300);
         verify(!findChild(s.view, "next").enabled);
     }
+
+    // Opening would bring up KWallet's own windows before anybody has typed a key.
+    function test_nothingThereIsNotOpened() {
+        DBus.SessionBus.holdAt = "open";
+        atKey(SetupView.WalletKey.OFFERED);
+        wait(300);
+        compare(DBus.SessionBus.held.length, 0);
+    }
 }

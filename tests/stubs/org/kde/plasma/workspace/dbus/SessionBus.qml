@@ -183,6 +183,8 @@ QtObject {
             return !isLocked;
         case "hasEntry":
             return id in entries;
+        case "keyDoesNotExist":
+            return !(id in entries);
         case "readPassword":
             return isLocked ? "" : entries[id] || "";
         case "removeEntry":
