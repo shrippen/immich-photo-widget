@@ -126,6 +126,8 @@ PLAIN = (TAKEN, {"city": "Hamburg", "country": "Germany"}, [person("Lina"), pers
 LATE_RECORD = "tardy"
 
 FAVORITE_ASSETS = [asset(f"favorite-{n:04}", favorite=True) for n in range(FAVORITES)]
+# Persons with many photos, for lists of several pages: "most" is on 250 of the 300 of "many".
+TAGGED = {"many": FAVORITE_ASSETS[:300], "most": FAVORITE_ASSETS[50:300]}
 
 
 # Immich sends thumbnails as WebP unless set otherwise: one gray pixel.
@@ -438,7 +440,8 @@ class Handler(BaseHTTPRequestHandler):
         if version is None or not self.is_allowed(path, chosen):
             return None
 
-        pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else ASSETS)
+        person = (query.get("personIds") or [None])[0]
+        pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, ASSETS))
         found = [a for a in pool if matches(a, query, version)]
         size = query.get("size", PAGE_SIZE)
         if path == "search/metadata":

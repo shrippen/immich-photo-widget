@@ -295,6 +295,21 @@ OfflineCase {
         compare(requests().slice(before).filter(function(p) { return p.includes("assets/daughters"); }).length, 0);
     }
 
+    // Two persons, the last page of the one naming only photos of the other: they stay.
+    function test_lastPageOnlyKnown() {
+        setWidget();
+        const people = { kind: "people", ids: ["many", "most"], useAll: true };
+        // Which person answers first is open, so which photos these are.
+        const ids = seen(2, people).sort().join();
+        const feed = newFeed(people);
+        tryVerify(function() { return hasLoaded(feed) && !feed.loading; });
+        compare(feed.photos.length, 300);
+
+        feed.reachedEnd();
+        tryCompare(feed, "loading", false);
+        compare(keptIds("people many most"), ids);
+    }
+
     // The server takes the request and says nothing: kept photos, while the list is still awaited.
     function test_silentServer() {
         setWidget();

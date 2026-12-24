@@ -697,10 +697,11 @@ QtObject {
     function _append(batch) {
         const known = new Set(_all.map(function(p) { return p.id; }));
         const added = batch.filter(function(p) { return !known.has(p.id); });
+        // Also a part with nothing new was read: from now on the whole list counts, see _checkKept.
+        _batches++;
         if (added.length === 0) {
             return;
         }
-        _batches++;
         const all = _all.concat(added);
         // The new ones stay, however many: they were not shown yet. So does the one on screen.
         const kept = Math.max(maxPhotos, added.length + 1);
