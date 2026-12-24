@@ -222,6 +222,8 @@ SettingsPage {
                 id: serverUrlField
                 Kirigami.FormData.label: i18n("Address:")
                 placeholderText: "https://photos.example.com"
+                // The form's label is not read with the field.
+                Accessible.name: i18n("Address")
                 inputMethodHints: Qt.ImhUrlCharactersOnly
                 Layout.fillWidth: true
             }
@@ -231,6 +233,7 @@ SettingsPage {
                 Kirigami.FormData.label: i18n("Key:")
                 placeholderText: cfg_keyRevision > 0 ? i18n("Saved in the wallet") : i18n("Paste your Immich API key here")
                 echoMode: TextInput.Password
+                Accessible.name: i18n("Key")
                 Layout.fillWidth: true
             }
 
