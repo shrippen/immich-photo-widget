@@ -548,4 +548,20 @@ TestCase {
         tryVerify(function() { return item(p, "favorites") !== null; });
         compare(picks(p), "shared|1|p-Lina|1");
     }
+
+    // ---- "Cancel" takes back the choice of photos, too ----
+
+    function test_cancelKeepsTheChoice() {
+        const p = connectedPage();
+        p._change();
+        tryVerify(function() { return item(p, "address") !== null; });
+        item(p, "next").clicked();
+        tryVerify(function() { return item(p, "key") !== null && item(p, "next").enabled; });
+        item(p, "next").clicked();
+        tryVerify(function() { return item(p, "favorites") !== null; });
+        item(p, "favorites").clicked();
+
+        item(p, "cancelChange").clicked();
+        compare(p.cfg_contentSource, "recent");
+    }
 }

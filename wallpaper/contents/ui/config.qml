@@ -78,6 +78,10 @@ QQC2.ScrollView {
     property int _revisionBefore: 0
     readonly property bool _canCancel: _isChanging && cfg_serverUrl === _urlBefore
                                        && cfg_keyRevision === _revisionBefore
+    // The choice of photos as it was then: the setup stores each pick at once.
+    readonly property var _picked: ["contentSource", "albumId", "albumName", "personId", "personName",
+                                    "themes", "themeWord"]
+    property var _pickedBefore: ({})
     // Cancelled: the hidden setup stays, the wallet may still be writing and it takes that back.
     property bool _isCancelled: false
     // Connected just now: it counts once "OK" is pressed.
@@ -148,12 +152,19 @@ QQC2.ScrollView {
         _isChanging = true;
         _urlBefore = cfg_serverUrl;
         _revisionBefore = cfg_keyRevision;
+        _pickedBefore = {};
+        for (const name of _picked) {
+            _pickedBefore[name] = page["cfg_" + name];
+        }
         cfg_setupOpen = true;
     }
 
     function _cancel() {
         setupLoader.item.cancel();
         _isCancelled = true;
+        for (const name of _picked) {
+            page["cfg_" + name] = _pickedBefore[name];
+        }
         cfg_setupOpen = false;
     }
 

@@ -33,7 +33,8 @@ Item {
     readonly property bool isStuck: photoState.status === WidgetState.Status.FAILED
                                     && (!hasPhoto || needsSettings)
 
-    readonly property string notice: _isRereading ? "" : sentenceFor(photoState.error)
+    // Held back while the wallet may still have the new key.
+    readonly property string notice: _isKeyDue && !_isLocked ? "" : sentenceFor(photoState.error)
 
     function sentenceFor(kind) {
         switch (kind) {
@@ -62,33 +63,69 @@ Item {
         photoState.retry();
     }
 
-    // A refused key may have been renewed by the widget: the wallet is asked once, before saying
-    // so. Not again while it stays refused: opening the wallet may ask for its password.
-    property bool _isRereading: false
+    // A refused key, told by the list or first by a photo, may have been renewed by the widget: the
+    // wallet is asked once, before saying so. Not again while it stays refused: opening the wallet
+    // may ask for its password.
+    readonly property bool _isKeyDue: photoState.error === Errors.ErrorKind.KEY && !_isKeyRead
     property bool _isKeyRead: false
+    property bool _isRereading: false
+    property bool _isLocked: false
 
-    function _followStatus() {
+    readonly property Lifetime _life: Lifetime {}
+
+    function _followState() {
         if (photoState.status === WidgetState.Status.READY) {
             _isKeyRead = false;
+            _isLocked = false;
             return;
         }
-        const isRefused = photoState.status === WidgetState.Status.FAILED
-                          && photoState.feed.error === Errors.ErrorKind.KEY;
-        if (!isRefused || _isKeyRead || _isRereading) {
+        if (_isKeyDue) {
+            _rereadKey();
+        }
+    }
+
+    function _rereadKey() {
+        if (_isRereading) {
             return;
         }
         _isRereading = true;
-        photoState.rereadKey(function(isRead) {
+        const before = photoState.feed.apiKey;
+        const read = _life.bind(function() {
             photos._isRereading = false;
-            photos._isKeyRead = isRead;
+            photos._isKeyRead = true;
+            photos._isLocked = false;
+        });
+        photoState.rereadKey(function(isRead) {
+            if (!isRead) {
+                photos._isRereading = false;
+                photos._isLocked = true;
+                return;
+            }
+            // With another key the list starts anew, which is queued: only then say what holds.
+            if (photoState.feed.apiKey !== before) {
+                Qt.callLater(read);
+                return;
+            }
+            read();
         });
     }
 
     Connections {
         target: photoState
         function onStatusChanged() {
-            photos._followStatus();
+            photos._followState();
         }
+        function onErrorChanged() {
+            photos._followState();
+        }
+    }
+
+    // A failed photo changes nothing by itself once the screen is unlocked.
+    Timer {
+        interval: photoState.feed.firstRetry
+        repeat: true
+        running: photos._isKeyDue && photos._isLocked
+        onTriggered: photos._rereadKey()
     }
 
     // Other settings may name another key.
