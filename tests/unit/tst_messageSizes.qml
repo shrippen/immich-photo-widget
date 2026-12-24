@@ -100,8 +100,8 @@ TestCase {
                         rows.push({ tag: language + " " + kind + (frame ? " passepartout" : ""),
                                     language: language, kind: kind, frame: frame });
                     }
-                    // The longer sentence of an outage.
-                    if (Errors.isOutage(kind)) {
+                    // The longer sentence of an outage; the picture search keeps its own.
+                    if (Errors.isOutage(kind) && kind !== Errors.ErrorKind.SEARCH_AWAY) {
                         rows.push({ tag: language + " " + kind + " new key" + (frame ? " passepartout" : ""),
                                     language: language, kind: kind, frame: frame, lost: true });
                     }
