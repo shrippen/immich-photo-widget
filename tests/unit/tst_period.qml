@@ -62,9 +62,9 @@ FeedServerCase {
     function test_ranges() {
         compare(Period.ranges("all", false, now, 2000).length, 0);
         compare(Period.ranges("year", false, now, 2000).length, 1);
-        // One a year, and the one of next New Year, which began already.
+        // One a year, from the one before the oldest, whose season reaches over New Year.
         const season = Period.ranges("all", true, now, 2020);
-        compare(season.length, 7);
+        compare(season.length, 8);
         for (const range of season) {
             verify(range.takenAfter < range.takenBefore);
             verify(range.takenBefore <= now.toISOString());
@@ -110,8 +110,8 @@ FeedServerCase {
         }
         change("many=8&taken=" + days.join());
         const before = searched();
-        loaded({ inSeason: true });
-        // The oldest photo, then five years, which have photos.
+        loaded({ inSeason: true, count: 1 });
+        // The oldest photo, then five years, some of which have photos.
         compare(searched() - before, 6);
     }
 

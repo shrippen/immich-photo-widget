@@ -216,6 +216,9 @@ msgstr "Фото з певними людьми."
 msgid "You can choose more than one."
 msgstr "Можна вибрати кілька."
 
+msgid "Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”."
+msgstr "Усі показуються однаково часто. За коло стільки, скільки є в найменшому: не менше %1 і не більше «Кількості фото»."
+
 msgid "Nothing from this time"
 msgstr "Нічого за цей час"
 

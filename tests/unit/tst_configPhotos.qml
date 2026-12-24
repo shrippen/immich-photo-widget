@@ -328,6 +328,12 @@ PhotosCase {
             .map(function(i) { return i.text; }).join();
     }
 
+    function test_mixNote() {
+        const note = "Each comes equally often. Per turn as many as the smallest one has: at least 5, at most the “Number of photos”.";
+        verify(says(openPage({ cfg_contentSource: "recent" }), "You can choose more than one."));
+        verify(says(openPage({ cfg_contentSource: "recent favorites" }), note));
+    }
+
     function test_headings() {
         const page = openPage({ cfg_contentSource: "people" });
         compare(headings(page), "");

@@ -213,6 +213,9 @@ msgstr "Foto con determinate persone."
 msgid "You can choose more than one."
 msgstr "Puoi sceglierne più di una."
 
+msgid "Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”."
+msgstr "Compaiono tutte ugualmente spesso. A ogni giro tante quante ne ha la più piccola: almeno %1, al massimo il «Numero di foto»."
+
 msgid "Nothing from this time"
 msgstr "Niente di questo periodo"
 

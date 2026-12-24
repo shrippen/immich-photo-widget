@@ -213,6 +213,9 @@ msgstr "Foton med vissa personer."
 msgid "You can choose more than one."
 msgstr "Du kan välja flera."
 
+msgid "Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”."
+msgstr "Alla kommer lika ofta. Per varv lika många som den minsta har: minst %1, högst ”Antal foton”."
+
 msgid "Nothing from this time"
 msgstr "Inget från den här tiden"
 

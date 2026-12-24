@@ -6,6 +6,7 @@ import org.kde.kirigami as Kirigami
 import "Kante"
 
 import "PhotoSource.js" as Source
+import "SourceMix.js" as Mix
 
 /**
  * Where the photos come from, as the page "Photos" and the setup show it: the cards, and below
@@ -74,7 +75,10 @@ ColumnLayout {
 
     QQC2.Label {
         Layout.fillWidth: true
-        text: i18n("You can choose more than one.")
+        // How a mix is shared out, once there is one
+        text: picking._kinds.length > 1
+              ? i18n("Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”.", Mix.MIN_SHARE)
+              : i18n("You can choose more than one.")
         wrapMode: Text.Wrap
     }
 

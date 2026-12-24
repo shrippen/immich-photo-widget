@@ -58,6 +58,7 @@ CHANGES = {}
 # `taken=own:2026-12-20,daughters:2015-01-01` gives photos these days, all others are of TAKEN.
 # The searches keep to takenAfter and takenBefore, and `order: "asc"` lists the oldest first.
 # `many=200` has so many photos before ASSETS, many-0000 the newest.
+# `extra=five:5` adds an album "five" of five photos, newer than all of `many`.
 
 # `hold=search` keeps every answer to a path that starts so until the next /change.
 HOLD_LIMIT = 30
@@ -280,6 +281,8 @@ def dated(assets):
 def library():
     """ASSETS, behind as many further photos as `many` asks for; `new` puts one before all."""
     newest = [asset(CHANGES["new"])] if "new" in CHANGES else []
+    for name, size in (pair.split(":") for pair in CHANGES.get("extra", "").split(",") if pair):
+        newest += [asset(f"{name}-{n:04}", albums=[name]) for n in range(int(size))]
     return newest + [asset(f"many-{n:04}") for n in range(int(CHANGES.get("many", 0)))] + ASSETS
 
 
@@ -499,8 +502,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.answer(dict(asset(name), isFavorite=MARKED[name]))
 
     def album(self, name, version):
-        inside = [a for a in listed(ASSETS) if name in a["albums"]]
-        if not any(name in a["albums"] for a in ASSETS) and name != EMPTY_ALBUM:
+        inside = [a for a in listed(library()) if name in a["albums"]]
+        if not any(name in a["albums"] for a in library()) and name != EMPTY_ALBUM:
             return self.answer({"message": "Not found or no album.read access"}, 400)
 
         body = {"id": name, "albumName": name}

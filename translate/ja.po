@@ -210,6 +210,9 @@ msgstr "特定の人が写っている写真。"
 msgid "You can choose more than one."
 msgstr "複数選べます。"
 
+msgid "Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”."
+msgstr "どれも同じ回数表示されます。1 巡ごとの枚数はいちばん少ない表示元に合わせ、%1 枚以上、「写真の枚数」以下です。"
+
 msgid "Nothing from this time"
 msgstr "この期間の写真はありません"
 

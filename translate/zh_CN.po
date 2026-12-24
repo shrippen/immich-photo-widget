@@ -210,6 +210,9 @@ msgstr "包含特定人物的照片。"
 msgid "You can choose more than one."
 msgstr "可以选择多个。"
 
+msgid "Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”."
+msgstr "各来源出现的次数相同。每轮张数与最少的来源一致：至少 %1 张，最多为“照片数量”。"
+
 msgid "Nothing from this time"
 msgstr "这段时间没有内容"
 

@@ -213,6 +213,9 @@ msgstr "Foto's met bepaalde mensen."
 msgid "You can choose more than one."
 msgstr "Je kunt er meerdere kiezen."
 
+msgid "Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”."
+msgstr "Alle komen even vaak aan bod. Per ronde zoveel als de kleinste heeft: minstens %1, hooguit het ‘Aantal foto's’."
+
 msgid "Nothing from this time"
 msgstr "Niets uit deze tijd"
 

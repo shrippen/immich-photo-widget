@@ -139,6 +139,12 @@ const BATCH_SIZE = 250;
 // ever less fitting ones. As many as Immich itself sends where none is asked for.
 const BEST_MATCHES = 100;
 
+// How the photos of several albums, people or themes follow each other in a batch
+var Merge = {
+    APPEND: "append",
+    TURNS: "turns"
+};
+
 // The chosen sources, e.g. "album moon recent" -> ["recent", "album"]: in the order of the table, so
 // the same mix is named the same. Nothing known counts as recent.
 function kinds(text) {
@@ -232,7 +238,10 @@ function _sizeOf(source, settings) {
 }
 
 // settings: { server, key, kind, ids, count (null: all photos), shuffle, hidden (ids, optional),
-//             period and inSeason (optional), see Period }
+//             period and inSeason (optional), see Period,
+//             seed (optional): picks the years of a season, the same for the same seed and day,
+//             slots (optional, Period.slots()): shared, to bound the requests of a season,
+//             guard (optional, guard(callback)): a deadline for each of those, merge (optional) }
 function open(settings) {
     const source = row(settings.kind);
     const isAlbum = source.reading === Reading.ALBUM;
@@ -256,6 +265,7 @@ function open(settings) {
         single: !wantsAll && !isRandom,
         // Counts the batches asked for; the answer to an earlier one is dropped.
         turn: 0,
+        slots: settings.slots || Period.slots(),
         size: _sizeOf(source, settings),
         streams: source.filters(settings.ids).map(function(filter) {
             return { filter: filter, next: null, done: false, tried: false, slices: null };
@@ -332,16 +342,36 @@ function _search(source, stream, callback) {
     });
 }
 
+// Runs request(done) when a slot is free. callback(error, answer), not for a dropped batch.
+function _queued(source, request, callback) {
+    const turn = source.turn;
+    const guard = source.settings.guard;
+    Period.queue(source.slots, function(release) {
+        if (turn !== source.turn) {
+            release();
+            return;
+        }
+        const done = function(err, answer) {
+            release();
+            callback(err, answer);
+        };
+        request(guard ? guard(done) : done);
+    });
+}
+
 // The year of the oldest photo of a stream, this year where it has none.
 function _oldestYear(source, stream, callback) {
     const s = source.settings;
     const filter = Object.assign({ order: "asc" }, stream.filter);
     delete filter.query;
     delete filter.language;
-    API.searchPage(s.server, s.key, filter, 1, null, function(err, page) {
+    const read = function(err, page) {
         const oldest = !err && page.photos.length > 0 ? page.photos[0].localDateTime : "";
         callback(err, parseInt(oldest, 10) || new Date().getFullYear());
-    });
+    };
+    _queued(source, function(done) {
+        API.searchPage(s.server, s.key, filter, 1, null, done);
+    }, read);
 }
 
 // The bounds of the stream, asked for once.
@@ -356,9 +386,12 @@ function _sliced(source, stream, callback) {
             callback(err, null);
             return;
         }
-        stream.slices = Period.ranges(s.period, s.inSeason, new Date(), oldestYear).map(function(limits) {
+        const slices = Period.ranges(s.period, s.inSeason, new Date(), oldestYear).map(function(limits) {
             return { limits: limits, next: null, done: false };
         });
+        // The same years at every refresh; random photos pick anew each time.
+        const seed = source.random ? String(Math.random()) : dayOf(new Date()) + (s.seed || "");
+        stream.slices = Period.ordered(slices, seed);
         callback(null, stream.slices);
     };
     if (Period.needsOldest(s.period, s.inSeason)) {
@@ -376,7 +409,9 @@ function _searchWithin(source, stream, callback) {
             return;
         }
         const ask = function(limits, next, done) {
-            _ask(source, Object.assign({}, stream.filter, limits), next, done);
+            _queued(source, function(answer) {
+                _ask(source, Object.assign({}, stream.filter, limits), next, answer);
+            }, done);
         };
         const most = source.single && source.settings.count || Infinity;
         Period.read(slices, ask, most, function(readErr, read) {
@@ -393,10 +428,12 @@ function _searchWithin(source, stream, callback) {
             callback(null, { photos: read.photos, move: function() {
                 read.apply();
                 const isRead = slices.every(function(s) { return s.done; });
+                // Cut to the count, or more behind a page: not all of the choice was named.
+                const isAll = isRead && !read.isCut && slices.every(function(s) { return s.next === null; });
                 // A count asks for one batch only, however many years are left.
                 stream.done = isRead || source.single && read.photos.length > 0;
                 stream.tried = true;
-                stream.next = isRead ? null : {};
+                stream.next = isAll ? null : {};
             } });
         });
     });
@@ -466,6 +503,7 @@ function nextBatch(source, callback) {
     const open = source.streams.filter(function(s) { return !s.done; });
     const turn = ++source.turn;
     const steps = [];
+    const lists = open.map(function() { return []; });
     const goneStreams = [];
     let waiting = open.length;
     let error = null;
@@ -480,12 +518,14 @@ function nextBatch(source, callback) {
 
         goneStreams.forEach(function(stream) { stream.done = true; });
         steps.forEach(function(step) { step.move(); });
-        const photos = steps.reduce(function(all, step) { return all.concat(step.photos); }, []);
+        const photos = source.settings.merge === Merge.TURNS
+            ? Period.inTurns(lists, Infinity)
+            : steps.reduce(function(all, step) { return all.concat(step.photos); }, []);
         const batch = _unique(photos);
         callback(null, source.settings.shuffle ? shuffled(batch) : batch);
     }
 
-    open.forEach(function(stream) {
+    open.forEach(function(stream, at) {
         _readStream(source, stream, function(err, step) {
             if (turn !== source.turn) {
                 return;
@@ -499,6 +539,7 @@ function nextBatch(source, callback) {
                 error = err;
             } else {
                 steps.push(step);
+                lists[at] = step.photos;
             }
 
             waiting--;

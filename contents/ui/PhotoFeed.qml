@@ -98,6 +98,8 @@ QtObject {
         onLooked: feed.isOutdated()
     }
     property var _source: null
+    // Shared by all requests for a season
+    readonly property var _slots: Mix.slots()
     property int _batches: 0
     property bool _trimmed: false
     // Due for a refresh, which waits for the end of the list.
@@ -473,7 +475,12 @@ QtObject {
             shuffle: shuffle,
             hidden: hidden,
             period: period,
-            inSeason: inSeason
+            inSeason: inSeason,
+            seed: widgetId,
+            slots: _slots,
+            guard: function(callback) { return feed._deadline.guard(callback); },
+            later: function(ms, callback) { feed._deadline.later(ms, callback); },
+            retryMs: longestRetry
         });
         _load(source, function(batch) {
             _memory.look();
@@ -495,7 +502,7 @@ QtObject {
         _isRetryDue = false;
         loading = true;
         _standIn.listAsked();
-        Mix.nextBatch(source, _deadline.guard(function(err, batch) {
+        const answer = _deadline.guard(function(err, batch) {
             if (run !== _run) {
                 return;
             }
@@ -536,7 +543,8 @@ QtObject {
             _endOutage();
             // The server is there: a photo on screen that could not be looked up can be now.
             _records.lookUpOnScreen();
-        }));
+        });
+        Mix.nextBatch(source, answer, hidden);
     }
 
     function _checkKept(source, batch) {

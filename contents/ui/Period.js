@@ -45,7 +45,7 @@ function ranges(period, inSeason, now, oldestYear) {
 
     const found = [];
     // The season around New Year reaches into the year before and after.
-    const first = start === null ? oldestYear : start.getFullYear();
+    const first = (start === null ? oldestYear : start.getFullYear()) - 1;
     for (let year = first; year <= now.getFullYear() + 1; year++) {
         const middle = new Date(year, now.getMonth(), now.getDate()).getTime();
         const after = Math.max(middle - SEASON_DAYS * DAY_MS, start === null ? -Infinity : start.getTime());
@@ -74,21 +74,52 @@ function matches(taken, period, inSeason, now) {
     });
 }
 
-function _pick(slices, asked) {
-    const open = slices.filter(function(s) { return !s.done && !asked.includes(s); });
-    for (let i = open.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [open[i], open[j]] = [open[j], open[i]];
+// A number out of a text, the same every time
+function _hash(text) {
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) {
+        hash = (Math.imul(hash, 31) + text.charCodeAt(i)) | 0;
     }
-    return open.slice(0, YEARS_PER_BATCH);
+    // Stirred, so texts which differ at the end do not sort by it
+    hash = Math.imul(hash ^ hash >>> 16, 0x45d9f3b);
+    return (hash ^ hash >>> 16) >>> 0;
+}
+
+// The slices in an order by chance which the seed decides
+function ordered(slices, seed) {
+    const places = slices.map(function(slice, at) { return { slice: slice, place: _hash(seed + ":" + at) }; });
+    places.sort(function(a, b) { return a.place - b.place; });
+    return places.map(function(p) { return p.slice; });
+}
+
+// Slots for the requests of a season, shared by all which should keep to the limit together
+function slots() {
+    return { busy: 0, waiting: [] };
+}
+
+// Runs task(release) once a slot is free.
+function queue(slots, task) {
+    slots.waiting.push(task);
+    _drain(slots);
+}
+
+function _drain(slots) {
+    while (slots.busy < YEARS_PER_BATCH && slots.waiting.length > 0) {
+        slots.busy++;
+        slots.waiting.shift()(function() {
+            slots.busy--;
+            _drain(slots);
+        });
+    }
 }
 
 // As many from each list as from the others, at most `most`.
-function _even(lists, most) {
+function inTurns(lists, most) {
     const found = [];
-    const longest = Math.max(0, ...lists.map(function(list) { return list.length; }));
+    const full = lists.filter(Boolean);
+    const longest = Math.max(0, ...full.map(function(list) { return list.length; }));
     for (let i = 0; i < longest; i++) {
-        lists.forEach(function(list) {
+        full.forEach(function(list) {
             if (i < list.length && found.length < most) {
                 found.push(list[i]);
             }
@@ -97,34 +128,37 @@ function _even(lists, most) {
     return found;
 }
 
-// Reads the next photos of one stream which is limited: of a few years picked at random, and of
-// further ones while those have none.
+// Reads the next photos of one stream which is limited: of the next few years in the order of the
+// slices, and of further ones until there are `most`, or any where no number is wanted.
 // slices: [{ limits, next, done }]; ask(limits, next, callback(err, { photos, next, done }))
-// most: how many photos are wanted, evenly from the years
-// callback(err, { photos, apply() }); apply() moves the slices on.
+// callback(err, { photos, isCut, apply() }); apply() moves the slices on.
 function read(slices, ask, most, callback) {
     const asked = [];
     const answers = [];
     const lists = [];
+    let found = 0;
 
     function step() {
-        const picked = _pick(slices, asked);
+        const picked = slices.filter(function(s) { return !s.done && !asked.includes(s); })
+                             .slice(0, YEARS_PER_BATCH);
         let waiting = picked.length;
         let error = null;
-        if (waiting === 0 || lists.some(function(list) { return list.length > 0; })) {
-            callback(null, { photos: _even(lists, most), apply: function() {
+        const isEnough = most === Infinity ? found > 0 : found >= most;
+        if (waiting === 0 || isEnough) {
+            callback(null, { photos: inTurns(lists, most), isCut: found > most, apply: function() {
                 answers.forEach(function(a) { Object.assign(a.slice, a.state); });
             } });
             return;
         }
 
         picked.forEach(function(slice) {
-            asked.push(slice);
+            const at = asked.push(slice) - 1;
             ask(slice.limits, slice.next, function(err, answer) {
                 if (err) {
                     error = err;
                 } else {
-                    lists.push(answer.photos);
+                    found += answer.photos.length;
+                    lists[at] = answer.photos;
                     answers.push({ slice: slice, state: { next: answer.next, done: answer.done } });
                 }
                 if (--waiting > 0) {

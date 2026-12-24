@@ -157,7 +157,8 @@ FeedServerCase {
         const before = searched();
         list.reachedEnd();
         tryVerify(function() { return !list.loading; });
-        verify(searched() > before);
+        // A new round alone asks for nothing.
+        compare(searched(), before);
         compare(list.error, Errors.ErrorKind.NONE);
     }
 
