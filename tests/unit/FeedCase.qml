@@ -115,6 +115,16 @@ TestCase {
         feed._records._lookAgain.triggered();
     }
 
+    // The kept photos stand in for the list, as after an outage.
+    function useKept(feed) {
+        verify(feed._standIn.use());
+    }
+
+    // The server answers again, without a new list.
+    function serverAnswers(feed) {
+        feed._serverAnswers();
+    }
+
     // Lets a feed that never loaded ask again on refresh().
     function allowRefresh(feed) {
         feed._source = { streams: [] };

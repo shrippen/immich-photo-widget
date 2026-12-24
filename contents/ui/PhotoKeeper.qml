@@ -32,7 +32,7 @@ QtObject {
     // What shownId was shown with, see PhotoStore.keep; null when it must not be kept.
     property var _shown: null
     // What is kept, so nothing is written twice. Only this widget changes its rows.
-    // { "1a2b": { shown, info (JSON or null), favorite (or null) } }
+    // { "1a2b": { shown, info (JSON or null), favorite (or null), thumbhash (or "") } }
     property var _known: ({})
     property bool _isFull: false
     property double _replacedAt: 0
@@ -74,7 +74,7 @@ QtObject {
         const known = {};
         Store.photos(_widget).forEach(function(p) {
             known[p.id] = { shown: p.shown, info: p.info === null ? null : JSON.stringify(p.info),
-                            favorite: p.isFavorite };
+                            favorite: p.isFavorite, thumbhash: p.thumbhash };
         });
         _known = known;
         _isFull = false;
@@ -123,6 +123,10 @@ QtObject {
     // photo: see PhotoStore.keep
     function show(photo) {
         const isCopy = _copies[photo.id] === true;
+        if (isCopy) {
+            // A copy is the picture as kept, whatever the server has by now.
+            photo.thumbhash = "";
+        }
         shownId = photo.id;
         _shown = photo;
 
@@ -146,9 +150,14 @@ QtObject {
         }
     }
 
-    // Kept already: only its time now and then, and what is new about it.
+    // Kept already: only its time now and then, and what is new about it. Edited in Immich
+    // since, or kept without noting the picture: picture and details are replaced together.
     function _refresh(photo) {
         const known = _known[photo.id];
+        if (photo.thumbhash && photo.thumbhash !== known.thumbhash) {
+            _keep(photo, Store.WhenFull.REPLACE);
+            return;
+        }
         const now = Date.now();
         if (now - known.shown >= _touchAfter) {
             known.shown = now;
@@ -159,17 +168,28 @@ QtObject {
     }
 
     function _add(photo) {
-        const now = Date.now();
-        const isDue = now - _replacedAt >= _replaceEvery;
+        const isDue = Date.now() - _replacedAt >= _replaceEvery;
         if (_isFull && !isDue) {
             return;
         }
-        _known[photo.id] = { shown: now, info: photo.info === null ? null : JSON.stringify(photo.info),
-                             favorite: photo.favorite };
-        const marked = Object.assign({ mark: _mark }, photo);
+        _keep(photo, isDue ? Store.WhenFull.REPLACE : Store.WhenFull.SKIP);
+    }
+
+    // Details of another picture than this one stay out of its row, e.g. the faces after a crop.
+    function _fits(info, thumbhash) {
+        return info === null || !info.thumbhash || info.thumbhash === thumbhash;
+    }
+
+    // whenFull: see Store.WhenFull
+    function _keep(photo, whenFull) {
+        const now = Date.now();
+        const info = _fits(photo.info, photo.thumbhash) ? photo.info : null;
+        _known[photo.id] = { shown: now, info: info === null ? null : JSON.stringify(info),
+                             favorite: photo.favorite, thumbhash: photo.thumbhash };
+        const marked = Object.assign({ mark: _mark }, photo, { info: info });
 
         _queue(function() {
-            const kept = Store.keep(marked, now, isDue ? Store.WhenFull.REPLACE : Store.WhenFull.SKIP);
+            const kept = Store.keep(marked, now, whenFull);
             keeper._isFull = kept.outcome === Store.Outcome.FULL || kept.outcome === Store.Outcome.REPLACED;
             if (kept.outcome === Store.Outcome.REPLACED) {
                 keeper._replacedAt = now;
@@ -212,14 +232,15 @@ QtObject {
     // info or favorite: null while unknown
     function tell(assetId, info, favorite) {
         if (_shown !== null && _shown.id === assetId) {
-            _shown.info = info === null ? _shown.info : info;
+            _shown.info = info !== null && _fits(info, _shown.thumbhash) ? info : _shown.info;
             _shown.favorite = favorite === null ? _shown.favorite : favorite;
         }
         const known = _known[assetId];
         if (!known) {
             return;
         }
-        const text = info === null ? null : JSON.stringify(info);
+        const fitting = _fits(info, known.thumbhash) ? info : null;
+        const text = fitting === null ? null : JSON.stringify(fitting);
         const isNewInfo = text !== null && text !== known.info;
         const isNewHeart = favorite !== null && favorite !== known.favorite;
         if (!isNewInfo && !isNewHeart) {
@@ -228,7 +249,7 @@ QtObject {
         known.info = isNewInfo ? text : known.info;
         known.favorite = isNewHeart ? favorite : known.favorite;
         const widget = _widget;
-        _queue(function() { Store.tell(widget, assetId, info, favorite); });
+        _queue(function() { Store.tell(widget, assetId, fitting, favorite); });
     }
 
     // E.g. hidden or gone photos.
