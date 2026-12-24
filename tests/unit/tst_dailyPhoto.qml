@@ -107,15 +107,17 @@ TestCase {
         feed.destroy();
     }
 
-    // The widget was removed while a photo was on the way.
+    // The widget was removed while a photo was on the way. A slow one: destroy() takes effect only
+    // later, and a quick answer would still find the widget there.
     function test_removedWhileLoading() {
         failOnWarning(/TypeError|ReferenceError/);
         const feed = loadedFeed();
         const got = { count: 0 };
-        feed.loadPhoto("failing-one", function() { got.count++; });
+        feed.loadPhoto("slow-failing-one", function() { got.count++; });
         feed.destroy();
 
-        wait(500);
+        // Past the late answer of the server.
+        wait(1000);
         compare(got.count, 0);
     }
 

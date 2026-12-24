@@ -281,7 +281,7 @@ class Handler(BaseHTTPRequestHandler):
             time.sleep(SLOW_SECONDS)
         if name.startswith("missing"):
             return self.answer({"message": "Not found"}, 404)
-        if name.startswith("failing"):
+        if name.startswith(("failing", "slow-failing")):
             return self.answer({"message": "Internal server error"}, 500)
         if name.startswith("damaged"):
             return self.answer(b"no picture", mime="image/jpeg")
