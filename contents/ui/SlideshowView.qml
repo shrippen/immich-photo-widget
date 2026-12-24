@@ -85,7 +85,8 @@ Item {
 
     function _askAtEnd() {
         if (_ownPlace(_index + 1, 1) >= feed.photos.length) {
-            feed.reachedEnd();
+            // What is on screen or on its way stays, should the list begin anew.
+            feed.reachedEnd([_askedId, _askedSecond].filter(Boolean));
         }
     }
 

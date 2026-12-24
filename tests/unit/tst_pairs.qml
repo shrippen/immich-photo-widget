@@ -33,6 +33,20 @@ TestCase {
     Component { id: actionSets; PhotoActions {} }
     Component { id: controlSets; PhotoControls { width: test.wide; height: 360 } }
     Component { id: menus; PhotoMenu {} }
+    // A list that begins anew at its end, as shuffled ones do.
+    Component {
+        id: shuffledFeeds
+        PhotoFeed {
+            serverUrl: test.server
+            apiKey: "key"
+            kind: "people"
+            ids: ["models"]
+            useAll: true
+            shuffle: true
+            widgetId: "pairs-restart"
+            hidden: ["broad-b"]
+        }
+    }
     // Tells about photos as PhotoFeed does, and forgets like a new list after an edit.
     Component {
         id: tellingFeeds
@@ -464,6 +478,41 @@ TestCase {
         compare(seen(s.view), "tall-2");
         step(s.view, "advance", "broad-3");
         step(s.view, "advance", "tall-1+tall-2");
+    }
+
+    // ---- A list begun anew at its end ----
+
+    function change(query) {
+        const request = new XMLHttpRequest();
+        request.open("GET", server + "/api/change?" + query);
+        request.send();
+        tryCompare(request, "readyState", XMLHttpRequest.DONE);
+    }
+
+    function test_listBegunAnewKeepsWhatIsSeen_data() {
+        return [{ tag: "two", width: wide, count: 2 }, { tag: "one", width: narrow, count: 1 }];
+    }
+
+    // What is seen has left the source, but not the server: it stays until its turn is over.
+    function test_listBegunAnewKeepsWhatIsSeen(data) {
+        change("");
+        const feed = createTemporaryObject(shuffledFeeds, test);
+        tryVerify(function() { return feed.photos.length === 2; });
+        const view = createTemporaryObject(views, test, { feed: feed, width: data.width });
+        made = [view, feed];
+        tryVerify(function() { return seen(view).split("+").length === data.count && !feed.loading; });
+        feed.refresh();
+
+        const spy = createTemporaryObject(spies, test, { target: feed, signalName: "refreshed" });
+        const next = data.count === 2 ? view.shownId : feed.photos[1].id;
+        change("removed=" + next);
+        // The end: the pair again, or the last one.
+        data.count === 2 ? view.advance() : view.showPhoto(next);
+        tryVerify(function() { return view.shownId === next; });
+        const before = seen(view);
+        tryCompare(spy, "count", 1);
+        compare(seen(view), before);
+        change("");
     }
 
     // ---- What Immich tells of the shape ----
