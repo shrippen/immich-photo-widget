@@ -2,7 +2,7 @@ import QtQuick
 
 import "ErrorKinds.js" as Errors
 
-/** One photo after the other; it can be paused. */
+/** One photo after the other; it can be paused, and it can rest, e.g. on battery. */
 Item {
     id: slideshowView
 
@@ -16,6 +16,10 @@ Item {
     // There is another photo to go to; the one on screen need not be in the list any more.
     readonly property bool canBrowse: feed.photos.some(function(p) { return p.id !== fader.shownId; })
     property bool paused: false
+    // No change of photos for now; the user's pause is another matter.
+    property bool isResting: false
+    // The photo on screen may stay for long.
+    readonly property bool _isHeld: paused || isResting
     // The longest a pause leaves a missing photo missing, in seconds.
     readonly property int catchUpSeconds: 30
 
@@ -29,11 +33,14 @@ Item {
     property string _goneId: ""
     // The photo last asked for: the one on its way while the fader is busy.
     property string _askedId: ""
+    // A turn came due while resting; it is made once afterwards.
+    property bool _isDue: false
 
     readonly property Lifetime _life: Lifetime {}
 
     function togglePause() {
         paused = !paused;
+        _isDue = false;
     }
 
     // Shows this one now and goes on from there.
@@ -53,8 +60,25 @@ Item {
 
     // The next turn counts from now; restart() alone would end a pause.
     function _awaitTurn() {
+        _isDue = false;
         if (!paused) {
             slideshowTimer.restart();
+        }
+    }
+
+    // The time of a photo goes on in a rest, or rests shorter than it would put off every turn.
+    function _takeTurn() {
+        if (isResting) {
+            _isDue = true;
+            return;
+        }
+        advance();
+    }
+
+    onIsRestingChanged: {
+        if (!isResting && _isDue) {
+            _isDue = false;
+            advance();
         }
     }
 
@@ -153,8 +177,8 @@ Item {
         }
 
         const current = photos.findIndex(function(p) { return p.id === fader.shownId; });
-        // In a pause the photo on screen stays until the user goes on.
-        _isLost = current < 0 && paused && fader.shownId !== "";
+        // A held photo stays until the user or the next turn goes on.
+        _isLost = current < 0 && _isHeld && fader.shownId !== "";
         if (_isLost) {
             _index = _following(before, fader.shownId, 1);
             return;
@@ -220,9 +244,9 @@ Item {
         function onPhotoDue() {
             slideshowView._retryFailed();
         }
-        // Where the photo would stand for long: in a pause, or with no other to turn to.
+        // Where the photo would stand for long: held, or with no other to turn to.
         function onRefreshed() {
-            if (slideshowView.paused || !slideshowView.canBrowse) {
+            if (slideshowView._isHeld || !slideshowView.canBrowse) {
                 slideshowView._checkShown();
             }
         }
@@ -252,14 +276,15 @@ Item {
         interval: slideshowView.intervalSeconds * 1000
         repeat: true
         running: !slideshowView.paused && slideshowView.feed.photos.length > 0
-        onTriggered: slideshowView.advance()
+        onTriggered: slideshowView._takeTurn()
     }
 
-    // A pause holds the change of photos only: one that could not be shown is still fetched.
+    // A held change holds that only: a photo that could not be shown is still fetched.
     Timer {
         interval: Math.min(slideshowView.intervalSeconds, slideshowView.catchUpSeconds) * 1000
         repeat: true
-        running: slideshowView.paused && slideshowView.feed.photos.length > 0
+        running: slideshowView._isHeld && !slideshowView.feed.isUnwatched
+                 && slideshowView.feed.photos.length > 0
                  && (fader.shownId === "" || fader.failedId !== "")
         onTriggered: slideshowView._catchUp()
     }

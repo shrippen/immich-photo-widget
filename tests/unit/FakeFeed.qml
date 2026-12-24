@@ -16,6 +16,7 @@ QtObject {
     property var archived: []
     property string photoError: ""
     property string error: ""
+    property bool isUnwatched: false
 
     signal photoDue()
     signal refreshed()
