@@ -120,6 +120,7 @@ KCM.SimpleKCM {
     property var    cfg_hiddenPhotos:      []
     property string cfg_frameStyle:        "rounded"
     property int    cfg_dailyResetHour:    0
+    property bool   cfg_pauseOnBattery:    false
 
     // cfg_*Default stubs — Plasma injects these alongside cfg_* properties
     property string cfg_serverUrlDefault:        ""
@@ -142,4 +143,5 @@ KCM.SimpleKCM {
     property var    cfg_hiddenPhotosDefault:     []
     property string cfg_frameStyleDefault:       "rounded"
     property int    cfg_dailyResetHourDefault:   0
+    property bool   cfg_pauseOnBatteryDefault:   false
 }

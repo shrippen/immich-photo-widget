@@ -28,6 +28,9 @@ QtObject {
     property bool keepsPlace: true
     // Ids of photos this widget never shows.
     property var hidden: []
+    // Nobody looks: the timers' turns and the question whether the server is back wait, and each
+    // one that came is made up once.
+    property bool isUnwatched: false
     // Tells the kept photos of several widgets apart.
     property string widgetId: ""
 
@@ -82,6 +85,10 @@ QtObject {
     property var _again: null
     // A photo has already brought the next try forward, since the list last loaded.
     property bool _hurried: false
+    property bool _isRetryDue: false
+    property bool _isRefreshDue: false
+    property bool _isLookDue: false
+    property bool _isProbeDue: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
 
@@ -98,7 +105,13 @@ QtObject {
 
     readonly property Timer _retry: Timer {
         interval: feed.firstRetry
-        onTriggered: feed._tryAgain()
+        onTriggered: {
+            if (feed.isUnwatched) {
+                feed._isRetryDue = true;
+                return;
+            }
+            feed._tryAgain();
+        }
     }
 
     readonly property Deadline _deadline: Deadline {
@@ -111,7 +124,13 @@ QtObject {
         interval: feed.refreshSeconds * 1000
         repeat: true
         running: feed._all.length > 0
-        onTriggered: feed.refresh()
+        onTriggered: {
+            if (feed.isUnwatched) {
+                feed._isRefreshDue = true;
+                return;
+            }
+            feed.refresh();
+        }
     }
 
     readonly property ServerWatch _watch: ServerWatch {
@@ -132,8 +151,11 @@ QtObject {
     readonly property Timer _lookAgain: Timer {
         interval: feed.firstRetry
         onTriggered: {
-            interval = Math.min(interval * 2, feed.longestRetry);
-            feed.lookUp(feed._onScreen);
+            if (feed.isUnwatched) {
+                feed._isLookDue = true;
+                return;
+            }
+            feed._tryLookAgain();
         }
     }
 
@@ -145,6 +167,30 @@ QtObject {
     function _unhidden(list) {
         return hidden.length === 0
             ? list : list.filter(function(p) { return !feed.hidden.includes(p.id); });
+    }
+
+    onIsUnwatchedChanged: {
+        if (isUnwatched) {
+            return;
+        }
+        if (_isRetryDue) {
+            _isRetryDue = false;
+            _tryAgain();
+        }
+        // Does nothing while the retry loads.
+        if (_isRefreshDue) {
+            _isRefreshDue = false;
+            refresh();
+        }
+        if (_isLookDue) {
+            _isLookDue = false;
+            _tryLookAgain();
+        }
+        // Does nothing while a list is on its way: that one tells.
+        if (_isProbeDue) {
+            _isProbeDue = false;
+            _probe();
+        }
     }
 
     // Goes on loading while all photos loaded so far are hidden.
@@ -170,11 +216,19 @@ QtObject {
         _again();
     }
 
+    function _tryLookAgain() {
+        _lookAgain.interval = Math.min(_lookAgain.interval * 2, longestRetry);
+        lookUp(_onScreen);
+    }
+
     // Starts over with the current settings.
     function reload() {
         _run++;
         _retry.stop();
         _retry.interval = firstRetry;
+        _isRetryDue = false;
+        _isRefreshDue = false;
+        _isLookDue = false;
         _lookAgain.stop();
         _lookAgain.interval = firstRetry;
         _hurried = false;
@@ -334,6 +388,10 @@ QtObject {
         if (loading || _keeper.standIn === null || _keeper.standIn.length === 0) {
             return;
         }
+        if (isUnwatched) {
+            _isProbeDue = true;
+            return;
+        }
         _watch.ask(_keeper.shownId || _keeper.standIn[0].id, function(err) {
             if (feed.loading || feed._keeper.standIn === null || err && Errors.isOutage(err.kind)) {
                 return;
@@ -484,10 +542,10 @@ QtObject {
 
     // callback(faces), once, as soon as the photo was looked up, see Framing.
     function askFaces(assetId, callback) {
-        // Without faces their request failed, or the photo was kept before there were any: ask
-        // anew, but not a server that is away.
+        // Without faces their request failed or was refused, or the photo was kept before there were
+        // any: ask anew, but not a server that is away, nor while the key may not read them.
         const known = _infos[assetId];
-        if (known && (known.faces || _keeper.standIn !== null)) {
+        if (known && (known.faces || _keeper.standIn !== null || _faces === API.Faces.SKIP)) {
             callback(known.faces || []);
             return;
         }
@@ -635,6 +693,7 @@ QtObject {
         const asked = _changes;
         // This is the next try.
         _retry.stop();
+        _isRetryDue = false;
         loading = true;
         _watch.listAsked();
         Source.nextBatch(source, _deadline.guard(function(err, batch) {

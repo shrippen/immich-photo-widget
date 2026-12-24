@@ -88,6 +88,8 @@ Item {
             }
             // A fade still running would show the image that loads now.
             fade.complete();
+            // Unseen until it fades in: with no photo above it, it would show before its cut is set.
+            fader._back.opacity = 0;
             // Emptied first: the same address again would not load again.
             fader._back.source = "";
             fader._back.source = dataUri;

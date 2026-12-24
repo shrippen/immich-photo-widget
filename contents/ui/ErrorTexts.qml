@@ -6,105 +6,202 @@ import "ErrorKinds.js" as Errors
 QtObject {
     readonly property RightTexts _rights: RightTexts {}
 
+    // In a row: the same as its text, or as what refusal says.
+    readonly property string _asText: ""
+    readonly property string _asRefusal: ""
+
+    // What several rows say.
+    readonly property string _serverProblem: i18n("Server problem")
+    readonly property string _serverIcon: "network-server-database"
+    readonly property string _triesAgain: i18n("The widget tries again by itself.")
+    readonly property string _noImmich: i18n("There is no working Immich server at this address. Please check it.")
+    readonly property string _serverBroken: i18n("The photo server has a problem. Please try again later.")
+
+    // One row per kind of error, each with every field:
+    //   title, icon    heading and Breeze icon of the widget's message
+    //   text           what is wrong and what to do
+    //   sentence       the one sentence below the heading: there is little room in the widget
+    //   settings       for somebody in the settings, who can correct address and key right there
+    //   list           for the lists of albums and people: the address is right, but nothing tries again
+    //   setup          in the setup, whose button is named otherwise
+    //   needsSettings  only a change in the settings helps
+    readonly property var _rows: ({
+        [Errors.ErrorKind.NONE]: {
+            title: _serverProblem,
+            icon: _serverIcon,
+            text: _triesAgain,
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: false
+        },
+        [Errors.ErrorKind.UNREACHABLE]: {
+            title: i18n("No connection"),
+            icon: "network-disconnect",
+            text: i18n("The photo server does not answer. Is this computer online?"),
+            sentence: i18n("The photo server does not answer. The photos come back by themselves."),
+            settings: i18n("The photo server does not answer. Please check the address. At home it often starts with “http://”."),
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: false
+        },
+        [Errors.ErrorKind.KEY]: {
+            title: i18n("Access refused"),
+            icon: "dialog-password",
+            text: i18n("The photo server does not accept the API key. Please connect again in the settings."),
+            sentence: i18n("Please connect again in the settings."),
+            settings: i18n("The photo server does not know this API key. Please copy it again."),
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: true
+        },
+        [Errors.ErrorKind.PERMISSION]: {
+            title: i18n("Not allowed"),
+            icon: "object-locked",
+            text: i18n("The API key may not show these photos. The settings list the permissions it needs."),
+            sentence: i18n("The settings list what the API key must be allowed to do."),
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: true
+        },
+        [Errors.ErrorKind.NOT_OWN]: {
+            title: _serverProblem,
+            icon: _serverIcon,
+            text: _triesAgain,
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: false
+        },
+        [Errors.ErrorKind.GONE]: {
+            title: i18n("Selection is gone"),
+            icon: "dialog-warning",
+            text: _triesAgain,
+            sentence: i18n("Please choose something else in the settings."),
+            settings: _noImmich,
+            list: _serverBroken,
+            setup: _asRefusal,
+            needsSettings: true
+        },
+        [Errors.ErrorKind.SERVER]: {
+            title: _serverProblem,
+            icon: _serverIcon,
+            text: _triesAgain,
+            sentence: _asText,
+            settings: _noImmich,
+            list: _serverBroken,
+            setup: _asRefusal,
+            needsSettings: false
+        },
+        [Errors.ErrorKind.NOT_CONNECTED]: {
+            title: i18n("Not connected yet"),
+            icon: "network-connect",
+            text: i18n("Connect to your photo server in the settings to see your photos here."),
+            sentence: _asText,
+            settings: i18n("No key is stored for this photo server. Please paste your API key."),
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: true
+        },
+        [Errors.ErrorKind.NO_ALBUM]: {
+            title: i18n("No album chosen"),
+            icon: "folder-pictures",
+            text: i18n("Please choose an album in the settings."),
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: true
+        },
+        [Errors.ErrorKind.NO_PERSON]: {
+            title: i18n("No person chosen"),
+            icon: "user-identity",
+            text: i18n("Please choose a person in the settings."),
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: true
+        },
+        [Errors.ErrorKind.EMPTY]: {
+            title: i18n("No photos yet"),
+            icon: "image-x-generic",
+            text: i18n("New photos appear here by themselves."),
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: false
+        },
+        [Errors.ErrorKind.ALL_HIDDEN]: {
+            title: i18n("All photos hidden"),
+            icon: "view-hidden",
+            text: i18n("You hid every photo here. The button shows them again."),
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: false
+        },
+        [Errors.ErrorKind.LOCKED]: {
+            title: i18n("Wallet locked"),
+            icon: "wallet-closed",
+            text: i18n("The KDE wallet with the API key is locked. Please unlock it and try again."),
+            sentence: i18n("Please unlock the KDE wallet and try again."),
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: false
+        },
+        [Errors.ErrorKind.NOT_STORED]: {
+            title: _serverProblem,
+            icon: _serverIcon,
+            text: i18n("The API key could not be saved. Please unlock the KDE wallet and press “Connect” again."),
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: i18n("The key could not be saved. Please unlock the KDE wallet and press “Next” again."),
+            needsSettings: false
+        },
+        [Errors.ErrorKind.PLAIN_ONLY]: {
+            title: _serverProblem,
+            icon: _serverIcon,
+            text: _triesAgain,
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: false
+        },
+        [Errors.ErrorKind.MOVED]: {
+            title: _serverProblem,
+            icon: _serverIcon,
+            text: _triesAgain,
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: false
+        }
+    })
+
     function text(kind) {
-        switch (kind) {
-        case Errors.ErrorKind.UNREACHABLE:
-            return i18n("The photo server does not answer. Is this computer online?");
-        case Errors.ErrorKind.KEY:
-            return i18n("The photo server does not accept the API key. Please connect again in the settings.");
-        case Errors.ErrorKind.PERMISSION:
-            return i18n("The API key may not show these photos. The settings list the permissions it needs.");
-        case Errors.ErrorKind.NOT_CONNECTED:
-            return i18n("Connect to your photo server in the settings to see your photos here.");
-        case Errors.ErrorKind.NO_ALBUM:
-            return i18n("Please choose an album in the settings.");
-        case Errors.ErrorKind.NO_PERSON:
-            return i18n("Please choose a person in the settings.");
-        case Errors.ErrorKind.EMPTY:
-            return i18n("New photos appear here by themselves.");
-        case Errors.ErrorKind.ALL_HIDDEN:
-            return i18n("You hid every photo here. The button shows them again.");
-        case Errors.ErrorKind.LOCKED:
-            return i18n("The KDE wallet with the API key is locked. Please unlock it and try again.");
-        case Errors.ErrorKind.NOT_STORED:
-            return i18n("The API key could not be saved. Please unlock the KDE wallet and press “Connect” again.");
-        default:
-            return i18n("The widget tries again by itself.");
-        }
+        return _rows[kind].text;
     }
 
-    // Heading of the widget's message.
     function title(kind) {
-        switch (kind) {
-        case Errors.ErrorKind.UNREACHABLE:
-            return i18n("No connection");
-        case Errors.ErrorKind.KEY:
-            return i18n("Access refused");
-        case Errors.ErrorKind.PERMISSION:
-            return i18n("Not allowed");
-        case Errors.ErrorKind.GONE:
-            return i18n("Selection is gone");
-        case Errors.ErrorKind.NOT_CONNECTED:
-            return i18n("Not connected yet");
-        case Errors.ErrorKind.NO_ALBUM:
-            return i18n("No album chosen");
-        case Errors.ErrorKind.NO_PERSON:
-            return i18n("No person chosen");
-        case Errors.ErrorKind.EMPTY:
-            return i18n("No photos yet");
-        case Errors.ErrorKind.ALL_HIDDEN:
-            return i18n("All photos hidden");
-        case Errors.ErrorKind.LOCKED:
-            return i18n("Wallet locked");
-        default:
-            return i18n("Server problem");
-        }
+        return _rows[kind].title;
     }
 
-    // Breeze icon of the widget's message.
     function icon(kind) {
-        switch (kind) {
-        case Errors.ErrorKind.UNREACHABLE:
-            return "network-disconnect";
-        case Errors.ErrorKind.KEY:
-            return "dialog-password";
-        case Errors.ErrorKind.PERMISSION:
-            return "object-locked";
-        case Errors.ErrorKind.GONE:
-            return "dialog-warning";
-        case Errors.ErrorKind.NOT_CONNECTED:
-            return "network-connect";
-        case Errors.ErrorKind.NO_ALBUM:
-            return "folder-pictures";
-        case Errors.ErrorKind.NO_PERSON:
-            return "user-identity";
-        case Errors.ErrorKind.EMPTY:
-            return "image-x-generic";
-        case Errors.ErrorKind.ALL_HIDDEN:
-            return "view-hidden";
-        case Errors.ErrorKind.LOCKED:
-            return "wallet-closed";
-        default:
-            return "network-server-database";
-        }
+        return _rows[kind].icon;
     }
 
-    // The one sentence below the heading: there is little room in the widget.
     function sentence(kind) {
-        switch (kind) {
-        case Errors.ErrorKind.UNREACHABLE:
-            return i18n("The photo server does not answer. The photos come back by themselves.");
-        case Errors.ErrorKind.KEY:
-            return i18n("Please connect again in the settings.");
-        case Errors.ErrorKind.PERMISSION:
-            return i18n("The settings list what the API key must be allowed to do.");
-        case Errors.ErrorKind.GONE:
-            return i18n("Please choose something else in the settings.");
-        case Errors.ErrorKind.LOCKED:
-            return i18n("Please unlock the KDE wallet and try again.");
-        default:
-            return text(kind);
-        }
+        return _rows[kind].sentence || text(kind);
     }
 
     // In place of the sentence of an outage, where a new key took the kept photos.
@@ -141,34 +238,20 @@ QtObject {
         return settingsText(error.kind);
     }
 
-    // The same for somebody in the settings, who can correct address and key right there.
+    // The same in the setup.
+    function setupRefusal(error) {
+        return _rows[error.kind].setup || refusal(error);
+    }
+
     function settingsText(kind) {
-        switch (kind) {
-        case Errors.ErrorKind.NOT_CONNECTED:
-            return i18n("No key is stored for this photo server. Please paste your API key.");
-        case Errors.ErrorKind.KEY:
-            return i18n("The photo server does not know this API key. Please copy it again.");
-        case Errors.ErrorKind.UNREACHABLE:
-            return i18n("The photo server does not answer. Please check the address. At home it often starts with “http://”.");
-        case Errors.ErrorKind.GONE:
-        case Errors.ErrorKind.SERVER:
-            return i18n("There is no working Immich server at this address. Please check it.");
-        default:
-            return text(kind);
-        }
+        return _rows[kind].settings || text(kind);
     }
 
-    // The same for the lists of albums and people: the address is right, but nothing tries again.
     function listText(kind) {
-        if (kind === Errors.ErrorKind.GONE || kind === Errors.ErrorKind.SERVER) {
-            return i18n("The photo server has a problem. Please try again later.");
-        }
-        return text(kind);
+        return _rows[kind].list || text(kind);
     }
 
-    // True when only a change in the settings helps.
     function needsSettings(kind) {
-        return [Errors.ErrorKind.KEY, Errors.ErrorKind.PERMISSION, Errors.ErrorKind.GONE, Errors.ErrorKind.NOT_CONNECTED,
-                Errors.ErrorKind.NO_ALBUM, Errors.ErrorKind.NO_PERSON].includes(kind);
+        return _rows[kind].needsSettings;
     }
 }

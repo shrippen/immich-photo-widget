@@ -85,6 +85,22 @@ TestCase {
         feed._source.settings.server = url;
     }
 
+    // Instead of waiting for the next look for new photos.
+    function refreshNow(feed) {
+        feed._refresh.triggered();
+    }
+
+    // Waits to ask about the photo on screen again.
+    function isLookingAgain(feed) {
+        return feed._lookAgain.running;
+    }
+
+    // Instead of waiting for that.
+    function lookNow(feed) {
+        feed._lookAgain.stop();
+        feed._lookAgain.triggered();
+    }
+
     // Lets a feed that never loaded ask again on refresh().
     function allowRefresh(feed) {
         feed._source = { streams: [] };

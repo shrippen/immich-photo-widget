@@ -484,9 +484,9 @@ function readPhoto(server, key, assetId, faces, callback) {
     });
 }
 
-// callback(boxes, isRefused), see Framing; boxes are null when the request failed. Up to v2 the
-// record has the faces; from v3 on they are asked for on their own, with the right face.read. A
-// key without it has none.
+// callback(boxes, isRefused), see Framing; boxes are null when they could not be asked for. Up to
+// v2 the record has the faces; from v3 on they are asked for on their own, with the right
+// face.read.
 function _readFaces(server, key, asset, faces, callback) {
     if (Array.isArray(asset.unassignedFaces)) {
         const named = (asset.people || []).reduce(function(all, p) { return all.concat(p.faces || []); }, []);
@@ -494,14 +494,14 @@ function _readFaces(server, key, asset, faces, callback) {
         return;
     }
     if (faces === Faces.SKIP) {
-        callback([], false);
+        callback(null, false);
         return;
     }
 
     const request = { server: server, key: key, path: "faces?id=" + asset.id, accept: "application/json" };
     _sendOnce(request, function(xhr) { return _boxes(JSON.parse(xhr.responseText)); }, function(err, boxes) {
         const isRefused = !!err && err.kind === Errors.ErrorKind.PERMISSION;
-        callback(isRefused ? [] : boxes, isRefused);
+        callback(boxes, isRefused);
     });
 }
 
