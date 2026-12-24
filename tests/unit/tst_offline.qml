@@ -6,6 +6,7 @@ import "../../contents/ui"
 import "../../contents/ui/ImmichApi.js" as API
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/DailyStore.js" as DailyStore
+import "../../contents/ui/PhotoStore.js" as Store
 
 // The server or the network is away: the photos shown before go on, also after a restart.
 FeedCase {
@@ -350,5 +351,34 @@ FeedCase {
         wait(200);
         compare(stale.length, 0);
         compare(DailyStore.load(widget, s.feed.chosenSource, DailyStore.dayOf(new Date(), 0)), "");
+    }
+
+    function keptIds(source) {
+        return Store.photos(server + " " + source).map(function(p) { return p.id; }).sort().join();
+    }
+
+    // Gone at the server, and shown by no list since: asked about, without a word in the log.
+    function test_goneMeanwhile() {
+        setWidget();
+        seen(6);
+        change("deleted=favorite-0000&trashed=favorite-0001&archived=favorite-0002"
+               + "&locked=favorite-0003&removed=favorite-0004");
+        failOnWarning(/Immich Photo Widget/);
+        const feed = newFeed();
+        tryVerify(function() { return keptIds("favorites") === "favorite-0004,favorite-0005"; });
+        verify(feed.photos.length > 0);
+    }
+
+    // A list read to its end tells by itself what has left.
+    function test_leftACompleteList() {
+        setWidget();
+        const album = { kind: "album", ids: ["shared"] };
+        seen(2, album);
+        compare(keptIds("album shared"), "daughters,own");
+        change("removed=daughters");
+        const before = requests().length;
+        newFeed(album);
+        tryVerify(function() { return keptIds("album shared") === "own"; });
+        compare(requests().slice(before).filter(function(p) { return p.includes("assets/daughters"); }).length, 0);
     }
 }

@@ -5,7 +5,7 @@ import "ImmichApi.js" as API
 
 /**
  * Asks the server about single photos for a PhotoFeed, one question at a time and without a word
- * in the error log: whether it is there at all.
+ * in the error log: whether it is there at all, and whether kept photos are still shown there.
  *
  *   PhotoFeed ─► ServerWatch ─► ImmichApi, guarded by a Deadline
  */
@@ -23,10 +23,14 @@ QtObject {
     readonly property int longestPause: 30000
     // A server that accepts but says nothing is as good as away.
     readonly property int silentAfter: 5000
+    // How often the same kept photos are asked about.
+    readonly property int verifyEvery: 24 * 60 * 60 * 1000
 
     property bool _isAsking: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
+    property var _unsure: []
+    property double _verifiedAt: 0
 
     readonly property Deadline _deadline: Deadline {
         limit: watch.silentAfter
@@ -51,6 +55,8 @@ QtObject {
     function reset() {
         _run++;
         _isAsking = false;
+        _unsure = [];
+        _verifiedAt = 0;
         restart();
     }
 
@@ -67,6 +73,41 @@ QtObject {
             }
             watch._isAsking = false;
             callback(err);
+        }));
+    }
+
+    // Asks about these one after the other, at most once a day; gone(id) for each that is not
+    // shown any more.
+    function verify(assetIds, gone) {
+        if (_unsure.length > 0 || Date.now() - _verifiedAt < verifyEvery) {
+            return;
+        }
+        _verifiedAt = Date.now();
+        _unsure = assetIds;
+        _verifyNext(gone);
+    }
+
+    function _verifyNext(gone) {
+        if (_unsure.length === 0) {
+            return;
+        }
+        const run = _run;
+        const id = _unsure[0];
+        API.checkPhoto(server, key, id, _deadline.guard(function(err) {
+            if (run !== watch._run) {
+                return;
+            }
+            // Without the server or the key nothing is learned: the next list tries again.
+            if (err && (Errors.isOutage(err.kind) || err.kind === Errors.ErrorKind.KEY)) {
+                watch._unsure = [];
+                watch._verifiedAt = 0;
+                return;
+            }
+            watch._unsure = watch._unsure.slice(1);
+            if (err && err.kind === Errors.ErrorKind.GONE) {
+                gone(id);
+            }
+            watch._verifyNext(gone);
         }));
     }
 }

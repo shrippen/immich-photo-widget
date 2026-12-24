@@ -107,6 +107,11 @@ QtObject {
         });
     }
 
+    // The ids kept of the claimed source.
+    function ids() {
+        return Object.keys(_known);
+    }
+
     // The data URI of a kept photo to show, or "".
     function copy(source, assetId) {
         _write();
