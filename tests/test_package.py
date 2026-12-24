@@ -221,6 +221,16 @@ class PackageScript(unittest.TestCase):
         with zipfile.ZipFile(self.pack()) as package:
             self.assertNotIn("contents/stray.txt", package.namelist())
 
+    def test_no_demo(self):
+        """The demo for the screenshots is internal: no file of demo/ and none of its code."""
+        with zipfile.ZipFile(self.pack()) as package:
+            names = package.namelist()
+            code = b"".join(package.read(n) for n in names if n.endswith((".qml", ".js", ".json", ".xml")))
+        own = {f.name for f in (ROOT / "demo").iterdir()} - {"KeyStore.qml"}
+        self.assertEqual(own & {Path(n).name for n in names}, set())
+        self.assertNotIn(b"DemoShots", code)
+        self.assertNotIn(b'callback(true, "demo")', code)
+
     def test_holds_its_icon(self):
         # Plasma reads "/icons/x.svg" as a file below contents/ of the package.
         self.assertTrue(PLUGIN["Icon"].startswith("/"), PLUGIN["Icon"])
