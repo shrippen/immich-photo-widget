@@ -576,6 +576,12 @@ msgstr "Вы скрыли здесь все фото. Кнопка вернёт 
 msgid "View large"
 msgstr "Смотреть крупно"
 
+msgid "View the first photo large"
+msgstr "Смотреть первое фото крупно"
+
+msgid "View the second photo large"
+msgstr "Смотреть второе фото крупно"
+
 msgid "Close"
 msgstr "Закрыть"
 

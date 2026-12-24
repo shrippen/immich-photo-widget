@@ -27,9 +27,10 @@ Item {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
     }
 
-    function _enlarge() {
+    // at: where the click was; of two photos that one opens.
+    function _enlarge(at) {
         if (actions.hasPhoto && !covered) {
-            actions.showLarge();
+            actions.showLarge(halves.photoAt(at.x));
         }
     }
 
@@ -38,7 +39,7 @@ Item {
     TapHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
         acceptedButtons: Qt.LeftButton
-        onTapped: controls._enlarge()
+        onTapped: controls._enlarge(point.position)
     }
 
     // A first touch shows the bar, the next one opens the photo.
@@ -55,7 +56,7 @@ Item {
         onTapped: {
             bar.reveal();
             if (!isFirst) {
-                controls._enlarge();
+                controls._enlarge(point.position);
             }
         }
     }
@@ -65,7 +66,8 @@ Item {
         // Gone where a message or the note at the top lies, or where the widget is too low.
         opacity: !controls.covered && height <= controls.height
                  && (!note.visible || note.y + note.height <= y + textTop) ? 1 : 0
-        info: controls.actions.info
+        // Two photos have a line each, see PairControls.
+        info: controls.actions.isPair ? null : controls.actions.info
         detail: controls.detail
         showDateAndPlace: controls.actions.settings.showDateAndPlace === true
         showPeople: controls.actions.settings.showPeople === true
@@ -73,6 +75,17 @@ Item {
         // Above the bar and the corner note.
         bottomRoom: Math.max(controls.bottomTaken, controls.barSpace)
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+    }
+
+    PairControls {
+        id: halves
+        anchors.fill: parent
+        visible: controls.actions.isPair && !controls.covered
+        actions: controls.actions
+        detail: controls.detail
+        cornerRadius: controls.cornerRadius
+        bottomRoom: caption.bottomRoom
+        topTaken: note.visible ? note.y + note.height : 0
     }
 
     PhotoBar {

@@ -31,13 +31,13 @@ QtObject {
         PlasmaCore.Action {
             text: menu.actions.isFavorite ? i18n("Remove from favorites") : i18n("Add to favorites")
             icon.name: menu.actions.isFavorite ? "love" : "love-symbolic"
-            visible: menu.actions.hasPhoto
+            visible: menu.actions.hasPhoto && !menu.actions.isPair
             onTriggered: menu.actions.toggleFavorite()
         },
         PlasmaCore.Action {
             text: i18n("Don't show this photo again")
             icon.name: "view-hidden"
-            visible: menu.actions.hasPhoto
+            visible: menu.actions.hasPhoto && !menu.actions.isPair
             onTriggered: menu.actions.hide()
         },
         PlasmaCore.Action {
