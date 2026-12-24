@@ -25,11 +25,9 @@ SettingsPage {
         id: serverLink
     }
 
-    // The page scrolls along, so that the item with the focus is in view as a whole.
-    function _reveal(item) {
-        const top = item.mapToItem(photosPage.flickable.contentItem, 0, 0).y;
-        const lowest = top + item.height - photosPage.flickable.height;
-        photosPage.flickable.contentY = Math.min(top, Math.max(photosPage.flickable.contentY, lowest));
+    FocusReveal {
+        id: focusReveal
+        flickable: photosPage.flickable
     }
 
     // ------------------------------------------------------------------
@@ -67,7 +65,7 @@ SettingsPage {
             idText: cfg_albumId
             names: cfg_albumName
             onFocused: function(tile) {
-                photosPage._reveal(tile);
+                focusReveal.show(tile);
             }
             onChosen: function(idText, names) {
                 cfg_albumId = idText;
@@ -84,7 +82,7 @@ SettingsPage {
             idText: cfg_personId
             names: cfg_personName
             onFocused: function(tile) {
-                photosPage._reveal(tile);
+                focusReveal.show(tile);
             }
             onChosen: function(idText, names) {
                 cfg_personId = idText;

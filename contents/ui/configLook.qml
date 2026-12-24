@@ -16,6 +16,10 @@ SettingsPage {
         tile.clicked();
     }
 
+    FocusReveal {
+        flickable: lookPage.flickable
+    }
+
     ColumnLayout {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         spacing: Kirigami.Units.largeSpacing
