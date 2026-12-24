@@ -71,6 +71,7 @@ Vorschlag: ein gemeinsamer Baustein „Quelle und Auswahl“, den beide Seiten z
 Beleg: `contents/ui/configPhotos.qml:14-16`, `:48-88`; `contents/ui/SetupPhotosStep.qml:54-103`; `contents/ui/SetupView.qml:38-44`; `contents/ui/SettingsPage.qml:48`.
 
 ### 7. Zwei Testdateien stoßen an die erlaubte Länge
+Behoben: #63
 Eine Datei darf höchstens 800 Zeilen haben. Die Tests der großen Ansicht haben 799, die der Einrichtung 786. Der nächste Test dort lässt die automatische Prüfung scheitern, mitten in einer anderen Aufgabe.
 
 Teurer wird: jede Fehlerbehebung an der großen Ansicht oder der Einrichtung, weil jede einen neuen Test verlangt.
