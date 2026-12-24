@@ -9,6 +9,19 @@ import "FrameStyles.js" as Frames
 SettingsPage {
     id: lookPage
 
+    readonly property var _frames: [
+        { style: Frames.Frame.ROUNDED, name: i18n("Rounded corners, no frame") },
+        { style: Frames.Frame.PLASMA, name: i18n("Plasma frame") },
+        { style: Frames.Frame.PASSEPARTOUT, name: i18n("Passepartout") }
+    ]
+    // How wide a tile must be: its longest word unbroken, and a name on two lines.
+    readonly property real _tileRoom: KanteStyle.unit(20) + Math.max(..._frames.map(function(frame) {
+        const words = frame.name.split(/[ -]/).map(function(word) { return nameMetrics.advanceWidth(word); });
+        return Math.max(nameMetrics.advanceWidth(frame.name) * _twoLines, ...words);
+    }))
+    // Of its length, what a name needs in width to take two lines, with room for the break
+    readonly property real _twoLines: 0.55
+
     // offset: -1 the frame before, 1 the frame after, around the ends
     function _move(from, offset) {
         const tile = frames.itemAt((from + offset + frames.count) % frames.count);
@@ -18,6 +31,12 @@ SettingsPage {
 
     FocusReveal {
         flickable: lookPage.flickable
+    }
+
+    // As the names on the tiles are written
+    FontMetrics {
+        id: nameMetrics
+        font.weight: Font.DemiBold
     }
 
     ColumnLayout {
@@ -37,18 +56,18 @@ SettingsPage {
             text: i18n("Frame")
         }
 
-        // Each tile shows its frame small; the preview above shows the chosen one in full.
-        RowLayout {
+        // Each tile shows its frame small; the preview above shows the chosen one in full. Where
+        // the names do not fit side by side, the tiles stand below each other.
+        GridLayout {
             Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
+            columns: width >= (lookPage._tileRoom + columnSpacing) * frames.count - columnSpacing
+                     ? frames.count : 1
+            columnSpacing: Kirigami.Units.smallSpacing
+            rowSpacing: Kirigami.Units.smallSpacing
 
             Repeater {
                 id: frames
-                model: [
-                    { style: Frames.Frame.ROUNDED, name: i18n("Rounded corners, no frame") },
-                    { style: Frames.Frame.PLASMA, name: i18n("Plasma frame") },
-                    { style: Frames.Frame.PASSEPARTOUT, name: i18n("Passepartout") }
-                ]
+                model: lookPage._frames
 
                 TopTile {
                     required property var modelData

@@ -13,7 +13,11 @@ TestCase {
     SignalSpy { id: frameChanges; signalName: "cfg_frameStyleChanged" }
     SignalSpy { id: opacityChanges; signalName: "cfg_widgetOpacityChanged" }
 
-    function i18n(text) {
+    // Other words for some texts, as by a longer language or a large font.
+    property var words: ({})
+
+    function i18n(source) {
+        const text = words[source] || source;
         const args = Array.from(arguments).slice(1);
         return text.replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
@@ -66,6 +70,22 @@ TestCase {
 
     function part(page, name) {
         return find(page, function(i) { return i.objectName === name; });
+    }
+
+    function cleanup() {
+        words = ({});
+    }
+
+    // A long word in a frame's name is not broken: the tiles then stand below each other.
+    function test_longFrameName() {
+        const word = "Passepartoutrahmeneinfassung";
+        words = { "Passepartout": word };
+        const page = openPage();
+        waitForRendering(page, 100);
+
+        const tile = button(page, "passepartout");
+        const name = find(tile, function(i) { return i instanceof Text && i.text === word; });
+        compare(name.lineCount, 1);
     }
 
     // What Plasma writes shows, and showing it writes nothing back.
