@@ -9,6 +9,7 @@ Usage: fake_immich.py    (runs until it is killed)
 import base64
 import hashlib
 import json
+import random
 import struct
 import time
 import zlib
@@ -80,6 +81,9 @@ HOLD_LIMIT = 30
 
 # GET /v4/api/change?memories=own,late puts these photos on this day a year ago instead of the
 # ones below; memories=none has nothing to remember.
+
+# `dice=1` draws the random photos as Immich does; else they are the first ones.
+DICE = random.Random(1)
 
 # The favorite marks written by the widget, until the next /change: { "own": True }
 MARKED = {}
@@ -606,7 +610,7 @@ class Handler(BaseHTTPRequestHandler):
                 time.sleep(SLOW_SECONDS)
             return self.answer(body)
         if path == "search/random":
-            return self.answer(found[:size])
+            return self.answer(DICE.sample(found, min(size, len(found))) if "dice" in CHANGES else found[:size])
         return self.answer({"message": "Not found"}, 404)
 
     def smart(self, query, version):
