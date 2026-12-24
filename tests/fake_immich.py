@@ -104,6 +104,24 @@ def search_database(folder, secret, control):
     return {"secret": any(form.encode() in data for form in forms), "control": control.encode() in data}
 
 
+def shaped(item, version, with_exif):
+    """A photo with what Immich tells of its shape: `width` and `height` from v3 on (in truth
+    from v2.5), turned as seen; the numbers of the file only with exifInfo."""
+    kind = kind_of(item["id"])
+    if kind not in SHAPES:
+        return item
+    width, height = SHAPES[kind]
+    out = dict(item)
+    if version >= 3:
+        out.update(width=width, height=height)
+    if with_exif:
+        turned = kind == TURNED
+        exif = {"exifImageWidth": height if turned else width, "exifImageHeight": width if turned else height,
+                "orientation": ON_ITS_SIDE if turned else "1"}
+        out["exifInfo"] = dict(out.get("exifInfo") or {}, **exif)
+    return out
+
+
 def person(name, hidden=False):
     return {"id": "p-" + str(name), "name": name, "isHidden": hidden}
 
@@ -128,13 +146,24 @@ PLAIN = (TAKEN, {"city": "Hamburg", "country": "Germany"}, [person("Lina"), pers
 FACE_PICTURE = (600, 1200)
 FACES = {"tall": [(150, 120, 450, 360), (60, 600, 180, 720)]}
 # Other shapes than the square, by the start of the id.
-SHAPES = {"tall": (6, 12), "broad": (12, 6)}
+SHAPES = {"tall": (6, 12), "broad": (12, 6), "turned": (6, 12)}
+# Such a file lies on its side: its exifInfo has these numbers, `width` and `height` are as seen.
+TURNED, ON_ITS_SIDE = "turned", "6"
+
+
+def kind_of(name):
+    """What the id says of the shape; slow-tall-1 is tall, too."""
+    return name.removeprefix("slow-").split("-")[0]
+
+
 # Answers for the record of such a photo come late.
 LATE_RECORD = "tardy"
 
 FAVORITE_ASSETS = [asset(f"favorite-{n:04}", favorite=True) for n in range(FAVORITES)]
+# Photos with a shape to tell, in the album "posed" and on the person "models".
+POSED = [asset(name, albums=["posed"]) for name in ("tall-a", "broad-b", "turned-c")]
 # Persons with many photos, for lists of several pages: "most" is on 250 of the 300 of "many".
-TAGGED = {"many": FAVORITE_ASSETS[:300], "most": FAVORITE_ASSETS[50:300]}
+TAGGED = {"many": FAVORITE_ASSETS[:300], "most": FAVORITE_ASSETS[50:300], "models": POSED}
 
 
 # Immich sends thumbnails as WebP unless set otherwise: one gray pixel.
@@ -328,7 +357,7 @@ class Handler(BaseHTTPRequestHandler):
         # cover-…, the many albums, stay PNG: a picture for every Qt.
         if name.startswith("webp") or size == "thumbnail" and not name.startswith("cover-"):
             return self.answer(WEBP, mime="image/webp")
-        return self.answer(png(name, *SHAPES.get(name.split("-")[0], ())), mime="image/png")
+        return self.answer(png(name, *SHAPES.get(kind_of(name), ())), mime="image/png")
 
     def redirects(self, path):
         """Sends the ping on, once: the target does not send it on again."""
@@ -403,6 +432,7 @@ class Handler(BaseHTTPRequestHandler):
         for field, value in (("localDateTime", taken), ("exifInfo", exif), ("people", people)):
             if value is not None:
                 body[field] = value
+        body = shaped(body, version, body.get("exifInfo") is not None)
         if name.startswith("edited"):
             body["isEdited"] = True
         if version < 3:
@@ -441,13 +471,14 @@ class Handler(BaseHTTPRequestHandler):
         return self.answer(dict(asset(name), isFavorite=MARKED[name]))
 
     def album(self, name, version):
-        inside = [a for a in listed(ASSETS) if name in a["albums"]]
-        if not any(name in a["albums"] for a in ASSETS) and name != EMPTY_ALBUM:
+        inside = [a for a in listed(ASSETS + POSED) if name in a["albums"]]
+        if not any(name in a["albums"] for a in ASSETS + POSED) and name != EMPTY_ALBUM:
             return self.answer({"message": "Not found or no album.read access"}, 400)
 
         body = {"id": name, "albumName": name}
         if version < 3:
-            body["assets"] = inside
+            # An album has exifInfo without being asked.
+            body["assets"] = [shaped(a, version, True) for a in inside]
         return self.answer(body)
 
     def people(self, page):
@@ -464,8 +495,9 @@ class Handler(BaseHTTPRequestHandler):
             return None
 
         person = (query.get("personIds") or [None])[0]
-        pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, ASSETS))
-        found = [a for a in pool if matches(a, query, version)]
+        everything = POSED if query.get("albumIds") == ["posed"] else ASSETS
+        pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, everything))
+        found = [shaped(a, version, query.get("withExif")) for a in pool if matches(a, query, version)]
         size = query.get("size", PAGE_SIZE)
         if path == "search/metadata":
             body = {"assets": self.page(found, query, size, version)}

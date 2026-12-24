@@ -1,20 +1,29 @@
 import QtQuick
+import org.kde.kirigami as Kirigami
 
 import "ErrorKinds.js" as Errors
 
-/** One photo after the other; it can be paused, and it can rest, e.g. on battery. */
+/**
+ * One photo after the other, two portraits side by side where the area is wide, see PhotoPairs; it
+ * can be paused, and it can rest, e.g. on battery. shownId is the first of two.
+ */
 Item {
     id: slideshowView
 
     required property var feed
     property int intervalSeconds: 5
     readonly property string shownId: fader.shownId
+    readonly property string partnerId: fader.partnerId
+    // The large view is open: one photo at a time, through the list.
+    property bool isEnlarged: false
     readonly property string shownSource: fader.shownSource
     readonly property var shownFaces: fader.shownFaces
     readonly property bool isCovering: fader.isCovering
 
     // There is another photo to go to; the one on screen need not be in the list any more.
-    readonly property bool canBrowse: feed.photos.some(function(p) { return p.id !== fader.shownId; })
+    readonly property bool canBrowse: feed.photos.some(function(p) {
+        return p.id !== fader.shownId && p.id !== fader.partnerId;
+    })
     property bool paused: false
     // No change of photos for now; the user's pause is another matter.
     property bool isResting: false
@@ -33,6 +42,8 @@ Item {
     property string _goneId: ""
     // The photo last asked for: the one on its way while the fader is busy.
     property string _askedId: ""
+    // The photo asked for to stand beside it, "" for none.
+    property string _askedSecond: ""
     // A turn came due while resting; it is made once afterwards.
     property bool _isDue: false
 
@@ -50,12 +61,23 @@ Item {
         // From a jump it goes on forward.
         _step = 1;
         _isLost = false;
+        // One that stands beside an earlier photo comes with that one.
+        const holder = at >= 0 && !isEnlarged ? pairs.holder(feed.photos, at) : -1;
+        _index = holder >= 0 ? holder : _index;
         fader.resetSkips();
-        _show(id);
+        _show(holder >= 0 ? feed.photos[holder].id : id);
         // A jump to the end asks for more, as a turn does.
-        if (at === feed.photos.length - 1) {
-            feed.reachedEnd();
+        _askAtEnd();
+    }
+
+    // Also when all that follow stand beside earlier ones: none of them gets a turn of its own.
+    function _askAtEnd() {
+        for (let n = _index + 1; n < feed.photos.length; n++) {
+            if (isEnlarged || pairs.holder(feed.photos, n) < 0) {
+                return;
+            }
         }
+        feed.reachedEnd();
     }
 
     // The next turn counts from now; restart() alone would end a pause.
@@ -94,7 +116,16 @@ Item {
 
     function _show(id) {
         _askedId = id;
-        fader.show(id);
+        // Loaded already, as one of the two: nothing to fetch or to fade.
+        if (isEnlarged && !fader.busy && fader.holds(id)) {
+            fader.pick(id);
+            _awaitTurn();
+            return;
+        }
+        const at = feed.photos.findIndex(function(p) { return p.id === id; });
+        const booking = _step > 0 ? PhotoPairs.Booking.NEW : PhotoPairs.Booking.KEPT;
+        _askedSecond = isEnlarged ? "" : pairs.partner(feed.photos, at, booking);
+        fader.show(id, _askedSecond);
     }
 
     function _go(step) {
@@ -107,10 +138,12 @@ Item {
         const move = _isLost && step > 0 ? 0 : step;
         _isLost = false;
         _index = (_index + move + count) % count;
-        _show(feed.photos[_index].id);
-        if (_index === count - 1) {
-            feed.reachedEnd();
+        // A photo shown beside an earlier one has had its turn. The first is never one.
+        while (!isEnlarged && pairs.holder(feed.photos, _index) >= 0) {
+            _index = (_index + step + count) % count;
         }
+        _show(feed.photos[_index].id);
+        _askAtEnd();
     }
 
     // Shows the photo an outage kept away, if it is still in the list.
@@ -140,13 +173,17 @@ Item {
     // choice only, or be gone for good. Then the next one comes, also in a pause. Without a
     // clear answer it stays until asked again.
     function _checkShown() {
-        const id = fader.shownId;
+        _check(fader.partnerId);
+        _check(fader.shownId);
+    }
+
+    function _check(id) {
         if (id === "") {
             return;
         }
         feed.checkPhoto(id, _life.bind(function(err) {
             // Too late: the user has gone on.
-            const isStale = id !== fader.shownId || fader.busy;
+            const isStale = !fader.holds(id) || fader.busy;
             if (!err || err.kind !== Errors.ErrorKind.GONE || isStale) {
                 return;
             }
@@ -164,6 +201,7 @@ Item {
             fader.clear();
             return;
         }
+        _loseGone();
         if (fader.shownId === _goneId || feed.hidden.includes(fader.shownId)) {
             _goneId = "";
             _leaveHidden(before);
@@ -176,7 +214,11 @@ Item {
             return;
         }
 
-        const current = photos.findIndex(function(p) { return p.id === fader.shownId; });
+        let current = photos.findIndex(function(p) { return p.id === fader.shownId; });
+        // A list that lost the first of two goes on from the other.
+        if (current < 0) {
+            current = photos.findIndex(function(p) { return p.id === fader.partnerId; });
+        }
         // A held photo stays until the user or the next turn goes on.
         _isLost = current < 0 && _isHeld && fader.shownId !== "";
         if (_isLost) {
@@ -188,6 +230,23 @@ Item {
             fader.resetSkips();
             _show(photos[0].id);
         }
+    }
+
+    // Of two photos, a hidden or gone one leaves and the other stays.
+    function _loseGone() {
+        [fader.shownId, fader.secondId].forEach(function(id) {
+            if (id !== slideshowView._goneId && !slideshowView.feed.hidden.includes(id)) {
+                return;
+            }
+            // Large, the one seen is followed by the next of the list, not by the one beside it.
+            if (slideshowView.isEnlarged && id === fader.shownId) {
+                return;
+            }
+            fader.lose(id);
+            if (id === slideshowView._goneId && !fader.holds(id)) {
+                slideshowView._goneId = "";
+            }
+        });
     }
 
     // Where in the list the photo is that followed `left` in the list before; with step -1 the one
@@ -230,12 +289,30 @@ Item {
     // A photo has appeared: a list that lost the one before it in a pause no longer counts, the
     // way goes on from the one that is there now.
     function _foundAgain() {
-        const at = feed.photos.findIndex(function(p) { return p.id === fader.shownId; });
+        // The one asked for: its partner stands in where it did not come.
+        const at = feed.photos.findIndex(function(p) { return p.id === slideshowView._askedId; });
         if (at < 0) {
             return;
         }
         _index = at;
         _isLost = false;
+    }
+
+    // Large: the first of two alone. Small again: both, if they are still loaded.
+    onIsEnlargedChanged: {
+        if (isEnlarged) {
+            return;
+        }
+        fader.unpick();
+        _askedId = fader.shownId;
+        _foundAgain();
+    }
+
+    PhotoPairs {
+        id: pairs
+        area: Qt.size(fader.width, fader.height)
+        gap: Kirigami.Units.smallSpacing
+        unfit: fader.unfit
     }
 
     Component.onCompleted: _onPhotos()
@@ -245,7 +322,7 @@ Item {
         // Whoever found out, the view or the strip: the one on screen goes, unless the user is
         // on the way to another already; the one on the way there, too.
         function onDropped(assetId) {
-            if (assetId === (fader.busy ? _askedId : fader.shownId)) {
+            if (fader.busy ? assetId === _askedId : fader.holds(assetId)) {
                 slideshowView._goneId = assetId;
             }
         }
@@ -267,10 +344,15 @@ Item {
         id: fader
         anchors.fill: parent
         feed: slideshowView.feed
+        isSingle: slideshowView.isEnlarged
 
         onShown: {
             fader.resetSkips();
             slideshowView._foundAgain();
+            // A partner that did not come has its own turn again.
+            if (slideshowView._askedSecond !== "" && fader.secondId === "") {
+                pairs.forget(slideshowView._askedId);
+            }
             slideshowView._awaitTurn();
         }
 

@@ -15,6 +15,8 @@ Item {
     required property string widgetId
     // The slideshow holds its change of photos.
     property bool isResting: false
+    // The large view is open.
+    property bool isEnlarged: false
 
     // SlideshowView or DailyPhotoView
     readonly property var view: loader.item
@@ -35,6 +37,7 @@ Item {
             feed: stage.feed
             intervalSeconds: stage.settings.slideshowInterval
             isResting: stage.isResting
+            isEnlarged: stage.isEnlarged
         }
     }
 

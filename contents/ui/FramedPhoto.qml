@@ -17,6 +17,8 @@ Item {
 
     property alias source: picture.source
     readonly property alias status: picture.status
+    // The size of the photo as read, for its shape.
+    readonly property size shape: Qt.size(picture.implicitWidth, picture.implicitHeight)
     property var faces: []
     property string unfit: Framing.Unfit.WHOLE
     // The size to read the photo at; unset: as it is.

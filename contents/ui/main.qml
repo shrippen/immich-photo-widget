@@ -88,7 +88,7 @@ PlasmoidItem {
         function onSettingsRequested() {
             Plasmoid.internalAction("configure").trigger();
         }
-        function onLargeRequested() {
+        function onLargeRequested(photoId) {
             // While the desktop is edited, a click is about the widget, not about its photo.
             if (Plasmoid.containment?.corona?.editMode) {
                 return;
@@ -98,6 +98,10 @@ PlasmoidItem {
                 root.expanded = false;
             }
             largeWindow.open(root);
+            // The second of two, asked for once the view shows one at a time.
+            if (photoId !== photoActions.photoId) {
+                photoActions.show(photoId);
+            }
         }
     }
 
@@ -111,6 +115,7 @@ PlasmoidItem {
             settings: root.config
             widgetId: String(Plasmoid.id)
             isResting: restWatch.isResting
+            isEnlarged: largeWindow.visible
         }
     }
 

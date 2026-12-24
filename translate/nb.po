@@ -503,6 +503,12 @@ msgstr "Du har skjult alle bildene her. Knappen viser dem igjen."
 msgid "View large"
 msgstr "Vis stort"
 
+msgid "View the first photo large"
+msgstr "Vis det første bildet stort"
+
+msgid "View the second photo large"
+msgstr "Vis det andre bildet stort"
+
 msgid "Close"
 msgstr "Lukk"
 

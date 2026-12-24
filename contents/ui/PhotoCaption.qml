@@ -16,6 +16,10 @@ Item {
     property var info: null
     property bool showDateAndPlace: true
     property bool showPeople: true
+    // ONE: a narrow place, one line, the date alone where date and place do not fit.
+    enum Lines { WRAPPED, ONE }
+    property int lines: PhotoCaption.Lines.WRAPPED
+    readonly property bool _isShort: lines === PhotoCaption.Lines.ONE && full.advanceWidth > label.width
     // A medium widget has the date only, a small one nothing.
     property string detail: Sizes.Detail.FULL
     property real cornerRadius: 0
@@ -26,7 +30,7 @@ Item {
         if (!info || detail === Sizes.Detail.PHOTO) {
             return "";
         }
-        return [_when(), _who()].filter(Boolean).join(" · ");
+        return [_when(_isShort ? Sizes.Detail.DATE : detail), _who()].filter(Boolean).join(" · ");
     }
     // Where the text begins; above it the shade fades in.
     readonly property real textTop: label.y
@@ -36,12 +40,12 @@ Item {
     readonly property real shadeOpacity: 0.8
     readonly property color shade: Qt.alpha(KanteStyle.stageColor, shadeOpacity)
 
-    function _when() {
+    function _when(length) {
         if (!showDateAndPlace) {
             return "";
         }
         const date = _month(info.taken);
-        if (detail === Sizes.Detail.DATE) {
+        if (length === Sizes.Detail.DATE) {
             return date;
         }
         return info.place && date ? i18n("%1, %2", info.place, date) : info.place || date;
@@ -91,6 +95,12 @@ Item {
         }
     }
 
+    TextMetrics {
+        id: full
+        font: label.font
+        text: caption.lines === PhotoCaption.Lines.ONE && caption.info ? caption._when(caption.detail) : ""
+    }
+
     Rectangle {
         anchors.fill: parent
         radius: caption.cornerRadius
@@ -116,8 +126,8 @@ Item {
         text: caption.text
         color: KanteStyle.stageTextColor
         textFormat: Text.PlainText
-        wrapMode: Text.Wrap
-        maximumLineCount: 2
+        wrapMode: caption.lines === PhotoCaption.Lines.ONE ? Text.NoWrap : Text.Wrap
+        maximumLineCount: caption.lines === PhotoCaption.Lines.ONE ? 1 : 2
         elide: Text.ElideRight
         Accessible.role: Accessible.StaticText
         Accessible.name: text

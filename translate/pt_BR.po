@@ -503,6 +503,12 @@ msgstr "Você ocultou todas as fotos aqui. O botão as mostra novamente."
 msgid "View large"
 msgstr "Ver ampliada"
 
+msgid "View the first photo large"
+msgstr "Ver a primeira foto ampliada"
+
+msgid "View the second photo large"
+msgstr "Ver a segunda foto ampliada"
+
 msgid "Close"
 msgstr "Fechar"
 

@@ -13,6 +13,8 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - **Rests when nobody looks** — no new photos while the screen is locked or the active window is
   full screen on the widget’s screen; on battery, if you like, the slideshow holds its photo.
   Screen lock and battery need Plasma 6.4
+- **Two portraits side by side** — on a wide widget the slideshow shows two instead of one above a
+  blurred background; a click opens that one large. Heart and hiding are in the large view then
 - **Daily photo mode** — one photo per calendar day, changes at an hour you choose (default midnight)
 - **No cut off heads** — photos are cut around the faces Immich knows; one that does not fit is shown whole
 - **Any size** — small shows the photo, medium adds the date and buttons, large place and people; a small picture in a panel

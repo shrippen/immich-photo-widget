@@ -499,6 +499,12 @@ msgstr "你已隐藏这里的所有照片。按按钮即可重新显示。"
 msgid "View large"
 msgstr "放大查看"
 
+msgid "View the first photo large"
+msgstr "放大查看第一张照片"
+
+msgid "View the second photo large"
+msgstr "放大查看第二张照片"
+
 msgid "Close"
 msgstr "关闭"
 

@@ -503,6 +503,12 @@ msgstr "Olet piilottanut täältä kaikki kuvat. Painike näyttää ne taas."
 msgid "View large"
 msgstr "Näytä suurena"
 
+msgid "View the first photo large"
+msgstr "Näytä ensimmäinen kuva suurena"
+
+msgid "View the second photo large"
+msgstr "Näytä toinen kuva suurena"
+
 msgid "Close"
 msgstr "Sulje"
 
