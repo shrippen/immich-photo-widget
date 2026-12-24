@@ -9,6 +9,7 @@
                 "Name": "NotDonnovan"
             }
         ],
+        "BugReportUrl": "https://github.com/shrippen/immich-photo-widget/issues",
         "Category": "Photos",
         "Description": "Show photos from your Immich server on the desktop",
         "Description[de]": "Zeigt Fotos von deinem Immich-Server auf dem Desktop",
@@ -33,7 +34,7 @@
         "Name[nb]": "Immich-bildewidget",
         "Name[sv]": "Immich-fotowidget",
         "Name[zh_CN]": "Immich 照片小部件",
-        "Version": "1.0.1",
+        "Version": "0.1.0",
         "Website": "https://github.com/shrippen/immich-photo-widget"
     },
     "X-Plasma-API-Minimum-Version": "6.2"

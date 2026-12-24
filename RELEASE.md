@@ -3,7 +3,8 @@
 In this order. Before a release, load the skill `release-changelog`; the owner confirms the
 release in words, because it publishes.
 
-1. Branch `release/X.Y.Z`: the version in `metadata.json` (`KPlugin.Version`).
+1. Branch `release/X.Y.Z`: the version in `metadata.json` (`KPlugin.Version`)
+   and in `STORE.md`.
 2. `CHANGELOG.md`: a section `## [X.Y.Z] — YYYY-MM-DD` below `## [Unreleased]`, with `### English`
    and `### Deutsch`, as the skill says. Check: `scripts/release-notes.sh --check`, read:
    `scripts/release-notes.sh X.Y.Z`.
@@ -16,5 +17,6 @@ release in words, because it publishes.
 6. Release on Gitea, notes only, no file: `scripts/release-notes.sh X.Y.Z > notes.md && gt release
    create vX.Y.Z --repo shrippen/immich-photo-widget --title "Immich Photo Widget X.Y.Z"
    --notes-file notes.md --no-input`.
+7. KDE Store: the owner uploads the `.plasmoid` of the GitHub release; texts: `STORE.md`.
 
-There is no landing page and no entry in the KDE Store yet; they get their step here.
+There is no landing page yet; it gets its step here.
