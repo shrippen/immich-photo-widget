@@ -523,6 +523,8 @@ QtObject {
             error = Errors.ErrorKind.NONE;
             _retry.interval = firstRetry;
             _hurried = false;
+            // In a mix a source may fail while others go on; the log writes each once an hour.
+            (source.failures || []).forEach(_log.report);
             _records.listArrived(batch, asked);
             accept(batch);
             if (_keeper.standIn !== null) {

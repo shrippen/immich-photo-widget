@@ -200,7 +200,8 @@ function chosen(kind, settings) {
 
 // The word of one's own among the chosen ids, "" without one
 function wordOf(ids) {
-    return Themes.word(ids);
+    // Only where nothing else is searched for, so a message can name it.
+    return ids.length === 1 ? Themes.word(ids) : "";
 }
 
 // The day on this computer's calendar, not the one of UTC, e.g. "2026-12-24"

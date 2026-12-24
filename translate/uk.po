@@ -228,8 +228,8 @@ msgstr "Період"
 msgid "All years"
 msgstr "Усі роки"
 
-msgid "Last year"
-msgstr "Останній рік"
+msgid "Last twelve months"
+msgstr "Останні дванадцять місяців"
 
 msgid "Last five years"
 msgstr "Останні п’ять років"
@@ -293,6 +293,15 @@ msgstr "Ваш фотосервер не вміє шукати за вмісто
 
 msgid "Nothing found"
 msgstr "Нічого не знайдено"
+
+msgid "Image search not answering"
+msgstr "Пошук зображень не відповідає"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "Пошук зображень на вашому фотосервері зараз не відповідає. Віджет пробує далі; або виберіть інше джерело в налаштуваннях."
+
+msgid "Themes show at most the %1 best photos."
+msgstr "Теми показують не більше %1 найкращих фото."
 
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "Поки немає фото за вашими темами. Нові фото з’являться тут самі."

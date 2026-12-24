@@ -222,8 +222,8 @@ msgstr "期間"
 msgid "All years"
 msgstr "すべての年"
 
-msgid "Last year"
-msgstr "過去 1 年"
+msgid "Last twelve months"
+msgstr "過去 12 か月"
 
 msgid "Last five years"
 msgstr "過去 5 年"
@@ -287,6 +287,15 @@ msgstr "お使いの写真サーバーは画像の中身を検索できません
 
 msgid "Nothing found"
 msgstr "見つかりません"
+
+msgid "Image search not answering"
+msgstr "画像検索が応答しません"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "写真サーバーの画像検索が現在応答していません。ウィジェットは再試行を続けます。設定で別の表示元を選ぶこともできます。"
+
+msgid "Themes show at most the %1 best photos."
+msgstr "テーマでは、よく合う写真を最大 %1 枚表示します。"
 
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "テーマに合う写真はまだありません。新しい写真は自動でここに表示されます。"

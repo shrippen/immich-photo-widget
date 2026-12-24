@@ -225,8 +225,8 @@ msgstr "Período"
 msgid "All years"
 msgstr "Todos os anos"
 
-msgid "Last year"
-msgstr "Último ano"
+msgid "Last twelve months"
+msgstr "Últimos doze meses"
 
 msgid "Last five years"
 msgstr "Últimos cinco anos"
@@ -290,6 +290,15 @@ msgstr "Seu servidor de fotos não consegue pesquisar o conteúdo das imagens. E
 
 msgid "Nothing found"
 msgstr "Nada encontrado"
+
+msgid "Image search not answering"
+msgstr "A busca de imagens não responde"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "A busca de imagens do seu servidor de fotos não está respondendo agora. O widget continua tentando; ou escolha outra fonte nas configurações."
+
+msgid "Themes show at most the %1 best photos."
+msgstr "Os temas mostram no máximo as %1 melhores fotos."
 
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "Ainda não há fotos dos seus temas. Fotos novas aparecem aqui sozinhas."

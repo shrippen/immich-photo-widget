@@ -344,6 +344,7 @@ PhotosCase {
         const page = openPage({ cfg_period: "none yet" });
         more(page).clicked();
         compare(period(page).currentIndex, 0);
+        compare(period(page).model, ["All years", "Last twelve months", "Last five years"]);
         period(page).currentIndex = 2;
         period(page).activated(2);
         compare(page.cfg_period, "fiveYears");
@@ -363,6 +364,19 @@ PhotosCase {
         compare(period(page).enabled, data.enabled);
         compare(box(page, "In season").enabled, data.enabled);
         compare(says(page, "“On this day” always looks at all years."), !data.enabled);
+    }
+
+    function test_themesLimit_data() {
+        return [{ tag: "themes", kind: "themes", says: true },
+                { tag: "mixed", kind: "recent themes", says: true },
+                { tag: "recent", kind: "recent", says: false }];
+    }
+
+    // "All photos" and a high number do not count for themes: said where they are set.
+    function test_themesLimit(data) {
+        const page = openPage({ cfg_contentSource: data.kind });
+        more(page).clicked();
+        compare(says(page, "Themes show at most the 100 best photos."), data.says);
     }
 
     // Unlike the setup the page keeps the list without its right: the list says what is wrong.

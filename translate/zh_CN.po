@@ -222,8 +222,8 @@ msgstr "时间范围"
 msgid "All years"
 msgstr "所有年份"
 
-msgid "Last year"
-msgstr "最近一年"
+msgid "Last twelve months"
+msgstr "最近十二个月"
 
 msgid "Last five years"
 msgstr "最近五年"
@@ -287,6 +287,15 @@ msgstr "你的照片服务器无法按画面内容搜索。请在设置中选择
 
 msgid "Nothing found"
 msgstr "未找到任何内容"
+
+msgid "Image search not answering"
+msgstr "图像搜索无响应"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "照片服务器的图像搜索暂时没有响应。小部件会继续尝试；也可以在设置中选择其他来源。"
+
+msgid "Themes show at most the %1 best photos."
+msgstr "主题最多显示 %1 张最匹配的照片。"
 
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "还没有符合所选主题的照片。新照片会自动显示在这里。"

@@ -15,6 +15,7 @@ const HTTP_BAD_REQUEST = 400;
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
+const HTTP_SERVER_ERROR = 500;
 const PONG = "pong";
 
 // An older server answers so to a method it does not have.
@@ -234,6 +235,10 @@ function searchRandom(server, key, filter, size, callback) {
 const SEARCH_OFF = "Smart search is not enabled";
 
 function _explainSearch(xhr, err) {
+    // So Immich answers while its machine learning does not; a proxy says 502 or 503.
+    if (err.status === HTTP_SERVER_ERROR) {
+        return { kind: Errors.ErrorKind.SEARCH_AWAY, detail: err.detail };
+    }
     if (err.status !== HTTP_BAD_REQUEST || !String(xhr.responseText).includes(SEARCH_OFF)) {
         return err;
     }

@@ -16,6 +16,8 @@ var ErrorKind = {
     NO_THEME: "noTheme",
     // The server cannot search photos by what is in them.
     NO_SEARCH: "noSearch",
+    // The server's search by content fails, e.g. while its machine learning is away.
+    SEARCH_AWAY: "searchAway",
     // No photo fits the themes.
     NO_MATCH: "noMatch",
     // No photo was taken within the chosen period or season.
@@ -37,7 +39,7 @@ function stopsAll(kind) {
 
 // True when the connection or the server failed, which passes by itself.
 function isOutage(kind) {
-    return [ErrorKind.UNREACHABLE, ErrorKind.SERVER].includes(kind);
+    return [ErrorKind.UNREACHABLE, ErrorKind.SERVER, ErrorKind.SEARCH_AWAY].includes(kind);
 }
 
 // True when the source answered and has no photo.

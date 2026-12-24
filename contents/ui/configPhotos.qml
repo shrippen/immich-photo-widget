@@ -141,6 +141,13 @@ SettingsPage {
                 }
             }
 
+            QQC2.Label {
+                Layout.fillWidth: true
+                visible: Source.kinds(cfg_contentSource).includes(Source.Kind.THEMES)
+                text: i18n("Themes show at most the %1 best photos.", Source.BEST_MATCHES)
+                wrapMode: Text.Wrap
+            }
+
             KanteSettingRow {
                 Layout.fillWidth: true
                 title: i18n("Look for new photos")
@@ -177,7 +184,7 @@ SettingsPage {
 
                 PageCombo {
                     objectName: "period"
-                    model: [i18n("All years"), i18n("Last year"), i18n("Last five years")]
+                    model: [i18n("All years"), i18n("Last twelve months"), i18n("Last five years")]
                     currentIndex: Math.max(0, photosPage.periods.indexOf(cfg_period))
                     onActivated: cfg_period = photosPage.periods[currentIndex]
                     Accessible.name: i18n("Period")

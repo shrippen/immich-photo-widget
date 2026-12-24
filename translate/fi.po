@@ -225,8 +225,8 @@ msgstr "Ajanjakso"
 msgid "All years"
 msgstr "Kaikki vuodet"
 
-msgid "Last year"
-msgstr "Viime vuosi"
+msgid "Last twelve months"
+msgstr "Viimeiset 12 kuukautta"
 
 msgid "Last five years"
 msgstr "Viimeiset viisi vuotta"
@@ -290,6 +290,15 @@ msgstr "Kuvapalvelimesi ei osaa etsiä kuvien sisällöstä. Valitse asetuksissa
 
 msgid "Nothing found"
 msgstr "Mitään ei löytynyt"
+
+msgid "Image search not answering"
+msgstr "Kuvahaku ei vastaa"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "Kuvapalvelimesi kuvahaku ei vastaa juuri nyt. Sovelma yrittää edelleen; tai valitse asetuksista toinen lähde."
+
+msgid "Themes show at most the %1 best photos."
+msgstr "Teemat näyttävät enintään %1 parasta kuvaa."
 
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "Teemoihisi ei ole vielä kuvia. Uudet kuvat ilmestyvät tähän itsestään."

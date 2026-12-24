@@ -89,7 +89,8 @@ FeedServerCase {
     function test_names_() {
         compare(Mix.ids("recent album themes", { albumId: "a,b", themes: "snow", themeWord: "Oma: 1" }),
                 ["album:a", "album:b", "themes:snow", "themes:=Oma: 1"]);
-        compare(Mix.wordOf(["album:a", "themes:=Oma: 1"]), "Oma: 1");
+        compare(Mix.wordOf(["themes:=Oma: 1"]), "Oma: 1");
+        compare(Mix.wordOf(["album:a", "themes:=Oma: 1"]), "");
         compare(Mix.canonical("album recent"), "recent album");
     }
 
@@ -142,6 +143,22 @@ FeedServerCase {
         compare(got.err, null);
         verify(got.photos.length > 0);
         verify(got.photos.every(function(p) { return p.from === "recent"; }));
+    }
+
+    // The picture search away: the other sources go on, and the log says so once, not every round.
+    function test_searchAway() {
+        change("fail=500&only=smart");
+        ignoreWarning("Immich Photo Widget: searchAway (HTTP 500)");
+        const list = feed({ kind: "recent themes", ids: ["themes:snow"], count: 4 });
+        tryVerify(function() { return list.photos.length > 0; });
+        compare(list.error, Errors.ErrorKind.NONE);
+
+        failOnWarning(/searchAway/);
+        const before = searched();
+        list.reachedEnd();
+        tryVerify(function() { return !list.loading; });
+        verify(searched() > before);
+        compare(list.error, Errors.ErrorKind.NONE);
     }
 
     function test_allInTrouble() {

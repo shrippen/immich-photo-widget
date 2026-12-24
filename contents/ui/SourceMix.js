@@ -77,6 +77,8 @@ function open(settings) {
         day: hasMemories ? Source.dayOf(new Date()) : "",
         remembered: [],
         limited: false,
+        // The errors of the last round which did not stop it, for the log
+        failures: [],
         isRenewing: false,
         turn: 0
     };
@@ -236,6 +238,7 @@ function _round(source, errors, callback) {
         callback(outage || errors[0], null);
         return;
     }
+    source.failures = errors;
     callback(null, batch);
 }
 

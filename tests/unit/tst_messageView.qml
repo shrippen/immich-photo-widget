@@ -92,6 +92,9 @@ TestCase {
             { kind: Errors.ErrorKind.OUT_OF_PERIOD, title: "Nothing from this time", icon: "view-calendar",
               sentence: "No photos from this time. Please change the period in the settings, under “More”.",
               opens: true },
+            { kind: Errors.ErrorKind.SEARCH_AWAY, title: "Image search not answering", icon: "edit-find",
+              sentence: "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings.",
+              opens: false },
             { kind: Errors.ErrorKind.EMPTY, title: "No photos yet", icon: "image-x-generic",
               sentence: "New photos appear here by themselves.", opens: false },
             { kind: Errors.ErrorKind.LOCKED, title: "Wallet locked", icon: "wallet-closed",
@@ -111,6 +114,21 @@ TestCase {
         mouseClick(button);
         compare(settings.count, data.opens ? 1 : 0);
         compare(retries.count, data.opens ? 0 : 1);
+    }
+
+    // The own word is shown as typed, never read as markup.
+    function test_wordAsTyped() {
+        const view = show({ problem: Errors.ErrorKind.NO_MATCH, word: "a<br>b" });
+        const sentence = find(view, function(i) { return i.objectName === "sentence"; });
+        compare(sentence.textFormat, Text.PlainText);
+        verify(sentence.text.includes("a<br>b"), sentence.text);
+        // The tooltip has no format of its own: nothing there may look like a tag.
+        const tip = find(view, function(i) { return i.objectName === "button"; });
+        verify(!tooltip(tip).text.includes("<br"), tooltip(tip).text);
+    }
+
+    function tooltip(button) {
+        return findChild(button, "buttonTip");
     }
 
     function test_allHidden() {

@@ -225,8 +225,8 @@ msgstr "Periode"
 msgid "All years"
 msgstr "Alle jaren"
 
-msgid "Last year"
-msgstr "Afgelopen jaar"
+msgid "Last twelve months"
+msgstr "Afgelopen twaalf maanden"
 
 msgid "Last five years"
 msgstr "Afgelopen vijf jaar"
@@ -290,6 +290,15 @@ msgstr "Je fotoserver kan niet in afbeeldingen zoeken. Kies een andere bron in d
 
 msgid "Nothing found"
 msgstr "Niets gevonden"
+
+msgid "Image search not answering"
+msgstr "Zoeken in beelden antwoordt niet"
+
+msgid "The picture search of your photo server does not answer right now. The widget keeps trying; or choose another source in the settings."
+msgstr "Het zoeken in beelden van je fotoserver antwoordt nu niet. De widget blijft het proberen; of kies een andere bron in de instellingen."
+
+msgid "Themes show at most the %1 best photos."
+msgstr "Thema's tonen hooguit de %1 beste foto's."
 
 msgid "No photos for your themes yet. New photos appear here by themselves."
 msgstr "Nog geen foto's bij je thema's. Nieuwe foto's verschijnen hier vanzelf."
