@@ -203,6 +203,30 @@ FeedCase {
         compare(caption.text, "Hamburg, " + june + " · Lina and Ruth");
     }
 
+    // A day whose memories are all hidden here goes on as one without any.
+    function test_allHidden() {
+        change("memories=daughters");
+        const feed = makeFeed({ hidden: ["daughters"] });
+        until(function() { return ids(feed) === "own other-album"; });
+        verify(!feed.allHidden);
+    }
+
+    function test_hiddenDuringTheDay() {
+        change("memories=daughters");
+        const feed = makeFeed();
+        until(function() { return ids(feed) === "daughters"; });
+        feed.hidden = ["daughters"];
+        until(function() { return ids(feed) === "own other-album"; });
+        verify(!feed.allHidden);
+    }
+
+    // Some of them hidden: the others stay.
+    function test_someHidden() {
+        const feed = makeFeed({ hidden: ["daughters"] });
+        until(function() { return feed.photos.length > 0; });
+        compare(ids(feed), "other-album own");
+    }
+
     // Outlives the step, which asks it while it goes.
     ServerLink { id: serverLink }
     Component { id: steps; SetupPhotosStep { width: test.width } }

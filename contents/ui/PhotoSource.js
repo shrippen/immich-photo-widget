@@ -117,7 +117,7 @@ function isOutdated(source) {
     return source.day !== "" && source.day !== dayOf(new Date());
 }
 
-// settings: { server, key, kind, ids, count (null: all photos), shuffle }
+// settings: { server, key, kind, ids, count (null: all photos), shuffle, hidden (ids, optional) }
 function open(settings) {
     const source = row(settings.kind);
     const isAlbum = source.reading === Reading.ALBUM;
@@ -194,7 +194,7 @@ function _search(source, stream, callback) {
     });
 }
 
-// A day without a photo to remember goes on as "recent" does.
+// A day without a photo to remember, or with all of them hidden, goes on as "recent" does.
 function _remember(source, stream, callback) {
     const s = source.settings;
     API.memoryPhotos(s.server, s.key, source.day, function(err, photos) {
@@ -202,7 +202,8 @@ function _remember(source, stream, callback) {
             callback(err, null);
             return;
         }
-        if (photos.length === 0) {
+        const hidden = s.hidden || [];
+        if (photos.every(function(p) { return hidden.includes(p.id); })) {
             _search(source, stream, callback);
             return;
         }

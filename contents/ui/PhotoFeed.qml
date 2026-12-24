@@ -71,6 +71,8 @@ QtObject {
     // The photo asked about last, which is the one on screen; it can be in no list.
     property string _onScreen: ""
     property var _source: null
+    // The day by the last look at the clock: a list of another one has nothing to remember.
+    property string _today: ""
     property int _batches: 0
     property bool _trimmed: false
     // Due for a refresh, which waits for the end of the list.
@@ -158,6 +160,9 @@ QtObject {
         }
         if (Source.hasMore(_source)) {
             _load(_source, _append);
+        } else if (_all.some(function(p) { return p.isMemory; })) {
+            // Every memory of the day is hidden: asked anew, the newest photos come.
+            _restart(null);
         }
     }
 
@@ -240,6 +245,7 @@ QtObject {
 
     // Whether the list is of an earlier day; then today's is asked for, unless it is on its way.
     function isOutdated() {
+        _today = Source.dayOf(new Date());
         if (!_source || !Source.isOutdated(_source)) {
             return false;
         }
@@ -449,7 +455,8 @@ QtObject {
             server: serverUrl,
             id: assetId,
             uri: dataUri,
-            info: info(assetId),
+            // Without isMemory, which holds for today only.
+            info: _infos[assetId] || null,
             favorite: assetId in _favorites ? _favorites[assetId] : null
         });
         if (isCopy) {
@@ -484,10 +491,12 @@ QtObject {
         return _favorites[assetId] === true;
     }
 
-    // Date, place and people of a photo, or null while unknown; isMemory: remembered today.
+    // Date, place and people of a photo, or null while unknown; isMemory: remembered today, also
+    // for a kept one.
     function info(assetId) {
         const known = _infos[assetId] || null;
-        const isMemory = _all.some(function(p) { return p.id === assetId && p.isMemory; });
+        const isMemory = _source !== null && _source.day === _today
+            && _all.some(function(p) { return p.id === assetId && p.isMemory; });
         return known && isMemory ? Object.assign({ isMemory: true }, known) : known;
     }
 
@@ -598,9 +607,11 @@ QtObject {
             kind: kind,
             ids: ids,
             count: useAll ? null : count,
-            shuffle: shuffle
+            shuffle: shuffle,
+            hidden: hidden
         });
         _load(source, function(batch) {
+            _today = Source.dayOf(new Date());
             _source = source;
             _batches = 1;
             _trimmed = false;

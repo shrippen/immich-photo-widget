@@ -89,7 +89,8 @@ Item {
         fader.resetSkips();
         _day = Store.dayOf(new Date(), resetHour);
         const stored = Store.load(widgetId, sourceId, _day);
-        if (feed.hidden.includes(fader.shownId)) {
+        const wasHidden = feed.hidden.includes(fader.shownId);
+        if (wasHidden) {
             fader.clear();
         }
         // Today's one cannot be had, e.g. a new day began without the server: take a kept one.
@@ -99,8 +100,9 @@ Item {
             _check(stored);
             return;
         }
-        // Not from yesterday's list: the new one comes first.
-        if (feed.isOutdated()) {
+        // Not from yesterday's list: the new one comes first. Unless a hidden photo left a gap, or
+        // kept ones stand in, which make no lasting choice.
+        if (!wasHidden && !feed.showsKept() && feed.isOutdated()) {
             return;
         }
         _pick(stored);
