@@ -68,6 +68,10 @@ QtObject {
     // What is told about photos, e.g. { "1a2b": { place: "Hamburg", … } }, and what is on its way.
     property var _infos: ({})
     property var _asked: ({})
+    // Who waits for the faces of a photo, e.g. { "1a2b": [callback] }, and whether the key may
+    // not read them; asked again with the next list, the key may have been given the right.
+    property var _awaiting: ({})
+    property string _faces: API.Faces.ASK
     // The photo asked about last, which is the one on screen; it can be in no list.
     property string _onScreen: ""
     property var _source: null
@@ -182,6 +186,8 @@ QtObject {
         _changedAt = {};
         _infos = {};
         _asked = {};
+        _awaiting = {};
+        _faces = API.Faces.ASK;
         _watch.reset();
         _all = [];
         _keeper.standIn = null;
@@ -476,6 +482,25 @@ QtObject {
         askAbout(assetId);
     }
 
+    // callback(faces), once, as soon as the photo was looked up, see Framing.
+    function askFaces(assetId, callback) {
+        if (assetId in _infos) {
+            callback(_infos[assetId].faces || []);
+            return;
+        }
+        _awaiting[assetId] = (_awaiting[assetId] || []).concat([callback]);
+        askAbout(assetId);
+    }
+
+    // Where the look-up failed, the kept photo may still know them.
+    function _tellFaces(assetId) {
+        const known = _infos[assetId] || _keeper.info(assetId);
+        const faces = known && known.faces || [];
+        const waiting = _awaiting[assetId] || [];
+        delete _awaiting[assetId];
+        waiting.forEach(function(callback) { callback(faces); });
+    }
+
     // Asks once per photo for what the lists do not tell, and for the heart of a photo no list
     // has told about, e.g. the photo of the day from an older list. On its own for a photo
     // beside the one on screen, e.g. a tile of the strip: its details may be forgotten again.
@@ -485,7 +510,7 @@ QtObject {
         }
         const run = _run;
         _asked[assetId] = true;
-        API.readPhoto(serverUrl, apiKey, assetId, _deadline.guard(_log.watch(function(err, photo) {
+        API.readPhoto(serverUrl, apiKey, assetId, _faces, _deadline.guard(_log.watch(function(err, photo) {
             if (run !== feed._run) {
                 return;
             }
@@ -497,6 +522,7 @@ QtObject {
                 if (assetId === feed._onScreen) {
                     feed._lookAgain.start();
                 }
+                feed._tellFaces(assetId);
                 return;
             }
             // Another photo's answer says nothing about the one on screen.
@@ -512,6 +538,10 @@ QtObject {
                 feed._know([{ id: assetId, isFavorite: photo.isFavorite }]);
             }
             feed._keeper.tell(assetId, photo.info, feed.isFavorite(assetId));
+            if (photo.refusedFaces) {
+                feed._faces = API.Faces.SKIP;
+            }
+            feed._tellFaces(assetId);
         })));
     }
 
@@ -623,6 +653,7 @@ QtObject {
                 return;
             }
             error = Errors.ErrorKind.NONE;
+            _faces = API.Faces.ASK;
             _retry.interval = firstRetry;
             _hurried = false;
             // A change counts more than a list that was asked for before.

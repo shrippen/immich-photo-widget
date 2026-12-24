@@ -53,6 +53,10 @@ QtObject {
     function askAbout(assetId) {
     }
 
+    function askFaces(assetId, callback) {
+        callback([]);
+    }
+
     function loadPhoto(id, callback) {
         asked = asked.concat([id]);
         API.loadPhoto(server, key, id, callback);

@@ -10,6 +10,7 @@ Item {
     property int intervalSeconds: 5
     readonly property string shownId: fader.shownId
     readonly property string shownSource: fader.shownSource
+    readonly property var shownFaces: fader.shownFaces
     readonly property bool isCovering: fader.isCovering
 
     // There is another photo to go to; the one on screen need not be in the list any more.

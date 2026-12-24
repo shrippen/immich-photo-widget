@@ -4,6 +4,7 @@ import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 
 import "Kante"
+import "Framing.js" as Framing
 
 /** The widget in a panel: the current photo in small, a click opens it. */
 T.AbstractButton {
@@ -11,6 +12,8 @@ T.AbstractButton {
 
     // The photo on screen as a data URI, "" while there is none.
     property string photo: ""
+    // Its faces, see Framing
+    property var faces: []
     // Of this photo, see PhotoCaption
     property var info: null
     // Shown while there is no photo
@@ -72,14 +75,14 @@ T.AbstractButton {
             height: parent.side
             visible: compact.photo !== ""
 
-            Image {
+            // Too small for a whole photo and a backdrop.
+            FramedPhoto {
                 anchors.fill: parent
                 source: compact.photo
+                faces: compact.faces
+                unfit: Framing.Unfit.CUT
                 // Decoded small, for sharp screens twice the size.
-                sourceSize: Qt.size(width * 2, height * 2)
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                cache: false
+                decodeSize: Qt.size(width * 2, height * 2)
             }
         }
 
