@@ -478,8 +478,9 @@ function readPhoto(server, key, assetId, faces, callback) {
     });
 }
 
-// callback(boxes, isRefused), see Framing; boxes are null when the request failed. Up to v2 the record has the faces; from v3 on they are
-// asked for on their own, with the right face.read. A key without it has none.
+// callback(boxes, isRefused), see Framing; boxes are null when the request failed. Up to v2 the
+// record has the faces; from v3 on they are asked for on their own, with the right face.read. A
+// key without it has none.
 function _readFaces(server, key, asset, faces, callback) {
     // The faces of an edited photo are placed on the edited one, the widget shows the original.
     if (asset.isEdited) {
