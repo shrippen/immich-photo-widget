@@ -529,7 +529,8 @@ TestCase {
 
     // Gone when its picture is there already, but not yet read: it must not pass for the next.
     function test_goneWhileRead() {
-        const picture = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'/>";
+        // PNG: Qt reads it without another package.
+        const picture = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAAAAACMmsGiAAAAC0lEQVR42mNgwAQAABQAAe5aaQkAAAAASUVORK5CYII=";
         const feed = make(slowFeeds);
         feed.photos = photos(["a", "b", "c"]);
         const view = make(slideshows, { feed: feed });
