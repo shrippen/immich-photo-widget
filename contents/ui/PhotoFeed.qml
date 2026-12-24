@@ -169,15 +169,16 @@ QtObject {
         loading = false;
         photoError = Errors.ErrorKind.NONE;
         error = _missing();
-        listSource = chosenSource;
         _favorites = {};
         _changing = {};
         _changedAt = {};
         _infos = {};
         _asked = {};
-        _keeper.standIn = null;
         _watch.reset();
         _all = [];
+        _keeper.standIn = null;
+        // After the photos: whoever finds the new source finds none of the old ones.
+        listSource = chosenSource;
         // Also without a key: another address empties what was kept of the old one.
         if (serverUrl !== "") {
             _keeper.claim(widgetId, listSource);

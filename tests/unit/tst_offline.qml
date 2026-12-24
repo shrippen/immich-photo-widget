@@ -320,4 +320,35 @@ FeedCase {
         verify(asked.length <= 4, asked.length + " requests");
         compare(s.feed.photos.length, 30);
     }
+
+    // Another source while kept photos stand in: the new one never comes with the old photos.
+    function test_noOldListForNewSource() {
+        setWidget();
+        const s = daily();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        wait(written);
+        change("fail=drop");
+        s.view.destroy();
+        const slides = createTemporaryObject(slideshows, test, { feed: s.feed });
+        tryVerify(function() { return slides.shownId !== ""; });
+        slides.advance();
+        tryVerify(function() { return s.feed.photoError !== Errors.ErrorKind.NONE; });
+        tryVerify(function() { return s.feed.photos.length === 1; });
+        slides.destroy();
+        wait(0);
+
+        const old = s.feed.chosenSource;
+        const stale = [];
+        s.feed.photosChanged.connect(function() {
+            if (s.feed.listSource !== old && s.feed.photos.length > 0) {
+                stale.push(s.feed.photos.length);
+            }
+        });
+        const view = createTemporaryObject(dailies, test, { feed: s.feed });
+        s.feed.kind = "recent";
+        tryVerify(function() { return s.feed.listSource === s.feed.chosenSource; });
+        wait(200);
+        compare(stale.length, 0);
+        compare(DailyStore.load(widget, s.feed.chosenSource, DailyStore.dayOf(new Date(), 0)), "");
+    }
 }
