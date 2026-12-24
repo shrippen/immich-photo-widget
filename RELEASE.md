@@ -18,6 +18,8 @@ release in words, because it publishes.
 7. Release on Gitea, notes only, no file: `scripts/release-notes.sh X.Y.Z > notes.md && gt release
    create vX.Y.Z --repo shrippen/immich-photo-widget --title "Immich Photo Widget X.Y.Z"
    --notes-file notes.md --no-input`.
-8. KDE Store: the owner uploads the `.plasmoid` of the GitHub release; texts: `STORE.md`.
+8. KDE Store (https://store.kde.org/p/2385226): the owner uploads the `.plasmoid` of the GitHub release; texts: `STORE.md`.
 
-There is no landing page yet; it gets its step here.
+9. Landing page (`docs/index.html`): a new entry at the top of `#changes`, in both languages,
+   and the version in the footer and in the terminal command. Then the overview, repo `shrippen.github.io`:
+   `overview/tools/build-versions.py` writes `docs/versions.json`.
