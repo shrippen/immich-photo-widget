@@ -176,7 +176,11 @@ Item {
             return;
         }
 
-        const current = photos.findIndex(function(p) { return p.id === fader.shownId; });
+        // The one on its way leads a new round already: from there, not from the one before it.
+        const isAsked = function(p) { return fader.busy && p.id === slideshowView._askedId; };
+        const asked = photos.findIndex(isAsked);
+        const current = asked >= 0 ? asked
+            : photos.findIndex(function(p) { return p.id === fader.shownId; });
         // A held photo stays until the user or the next turn goes on.
         _isLost = current < 0 && _isHeld && fader.shownId !== "";
         if (_isLost) {

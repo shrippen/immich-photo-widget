@@ -288,8 +288,14 @@ function nextBatch(source, callback, hidden = []) {
         }
         const plan = _plan(source, hidden);
         source.parts.forEach(function(part, at) {
-            _ask(source, part, plan.takes[at].photos.length < plan.share);
+            // An answer at once has run step() again: that one goes on.
+            if (source.wake === step) {
+                _ask(source, part, plan.takes[at].photos.length < plan.share);
+            }
         });
+        if (source.wake !== step) {
+            return;
+        }
         const hasSome = plan.takes.some(function(take) { return take.photos.length > 0; });
         const isAwaited = source.parts.some(function(part) {
             return part.isBusy && !(hasSome && (isLate || part.isSlow));

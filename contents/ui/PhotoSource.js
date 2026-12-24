@@ -426,7 +426,9 @@ function _searchWithin(source, stream, callback) {
                 _ask(source, Object.assign({}, stream.filter, limits), next, answer);
             }, done);
         };
-        const most = source.single && source.settings.count || Infinity;
+        // Random photos come from all years, else it would be the same few each time.
+        const most = source.random ? source.settings.count || Number.MAX_SAFE_INTEGER
+                                   : source.single && source.settings.count || Infinity;
         Period.read(slices, ask, most, function(readErr, read) {
             if (readErr) {
                 callback(readErr, null);
