@@ -120,6 +120,7 @@ TestCase {
     function test_oldOnesLeave() {
         keep("old", {}, Date.now() - Store.MAX_AGE_MS - 1000);
         keep("new");
+        Store.claim("1", nas + " recent", now());
         compare(ids(), "new");
     }
 
@@ -129,7 +130,7 @@ TestCase {
         compare(Store.photos(nas + " recent")[0].isFavorite, null);
         Store.tell(nas, "a", { place: "Hamburg" }, true);
         Store.tell(other, "a", { place: "Rome" }, false);
-        // Shown again before anything is known: what was kept stays.
+        // Kept again by another widget before it knows anything: what was kept stays.
         keep("a");
         const kept = Store.photos(nas + " recent")[0];
         compare(kept.info.place, "Hamburg");

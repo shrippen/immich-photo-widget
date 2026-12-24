@@ -16,6 +16,20 @@ const MAX_BYTES = 40 * 1024 * 1024;
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 const MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 
+// What a new photo does where the store is full. A source with nothing kept always gets one.
+var WhenFull = {
+    REPLACE: "replace",
+    SKIP: "skip"
+};
+
+// What became of a new photo.
+var Outcome = {
+    NOT_KEPT: "notKept",
+    ADDED: "added",
+    REPLACED: "replaced",
+    FULL: "full"
+};
+
 const CREATE = [
     "CREATE TABLE IF NOT EXISTS photo_user (widget TEXT PRIMARY KEY, source TEXT NOT NULL, "
     + "used INTEGER NOT NULL)",
@@ -47,14 +61,13 @@ function _sweep(tx, now) {
     tx.executeSql("DELETE FROM kept_photo WHERE source NOT IN (SELECT source FROM photo_user)");
 }
 
-function _claim(tx, widget, source, now) {
+function _use(tx, widget, source, now) {
     tx.executeSql("INSERT OR REPLACE INTO photo_user VALUES (?, ?, ?)", [widget, source, now]);
-    _sweep(tx, now);
 }
 
 // The least recently shown leave first. The newest of each source leaves last: a photo of the day
-// must not give way to the slideshow of another widget.
-function _trim(tx) {
+// must not give way to the slideshow of another widget. Returns those of `source` that left.
+function _trim(tx, source) {
     const all = _list(tx.executeSql("SELECT source, photo, size FROM kept_photo ORDER BY shown DESC, rowid DESC").rows);
     const seen = new Set();
     const newest = [];
@@ -64,6 +77,7 @@ function _trim(tx) {
         seen.add(p.source);
     });
 
+    const gone = [];
     let count = 0;
     let bytes = 0;
     newest.concat(older).forEach(function(p) {
@@ -73,39 +87,64 @@ function _trim(tx) {
             return;
         }
         tx.executeSql("DELETE FROM kept_photo WHERE source = ? AND photo = ?", [p.source, p.photo]);
+        if (p.source === source) {
+            gone.push(p.photo);
+        }
     });
+    return gone;
+}
+
+// Whether a new photo of this size would push another one out, and the source has one already.
+function _isFull(tx, source, size) {
+    const all = tx.executeSql("SELECT COUNT(*) AS count, TOTAL(size) AS bytes, "
+                              + "TOTAL(source = ?) AS own FROM kept_photo", [source]).rows.item(0);
+    const isFull = all.count >= MAX_PHOTOS || all.bytes + size > MAX_BYTES;
+    return { isFull: isFull, hasOwn: all.own > 0 };
 }
 
 // The widget shows this source from now on.
 function claim(widget, source, now) {
-    _run(function(tx) { _claim(tx, widget, source, now); });
+    _run(function(tx) {
+        _use(tx, widget, source, now);
+        _sweep(tx, now);
+    });
 }
 
-// photo: { widget, source, server, id, uri, info (null: as before), favorite (null: as before) }
-function keep(photo, now) {
+// A new photo, or one another widget of the source has kept: what is null stays as it was.
+// photo: { widget, source, server, id, uri, info (or null), favorite (or null) }
+// { outcome: Outcome, dropped: ids of this source that had to leave }
+function keep(photo, now, whenFull) {
+    const done = { outcome: Outcome.NOT_KEPT, dropped: [] };
+    const before = " FROM kept_photo WHERE source = ? AND photo = ?)";
     if (photo.uri.length > MAX_PHOTO_BYTES) {
-        return;
+        return done;
     }
     const info = photo.info === null ? null : JSON.stringify(photo.info);
     const favorite = photo.favorite === null ? null : Number(photo.favorite);
-    const before = " FROM kept_photo WHERE source = ? AND photo = ?))";
 
     _run(function(tx) {
-        _claim(tx, photo.widget, photo.source, now);
+        const room = _isFull(tx, photo.source, photo.uri.length);
+        if (room.isFull && room.hasOwn && whenFull === WhenFull.SKIP) {
+            done.outcome = Outcome.FULL;
+            return;
+        }
+        _use(tx, photo.widget, photo.source, now);
         tx.executeSql("INSERT OR REPLACE INTO kept_photo VALUES (?, ?, ?, ?, ?, "
-                      + "COALESCE(?, (SELECT info" + before + ", "
-                      + "COALESCE(?, (SELECT favorite" + before + ", ?)",
+                      + "COALESCE(?, (SELECT info" + before + "), "
+                      + "COALESCE(?, (SELECT favorite" + before + "), ?)",
                       [photo.source, photo.id, photo.server, photo.uri, photo.uri.length,
                        info, photo.source, photo.id, favorite, photo.source, photo.id, now]);
-        _trim(tx);
+        done.dropped = _trim(tx, photo.source);
+        done.outcome = room.isFull ? Outcome.REPLACED : Outcome.ADDED;
     });
+    return done;
 }
 
 // A kept photo was shown again.
 function touch(widget, source, photo, now) {
     _run(function(tx) {
         tx.executeSql("UPDATE kept_photo SET shown = ? WHERE source = ? AND photo = ?", [now, source, photo]);
-        _claim(tx, widget, source, now);
+        _use(tx, widget, source, now);
     });
 }
 
@@ -120,18 +159,19 @@ function tell(server, photo, info, favorite) {
 }
 
 // The kept photos of a source without their pictures, the last shown first:
-// [{ id, info (or null), isFavorite (or null) }]
+// [{ id, info (or null), isFavorite (or null), shown }]
 function photos(source) {
     let found = [];
     _run(function(tx) {
-        const rows = tx.executeSql("SELECT photo, info, favorite FROM kept_photo WHERE source = ? "
+        const rows = tx.executeSql("SELECT photo, info, favorite, shown FROM kept_photo WHERE source = ? "
                                    + "ORDER BY shown DESC, rowid DESC", [source]).rows;
         found = _list(rows).map(function(row) {
             // LocalStorage gives NULL as "" or null.
             return {
                 id: row.photo,
                 info: row.info ? JSON.parse(row.info) : null,
-                isFavorite: row.favorite === null || row.favorite === "" ? null : Number(row.favorite) === 1
+                isFavorite: row.favorite === null || row.favorite === "" ? null : Number(row.favorite) === 1,
+                shown: Number(row.shown)
             };
         });
     });

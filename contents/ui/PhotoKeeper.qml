@@ -4,7 +4,8 @@ import "PhotoStore.js" as Store
 
 /**
  * What a PhotoFeed keeps for while the server is away. Writing waits for the fade: the database
- * holds up the frame.
+ * holds up the frame. A slideshow turns every few seconds, so what is kept already is not
+ * written again, and a full store changes only now and then.
  *
  *   PhotoFeed ─► PhotoKeeper ─► PhotoStore
  */
@@ -18,10 +19,19 @@ QtObject {
 
     // Longer than the fade of PhotoFader.
     readonly property int writeDelay: 1000
+    // How old the time of a kept photo gets before it is written anew.
+    readonly property int _touchAfter: 6 * 60 * 60 * 1000
+    // Where the store is full: how often this widget puts a new photo in another's place.
+    readonly property int _replaceEvery: 10 * 60 * 1000
 
     // Which photos came out of the database, e.g. { "1a2b": true }
     property var _copies: ({})
     property var _waiting: []
+    // What the claimed source has kept, so a turn needs no look into the database:
+    // { "1a2b": { shown, info (JSON or null), favorite (or null) } }
+    property var _known: ({})
+    property bool _isFull: false
+    property double _replacedAt: 0
 
     readonly property Timer _later: Timer {
         interval: keeper.writeDelay
@@ -41,17 +51,60 @@ QtObject {
     function claim(widget, source) {
         _write();
         Store.claim(widget, source, Date.now());
+
+        const known = {};
+        Store.photos(source).forEach(function(p) {
+            known[p.id] = { shown: p.shown, info: p.info === null ? null : JSON.stringify(p.info),
+                            favorite: p.isFavorite };
+        });
+        _known = known;
+        _isFull = false;
     }
 
     // A photo is on screen. True for a kept copy, which says nothing about the server.
     // photo: see PhotoStore.keep
     function show(photo) {
         const isCopy = _copies[photo.id] === true;
-        const now = Date.now();
         shownId = photo.id;
-        _queue(isCopy ? function() { Store.touch(photo.widget, photo.source, photo.id, now); }
-                      : function() { Store.keep(photo, now); });
+        if (photo.id in _known) {
+            _refresh(photo);
+        } else if (!isCopy) {
+            _add(photo);
+        }
         return isCopy;
+    }
+
+    // Kept already: only its time now and then, and what is new about it.
+    function _refresh(photo) {
+        const known = _known[photo.id];
+        const now = Date.now();
+        if (now - known.shown >= _touchAfter) {
+            known.shown = now;
+            _queue(function() { Store.touch(photo.widget, photo.source, photo.id, now); });
+        }
+        tell(photo.server, photo.id, photo.info, photo.favorite);
+    }
+
+    function _add(photo) {
+        const now = Date.now();
+        const isDue = now - _replacedAt >= _replaceEvery;
+        if (_isFull && !isDue && Object.keys(_known).length > 0) {
+            return;
+        }
+        _known[photo.id] = { shown: now, info: photo.info === null ? null : JSON.stringify(photo.info),
+                             favorite: photo.favorite };
+
+        _queue(function() {
+            const done = Store.keep(photo, now, isDue ? Store.WhenFull.REPLACE : Store.WhenFull.SKIP);
+            keeper._isFull = done.outcome === Store.Outcome.FULL || done.outcome === Store.Outcome.REPLACED;
+            if (done.outcome === Store.Outcome.REPLACED) {
+                keeper._replacedAt = now;
+            }
+            if (done.outcome === Store.Outcome.FULL) {
+                delete keeper._known[photo.id];
+            }
+            done.dropped.forEach(function(id) { delete keeper._known[id]; });
+        });
     }
 
     // The data URI of a kept photo to show, or "".
@@ -74,17 +127,34 @@ QtObject {
 
     // info or favorite: null while unknown
     function tell(server, assetId, info, favorite) {
+        const known = _known[assetId];
+        if (!known) {
+            return;
+        }
+        const text = info === null ? null : JSON.stringify(info);
+        const isNewInfo = text !== null && text !== known.info;
+        const isNewHeart = favorite !== null && favorite !== known.favorite;
+        if (!isNewInfo && !isNewHeart) {
+            return;
+        }
+        known.info = isNewInfo ? text : known.info;
+        known.favorite = isNewHeart ? favorite : known.favorite;
         _queue(function() { Store.tell(server, assetId, info, favorite); });
     }
 
     function forget(source, assetIds) {
         _write();
         Store.forget(source, assetIds);
+        assetIds.forEach(function(id) { delete keeper._known[id]; });
+        // There may be room again.
+        _isFull = false;
     }
 
     function forgetGone(server, assetId) {
         _write();
         Store.forgetGone(server, assetId);
+        delete _known[assetId];
+        _isFull = false;
         if (standIn !== null && standIn.some(function(p) { return p.id === assetId; })) {
             standIn = standIn.filter(function(p) { return p.id !== assetId; });
         }
@@ -93,6 +163,8 @@ QtObject {
     function forgetSource(source) {
         _write();
         Store.forgetSource(source);
+        _known = {};
+        _isFull = false;
         standIn = null;
     }
 }
