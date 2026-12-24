@@ -5,9 +5,14 @@
 
 // The stock of one source of a mix, with its own requests: the list the source alone would have.
 //
-//   one list    [a b c d]          kept, goes round and round; asked anew for a refresh
-//   "All photos" [..rest][batch]   the next batch when through, after the last from the start
+//   one list      [a b c d]        kept, goes round and round; asked anew for a refresh
+//   large         [..rest][batch]  the next batch when through, after the last from the start
+//   small, in batches              large until the last one is there, then one list
 
+// A source with more photos than this is not held as one list.
+const WHOLE_MAX = 1000;
+// The most batches read at once to hold a list whole again
+const READS_MAX = 20;
 // Requests for the years of a season at a time, for each source on its own
 const PART_YEARS = 3;
 // These errors say the photos may not be shown any more.
@@ -26,8 +31,9 @@ function make(kind, settings) {
         stock: [],
         // The next one to give
         at: 0,
-        // Batches read from `source`
+        // Batches read from `source`, and all they brought; null once that is too much to hold
         batches: 0,
+        pass: [],
         // The stock is all there is of the source
         isRead: false,
         remembered: [],
@@ -74,13 +80,23 @@ function draw(pool, count, used, hidden) {
     } };
 }
 
+function _without(photos, others) {
+    const known = {};
+    others.forEach(function(p) { known[p.id] = true; });
+    return photos.filter(function(p) { return !known[p.id]; });
+}
+
 // A photo which is gone or archived
 function drop(pool, assetId) {
+    const isOther = function(p) { return p.id !== assetId; };
+    if (pool.pass !== null) {
+        pool.pass = pool.pass.filter(isOther);
+    }
     const found = pool.stock.findIndex(function(p) { return p.id === assetId; });
     if (found < 0) {
         return;
     }
-    pool.stock = pool.stock.filter(function(p) { return p.id !== assetId; });
+    pool.stock = pool.stock.filter(isOther);
     if (found < pool.at) {
         pool.at--;
     }
@@ -97,25 +113,62 @@ function _use(pool, source) {
     pool.source = source;
     pool.day = Source.dayOf(new Date());
     pool.batches = 0;
+    pool.pass = [];
 }
 
-// The batch behind what was not shown yet, or all of the source
+// The batch behind what was not shown yet; with isRead it is all there is.
+function _hold(pool, photos, isRead) {
+    const rest = isRead ? [] : pool.stock.slice(pool.at);
+    pool.stock = rest.concat(_without(photos, rest));
+    pool.at = 0;
+    pool.isRead = isRead;
+}
+
+// All batches brought as one list, what was not shown yet at its end.
+function _holdAll(pool, photos) {
+    const unshown = pool.stock.slice(pool.at);
+    const next = unshown.concat(_without(photos, pool.pass));
+    pool.pass = pool.pass.concat(_without(photos, pool.pass));
+    const shown = _without(pool.pass, next);
+    pool.stock = shown.concat(next);
+    pool.at = pool.stock.length > 0 ? shown.length % pool.stock.length : 0;
+    pool.isRead = true;
+}
+
+// A fixed number is one list. Random photos are drawn anew at its end, unless there are fewer
+// than the number.
+function _takeNumber(pool, photos) {
+    const source = pool.source;
+    const isAll = source.random ? photos.length < source.settings.count : photos.length > 0;
+    _hold(pool, photos, isAll || !Source.hasMore(source));
+}
+
 function _take(pool, photos) {
     const source = pool.source;
     pool.batches++;
-    // A fixed number is one list; else one batch may have it all.
-    const isFixed = source.settings.count !== null
-                    && Source.row(pool.kind).reading !== Source.Reading.ALBUM;
-    const isShort = source.random && source.streams.length === 1 && photos.length < source.size;
-    pool.isRead = isFixed ? photos.length > 0 || !Source.hasMore(source)
-                          : pool.batches === 1 && (isShort || !Source.hasMore(source));
-
-    const rest = pool.isRead ? [] : pool.stock.slice(pool.at);
-    const known = {};
-    rest.forEach(function(p) { known[p.id] = true; });
-    pool.stock = rest.concat(photos.filter(function(p) { return !known[p.id]; }));
-    pool.at = 0;
     pool.remembered = source.remembered;
+
+    if (source.settings.count !== null && Source.row(pool.kind).reading !== Source.Reading.ALBUM) {
+        _takeNumber(pool, photos);
+        return;
+    }
+
+    const fresh = pool.pass === null ? photos : _without(photos, pool.pass);
+    if (pool.pass !== null && pool.pass.length + fresh.length > WHOLE_MAX) {
+        pool.pass = null;
+    }
+    // All of it: at the end of the source, or random photos with no more than asked for or
+    // nothing new.
+    const isShort = source.random && !source.limited && photos.length < source.size;
+    const isDone = !Source.hasMore(source) || isShort || source.random && fresh.length === 0;
+    if (pool.pass !== null && isDone) {
+        _holdAll(pool, photos);
+        return;
+    }
+    if (pool.pass !== null) {
+        pool.pass = pool.pass.concat(fresh);
+    }
+    _hold(pool, photos, false);
 }
 
 // One request with its deadline. callback(error, photos), not for a dropped one.
@@ -157,17 +210,22 @@ function fetch(pool, callback) {
 }
 
 // The new list takes the place of the stock, going on behind the photo given last.
-function _replace(pool, fresh, photos) {
+function _replace(pool, fresh) {
     const length = pool.stock.length;
     // At 0 a list read through has just given its last; a batch has given none yet.
     const given = pool.at > 0 ? pool.at : pool.isRead ? length : 0;
     const last = given > 0 ? pool.stock[given - 1].id : "";
     const place = pool.at;
 
-    _use(pool, fresh);
-    pool.stock = [];
-    pool.at = 0;
-    _take(pool, photos);
+    // Nothing of the new one was shown: in the order it came.
+    const isWhole = fresh.isRead && fresh.pass !== null && fresh.pass.length > 0;
+    pool.stock = isWhole ? fresh.pass : fresh.stock;
+    pool.source = fresh.source;
+    pool.day = fresh.day;
+    pool.batches = fresh.batches;
+    pool.pass = fresh.pass;
+    pool.isRead = fresh.isRead;
+    pool.remembered = fresh.remembered;
 
     const found = pool.stock.findIndex(function(p) { return p.id === last; });
     const at = found >= 0 ? found + 1 : Math.min(place, pool.stock.length);
@@ -182,13 +240,28 @@ function renew(pool, callback) {
         callback(null);
         return;
     }
-    const fresh = _open(pool);
-    _request(pool, fresh, function(err, photos) {
-        if (!err) {
-            _replace(pool, fresh, photos);
-        }
-        callback(err);
-    });
+    const fresh = make(pool.kind, pool.settings);
+    _use(fresh, _open(fresh));
+    let reads = 1;
+    const read = function() {
+        _request(pool, fresh.source, function(err, photos) {
+            if (err) {
+                callback(err);
+                return;
+            }
+            _take(fresh, photos);
+            // A list held whole is so again before it takes the place.
+            const isMore = !fresh.isRead && fresh.pass !== null && fresh.pass.length > 0;
+            if (pool.isRead && isMore && reads < READS_MAX) {
+                reads++;
+                read();
+                return;
+            }
+            _replace(pool, fresh);
+            callback(null);
+        });
+    };
+    read();
 }
 
 // After a request: what to make of its error.
@@ -202,6 +275,7 @@ function settle(pool, err) {
     pool.failedAt = Date.now();
     if (REVOKED.includes(err.kind)) {
         pool.stock = [];
+        pool.pass = [];
         pool.at = 0;
         pool.isRead = false;
         pool.source = null;

@@ -20,7 +20,8 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - Photo sources: recent, favorites, random, on this day, albums, by person, or by theme
 - **Mix sources** — choose several. They go in turns, and in each turn every source gives the same
   number of photos: as many as the smallest one has, at least five and at most the “Number of
-  photos”. A source with fewer than five gives all it has. Hidden photos do not count
+  photos”. A source with fewer than five gives all it has. Hidden photos do not count. A photo of
+  several sources is shown once and counts for one of them, so overlapping sources give fewer
 - **Period and season** — only the last twelve months or five years, and under “In season” only photos
   from the weeks around today’s date, of any year (not for “On this day”)
 - **Themes** — beach, snow, mountains, flowers, animals, food, celebrations or a word of your own;
