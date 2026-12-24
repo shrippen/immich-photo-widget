@@ -223,6 +223,36 @@ TestCase {
         tryCompare(s.view, "shownId", data.expected);
     }
 
+    // The photo that follows one gone is on its way forward, also after "Back": gone as well, the
+    // next one comes, not the one before.
+    function test_goneTwiceAfterBack() {
+        const s = start(["one", "two", "three", "slow-four", "five"]);
+        tryCompare(s.view, "shownId", "one");
+        s.view.showPhoto("slow-four");
+        tryCompare(s.view, "shownId", "slow-four");
+        s.view.goBack();
+        tryCompare(s.view, "shownId", "three");
+
+        s.feed.drop("three");
+        compare(s.view._askedId, "slow-four");
+        s.feed.drop("slow-four");
+        tryCompare(s.view, "shownId", "five");
+    }
+
+    // A new list has lost the photo "Back" asks for before it is found to be gone.
+    function test_goneAfterNewList() {
+        const s = start(["one", "two", "three", "slow-four", "five", "six"]);
+        tryCompare(s.view, "shownId", "one");
+        s.view.showPhoto("five");
+        tryCompare(s.view, "shownId", "five");
+        s.view.goBack();
+        compare(s.view._askedId, "slow-four");
+
+        s.feed.list(["one", "two", "three", "five", "six"]);
+        s.feed.drop("slow-four");
+        tryCompare(s.view, "shownId", "three");
+    }
+
     // A jump goes on forward, also after "Back".
     function test_goneAfterJump() {
         const s = start(["one", "two", "three", "four"]);
