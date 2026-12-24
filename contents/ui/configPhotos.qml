@@ -177,7 +177,10 @@ SettingsPage {
                 KanteSpinBox {
                     from: 0; to: 23
                     value: cfg_dailyResetHour
-                    textFromValue: function(value) { return i18n("%1 o’clock", value); }
+                    // As the system writes a time, e.g. "15:00" or "3:00 PM"
+                    textFromValue: function(value) {
+                        return new Date(2000, 0, 1, value).toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
+                    }
                     onValueModified: cfg_dailyResetHour = value
                     Accessible.name: i18n("New photo at")
                 }

@@ -273,7 +273,7 @@ PhotosCase {
         more(page).clicked();
         const hour = spins(page)[1];
         verify(hour.visible);
-        compare(hour.displayText, "5 o’clock");
+        compare(hour.displayText, new Date(2000, 0, 1, 5).toLocaleTimeString(Qt.locale(), Locale.ShortFormat));
 
         hour.forceActiveFocus();
         keyClick(Qt.Key_Up);

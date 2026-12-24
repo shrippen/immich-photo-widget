@@ -19,10 +19,9 @@ TestCase {
     property var table: null
 
     function i18n(text) {
-        if (table) {
-            return table[text] || text;
-        }
-        return onlyText || text + " " + text;
+        const args = Array.from(arguments).slice(1);
+        return (table ? table[text] || text
+                : onlyText || (text.startsWith("%") ? text : text + " " + text)).replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     function cleanup() {
@@ -101,6 +100,11 @@ TestCase {
                         rows.push({ tag: language + " " + kind + (frame ? " passepartout" : ""),
                                     language: language, kind: kind, frame: frame });
                     }
+                    // The longer sentence of an outage.
+                    if (Errors.isOutage(kind)) {
+                        rows.push({ tag: language + " " + kind + " new key" + (frame ? " passepartout" : ""),
+                                    language: language, kind: kind, frame: frame, lost: true });
+                    }
                 }
             }
         }
@@ -112,6 +116,10 @@ TestCase {
         const item = createTemporaryObject(data.frame ? framed : views, test, { width: 80, height: 60 });
         const view = data.frame ? findChild(item, "message") : item;
         view.problem = data.kind;
+        view.lostToNewKey = data.lost === true;
+        if (data.lost) {
+            verify(findChild(view, "sentence").text.includes("API"));
+        }
         const sizes = [[130, 250], [130, 160], [174, 250], [100, 100], [210, 300]];
         for (let w = 80; w <= 330; w += 25) {
             for (let h = 60; h <= 400; h += 34) {

@@ -9,14 +9,19 @@ READY_TRIES=50
 
 python3 -m unittest discover -s tests
 
+# The widget's database of the tests, never the user's.
+XDG_DATA_HOME="$(mktemp -d)"
+export XDG_DATA_HOME
+
 python3 tests/fake_immich.py &
 SERVER=$!
-trap 'kill "$SERVER"' EXIT
+trap 'kill "$SERVER"; rm -rf "$XDG_DATA_HOME"' EXIT
 
 sleep 0.3
 if ! kill -0 "$SERVER" 2>/dev/null; then
     echo "The fake server did not start: is port 18283 in use?" >&2
     trap - EXIT
+    rm -rf "$XDG_DATA_HOME"
     exit 1
 fi
 
@@ -29,6 +34,16 @@ for ((i = 0; i < READY_TRIES; i++)); do
 done
 
 QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs -input tests/unit
+
+# Months and times as the system writes them, once for each locale. Qt brings the locales itself,
+# the system needs none of them.
+for locale in en_US de_DE pl_PL ru_RU ja_JP; do
+    env -u LC_ALL -u LC_TIME -u LC_NUMERIC LANG="$locale.UTF-8" LC_CTYPE=C.UTF-8 \
+        QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs -input tests/locales
+done
+
+# Right to left, as with an Arabic system.
+QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs -input tests/mirrored -reverse
 
 # The large view opens on the widget's screen: only offscreen can be given two of them.
 QT_QPA_PLATFORM="offscreen:configfile=$PWD/tests/screens/two.json" "$RUNNER" -import tests/stubs -input tests/screens

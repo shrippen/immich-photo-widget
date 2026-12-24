@@ -21,25 +21,40 @@ QtObject {
 
     readonly property Lifetime _life: Lifetime {}
 
+    // Whether a key just saved is the one that was there. OTHER, too, where that cannot be told.
+    enum Change { SAME, OTHER }
+
     function _call(tries, member, signature, args, done, failed) {
-        DBus.SessionBus.asyncCall({
+        // The form without callbacks: the only one Plasma 6.2 and 6.3 have.
+        const reply = DBus.SessionBus.asyncCall({
             service: "org.kde.kwalletd6",
             path: "/modules/kwalletd6",
             iface: "org.kde.KWallet",
             member: member,
             signature: signature,
             arguments: args
-        }, _life.bind(function(reply) {
-            // Numbers and texts arrive wrapped, booleans as they are.
-            const value = reply.value;
-            done(typeof value === "object" && value !== null ? value.value : value);
-        }), _life.bind(function() {
+        });
+
+        const answered = _life.bind(function() {
+            if (!reply.isError) {
+                // Numbers and texts arrive wrapped; booleans too before Plasma 6.4.
+                const value = reply.value;
+                done(typeof value === "object" && value !== null ? value.value : value);
+                return;
+            }
             if (tries <= 1) {
                 failed();
                 return;
             }
             _call(tries - 1, member, signature, args, done, failed);
-        }));
+        });
+
+        // The answer cannot be there yet: it comes through the event loop. The connected
+        // function holds the reply until then, destroy() lets it go.
+        reply.finished.connect(function() {
+            answered();
+            reply.destroy();
+        });
     }
 
     // opened(handle) or failed()
@@ -88,7 +103,7 @@ QtObject {
         }, failed);
     }
 
-    // callback(true) when the key is stored. Once isWanted() says no, e.g. after "Back" while the
+    // callback(true, change) when the key is stored. Once isWanted() says no, e.g. after "Back" while the
     // wallet asked for its password, no callback comes, no further write is tried, and what was
     // written is taken back:
     //
@@ -107,7 +122,9 @@ QtObject {
                         return;
                     }
                     const write = { handle: handle, server: server, key: key, before: before, isWanted: isWanted };
-                    _write(patience, write, callback);
+                    const isSame = before.isThere && before.key === key;
+                    const change = isSame ? KeyStore.Change.SAME : KeyStore.Change.OTHER;
+                    _write(patience, write, function(ok) { callback(ok, change); });
                 }, failed);
             }, failed);
         }, failed);

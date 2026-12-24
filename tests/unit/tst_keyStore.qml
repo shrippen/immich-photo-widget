@@ -11,6 +11,7 @@ TestCase {
 
     function init() {
         DBus.SessionBus.reset();
+        DBus.SessionBus.isAtOnce = false;
     }
 
     function save(server, key) {
@@ -37,6 +38,19 @@ TestCase {
         compare(load("https://b.example").key, "it's $b");
     }
 
+    // Only the very key that was there counts as the same.
+    function test_saysWhetherTheKeyIsOther() {
+        const changes = [];
+        ["key a", "key a", "key b"].forEach(function(key) {
+            createTemporaryObject(stores, test).save("https://a.example", key, function(ok, change) {
+                changes.push(change);
+            });
+            tryVerify(function() { return load("https://a.example").key === key; });
+        });
+        tryCompare(changes, "length", 3);
+        compare(changes.join(), [KeyStore.Change.OTHER, KeyStore.Change.SAME, KeyStore.Change.OTHER].join());
+    }
+
     function test_noKeyYet() {
         const got = load("https://a.example");
         verify(got.ok);
@@ -53,6 +67,26 @@ TestCase {
         DBus.SessionBus.wallet = "";
         DBus.SessionBus.isCancelled = true;
         verify(!save("https://a.example", "key"));
+    }
+
+    // Plasma 6.2 and 6.3 wrap booleans, too.
+    function test_wrappedBooleans() {
+        DBus.SessionBus.isBoolWrapped = true;
+        verify(load("https://a.example").ok);
+        verify(save("https://a.example", "key"));
+        compare(load("https://a.example").key, "key");
+        DBus.SessionBus.isLocked = true;
+        verify(!load("https://a.example").ok);
+    }
+
+    // A pending reply stays until it has answered, then it goes.
+    function test_replies() {
+        const before = DBus.SessionBus.replies;
+        const got = { ok: null };
+        createTemporaryObject(stores, test).load("https://a.example", function(ok) { got.ok = ok; });
+        gc();
+        tryVerify(function() { return got.ok !== null; });
+        tryCompare(DBus.SessionBus, "replies", before);
     }
 
     // "No key" would send somebody to the settings who only has to unlock the wallet.

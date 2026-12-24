@@ -17,7 +17,8 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - Photo sources: recent, favorites, random, albums, or by person
 - Multi-select albums and people
 - Frames to choose: round corners, Plasma frame or passepartout; opacity and shuffle
-- German, English, Spanish, Finnish, French, Italian, Japanese, Norwegian, Swedish and Chinese
+- In your system's language: Chinese, Dutch, English, Finnish, French, German, Italian, Japanese,
+  Norwegian, Polish, Portuguese (Brazil), Russian, Spanish, Swedish and Ukrainian
 
 ## Requirements
 
@@ -29,6 +30,11 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
   the widget skips WebP photos, and the settings load larger pictures instead.
 
 ## Installation
+
+On the desktop choose **Add or Manage Widgets → Get New Widgets → Download New Plasma Widgets** and
+search for “Immich Photo Widget” ([KDE Store](https://store.kde.org/p/2385226)).
+
+From the source:
 
 ```bash
 # Clone the repository
@@ -55,6 +61,15 @@ A new widget leads through it in three steps: address, key, photos. Later, the s
 Press **Connect**. The key goes to KWallet, never into a file.
 
 Then choose under **Photos** what to show and how often, and under **Look** frame and opacity.
+
+## Without a connection
+
+Some of the photos shown lately, with date, place and names, are kept on your computer and shown
+while the photo server cannot be reached. Each widget keeps its own: at most 60 photos and 40 MB,
+none longer than 90 days after it was last shown, so several widgets need that much more room.
+They lie in `~/.local/share/plasmashell/QML/OfflineStorage/Databases/`
+(file `dd3ddf038818a7e1de4d3bf82833de94.sqlite`); deleting that file removes them. Removing the
+last widget leaves the file: delete it yourself.
 
 ## Development
 

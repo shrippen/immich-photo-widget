@@ -100,8 +100,12 @@ Item {
         color: Kirigami.Theme.backgroundColor
 
         Loader {
+            objectName: "setupContent"
             anchors.fill: parent
             active: popup.visible
+            // A window of its own inherits no direction.
+            LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
+            LayoutMirroring.childrenInherit: true
             sourceComponent: SetupView {
                 settings: entry.settings
                 feed: entry.feed
