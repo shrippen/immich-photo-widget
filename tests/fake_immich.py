@@ -20,6 +20,7 @@ PORT = 18283
 PAGES = Path(__file__).resolve().parent.parent / "contents" / "ui"
 # Read by the tests like a page of the widget.
 TRANSLATIONS = "translations.json"
+SETTINGS = "main.xml"
 OWN = "mother"
 PAGE_SIZE = 250
 FAVORITES = 600
@@ -64,6 +65,8 @@ MARKED = {}
 
 # Every path that was asked for, for the tests to look at: GET /v4/api/requests
 REQUESTS = []
+# The same with the key that came along: GET /v4/api/requests?keys=1
+KEYED = []
 
 
 def asset(name, owner=OWN, visibility="timeline", kind="IMAGE", albums=(), favorite=False):
@@ -81,8 +84,9 @@ ASSETS = [
 # Joins the shared album when a test sets `added`.
 LATE_ASSET = asset("late", albums=["shared"])
 def source(name):
-    """A page of the widget, or its translations."""
-    folder = PAGES.parent.parent / "translate" if name == TRANSLATIONS else PAGES
+    """A page of the widget, its translations or its settings."""
+    folders = {TRANSLATIONS: PAGES.parent.parent / "translate", SETTINGS: PAGES.parent / "config"}
+    folder = folders.get(name, PAGES)
     return (folder / Path(name).name).read_bytes()
 
 
@@ -215,6 +219,7 @@ class Handler(BaseHTTPRequestHandler):
     def route(self):
         """'/v3/api/people?page=2' -> (3, 'people', {'page': '2'}); no version: answered already"""
         REQUESTS.append(self.path)
+        KEYED.append([self.path, self.headers.get("x-api-key")])
         url = urlsplit(self.path)
         folders, _, path = url.path.lstrip("/").partition("/api/")
         # Immich may live in a folder, e.g. "/photos/v4/api/…"
@@ -276,7 +281,7 @@ class Handler(BaseHTTPRequestHandler):
             time.sleep(SLOW_SECONDS)
         if name.startswith("missing"):
             return self.answer({"message": "Not found"}, 404)
-        if name.startswith("failing"):
+        if name.startswith(("failing", "slow-failing")):
             return self.answer({"message": "Internal server error"}, 500)
         if name.startswith("damaged"):
             return self.answer(b"no picture", mime="image/jpeg")
@@ -306,7 +311,7 @@ class Handler(BaseHTTPRequestHandler):
 
         parts = path.split("/")
         if path == "requests":
-            return self.answer(REQUESTS)
+            return self.answer((REQUESTS, KEYED)["keys" in query])
         if path == "change":
             CHANGES.clear()
             CHANGES.update(query)

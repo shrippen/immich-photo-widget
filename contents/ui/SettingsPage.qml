@@ -1,10 +1,84 @@
 import QtQuick
 import org.kde.kcmutils as KCM
+import org.kde.plasma.plasmoid
 
 // The base of every settings page. Plasma hands each page all settings of
 // contents/config/main.xml with their defaults and warns about each one the page
 // does not declare. cfg_ properties are synced with the KConfig keys.
+//
+// "OK" and "Apply" write every cfg_ property back, so what the widget changes while the page is open
+// would be undone. The page takes it over, unless the user changed that very setting here:
+//
+//   widget writes ─► Plasmoid.configuration ─► cfg_x == _taken.x ? cfg_x = new : the user's stays
 KCM.SimpleKCM {
+    id: settingsPage
+
+    // Address or key revision came from the widget.
+    signal connectionTaken()
+
+    // Plasma's KConfigPropertyMap; its valueChanged() tells of writes made in QML, as the widget's.
+    readonly property var _config: Plasmoid.configuration || null
+    // Each setting as the page last got it, as JSON text.
+    // WARN: a list read from the KConfigPropertyMap is a live reference, which changes with the
+    // setting. Kept as it is, what was taken would never differ; cfg_ properties get copies.
+    property var _taken: ({})
+    // What belongs together is never taken one from each side.
+    readonly property var _connection: ["serverUrl", "keyRevision"]
+    readonly property var _groups: [_connection, ["albumId", "albumName"], ["personId", "personName"]]
+
+    readonly property Connections _outside: Connections {
+        target: settingsPage._config
+        function onValueChanged(key) {
+            settingsPage._take(key);
+        }
+    }
+
+    Component.onCompleted: {
+        if (!_config) {
+            return;
+        }
+        _config.keys().forEach(function(key) {
+            settingsPage._taken[key] = JSON.stringify(settingsPage._config[key]);
+            // Plasma may have handed the page the reference itself.
+            const name = "cfg_" + key;
+            if (typeof settingsPage[name] === "object") {
+                settingsPage[name] = settingsPage._copy(settingsPage[name]);
+            }
+        });
+    }
+
+    function _copy(value) {
+        return JSON.parse(JSON.stringify(value));
+    }
+
+    function _take(key) {
+        const names = _groups.find(function(group) { return group.includes(key); }) || [key];
+        const isChanged = names.some(function(name) {
+            return JSON.stringify(settingsPage["cfg_" + name]) !== settingsPage._taken[name];
+        });
+        // E.g. after "Apply": the user's value is the widget's now.
+        const isSaved = names.every(function(name) {
+            return JSON.stringify(settingsPage["cfg_" + name]) === JSON.stringify(settingsPage._config[name]);
+        });
+        if (isChanged && !isSaved) {
+            return;
+        }
+
+        let isNew = false;
+        names.forEach(function(name) {
+            const value = settingsPage._config[name];
+            const text = JSON.stringify(value);
+            settingsPage._taken[name] = text;
+            if (JSON.stringify(settingsPage["cfg_" + name]) !== text) {
+                settingsPage["cfg_" + name] = settingsPage._copy(value);
+                isNew = true;
+            }
+        });
+        if (isNew && names === _connection) {
+            connectionTaken();
+        }
+    }
+
     property string cfg_serverUrl:         ""
     property int    cfg_keyRevision:       0
     property bool   cfg_setupOpen:         false
