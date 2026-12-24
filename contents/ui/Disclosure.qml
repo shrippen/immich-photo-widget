@@ -22,6 +22,9 @@ ColumnLayout {
         flat: true
         text: disclosure.title
         icon.name: disclosure._isOpen ? "arrow-down" : "arrow-right"
+        // Open or closed, for who does not see the arrow.
+        Accessible.checkable: true
+        Accessible.checked: disclosure._isOpen
         onClicked: disclosure._isOpen = !disclosure._isOpen
     }
 
