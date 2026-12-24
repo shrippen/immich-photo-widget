@@ -639,3 +639,12 @@ msgid "%1 year ago"
 msgid_plural "%1 years ago"
 msgstr[0] "%1 vuosi sitten"
 msgstr[1] "%1 vuotta sitten"
+
+msgid "Photos are not shown on the lock screen."
+msgstr "Kuvia ei näytetä lukitusnäytöllä."
+
+msgid "All photos here are hidden. Right-click to show them again."
+msgstr "Kaikki kuvat on piilotettu täällä. Näytä ne uudelleen napsauttamalla hiiren oikealla."
+
+msgid "The photos come back by themselves."
+msgstr "Kuvat palaavat itsestään."

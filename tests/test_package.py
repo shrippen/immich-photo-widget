@@ -55,8 +55,9 @@ def js_values(file, name):
 
 
 def own_files(pattern):
-    """The files of contents/ that are not copies."""
-    return [f for f in (ROOT / "contents").rglob(pattern) if not COPIES & set(f.parts)]
+    """The files of the widget's and the wallpaper's contents/ that are not copies."""
+    folders = (ROOT / "contents", ROOT / "wallpaper" / "contents")
+    return [f for folder in folders for f in folder.rglob(pattern) if not COPIES & set(f.parts)]
 
 
 def source_texts():

@@ -206,7 +206,10 @@
     "On this day": "Heute vor Jahren",
     "Photos from this day in earlier years.": "Fotos von diesem Tag aus früheren Jahren.",
     "show photos from earlier years": "Fotos aus früheren Jahren zeigen",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["vor %1 Jahr", "vor %1 Jahren"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["vor %1 Jahr", "vor %1 Jahren"]},
+    "Photos are not shown on the lock screen.": "Auf dem Sperrbildschirm werden keine Fotos gezeigt.",
+    "All photos here are hidden. Right-click to show them again.": "Hier sind alle Fotos versteckt. Mit einem Rechtsklick zeigst du sie wieder.",
+    "The photos come back by themselves.": "Die Fotos kommen von selbst wieder."
   },
   "es": {
     "Connection": "Conexión",
@@ -415,7 +418,10 @@
     "On this day": "Tal día como hoy",
     "Photos from this day in earlier years.": "Fotos de este día en años anteriores.",
     "show photos from earlier years": "mostrar fotos de años anteriores",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["hace %1 año", "hace %1 años"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["hace %1 año", "hace %1 años"]},
+    "Photos are not shown on the lock screen.": "Las fotos no se muestran en la pantalla de bloqueo.",
+    "All photos here are hidden. Right-click to show them again.": "Aquí todas las fotos están ocultas. Haz clic derecho para volver a mostrarlas.",
+    "The photos come back by themselves.": "Las fotos vuelven solas."
   },
   "fi": {
     "Connection": "Yhteys",
@@ -624,7 +630,10 @@
     "On this day": "Tänä päivänä",
     "Photos from this day in earlier years.": "Kuvat tältä päivältä aiemmilta vuosilta.",
     "show photos from earlier years": "aiempien vuosien kuvien näyttäminen",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 vuosi sitten", "%1 vuotta sitten"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 vuosi sitten", "%1 vuotta sitten"]},
+    "Photos are not shown on the lock screen.": "Kuvia ei näytetä lukitusnäytöllä.",
+    "All photos here are hidden. Right-click to show them again.": "Kaikki kuvat on piilotettu täällä. Näytä ne uudelleen napsauttamalla hiiren oikealla.",
+    "The photos come back by themselves.": "Kuvat palaavat itsestään."
   },
   "fr": {
     "Connection": "Connexion",
@@ -833,7 +842,10 @@
     "On this day": "Ce jour-là",
     "Photos from this day in earlier years.": "Des photos de ce jour, les années précédentes.",
     "show photos from earlier years": "montrer des photos des années précédentes",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["il y a %1 an", "il y a %1 ans"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["il y a %1 an", "il y a %1 ans"]},
+    "Photos are not shown on the lock screen.": "Les photos ne sont pas affichées sur l’écran de verrouillage.",
+    "All photos here are hidden. Right-click to show them again.": "Toutes les photos sont masquées ici. Un clic droit les affiche à nouveau.",
+    "The photos come back by themselves.": "Les photos reviennent d’elles-mêmes."
   },
   "it": {
     "Connection": "Connessione",
@@ -1042,7 +1054,10 @@
     "On this day": "Accadde oggi",
     "Photos from this day in earlier years.": "Foto di questo giorno negli anni passati.",
     "show photos from earlier years": "mostrare foto degli anni passati",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 anno fa", "%1 anni fa"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 anno fa", "%1 anni fa"]},
+    "Photos are not shown on the lock screen.": "Le foto non vengono mostrate sulla schermata di blocco.",
+    "All photos here are hidden. Right-click to show them again.": "Qui tutte le foto sono nascoste. Fai clic con il tasto destro per mostrarle di nuovo.",
+    "The photos come back by themselves.": "Le foto tornano da sole."
   },
   "ja": {
     "Connection": "接続",
@@ -1251,7 +1266,10 @@
     "On this day": "過去の今日",
     "Photos from this day in earlier years.": "以前の年の今日の写真。",
     "show photos from earlier years": "以前の年の写真を表示する",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1年前"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1年前"]},
+    "Photos are not shown on the lock screen.": "ロック画面には写真を表示しません。",
+    "All photos here are hidden. Right-click to show them again.": "ここの写真はすべて非表示です。右クリックでもう一度表示できます。",
+    "The photos come back by themselves.": "写真は自動で戻ります。"
   },
   "nb": {
     "Connection": "Tilkobling",
@@ -1460,7 +1478,10 @@
     "On this day": "På denne dagen",
     "Photos from this day in earlier years.": "Bilder fra denne dagen i tidligere år.",
     "show photos from earlier years": "vise bilder fra tidligere år",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["for %1 år siden", "for %1 år siden"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["for %1 år siden", "for %1 år siden"]},
+    "Photos are not shown on the lock screen.": "Bilder vises ikke på låseskjermen.",
+    "All photos here are hidden. Right-click to show them again.": "Alle bildene her er skjult. Høyreklikk for å vise dem igjen.",
+    "The photos come back by themselves.": "Bildene kommer tilbake av seg selv."
   },
   "sv": {
     "Connection": "Anslutning",
@@ -1669,7 +1690,10 @@
     "On this day": "Den här dagen",
     "Photos from this day in earlier years.": "Foton från den här dagen tidigare år.",
     "show photos from earlier years": "visa foton från tidigare år",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["för %1 år sedan", "för %1 år sedan"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["för %1 år sedan", "för %1 år sedan"]},
+    "Photos are not shown on the lock screen.": "Foton visas inte på låsskärmen.",
+    "All photos here are hidden. Right-click to show them again.": "Alla foton här är dolda. Högerklicka för att visa dem igen.",
+    "The photos come back by themselves.": "Fotona kommer tillbaka av sig själva."
   },
   "zh_CN": {
     "Connection": "连接",
@@ -1878,7 +1902,10 @@
     "On this day": "那年今日",
     "Photos from this day in earlier years.": "往年今天的照片。",
     "show photos from earlier years": "显示往年的照片",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1年前"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1年前"]},
+    "Photos are not shown on the lock screen.": "锁屏界面不显示照片。",
+    "All photos here are hidden. Right-click to show them again.": "这里的照片都已隐藏。右键单击可重新显示。",
+    "The photos come back by themselves.": "照片会自行恢复显示。"
   },
   "nl": {
     "Connection": "Verbinding",
@@ -2087,7 +2114,10 @@
     "On this day": "Op deze dag",
     "Photos from this day in earlier years.": "Foto's van deze dag uit eerdere jaren.",
     "show photos from earlier years": "foto's uit eerdere jaren tonen",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 jaar geleden", "%1 jaar geleden"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 jaar geleden", "%1 jaar geleden"]},
+    "Photos are not shown on the lock screen.": "Op het vergrendelscherm worden geen foto's getoond.",
+    "All photos here are hidden. Right-click to show them again.": "Alle foto's hier zijn verborgen. Klik met de rechtermuisknop om ze weer te tonen.",
+    "The photos come back by themselves.": "De foto's komen vanzelf terug."
   },
   "pl": {
     "Connection": "Połączenie",
@@ -2296,7 +2326,10 @@
     "On this day": "Tego dnia",
     "Photos from this day in earlier years.": "Zdjęcia z tego dnia z poprzednich lat.",
     "show photos from earlier years": "pokazywanie zdjęć z poprzednich lat",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 rok temu", "%1 lata temu", "%1 lat temu"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 rok temu", "%1 lata temu", "%1 lat temu"]},
+    "Photos are not shown on the lock screen.": "Zdjęcia nie są pokazywane na ekranie blokady.",
+    "All photos here are hidden. Right-click to show them again.": "Wszystkie zdjęcia są tu ukryte. Kliknij prawym przyciskiem, aby pokazać je ponownie.",
+    "The photos come back by themselves.": "Zdjęcia wrócą same."
   },
   "pt_BR": {
     "Connection": "Conexão",
@@ -2505,7 +2538,10 @@
     "On this day": "Neste dia",
     "Photos from this day in earlier years.": "Fotos deste dia em anos anteriores.",
     "show photos from earlier years": "mostrar fotos de anos anteriores",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["há %1 ano", "há %1 anos"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["há %1 ano", "há %1 anos"]},
+    "Photos are not shown on the lock screen.": "As fotos não são mostradas na tela de bloqueio.",
+    "All photos here are hidden. Right-click to show them again.": "Todas as fotos aqui estão ocultas. Clique com o botão direito para mostrá-las de novo.",
+    "The photos come back by themselves.": "As fotos voltam sozinhas."
   },
   "ru": {
     "Connection": "Подключение",
@@ -2714,7 +2750,10 @@
     "On this day": "В этот день",
     "Photos from this day in earlier years.": "Фото, снятые в этот день в прошлые годы.",
     "show photos from earlier years": "показ фото прошлых лет",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 год назад", "%1 года назад", "%1 лет назад"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 год назад", "%1 года назад", "%1 лет назад"]},
+    "Photos are not shown on the lock screen.": "На экране блокировки фото не показываются.",
+    "All photos here are hidden. Right-click to show them again.": "Все фото здесь скрыты. Щёлкните правой кнопкой, чтобы снова их показать.",
+    "The photos come back by themselves.": "Фото вернутся сами."
   },
   "uk": {
     "Connection": "З’єднання",
@@ -2923,6 +2962,9 @@
     "On this day": "Цього дня",
     "Photos from this day in earlier years.": "Фото, зняті цього дня в минулі роки.",
     "show photos from earlier years": "показ фото минулих років",
-    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 рік тому", "%1 роки тому", "%1 років тому"]}
+    "%1 year ago": {"plural": "%1 years ago", "forms": ["%1 рік тому", "%1 роки тому", "%1 років тому"]},
+    "Photos are not shown on the lock screen.": "На екрані блокування фото не показуються.",
+    "All photos here are hidden. Right-click to show them again.": "Усі фото тут приховано. Клацніть правою кнопкою, щоб показати їх знову.",
+    "The photos come back by themselves.": "Фото повернуться самі."
   }
 }

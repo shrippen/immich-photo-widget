@@ -23,3 +23,6 @@ __pycache__/
 # OS files
 .DS_Store
 Thumbs.db
+
+# The wallpaper laid out for its tests
+build/

@@ -634,3 +634,12 @@ msgstr "显示往年的照片"
 msgid "%1 year ago"
 msgid_plural "%1 years ago"
 msgstr[0] "%1年前"
+
+msgid "Photos are not shown on the lock screen."
+msgstr "锁屏界面不显示照片。"
+
+msgid "All photos here are hidden. Right-click to show them again."
+msgstr "这里的照片都已隐藏。右键单击可重新显示。"
+
+msgid "The photos come back by themselves."
+msgstr "照片会自行恢复显示。"

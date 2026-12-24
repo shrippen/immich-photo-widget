@@ -65,8 +65,10 @@ jobs:
         run: tests/run.sh
 
       # As a release builds it.
-      - name: Package
-        run: scripts/package-plasmoid.sh
+      - name: Packages
+        run: |
+          scripts/package-plasmoid.sh
+          scripts/package-wallpaper.py
 
   # Also after a failed or cancelled run, so no outdated "pending" stays on Gitea.
   report:

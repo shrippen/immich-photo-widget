@@ -639,3 +639,12 @@ msgid "%1 year ago"
 msgid_plural "%1 years ago"
 msgstr[0] "il y a %1 an"
 msgstr[1] "il y a %1 ans"
+
+msgid "Photos are not shown on the lock screen."
+msgstr "Les photos ne sont pas affichées sur l’écran de verrouillage."
+
+msgid "All photos here are hidden. Right-click to show them again."
+msgstr "Toutes les photos sont masquées ici. Un clic droit les affiche à nouveau."
+
+msgid "The photos come back by themselves."
+msgstr "Les photos reviennent d’elles-mêmes."

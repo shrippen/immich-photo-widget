@@ -644,3 +644,12 @@ msgid_plural "%1 years ago"
 msgstr[0] "%1 год назад"
 msgstr[1] "%1 года назад"
 msgstr[2] "%1 лет назад"
+
+msgid "Photos are not shown on the lock screen."
+msgstr "На экране блокировки фото не показываются."
+
+msgid "All photos here are hidden. Right-click to show them again."
+msgstr "Все фото здесь скрыты. Щёлкните правой кнопкой, чтобы снова их показать."
+
+msgid "The photos come back by themselves."
+msgstr "Фото вернутся сами."
