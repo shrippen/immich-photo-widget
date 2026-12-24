@@ -3,6 +3,7 @@ import QtQuick
 import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
 import "PhotoSource.js" as Source
+import "SourceMix.js" as Mix
 
 /**
  * The photos to show: loads them in batches, keeps the list fresh and tries again after an error.
@@ -19,11 +20,15 @@ QtObject {
     // What to load
     property string serverUrl: ""
     property string apiKey: ""
+    // One source or several, e.g. "recent album", see SourceMix
     property string kind: Source.Kind.RECENT
     property var ids: []
     property int count: 30
     property bool useAll: false
     property bool shuffle: false
+    // Limits by the time a photo was taken, see Period.js
+    property string period: "all"
+    property bool inSeason: false
     property int refreshSeconds: 300
     // A slideshow goes through the list; the photo of the day only picks from it.
     property bool keepsPlace: true
@@ -42,7 +47,7 @@ QtObject {
     // The source the photos are of; it lags behind chosenSource until the list is emptied.
     property string listSource: ""
     // The word of one's own that is searched for, "" without one
-    readonly property string word: Source.wordOf(ids)
+    readonly property string word: Mix.wordOf(ids)
     property bool loading: false
     property string error: Errors.ErrorKind.NONE
     // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
@@ -106,10 +111,11 @@ QtObject {
     property int _run: 0
 
     // Names what to show, e.g. "https://photos.example.org album 1a2b"
-    readonly property string chosenSource: [serverUrl, kind].concat(ids).join(" ")
+    readonly property string chosenSource: [serverUrl, kind].concat(ids, _limits).join(" ")
+    readonly property var _limits: (period === "all" ? [] : [period]).concat(inSeason ? ["season"] : [])
 
     readonly property string _settings: JSON.stringify(
-        [serverUrl, apiKey, kind, ids, count, useAll, shuffle])
+        [serverUrl, apiKey, kind, ids, count, useAll, shuffle, period, inSeason])
     on_SettingsChanged: {
         // Other settings: the same failure is news again.
         _log.forget();
@@ -181,7 +187,7 @@ QtObject {
         if (loading || !_source || _all.length === 0 || _unhidden(_all).length > 0) {
             return;
         }
-        if (Source.hasMore(_source)) {
+        if (Mix.hasMore(_source)) {
             _load(_source, _append);
         } else if (_memory.isMade()) {
             // Every memory of the day is hidden: asked anew, the newest photos come.
@@ -193,7 +199,7 @@ QtObject {
         if (serverUrl === "" || apiKey === "") {
             return Errors.ErrorKind.NOT_CONNECTED;
         }
-        return ids.length === 0 ? Source.row(kind).missing : Errors.ErrorKind.NONE;
+        return Mix.missing(kind, ids);
     }
 
     // The next one waits longer.
@@ -282,8 +288,16 @@ QtObject {
         if (loading || !_source || _keeper.standIn !== null) {
             return;
         }
+        // A mix goes round after round, each in place of the last.
+        if (Mix.isMix(_source)) {
+            if (_stale) {
+                Mix.renew(_source);
+            }
+            _load(_source, _nextRound);
+            return;
+        }
         // Random photos never end by themselves.
-        if (Source.hasMore(_source) && !(_source.random && _stale)) {
+        if (Mix.hasMore(_source) && !(_source.random && _stale)) {
             _load(_source, _append);
             return;
         }
@@ -450,14 +464,16 @@ QtObject {
 
     // From the top. The photo on screen, if given, stays in front, so it is not cut short.
     function _restart(current) {
-        const source = Source.open({
+        const source = Mix.open({
             server: serverUrl,
             key: apiKey,
             kind: kind,
             ids: ids,
             count: useAll ? null : count,
             shuffle: shuffle,
-            hidden: hidden
+            hidden: hidden,
+            period: period,
+            inSeason: inSeason
         });
         _load(source, function(batch) {
             _memory.look();
@@ -479,7 +495,7 @@ QtObject {
         _isRetryDue = false;
         loading = true;
         _standIn.listAsked();
-        Source.nextBatch(source, _deadline.guard(function(err, batch) {
+        Mix.nextBatch(source, _deadline.guard(function(err, batch) {
             if (run !== _run) {
                 return;
             }
@@ -487,7 +503,7 @@ QtObject {
             _standIn.listAnswered();
             if (err) {
                 _log.report(err);
-                Source.cancel(source);
+                Mix.cancel(source);
                 error = err.kind;
                 _again = function() { _load(source, accept); };
                 // Nothing to show yet: the kept photos stand in. A refused key shows none.
@@ -525,7 +541,7 @@ QtObject {
         // A list read in several batches has named them all; else only this batch counts, not
         // the photo on screen kept in front of it.
         const listed = (_batches > 1 ? _all : batch).map(function(p) { return p.id; });
-        const isWhole = Source.isComplete(source) && !_trimmed;
+        const isWhole = Mix.isComplete(source) && !_trimmed;
         const part = source.random ? PhotoStandIn.Chance : PhotoStandIn.Part;
         _standIn.checkList(listed, isWhole ? PhotoStandIn.Whole : part);
     }
@@ -545,7 +561,7 @@ QtObject {
 
     function _replace(batch, current) {
         if (batch.length === 0) {
-            error = Source.row(kind).empty;
+            error = Mix.emptyKind(_source);
             _keeper.release(widgetId);
             _all = [];
             _again = function() { _restart(null); };
@@ -562,6 +578,12 @@ QtObject {
             return;
         }
         _all = [current].concat(batch.filter(function(p) { return p.id !== current.id; }));
+    }
+
+    function _nextRound(batch) {
+        _stale = false;
+        _replace(batch, photos[photos.length - 1]);
+        _fillUp();
     }
 
     function _append(batch) {

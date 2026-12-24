@@ -213,6 +213,33 @@ msgstr "Лише фото з ваших альбомів."
 msgid "Photos with certain people."
 msgstr "Фото з певними людьми."
 
+msgid "You can choose more than one."
+msgstr "Можна вибрати кілька."
+
+msgid "Nothing from this time"
+msgstr "Нічого за цей час"
+
+msgid "No photos from this time. Please change the period in the settings, under “More”."
+msgstr "Немає фото за цей час. Змініть період у налаштуваннях, у розділі «Більше»."
+
+msgid "Period"
+msgstr "Період"
+
+msgid "All years"
+msgstr "Усі роки"
+
+msgid "Last year"
+msgstr "Останній рік"
+
+msgid "Last five years"
+msgstr "Останні п’ять років"
+
+msgid "In season"
+msgstr "За порою року"
+
+msgid "“On this day” always looks at all years."
+msgstr "«Цього дня» завжди дивиться на всі роки."
+
 msgid "Themes"
 msgstr "Теми"
 

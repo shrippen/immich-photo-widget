@@ -50,15 +50,15 @@ Rectangle {
 
     // The key is in the wallet for this address.
     readonly property bool _isKept: settings.keyRevision > 0 && _link.cleanUrl(settings.serverUrl) === _server
-    readonly property var _source: Source.row(_shown.contentSource)
-    readonly property bool _lacksRight: _lacking.includes(_source.right)
-    readonly property bool _hasChosen: _source.pick.settings.length === 0
-                                       || Source.chosen(_source.kind, _shown).length > 0
     readonly property bool _canGoOn: {
         if (_isBusy || !page.item) {
             return false;
         }
-        return step === SetupView.Step.PHOTOS ? !_lacksRight && _hasChosen : page.item.isFilled;
+        if (step !== SetupView.Step.PHOTOS) {
+            return page.item.isFilled;
+        }
+        // Each chosen source has what it needs.
+        return Source.unready(_shown, _lacking) === null;
     }
 
     readonly property ServerLink _link: ServerLink {}

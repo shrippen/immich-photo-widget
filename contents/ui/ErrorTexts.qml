@@ -156,6 +156,16 @@ QtObject {
             setup: _asRefusal,
             needsSettings: false
         },
+        [Errors.ErrorKind.OUT_OF_PERIOD]: {
+            title: i18n("Nothing from this time"),
+            icon: "view-calendar",
+            text: i18n("No photos from this time. Please change the period in the settings, under “More”."),
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: true
+        },
         [Errors.ErrorKind.EMPTY]: {
             title: i18n("No photos yet"),
             icon: "image-x-generic",

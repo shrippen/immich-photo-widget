@@ -3,6 +3,7 @@ import QtTest
 import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui"
 import "../../contents/ui/ImmichApi.js" as API
+import "../../contents/ui/PhotoSource.js" as Source
 
 // Base of the tests of the setup: opens it and walks through its steps.
 TestCase {
@@ -136,5 +137,17 @@ TestCase {
 
     function card(s, kind) {
         return findChild(s.view, kind);
+    }
+
+    // Cards add up: chooses this one and takes the others out.
+    function only(s, kind) {
+        if (!card(s, kind).isChosen) {
+            card(s, kind).clicked();
+        }
+        for (const source of Source.SOURCES) {
+            if (source.kind !== kind && card(s, source.kind).isChosen) {
+                card(s, source.kind).clicked();
+            }
+        }
     }
 }

@@ -210,6 +210,33 @@ msgstr "Solo foto dai tuoi album."
 msgid "Photos with certain people."
 msgstr "Foto con determinate persone."
 
+msgid "You can choose more than one."
+msgstr "Puoi sceglierne più di una."
+
+msgid "Nothing from this time"
+msgstr "Niente di questo periodo"
+
+msgid "No photos from this time. Please change the period in the settings, under “More”."
+msgstr "Nessuna foto di questo periodo. Cambia il periodo nelle impostazioni, in «Altro»."
+
+msgid "Period"
+msgstr "Periodo"
+
+msgid "All years"
+msgstr "Tutti gli anni"
+
+msgid "Last year"
+msgstr "Ultimo anno"
+
+msgid "Last five years"
+msgstr "Ultimi cinque anni"
+
+msgid "In season"
+msgstr "Di stagione"
+
+msgid "“On this day” always looks at all years."
+msgstr "«Accadde oggi» guarda sempre tutti gli anni."
+
 msgid "Themes"
 msgstr "Temi"
 

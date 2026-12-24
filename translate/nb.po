@@ -210,6 +210,33 @@ msgstr "Bare bilder fra albumene dine."
 msgid "Photos with certain people."
 msgstr "Bilder med bestemte personer."
 
+msgid "You can choose more than one."
+msgstr "Du kan velge flere."
+
+msgid "Nothing from this time"
+msgstr "Ingenting fra denne tiden"
+
+msgid "No photos from this time. Please change the period in the settings, under “More”."
+msgstr "Ingen bilder fra denne tiden. Endre perioden i innstillingene, under «Mer»."
+
+msgid "Period"
+msgstr "Periode"
+
+msgid "All years"
+msgstr "Alle år"
+
+msgid "Last year"
+msgstr "Siste år"
+
+msgid "Last five years"
+msgstr "Siste fem år"
+
+msgid "In season"
+msgstr "Etter årstiden"
+
+msgid "“On this day” always looks at all years."
+msgstr "«På denne dagen» ser alltid på alle år."
+
 msgid "Themes"
 msgstr "Temaer"
 

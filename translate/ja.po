@@ -207,6 +207,33 @@ msgstr "自分のアルバムの写真だけ。"
 msgid "Photos with certain people."
 msgstr "特定の人が写っている写真。"
 
+msgid "You can choose more than one."
+msgstr "複数選べます。"
+
+msgid "Nothing from this time"
+msgstr "この期間の写真はありません"
+
+msgid "No photos from this time. Please change the period in the settings, under “More”."
+msgstr "この期間の写真はありません。設定の「詳細」で期間を変えてください。"
+
+msgid "Period"
+msgstr "期間"
+
+msgid "All years"
+msgstr "すべての年"
+
+msgid "Last year"
+msgstr "過去 1 年"
+
+msgid "Last five years"
+msgstr "過去 5 年"
+
+msgid "In season"
+msgstr "季節に合わせる"
+
+msgid "“On this day” always looks at all years."
+msgstr "「過去の今日」は常にすべての年が対象です。"
+
 msgid "Themes"
 msgstr "テーマ"
 

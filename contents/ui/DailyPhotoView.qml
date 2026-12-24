@@ -35,6 +35,13 @@ Item {
         fader.show(id);
     }
 
+    // Any photo; in a mix first one of the sources, so a small one has its turn as often.
+    function _draw(photos) {
+        const any = function(list) { return list[Math.floor(Math.random() * list.length)]; };
+        const from = any(Array.from(new Set(photos.map(function(p) { return p.from; }))));
+        return any(photos.filter(function(p) { return p.from === from; })).id;
+    }
+
     // Takes a photo for today, but not the unusable one.
     function _pick(unusable) {
         const others = feed.photos.filter(function(p) { return p.id !== unusable; });
@@ -43,7 +50,7 @@ Item {
             _pickPassing(photos);
             return;
         }
-        const photo = photos[Math.floor(Math.random() * photos.length)].id;
+        const photo = _draw(photos);
         Store.save(widgetId, sourceId, _day, photo);
         fader.show(photo);
         // Tomorrow's choice comes from a fresh list.
@@ -55,7 +62,7 @@ Item {
         const isStillGood = _passing.day === _day
             && photos.some(function(p) { return p.id === dailyView._passing.photo; });
         if (!isStillGood) {
-            _passing = { day: _day, photo: photos[Math.floor(Math.random() * photos.length)].id };
+            _passing = { day: _day, photo: _draw(photos) };
         }
         fader.show(_passing.photo);
     }

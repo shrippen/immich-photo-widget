@@ -18,6 +18,8 @@ var ErrorKind = {
     NO_SEARCH: "noSearch",
     // No photo fits the themes.
     NO_MATCH: "noMatch",
+    // No photo was taken within the chosen period or season.
+    OUT_OF_PERIOD: "outOfPeriod",
     EMPTY: "empty",
     ALL_HIDDEN: "allHidden",
     LOCKED: "locked",
@@ -40,7 +42,7 @@ function isOutage(kind) {
 
 // True when the source answered and has no photo.
 function isNothing(kind) {
-    return [ErrorKind.EMPTY, ErrorKind.NO_MATCH].includes(kind);
+    return [ErrorKind.EMPTY, ErrorKind.NO_MATCH, ErrorKind.OUT_OF_PERIOD].includes(kind);
 }
 
 // Words for the system log where no server answer gives them.

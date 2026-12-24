@@ -132,15 +132,13 @@ PhotosCase {
 
     function test_cardKeys() {
         const cards = made(cardSets, { kind: Source.Kind.FAVORITES });
-        const chosen = createTemporaryObject(spies, test, { target: cards, signalName: "chosen" });
         cards.focusChosen();
         keyClick(Qt.Key_Left);
-        compare(chosen.signalArguments[0][0], Source.Kind.RANDOM);
+        verify(findChild(cards, Source.Kind.RANDOM).activeFocus);
         cards.focusChosen();
         keyClick(Qt.Key_Right);
-        compare(chosen.signalArguments[1][0], Source.Kind.RECENT);
+        verify(findChild(cards, Source.Kind.RECENT).activeFocus);
     }
-    Component { id: spies; SignalSpy {} }
 
     function test_frameKeys() {
         const xhr = new XMLHttpRequest();

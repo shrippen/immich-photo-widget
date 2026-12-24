@@ -210,6 +210,33 @@ msgstr "Vain kuvat albumeistasi."
 msgid "Photos with certain people."
 msgstr "Kuvat, joissa on tiettyjä ihmisiä."
 
+msgid "You can choose more than one."
+msgstr "Voit valita useita."
+
+msgid "Nothing from this time"
+msgstr "Ei mitään tältä ajalta"
+
+msgid "No photos from this time. Please change the period in the settings, under “More”."
+msgstr "Tältä ajalta ei ole kuvia. Vaihda ajanjakso asetusten kohdassa ”Lisää”."
+
+msgid "Period"
+msgstr "Ajanjakso"
+
+msgid "All years"
+msgstr "Kaikki vuodet"
+
+msgid "Last year"
+msgstr "Viime vuosi"
+
+msgid "Last five years"
+msgstr "Viimeiset viisi vuotta"
+
+msgid "In season"
+msgstr "Vuodenajan mukaan"
+
+msgid "“On this day” always looks at all years."
+msgstr "”Tänä päivänä” katsoo aina kaikkia vuosia."
+
 msgid "Themes"
 msgstr "Teemat"
 

@@ -18,6 +18,9 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 - **Your edits** — a photo you cropped or turned in Immich shows that way
 - **Any size** — small shows the photo, medium adds the date and buttons, large place and people; a small picture in a panel
 - Photo sources: recent, favorites, random, on this day, albums, by person, or by theme
+- **Mix sources** — choose several; each gives as many photos as the others
+- **Period and season** — only the last year or five years, and under “In season” only photos
+  from the weeks around today’s date, of any year (not for “On this day”)
 - **Themes** — beach, snow, mountains, flowers, animals, food, celebrations or a word of your own;
   Immich searches what is in the pictures and the best matches are shown (needs Immich’s smart search;
   its usual model knows mostly English, so try the English word if yours finds the wrong photos)

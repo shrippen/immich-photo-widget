@@ -210,6 +210,33 @@ msgstr "Alleen foto's uit je albums."
 msgid "Photos with certain people."
 msgstr "Foto's met bepaalde mensen."
 
+msgid "You can choose more than one."
+msgstr "Je kunt er meerdere kiezen."
+
+msgid "Nothing from this time"
+msgstr "Niets uit deze tijd"
+
+msgid "No photos from this time. Please change the period in the settings, under “More”."
+msgstr "Geen foto's uit deze tijd. Wijzig de periode in de instellingen, onder ‘Meer’."
+
+msgid "Period"
+msgstr "Periode"
+
+msgid "All years"
+msgstr "Alle jaren"
+
+msgid "Last year"
+msgstr "Afgelopen jaar"
+
+msgid "Last five years"
+msgstr "Afgelopen vijf jaar"
+
+msgid "In season"
+msgstr "Passend bij het seizoen"
+
+msgid "“On this day” always looks at all years."
+msgstr "‘Op deze dag’ kijkt altijd naar alle jaren."
+
 msgid "Themes"
 msgstr "Thema's"
 

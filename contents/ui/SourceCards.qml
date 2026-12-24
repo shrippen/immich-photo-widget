@@ -6,27 +6,33 @@ import org.kde.kirigami as Kirigami
 import "PhotoSource.js" as Source
 
 /**
- * Chooses where the photos come from: one card per source, exactly one chosen. Used like radio
- * buttons: a click, Space or Enter chooses, the arrow keys move the choice.
+ * Chooses where the photos come from: one card per source, at least one chosen. Used like check
+ * boxes: a click, Space or Enter adds or takes out a card, the arrow keys move the focus.
  */
 GridLayout {
     id: cards
 
+    // The setting, e.g. "recent album"
     property string kind
     // The rights the key lacks: the card of a source that needs one says so.
     property var lacking: []
+    // The new setting after a click
     signal chosen(string kind)
 
-    // The keys start at the chosen card.
+    function nameOf(kind) {
+        return kind ? _looks[kind].name : "";
+    }
+
+    // The keys start at the first chosen card.
     function focusChosen() {
-        const at = Source.SOURCES.findIndex(function(source) { return source.kind === cards._kind; });
+        const at = Source.SOURCES.findIndex(function(source) { return source.kind === cards._kinds[0]; });
         repeater.itemAt(at).forceActiveFocus(Qt.TabFocusReason);
     }
 
     // Cards beside each other, as many as fit
     readonly property int _cardWidth: Kirigami.Units.gridUnit * 11
-    // An unknown kind, e.g. a typo in the config file, counts as recent.
-    readonly property string _kind: Source.row(kind).kind
+    // Unknown ones, e.g. a typo in the config file, are passed over.
+    readonly property var _kinds: Source.kinds(kind)
 
     readonly property var _looks: ({
         [Source.Kind.RECENT]: {
@@ -60,7 +66,6 @@ GridLayout {
         const count = Source.SOURCES.length;
         const card = repeater.itemAt((from + offset + count) % count);
         card.forceActiveFocus(Qt.TabFocusReason);
-        card.clicked();
     }
 
     columns: Math.max(1, Math.floor((width + columnSpacing) / (_cardWidth + columnSpacing)))
@@ -83,7 +88,7 @@ GridLayout {
             required property int index
 
             readonly property var look: cards._looks[modelData.kind]
-            readonly property bool isChosen: cards._kind === modelData.kind
+            readonly property bool isChosen: cards._kinds.includes(modelData.kind)
             readonly property string note: cards.lacking.includes(modelData.right)
                                            ? texts.missing([modelData.right]) : ""
 
@@ -94,19 +99,38 @@ GridLayout {
             icon.name: look.icon
             text: look.name
             hint: look.text
+            // Several may be chosen.
+            checkable: true
+            autoExclusive: false
             checked: isChosen
             footRoom: note === "" ? 0 : noteText.implicitHeight + Kirigami.Units.smallSpacing
 
             Accessible.description: note === "" ? look.text : look.text + " " + note
+            Accessible.role: Accessible.CheckBox
             Accessible.checkable: true
             Accessible.checked: isChosen
             Accessible.onPressAction: clicked()
+            Accessible.onToggleAction: clicked()
 
-            onClicked: cards.chosen(modelData.kind)
+            onClicked: {
+                cards.chosen(Source.toggle(cards.kind, modelData.kind));
+                // The click itself toggled the mark, also where the last card has to stay.
+                checked = Qt.binding(function() { return card.isChosen; });
+            }
             Keys.onLeftPressed: cards._move(index, -cards._rightward)
             Keys.onUpPressed: cards._move(index, -1)
             Keys.onRightPressed: cards._move(index, cards._rightward)
             Keys.onDownPressed: cards._move(index, 1)
+
+            // Only shows the state, as on the tiles; a click on it is a click on the card.
+            QQC2.CheckBox {
+                anchors { top: parent.top; right: parent.right; margins: Kirigami.Units.smallSpacing * 2 }
+                focusPolicy: Qt.NoFocus
+                checkable: false
+                checked: card.isChosen
+                onClicked: card.clicked()
+                Accessible.ignored: true
+            }
 
             // Below the hint, which Kante cuts after two lines.
             QQC2.Label {

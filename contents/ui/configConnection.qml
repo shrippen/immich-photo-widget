@@ -39,7 +39,8 @@ SettingsPage {
     property var    _lacking: []
     // What to warn about: memory.read, which older keys lack, only once its source is chosen.
     readonly property var _toWarn: _lacking.filter(function(right) {
-        return right !== Permissions.Right.MEMORIES || cfg_contentSource === Source.Kind.MEMORIES;
+        return right !== Permissions.Right.MEMORIES
+               || Source.kinds(cfg_contentSource).includes(Source.Kind.MEMORIES);
     })
 
     // An address, and a key saved at some time
