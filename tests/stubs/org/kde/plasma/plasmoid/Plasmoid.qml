@@ -6,6 +6,7 @@ QtObject {
     property var configuration
     property int formFactor: 0
     property int status: 0
+    property string icon: ""
 
     // How often the settings were asked for.
     property int configured: 0
