@@ -1,7 +1,8 @@
 name: Release
 
 # A tag vX.Y.Z reaches GitHub through the Gitea push mirror. This creates the GitHub release with
-# the notes from CHANGELOG.md and attaches the .plasmoid (widget) and the .zip (wallpaper). Only here: the release on Gitea gets
+# the notes from CHANGELOG.md and attaches the .plasmoid (widget) and the .zip (wallpaper).
+# Only here: the release on Gitea gets
 # the notes, never a file. Steps before the tag: RELEASE.md.
 on:
   push:
