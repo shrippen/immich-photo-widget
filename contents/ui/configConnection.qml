@@ -135,16 +135,6 @@ SettingsPage {
         _statusKind = kind;
     }
 
-    // A failed attempt. The focus goes to the address where that is what did not work.
-    function _refuse(err, typed) {
-        _finish(errorTexts.refusal(err, typed), KanteCallout.Kind.Danger);
-        const atAddress = [Errors.ErrorKind.UNREACHABLE, Errors.ErrorKind.MOVED,
-                           Errors.ErrorKind.PLAIN_ONLY].includes(err.kind);
-        if (atAddress && apiKeyField.activeFocus) {
-            serverUrlField.forceActiveFocus(Qt.TabFocusReason);
-        }
-    }
-
     // Enter connects, or goes on to the empty key. The window never gets it: it would press “OK”
     // and the typed key would be lost.
     function _enter() {
@@ -182,7 +172,7 @@ SettingsPage {
                 return;
             }
             if (err) {
-                _refuse(err, typed);
+                _finish(errorTexts.refusal(err, typed), KanteCallout.Kind.Danger);
                 return;
             }
             serverUrlField.text = server;
@@ -197,7 +187,7 @@ SettingsPage {
                 return;
             }
             if (err) {
-                _refuse(err, typed);
+                _finish(errorTexts.refusal(err, typed), KanteCallout.Kind.Danger);
                 return;
             }
             apiKeyField.clear();

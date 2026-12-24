@@ -83,19 +83,56 @@ AccessCase {
 
     function test_afterFailure_data() {
         return [
-            { tag: "wrong key", address: server, key: "typo", field: 1 },
-            { tag: "no server", address: "http://127.0.0.1:18283/nothing", key: "key", field: 0 }
+            { tag: "wrong key", address: server, key: "typo" },
+            { tag: "no server", address: "http://127.0.0.1:18283/nothing", key: "key" }
         ];
     }
 
-    // The focus is where the next try starts.
+    // The focus stays at the key: it never moves by itself into a field that shows what is typed.
     function test_afterFailure(data) {
         const view = atConnect(data.address, data.key);
         keyClick(Qt.Key_Return);
 
-        tryVerify(function() { return !fields(view)[0].readOnly; });
-        tryVerify(function() { return focused(view) === fields(view)[data.field]; });
+        tryVerify(function() { return view._status !== "" && !view._isConnecting; });
+        wait(50);
+        verify(focused(view) === fields(view)[1], "focus left the key");
         compare(oks, 0);
+    }
+
+    function requests() {
+        const request = new XMLHttpRequest();
+        request.open("GET", server + "/api/requests", false);
+        request.send();
+        return JSON.parse(request.responseText);
+    }
+
+    function type(text) {
+        for (const letter of text) {
+            keyClick(letter);
+        }
+    }
+
+    // A key pasted while the address turns out wrong must not land in the address, from where
+    // Enter would send it in the URL.
+    function test_keyNeverInAddress() {
+        const nowhere = "http://127.0.0.1:18283/nothing";
+        const view = atConnect(nowhere, "key");
+        const address = fields(view)[0];
+        change("hold=server/ping");
+
+        keyClick(Qt.Key_Return);
+        tryVerify(function() { return address.readOnly; });
+        type("secretpart");
+        change("");
+        tryVerify(function() { return !address.readOnly; });
+        wait(50);
+        type("secretpart");
+        keyClick(Qt.Key_Return);
+        tryVerify(function() { return !address.readOnly; });
+        wait(100);
+
+        compare(address.text, nowhere);
+        compare(requests().filter(function(path) { return path.includes("secretpart"); }), []);
     }
 
     // Buttons that go away with their press.

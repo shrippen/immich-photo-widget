@@ -441,6 +441,12 @@ TestCase {
         tryVerify(function() { return problem(s).includes(data.says); });
         compare(item(s, "address").text, server);
         compare(stored(), "");
+
+        // The step went back by itself: a key still being pasted must not show in the address.
+        wait(50);
+        verify(!item(s, "address").activeFocus);
+        keyClick(Qt.Key_K);
+        compare(item(s, "address").text, server);
     }
 
     function test_lockedWallet() {

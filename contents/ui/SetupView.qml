@@ -48,6 +48,8 @@ Rectangle {
     property bool _isBusy: false
     // Step 3 could not ask for the key's rights, the server is not there.
     property bool _isAway: false
+    // The step went back without being asked to.
+    property bool _isSentBack: false
     // How long the layout has to rest before a new message is scrolled to, in ms
     readonly property int _settleTime: 50
     // Until it is asked again
@@ -153,6 +155,7 @@ Rectangle {
         if (err) {
             // What is wrong with the address is mended where it can be typed.
             if (err.kind === Errors.ErrorKind.PLAIN_ONLY || err.kind === Errors.ErrorKind.MOVED) {
+                _isSentBack = true;
                 step = SetupView.Step.ADDRESS;
             }
             _problem = err.kind === Errors.ErrorKind.NOT_STORED
@@ -380,7 +383,13 @@ Rectangle {
                 sourceComponent: [addressStep, keyStep, photosStep][setup.step]
                 onLoaded: {
                     view.contentY = 0;
-                    item.focusFirst();
+                    // A key still being typed must not show in the address: Tab leads to it.
+                    if (setup._isSentBack) {
+                        setup._isSentBack = false;
+                        view.forceActiveFocus();
+                    } else {
+                        item.focusFirst();
+                    }
                     // A step can open with a message, e.g. a moved server.
                     settle.restart();
                 }
