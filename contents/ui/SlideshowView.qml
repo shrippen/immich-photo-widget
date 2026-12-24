@@ -32,11 +32,14 @@ Item {
     property string _goneId: ""
     // The photo last asked for: the one on its way while the fader is busy.
     property string _askedId: ""
+    // A turn came due while resting; it is made once afterwards.
+    property bool _isDue: false
 
     readonly property Lifetime _life: Lifetime {}
 
     function togglePause() {
         paused = !paused;
+        _isDue = false;
     }
 
     // Shows this one now and goes on from there.
@@ -54,10 +57,27 @@ Item {
         }
     }
 
-    // The next turn counts from now; restart() alone would end a pause or a rest.
+    // The next turn counts from now; restart() alone would end a pause.
     function _awaitTurn() {
-        if (!paused && !isResting) {
+        _isDue = false;
+        if (!paused) {
             slideshowTimer.restart();
+        }
+    }
+
+    // The time of a photo goes on in a rest, or rests shorter than it would put off every turn.
+    function _takeTurn() {
+        if (isResting) {
+            _isDue = true;
+            return;
+        }
+        advance();
+    }
+
+    onIsRestingChanged: {
+        if (!isResting && _isDue) {
+            _isDue = false;
+            advance();
         }
     }
 
@@ -254,9 +274,8 @@ Item {
         id: slideshowTimer
         interval: slideshowView.intervalSeconds * 1000
         repeat: true
-        running: !slideshowView.paused && !slideshowView.isResting
-                 && slideshowView.feed.photos.length > 0
-        onTriggered: slideshowView.advance()
+        running: !slideshowView.paused && slideshowView.feed.photos.length > 0
+        onTriggered: slideshowView._takeTurn()
     }
 
     // A held change holds that only: a photo that could not be shown is still fetched.

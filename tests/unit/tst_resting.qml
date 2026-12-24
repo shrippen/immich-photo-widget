@@ -165,17 +165,17 @@ FeedCase {
         s.view.isResting = true;
         s.feed.isUnwatched = true;
         const asked = s.feed.asked.length;
-        wait(1500);
+        wait(2500);
         compare(s.view.shownId, "a");
         compare(s.feed.asked.length, asked);
         verify(!s.view.paused);
 
-        // The next turn comes after the usual time, one only.
+        // A turn came due meanwhile: it is made at once, and only one.
         s.view.isResting = false;
         s.feed.isUnwatched = false;
+        tryCompare(s.view, "shownId", "b", 500);
         wait(500);
-        compare(s.view.shownId, "a");
-        tryCompare(s.view, "shownId", "b");
+        compare(s.view.shownId, "b");
     }
 
     function test_nextWhileResting() {
@@ -186,6 +186,20 @@ FeedCase {
         // That turn does not start the clock again.
         wait(1500);
         compare(s.view.shownId, "b");
+    }
+
+    // Rests shorter than the time of a photo, more often than it: the time goes on.
+    function test_shortRests() {
+        const s = slideshow();
+        s.view.intervalSeconds = 2;
+        const end = Date.now() + 9000;
+        while (s.view.shownId === "a" && Date.now() < end) {
+            wait(1480);
+            s.view.isResting = true;
+            wait(20);
+            s.view.isResting = false;
+        }
+        tryVerify(function() { return s.view.shownId !== "a"; }, 100);
     }
 
     function test_pauseStays() {
