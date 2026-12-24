@@ -65,6 +65,8 @@ MARKED = {}
 
 # Every path that was asked for, for the tests to look at: GET /v4/api/requests
 REQUESTS = []
+# The same with the key that came along: GET /v4/api/requests?keys=1
+KEYED = []
 
 
 def asset(name, owner=OWN, visibility="timeline", kind="IMAGE", albums=(), favorite=False):
@@ -217,6 +219,7 @@ class Handler(BaseHTTPRequestHandler):
     def route(self):
         """'/v3/api/people?page=2' -> (3, 'people', {'page': '2'}); no version: answered already"""
         REQUESTS.append(self.path)
+        KEYED.append([self.path, self.headers.get("x-api-key")])
         url = urlsplit(self.path)
         folders, _, path = url.path.lstrip("/").partition("/api/")
         # Immich may live in a folder, e.g. "/photos/v4/api/…"
@@ -308,7 +311,7 @@ class Handler(BaseHTTPRequestHandler):
 
         parts = path.split("/")
         if path == "requests":
-            return self.answer(REQUESTS)
+            return self.answer((REQUESTS, KEYED)["keys" in query])
         if path == "change":
             CHANGES.clear()
             CHANGES.update(query)

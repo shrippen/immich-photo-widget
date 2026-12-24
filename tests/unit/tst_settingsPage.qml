@@ -298,6 +298,114 @@ TestCase {
         tryVerify(function() { return says(page, "Connected to localhost:18283/v4"); });
     }
 
+    readonly property string mine: "http://localhost:18283/typed/v4"
+    readonly property string theirs: "http://127.0.0.1:18283/widget/v4"
+
+    function fields(page) {
+        return {
+            address: find(page, function(i) { return i.placeholderText === "https://photos.example.com"; }),
+            key: find(page, function(i) { return i.echoMode === TextInput.Password; })
+        };
+    }
+
+    function button(page, text) {
+        return find(page, function(i) { return i.text === text && i.clicked !== undefined; });
+    }
+
+    // Presses "Connect" as the user can: not while it is disabled.
+    function connect(page) {
+        if (button(page, "Connect").enabled) {
+            button(page, "Connect").clicked();
+        }
+    }
+
+    // What the fake server got with this key, at any address of the widget.
+    function arrived(key) {
+        const request = new XMLHttpRequest();
+        request.open("GET", server + "/api/requests?keys=1");
+        request.send();
+        tryCompare(request, "readyState", XMLHttpRequest.DONE);
+        return JSON.parse(request.responseText).filter(function(r) {
+            return r[0].startsWith("/widget/") && r[1] === key;
+        }).length;
+    }
+
+    // The widget connects while address and key are typed on the page.
+    function connectWidget() {
+        const got = { ok: null };
+        createTemporaryObject(stores, test).save(theirs, "key", function(ok) { got.ok = ok; });
+        tryVerify(function() { return got.ok; });
+        const config = Plasmoid.configuration;
+        config.serverUrl = theirs;
+        config.keyRevision++;
+    }
+
+    function type(page, address, key) {
+        fields(page).address.text = address;
+        fields(page).key.text = key;
+    }
+
+    // Address and key belong together: the typed key must not stay beside another address.
+    function test_typedThenConnected() {
+        const page = openPage("configConnection");
+        type(page, mine, "typed-first");
+        connectWidget();
+        compare(fields(page).address.text, theirs);
+        compare(fields(page).key.text, "");
+
+        tryVerify(function() { return says(page, "Connected to 127.0.0.1:18283/widget/v4"); });
+        button(page, "Change").clicked();
+        connect(page);
+        wait(300);
+        compare(arrived("typed-first"), 0);
+        // The server does tell which keys came.
+        verify(arrived("key") > 0);
+    }
+
+    function test_failedAttempt_data() {
+        return [
+            { tag: "wrong key", address: mine, key: "typed-wrong" },
+            { tag: "not reachable", address: "http://127.0.0.1:1/v4", key: "typed-away" }
+        ];
+    }
+
+    // The widget connects while the page's own attempt runs, which then fails.
+    function test_failedAttempt(data) {
+        const page = openPage("configConnection");
+        type(page, data.address, data.key);
+        connect(page);
+        connectWidget();
+        compare(fields(page).address.text, data.address);
+        compare(fields(page).key.text, data.key);
+
+        tryVerify(function() { return button(page, "Connect").enabled; });
+        const card = find(page, function(i) { return i.objectName === "card"; });
+        verify(!card.visible);
+        verify(button(page, "Cancel").visible);
+        verify(fields(page).address.visible);
+        compare(fields(page).address.text, data.address);
+        compare(fields(page).key.text, data.key);
+        verify(find(page, function(i) { return i.visible && i.text === page._status; }) !== null);
+        verify(page._status !== "" && page._status !== "Connecting…", page._status);
+
+        button(page, "Cancel").clicked();
+        tryVerify(function() { return says(page, "Connected to 127.0.0.1:18283/widget/v4"); });
+        compare(fields(page).address.text, theirs);
+        compare(fields(page).key.text, "");
+        compare(arrived(data.key), 0);
+    }
+
+    // The page's own attempt, when it works, is what counts.
+    function test_ownAttemptWins() {
+        const page = openPage("configConnection");
+        type(page, mine, "key");
+        connect(page);
+        connectWidget();
+        tryVerify(function() { return says(page, "Connected to localhost:18283/typed/v4"); });
+        apply(page);
+        compare(Plasmoid.configuration.serverUrl, mine);
+    }
+
     function test_photosShows() {
         const page = openPage("configPhotos");
         setUp();
