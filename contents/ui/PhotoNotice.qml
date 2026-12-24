@@ -42,7 +42,12 @@ Item {
     // ever: the two gauges, wordButton and iconButton, never what is on screen.
     readonly property bool _wantsButton: offersUndo || _notice === PhotoActions.Notice.NOT_ALLOWED
     // Kante's callout needs this much width, and the height its text and button take there.
-    readonly property bool _isRoomy: room >= KanteStyle.unit(240)
+    // What a callout takes beside its button: margins and sign.
+    readonly property real _aside: KanteStyle.unit(64)
+    readonly property real _buttonTakes: _wantsButton ? wordButton.implicitWidth + _aside : 0
+    // Wider than usual where a large font or a long word needs it.
+    readonly property real _calloutWidth: Math.min(room, Math.max(KanteStyle.unit(320), _buttonTakes))
+    readonly property bool _isRoomy: room >= Math.max(KanteStyle.unit(240), _buttonTakes)
         && (_wantsButton ? fullGauge.implicitHeight : bareGauge.implicitHeight) <= roomHeight
     // The button as it is where the callout does not fit.
     readonly property Item _tightButton: wordButton.implicitWidth > _inner ? iconButton : wordButton
@@ -67,7 +72,7 @@ Item {
     readonly property real _textHeight: _showsText ? Math.min(wrapped.implicitHeight, _innerHeight) : 0
 
     visible: false
-    width: _isRoomy ? Math.min(room, KanteStyle.unit(320)) : _pad * 2 + (_beside ? _textWidth + _gap + _buttonWidth : Math.max(_textWidth, _buttonWidth))
+    width: _isRoomy ? _calloutWidth : _pad * 2 + (_beside ? _textWidth + _gap + _buttonWidth : Math.max(_textWidth, _buttonWidth))
     height: _isRoomy ? (_wantsButton ? callout : plain).implicitHeight : _pad * 2 + (_beside ? Math.max(_textHeight, _buttonHeight)
                                 : _textHeight + _buttonHeight + (_showsText && _hasButton ? _gap : 0))
 
@@ -104,7 +109,7 @@ Item {
     }
 
     component Shown: KanteCallout {
-        width: Math.min(note.room, KanteStyle.unit(320))
+        width: note._calloutWidth
         height: implicitHeight
         kind: note._notice === PhotoActions.Notice.HIDDEN || note._notice === PhotoActions.Notice.NOT_OWN
               ? KanteCallout.Kind.Info : KanteCallout.Kind.Warn
@@ -137,7 +142,7 @@ Item {
     // The callout as it would be, without and with its button.
     component Gauge: KanteCallout {
         visible: false
-        width: Math.min(note.room, KanteStyle.unit(320))
+        width: note._calloutWidth
         text: note._text
     }
 

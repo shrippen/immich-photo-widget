@@ -41,8 +41,29 @@ TestCase {
         }
     }
 
+    // Other words for some texts, as by a longer language or a large font.
+    property var words: ({})
+
     function i18n(text) {
-        return text;
+        return words[text] || text;
+    }
+
+    function cleanup() {
+        words = ({});
+    }
+
+    // A wide button widens the callout with it.
+    function test_wideButton() {
+        words = { "Open settings": "Open the settings of this widget now, so you can allow it" };
+        const actions = createTemporaryObject(actionSets, test);
+        const note = createTemporaryObject(notes, test, { actions: actions, room: 560, roomHeight: 300 });
+        actions.noticed(PhotoActions.Notice.NOT_ALLOWED);
+        wait(settleTime);
+
+        check(note, "wide button");
+        const callout = findChild(note, "noticeCallout");
+        verify(callout.visible);
+        verify(liesIn(findChild(note, "noticeButton"), callout), "button outside the callout");
     }
 
     function liesIn(item, note) {
