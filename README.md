@@ -47,6 +47,13 @@ Press **Connect**. The key goes to KWallet, never into a file.
 
 Then choose under **Photos** what to show and how often, and under **Look** frame and opacity.
 
+## Without a connection
+
+The last shown photos, with date, place and names, are kept on your computer and shown while the
+photo server cannot be reached: at most 60 photos and 40 MB, none longer than 90 days. They lie in
+`~/.local/share/plasmashell/QML/OfflineStorage/Databases/` (file `dd3ddf038818a7e1de4d3bf82833de94.sqlite`);
+deleting that file removes them.
+
 ## Origin and license
 
 Continues [Plasma-Immich-Gallery](https://github.com/NotDonnovan/Plasma-Immich-Gallery) by
