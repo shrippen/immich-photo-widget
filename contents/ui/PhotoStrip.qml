@@ -125,6 +125,7 @@ Item {
         focusPolicy: Qt.TabFocus
         Accessible.role: Accessible.Button
         Accessible.name: i18n("Photo %1 of %2", strip._first + index + 1, strip.count)
+        Accessible.checkable: true
         Accessible.checked: isCurrent
         Accessible.onPressAction: clicked()
         Keys.onReturnPressed: clicked()
