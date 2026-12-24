@@ -89,6 +89,24 @@ ColumnLayout {
         _askLater();
     }
 
+    // The part of Plasma's window that scrolls the page, if it is there.
+    readonly property Flickable _scroller: {
+        let above = page.parent;
+        while (above && !(above instanceof Flickable)) {
+            above = above.parent;
+        }
+        return above;
+    }
+
+    // Hidden: it only watches, and must not take room in the column.
+    Loader {
+        visible: false
+        active: page._scroller !== null
+        sourceComponent: FocusReveal {
+            flickable: page._scroller
+        }
+    }
+
     readonly property Lifetime _life: Lifetime {}
     readonly property var _asking: _life.bind(function() { page._ask(); })
 

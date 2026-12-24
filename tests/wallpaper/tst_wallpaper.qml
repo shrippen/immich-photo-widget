@@ -51,14 +51,13 @@ TestCase {
         }
     }
     Component { id: stores; KeyStore {} }
-
-    function i18nd(domain, text) {
-        const args = Array.from(arguments).slice(2);
-        return text.replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
-    }
-
-    function i18ndp(domain, one, many, count) {
-        return (count === 1 ? one : many).replace("%1", count);
+    Component {
+        id: scrollers
+        Flickable {
+            width: 600
+            height: 300
+            contentWidth: width
+        }
     }
 
     function init() {
@@ -77,10 +76,11 @@ TestCase {
         tryVerify(function() { return got.done; });
     }
 
-    function store(address = server) {
+    function store(address = server, key = "key") {
         const got = { ok: null };
-        createTemporaryObject(stores, test).save(address, "key", function(ok) { got.ok = ok; });
+        createTemporaryObject(stores, test).save(address, key, function(ok) { got.ok = ok; });
         tryVerify(function() { return got.ok; });
+        DBus.SessionBus.reads = 0;
     }
 
     function load(file, properties) {
@@ -172,9 +172,33 @@ TestCase {
         tryVerify(function() { return shows(w); });
     }
 
+    // The widget saved another key: the wallpaper takes it from the wallet before saying anything.
+    function test_renewedKey() {
+        const w = connected({ refreshInterval: 1 });
+        tryVerify(function() { return shows(w); });
+        const id = Object.keys(DBus.SessionBus.entries)[0];
+        DBus.SessionBus.entries[id] = "key-read-only";
+        change("fail=401&once=1");
+
+        tryVerify(function() { return String(w.view._photos.actions.feed.apiKey) === "key-read-only"; }, 4000);
+        compare(notice(w), "");
+    }
+
+    // The same refused key: asked once more, then the message, and no further question.
+    function test_wrongKeyAsksOnce() {
+        store(server, "old");
+        const w = wallpaper({ serverUrl: server, keyRevision: 1 });
+        tryVerify(function() { return notice(w) === "Please connect again in the settings."; });
+        wait(1000);
+        compare(DBus.SessionBus.reads, 2);
+    }
+
     function test_serverBroken() {
         change("fail=500");
-        const w = connected();
+        // A server of its own: kept photos of the other tests would stand in for the sentence.
+        const address = server.replace("v4", "v3");
+        store(address);
+        const w = wallpaper({ serverUrl: address, keyRevision: 1 });
         tryVerify(function() { return notice(w) === "The photos come back by themselves."; });
     }
 
@@ -200,6 +224,26 @@ TestCase {
     }
 
     // A key the widget stored: the address is enough.
+    // Plasma's window scrolls the page, not the page itself.
+    function test_focusScrollsIntoView() {
+        store();
+        const flickable = createTemporaryObject(scrollers, test);
+        const url = Qt.resolvedUrl("../../build/wallpaper/contents/ui/config.qml");
+        const p = createTemporaryObject(Qt.createComponent(url), flickable.contentItem,
+            { width: 600, cfg_serverUrl: server, cfg_keyRevision: 1, cfg_viewMode: "slideshow",
+              cfg_contentSource: "recent", cfg_period: "all" });
+        flickable.contentHeight = Qt.binding(function() { return p.implicitHeight; });
+        tryVerify(function() { return item(p, "showDateAndPlace") !== null && p.implicitHeight > 300; });
+        compare(flickable.contentY, 0);
+
+        const last = item(p, "showDateAndPlace");
+        last.forceActiveFocus(Qt.TabFocusReason);
+        tryVerify(function() {
+            const top = last.mapToItem(flickable, 0, 0).y;
+            return flickable.contentY > 0 && top >= 0 && top + last.height <= flickable.height;
+        });
+    }
+
     function test_setupWithStoredKey() {
         store();
         const p = page({ cfg_viewMode: "slideshow", cfg_contentSource: "recent" });

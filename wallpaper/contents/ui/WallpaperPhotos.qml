@@ -30,6 +30,9 @@ Item {
     readonly property bool isStuck: !hasPhoto && photoState.status === WidgetState.Status.FAILED
 
     readonly property string notice: {
+        if (_isRereading) {
+            return "";
+        }
         switch (photoState.error) {
         case Errors.ErrorKind.NONE:
             return "";
@@ -49,6 +52,23 @@ Item {
 
     function retry() {
         photoState.retry();
+    }
+
+    // A refused key may have been renewed by the widget: the wallet is asked once per try, before
+    // saying so. Only another key starts a new try, so this cannot go in circles.
+    property bool _isRereading: false
+
+    Connections {
+        target: photoState
+        function onStatusChanged() {
+            const isRefused = photoState.status === WidgetState.Status.FAILED
+                              && photoState.feed.error === Errors.ErrorKind.KEY;
+            if (!isRefused || photos._isRereading) {
+                return;
+            }
+            photos._isRereading = true;
+            photoState.rereadKey(function() { photos._isRereading = false; });
+        }
     }
 
     ErrorTexts {

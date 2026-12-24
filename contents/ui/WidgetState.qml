@@ -70,6 +70,17 @@ QtObject {
         feed.reload();
     }
 
+    // Takes the wallet's key if it is another one by now, e.g. renewed by the widget. done()
+    function rereadKey(done) {
+        const server = _serverUrl;
+        _keyStore.load(server, function(ok, key) {
+            if (ok && key !== "" && key !== feed.apiKey && server === state._serverUrl) {
+                feed.keyLoaded(key);
+            }
+            done();
+        });
+    }
+
     // ---- The key comes from the wallet, never from the configuration ----
 
     readonly property string _serverUrl: Addresses.cleanUrl(settings.serverUrl)
