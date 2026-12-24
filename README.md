@@ -29,6 +29,11 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 
 ## Installation
 
+On the desktop choose **Add or Manage Widgets → Get New Widgets → Download New Plasma Widgets** and
+search for “Immich Photo Widget” ([KDE Store](https://store.kde.org/p/2385226)).
+
+From the source:
+
 ```bash
 # Clone the repository
 git clone https://github.com/shrippen/immich-photo-widget.git
