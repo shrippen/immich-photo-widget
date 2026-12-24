@@ -276,6 +276,30 @@ FeedCase {
         verify(!feed.loading);
     }
 
+    // How often a path ending so was asked for.
+    function asked(end) {
+        return requests().filter(function(path) { return path.endsWith(end); }).length;
+    }
+
+    // The details of the photo on screen could not be read: the next look waits, too.
+    function test_lookAgainWaits() {
+        const feed = connected();
+        change("forbidden=own");
+        feed.lookUp("own");
+        tryVerify(function() { return isLookingAgain(feed); });
+        change("");
+
+        feed.isUnwatched = true;
+        const before = asked("/assets/own");
+        lookNow(feed);
+        wait(300);
+        compare(asked("/assets/own"), before);
+        compare(feed.info("own"), null);
+
+        feed.isUnwatched = false;
+        tryVerify(function() { return feed.info("own") !== null; });
+    }
+
     function test_retryWaits() {
         const feed = createTemporaryObject(feeds, test, {
             serverUrl: "http://127.0.0.1:1", apiKey: "key"

@@ -75,6 +75,7 @@ QtObject {
     property bool _hurried: false
     property bool _isRetryDue: false
     property bool _isRefreshDue: false
+    property bool _isLookDue: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
 
@@ -123,8 +124,11 @@ QtObject {
     readonly property Timer _lookAgain: Timer {
         interval: feed.firstRetry
         onTriggered: {
-            interval = Math.min(interval * 2, feed.longestRetry);
-            feed.lookUp(feed._onScreen);
+            if (feed.isUnwatched) {
+                feed._isLookDue = true;
+                return;
+            }
+            feed._tryLookAgain();
         }
     }
 
@@ -142,6 +146,10 @@ QtObject {
         if (_isRefreshDue) {
             _isRefreshDue = false;
             refresh();
+        }
+        if (_isLookDue) {
+            _isLookDue = false;
+            _tryLookAgain();
         }
     }
 
@@ -168,6 +176,11 @@ QtObject {
         _again();
     }
 
+    function _tryLookAgain() {
+        _lookAgain.interval = Math.min(_lookAgain.interval * 2, longestRetry);
+        lookUp(_onScreen);
+    }
+
     // Starts over with the current settings.
     function reload() {
         _run++;
@@ -175,6 +188,7 @@ QtObject {
         _retry.interval = firstRetry;
         _isRetryDue = false;
         _isRefreshDue = false;
+        _isLookDue = false;
         _lookAgain.stop();
         _lookAgain.interval = firstRetry;
         _hurried = false;
