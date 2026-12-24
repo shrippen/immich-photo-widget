@@ -241,6 +241,11 @@ PhotosCase {
         // Kante presses an own button with a short animation.
         tryVerify(function() { return box(page, "Shuffle").visible; });
         verify(!spins(page)[1].visible);
+        // Shown is not yet placed: until then the switches lie on each other.
+        const top = function(text) { return box(page, text).mapToItem(page, 0, 0).y; };
+        tryVerify(function() {
+            return top("All photos") > top("Shuffle") && top("Pause on battery") > top("All photos");
+        });
 
         mouseClick(box(page, "Shuffle"));
         compare(page.cfg_shufflePhotos, true);
