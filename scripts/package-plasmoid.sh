@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 field() {
-    python3 -c 'import json,sys; print(json.load(open("metadata.json"))["KPlugin"][sys.argv[1]])' "$1"
+    git show HEAD:metadata.json \
+        | python3 -c 'import json,sys; print(json.load(sys.stdin)["KPlugin"][sys.argv[1]])' "$1"
 }
 OUT="$PWD/dist/$(field Id)-$(field Version).plasmoid"
 
