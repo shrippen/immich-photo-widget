@@ -291,6 +291,9 @@ QtObject {
 
     function _endStandIn() {
         _leaveKept();
+        // No list comes to tell which of the kept details are of an earlier picture.
+        _records.dropOutdated();
+        _records.lookUpOnScreen();
         photoError = Errors.ErrorKind.NONE;
     }
 

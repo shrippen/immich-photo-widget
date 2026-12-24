@@ -206,4 +206,27 @@ FeedCase {
         compare(row(view).uri, picture(data.tag));
         compare(facesOf(row(view)), JSON.stringify(cut));
     }
+
+    // The kept details come back with the copies and must not stay for the new picture.
+    function test_keptDetailsLeaveWithTheCopies_data() {
+        return versions();
+    }
+
+    function test_keptDetailsLeaveWithTheCopies(data) {
+        const view = start(data.tag);
+        show(view, photo);
+        view.feed.lookUp(photo);
+        compare(facesOf(row(view)), "[]");
+
+        change("edited=" + photo);
+        refresh(view);
+        useKept(view.feed);
+        serverAnswers(view.feed);
+        tryVerify(function() {
+            const info = view.feed.info(photo);
+            return info !== null && String(info.faces) === String(cut);
+        });
+        showAgain(view);
+        compare(view.fader.shownFaces, cut);
+    }
 }
