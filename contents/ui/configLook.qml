@@ -132,7 +132,7 @@ SettingsPage {
                 }
 
                 QQC2.Label {
-                    text: Math.round(opacitySlider.value * 100) + "%"
+                    text: i18n("%1%", Math.round(opacitySlider.value * 100))
                     Layout.minimumWidth: Kirigami.Units.gridUnit * 2
                 }
             }

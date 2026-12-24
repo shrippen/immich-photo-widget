@@ -126,8 +126,8 @@ Item {
         focusPolicy: Qt.TabFocus
         Accessible.role: Accessible.Button
         // Number, and date and place where known, e.g. "Photo 3 of 9, Hamburg, June 2019".
-        Accessible.name: [i18n("Photo %1 of %2", strip._first + index + 1, strip.count), words.text]
-            .filter(Boolean).join(", ")
+        readonly property string place: i18n("Photo %1 of %2", strip._first + index + 1, strip.count)
+        Accessible.name: words.text ? i18n("%1, %2", place, words.text) : place
         // Not as checked: Qt puts the button's own state over that when a screen reader starts.
         Accessible.selectable: true
         Accessible.selected: isCurrent

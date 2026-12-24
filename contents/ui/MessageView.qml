@@ -119,7 +119,7 @@ Item {
         visible: view._covers
 
         Accessible.role: Accessible.AlertMessage
-        Accessible.name: heading.text + ". " + sentence.text
+        Accessible.name: i18n("%1. %2", heading.text, sentence.text)
 
         Kirigami.Icon {
             id: icon
@@ -188,7 +188,7 @@ Item {
             PlasmaComponents3.ToolTip {
                 objectName: "buttonTip"
                 text: sentence.visible ? button.text
-                                       : heading.text + ". " + sentence.text + "\n" + button.text
+                                       : i18n("%1. %2", heading.text, sentence.text) + "\n" + button.text
                 visible: button.hovered
                          && (!sentence.visible || button.display === T.AbstractButton.IconOnly)
             }

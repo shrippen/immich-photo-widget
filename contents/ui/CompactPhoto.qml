@@ -33,7 +33,7 @@ T.AbstractButton {
     padding: Kirigami.Units.smallSpacing / 2
     Accessible.role: Accessible.Button
     // With date and place where known, e.g. "Show photo, Hamburg, June 2019".
-    Accessible.name: [i18n("Show photo"), words.text].filter(Boolean).join(", ")
+    Accessible.name: words.text ? i18n("%1, %2", i18n("Show photo"), words.text) : i18n("Show photo")
     Accessible.onPressAction: {
         _remember();
         clicked();

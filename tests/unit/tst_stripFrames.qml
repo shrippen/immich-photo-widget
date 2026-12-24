@@ -25,7 +25,8 @@ TestCase {
     Component { id: strips; PhotoStrip { width: 800 } }
 
     function i18n(text) {
-        return text;
+        const args = Array.from(arguments).slice(1);
+        return (text).replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     // A frame of this tile: seen on the stage, and not under the picture.

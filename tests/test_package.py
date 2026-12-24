@@ -34,6 +34,13 @@ I18N = re.compile(rf'\bi18n(?:cp\({QUOTED},{QUOTED},{QUOTED}|[cp]\({QUOTED},{QUO
 LITERAL = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 WORDS = re.compile(r"[A-Za-z]{2,}\W* \W*[A-Za-z]{2,}")
 
+# A text given to the person or the screen reader as it is, e.g. text: "Close". Addresses are
+# the same in every language.
+SHOWN = re.compile(r'(?:(?<![\w.])(?:text|title|heading|placeholderText)|\bAccessible\.(?:name|description))'
+                   r':\s*"(?![^"]*://)[^"]*[A-Za-z]')
+# Marks between two texts that another language writes its own way, e.g. ", " or "%".
+OWN_MARKS = re.compile(r'\.join\("[^"]*[,.][^"]*"\)|\+\s*"(?:\. |, |%)"')
+
 # A setting declared by a page, e.g. property int cfg_photoCount: 30
 SETTING = re.compile(r"\bproperty\s+(\w+)\s+(cfg_\w+)")
 KCFG = "{http://www.kde.org/standards/kcfg/1.0}"
@@ -238,6 +245,13 @@ class Package(unittest.TestCase):
             bare = [text for text in texts if WORDS.search(text) and text != PLUGIN["Name"]]
             with self.subTest(page=page.name):
                 self.assertEqual(bare, [])
+
+    def test_no_fixed_english(self):
+        # One word is a text too, and marks between texts belong to the language.
+        for page in own_files("*.qml"):
+            with self.subTest(page=page.name):
+                code = page.read_text(encoding="utf-8")
+                self.assertEqual(SHOWN.findall(code) + OWN_MARKS.findall(code), [])
 
     def test_no_own_colours_or_fonts(self):
         offending = {f.name for f in own_files("*") if f.suffix in (".qml", ".js")

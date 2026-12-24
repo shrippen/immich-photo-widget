@@ -19,10 +19,9 @@ TestCase {
     property var table: null
 
     function i18n(text) {
-        if (table) {
-            return table[text] || text;
-        }
-        return onlyText || text + " " + text;
+        const args = Array.from(arguments).slice(1);
+        return (table ? table[text] || text
+                : onlyText || (text.startsWith("%") ? text : text + " " + text)).replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     function cleanup() {

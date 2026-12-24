@@ -45,7 +45,8 @@ TestCase {
     property var words: ({})
 
     function i18n(text) {
-        return words[text] || text;
+        const args = Array.from(arguments).slice(1);
+        return (words[text] || text).replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
     }
 
     function cleanup() {
