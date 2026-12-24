@@ -34,15 +34,24 @@ const CREATE = [
     "CREATE TABLE IF NOT EXISTS widget_photo (widget TEXT NOT NULL, photo TEXT NOT NULL, "
     + "source TEXT NOT NULL, server TEXT NOT NULL, mark INTEGER NOT NULL, uri TEXT NOT NULL, "
     + "size INTEGER NOT NULL, info TEXT, favorite INTEGER, shown INTEGER NOT NULL, "
-    + "PRIMARY KEY (widget, photo))",
+    + "thumbhash TEXT, PRIMARY KEY (widget, photo))",
     "CREATE TABLE IF NOT EXISTS key_mark (server TEXT PRIMARY KEY, mark INTEGER NOT NULL)",
     "CREATE TABLE IF NOT EXISTS key_emptied (widget TEXT PRIMARY KEY, source TEXT NOT NULL)"
 ];
+
+// A table from before `thumbhash` gets the column: its rows do not tell their picture.
+function _migrate(tx) {
+    const columns = _list(tx.executeSql("PRAGMA table_info(widget_photo)").rows);
+    if (!columns.some(function(c) { return c.name === "thumbhash"; })) {
+        tx.executeSql("ALTER TABLE widget_photo ADD COLUMN thumbhash TEXT");
+    }
+}
 
 // A damaged database keeps nothing.
 function _run(work) {
     Database.run(function(tx) {
         CREATE.forEach(function(sql) { tx.executeSql(sql); });
+        _migrate(tx);
         work(tx);
     });
 }
@@ -141,7 +150,7 @@ function _isFull(tx, widget, size) {
 }
 
 // A new photo. photo: { widget, source, server, id, uri, info (or null), favorite (or null),
-// mark (if a key was read) }. Returns { outcome, dropped: ids pushed out }.
+// thumbhash (of the picture, if known), mark (if a key was read) }. Returns { outcome, dropped: ids pushed out }.
 function keep(photo, now, whenFull) {
     const kept = { outcome: Outcome.NOT_KEPT, dropped: [] };
     if (photo.uri.length > MAX_PHOTO_BYTES) {
@@ -157,9 +166,9 @@ function keep(photo, now, whenFull) {
             return;
         }
         const mark = photo.mark !== undefined ? photo.mark : _markOf(tx, photo.server);
-        tx.executeSql("INSERT OR REPLACE INTO widget_photo VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        tx.executeSql("INSERT OR REPLACE INTO widget_photo VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                       [photo.widget, photo.id, photo.source, photo.server, mark, photo.uri,
-                       photo.uri.length, info, favorite, now]);
+                       photo.uri.length, info, favorite, now, photo.thumbhash || ""]);
         tx.executeSql("DELETE FROM key_emptied WHERE widget = ?", [photo.widget]);
         kept.dropped = _trim(tx, photo.widget);
         kept.outcome = isFull ? Outcome.REPLACED : Outcome.ADDED;
@@ -185,11 +194,11 @@ function tell(widget, photo, info, favorite) {
 }
 
 // The kept photos of a widget without their pictures, the last shown first:
-// [{ id, info (or null), isFavorite (or null), shown }]
+// [{ id, info (or null), isFavorite (or null), shown, thumbhash (or "") }]
 function photos(widget) {
     let found = [];
     _run(function(tx) {
-        const rows = tx.executeSql("SELECT photo, info, favorite, shown FROM widget_photo WHERE widget = ? "
+        const rows = tx.executeSql("SELECT photo, info, favorite, shown, thumbhash FROM widget_photo WHERE widget = ? "
                                    + "AND shown >= ? ORDER BY shown DESC, rowid DESC",
                                    [widget, Date.now() - MAX_AGE_MS]).rows;
         found = _list(rows).map(function(row) {
@@ -198,7 +207,8 @@ function photos(widget) {
                 id: row.photo,
                 info: row.info ? JSON.parse(row.info) : null,
                 isFavorite: row.favorite === null || row.favorite === "" ? null : Number(row.favorite) === 1,
-                shown: Number(row.shown)
+                shown: Number(row.shown),
+                thumbhash: row.thumbhash || ""
             };
         });
     });
