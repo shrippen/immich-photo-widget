@@ -368,6 +368,9 @@ msgstr "Kontrollera igen"
 msgid "The photo server does not answer. The photos come back by themselves."
 msgstr "Fotoservern svarar inte. Fotona kommer tillbaka av sig själva."
 
+msgid "The API key was changed, so the photos kept here were removed. New ones come once the photo server answers."
+msgstr "API-nyckeln har ändrats, därför har de sparade fotona tagits bort. Nya kommer när fotoservern svarar."
+
 msgid "All photos hidden"
 msgstr "Alla foton dolda"
 

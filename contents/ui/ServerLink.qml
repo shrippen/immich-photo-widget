@@ -2,12 +2,14 @@ import QtQuick
 
 import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
+import "PhotoStore.js" as Store
 
 /**
  * What the settings pages ask of the server: connect, check, list albums and people, their small
  * pictures. The key goes only to the server and the wallet. Every callback is callback(error, result).
  *
  *   settings page ─► ServerLink ─┬► KeyStore
+ *                                ├► PhotoStore (counts another key)
  *                                └► ImmichApi, guarded by a Deadline
  */
 QtObject {
@@ -123,7 +125,11 @@ QtObject {
                 done(err, null);
                 return;
             }
-            _keys.save(server, key, function(ok) {
+            _keys.save(server, key, function(ok, change) {
+                // It may be another account: widgets drop what they kept when they read it.
+                if (ok && change === KeyStore.Change.OTHER) {
+                    Store.countNewKey(server);
+                }
                 done(ok ? null : { kind: Errors.ErrorKind.NOT_STORED }, ok ? lacking : null);
             }, isWanted);
         }));

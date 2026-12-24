@@ -129,6 +129,11 @@ function _hasStarted(source) {
     return source.streams.some(function(s) { return s.done || s.tried; });
 }
 
+// Whether the batches so far have named every photo of the choice.
+function isComplete(source) {
+    return !source.random && source.streams.every(function(s) { return s.done && s.next === null; });
+}
+
 function shuffled(list) {
     const out = list.slice();
     for (let i = out.length - 1; i > 0; i--) {
