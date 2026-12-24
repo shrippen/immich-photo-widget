@@ -46,6 +46,7 @@ Vorschlag: eine Tabelle mit einer Zeile je Fehlerart, wie es sie für die Fotoqu
 Beleg: `contents/ui/ErrorKinds.js:5-24`; `contents/ui/ErrorTexts.qml:9-168`; `contents/ui/SetupView.qml:182-184`.
 
 ### 4. Die Einrichtung regelt den Ablauf und zugleich das Scrollen
+Behoben: #68
 Die Datei führt durch die drei Schritte und speichert das Ergebnis. Daneben enthält sie rund 80 Zeilen, die das Bild so verschieben, dass Eingabefeld und Meldung sichtbar bleiben. Für die Einstellungsseiten gibt es dafür schon einen eigenen Baustein mit derselben Grundrechnung.
 
 Teurer wird: ein weiterer Schritt in der Einrichtung und jede Korrektur am Scrollen, die in zwei Dateien nötig ist.
