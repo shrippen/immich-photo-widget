@@ -134,4 +134,30 @@ TestCase {
         wait(100);
         verify(!seen.includes(coming), "seen: " + seen);
     }
+
+    // Pictures of the view that are read.
+    function readCount(item) {
+        const own = item.hasOwnProperty("isWhole") && item.status === Image.Ready ? 1 : 0;
+        return Array.from(item.children).reduce(function(sum, c) { return sum + readCount(c); }, own);
+    }
+
+    // The one fading in, or the one it covers: neither stays below.
+    function test_goesWhileFading_data() {
+        return [{ tag: "below", isBelow: true, left: 1 }, { tag: "coming in", isBelow: false, left: 0 }];
+    }
+
+    function test_goesWhileFading(data) {
+        const s = start("fading " + data.tag);
+        const next = other(s.feed, s.first);
+        tryVerify(function() { return s.view.isCovering && readCount(s.view) === 1; });
+        Array.from(s.view.children).find(function(c) { return c.hasOwnProperty("fadeDuration"); })
+            .fadeDuration = 5000;
+        s.view.showPhoto(next);
+        tryVerify(function() { return s.view.shownId === next; });
+        compare(readCount(s.view), 2);
+
+        s.feed.isHolding = true;
+        hide(s.feed, data.isBelow ? s.first : next);
+        compare(readCount(s.view), data.left);
+    }
 }

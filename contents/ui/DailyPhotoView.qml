@@ -89,10 +89,22 @@ Item {
         }
     }
 
+    // This one may not be seen any more: it leaves the screen at once, and is not waited for.
+    function _discard(id) {
+        // Also below or above a fade; then off the screen, where it stands there alone.
+        fader.keep(function(other) { return other !== id; });
+        if (fader.coming().includes(id)) {
+            fader.cancel();
+        }
+        if (fader.shownId === id) {
+            fader.vacate();
+        }
+    }
+
     // Shows the photo of today; the list may have changed since it was picked.
     function update() {
         // Hidden goes at once, also while another one is on its way.
-        feed.hidden.forEach(function(id) { fader.discard(id); });
+        feed.hidden.forEach(function(id) { dailyView._discard(id); });
         _isMissed = fader.busy;
         if (feed.photos.length === 0 || fader.busy) {
             return;
@@ -130,7 +142,7 @@ Item {
             if (Store.load(dailyView.widgetId, dailyView.sourceId, dailyView._day) === assetId) {
                 Store.forget(dailyView.widgetId);
             }
-            fader.discard(assetId);
+            dailyView._discard(assetId);
         }
         function onPhotosChanged() {
             if (dailyView.feed.photos.length === 0) {

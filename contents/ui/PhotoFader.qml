@@ -248,30 +248,6 @@ Item {
         _empty(_back);
     }
 
-    // This one may not be seen any more: it leaves the screen at once, and is not waited for.
-    function discard(id) {
-        if (busy && id === _pendingId) {
-            _request++;
-            _pendingId = "";
-            watchdog.stop();
-            _awaitAnew();
-            // While fading, the back one is the old photo.
-            if (!fade.running) {
-                _back.source = "";
-            }
-        }
-        if (id === shownId) {
-            shownId = "";
-            _isCovering = false;
-            // While fading, the old photo lies below; nothing of one on its way is there.
-            if (fade.running) {
-                fade.stop();
-                _back.source = "";
-            }
-            (_frontIsA ? imageA : imageB).source = "";
-        }
-    }
-
     function _fail(kind) {
         const id = _pendingId;
         _request++;
