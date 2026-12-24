@@ -15,6 +15,21 @@ TestCase {
 
     Component { id: feeds; PhotoFeed {} }
     Component { id: strips; PhotoStrip { width: 800 } }
+    // Tells a place for the photos it was asked about.
+    Component {
+        id: fakes
+        FakeFeed {
+            property var places: ({})
+            function info(id) {
+                return places[id] || null;
+            }
+            function askAbout(assetId) {
+                const known = Object.assign({}, places);
+                known[assetId] = { taken: "", place: "Place of " + assetId, people: [] };
+                places = known;
+            }
+        }
+    }
 
     function i18n(text) {
         const args = Array.from(arguments).slice(1);
@@ -70,6 +85,25 @@ TestCase {
 
         verify(feed.info(shown) !== null, "date and place forgotten");
         verify(feed.isFavorite(shown), "heart forgotten");
+    }
+
+    // Enter on a tile jumps there: the focused tile then stands for another photo.
+    function test_newPhotoInTile() {
+        const feed = createTemporaryObject(fakes, test);
+        const ids = [];
+        for (let i = 1; i <= 30; i++) {
+            ids.push("p" + i);
+        }
+        feed.list(ids);
+        const tile = focusOther(feed, "p15");
+        const before = tile.pictureId;
+
+        const strip = tile.parent.parent;
+        strip.currentId = "p25";
+
+        verify(tile.pictureId !== before && tile.activeFocus);
+        tryVerify(function() { return tile.Accessible.name.includes("Place of " + tile.pictureId); },
+                  1000, tile.Accessible.name);
     }
 
     function test_shownIsAskedAgain() {

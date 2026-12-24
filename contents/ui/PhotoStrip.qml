@@ -137,12 +137,13 @@ Item {
         onClicked: strip.picked(pictureId)
 
         // Once all is in place: a tile about to move must not ask for its first photo.
-        // Asked only for the photo somebody stops at.
-        onActiveFocusChanged: {
+        // Asked only for the photo somebody stops at, also one that moves into the tile.
+        function _askAbout() {
             if (activeFocus) {
                 strip.feed.askAbout(pictureId);
             }
         }
+        onActiveFocusChanged: _askAbout()
 
         // For its words alone: the date and place as the caption writes them.
         PhotoCaption {
@@ -155,6 +156,7 @@ Item {
         onPictureIdChanged: {
             uri = pictures.uri(pictureId);
             Qt.callLater(fetchLater);
+            _askAbout();
         }
         Component.onCompleted: Qt.callLater(fetchLater)
 
