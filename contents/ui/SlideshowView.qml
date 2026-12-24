@@ -16,6 +16,10 @@ Item {
     readonly property string partnerId: fader.partnerId
     // The large view is open: one photo at a time, through the list.
     property bool isEnlarged: false
+    // Whether somebody can see the area, e.g. not behind a closed popup in a panel.
+    property bool isAreaSeen: true
+    // Two only side by side where both are seen.
+    readonly property bool _isSingle: isEnlarged || !isAreaSeen
     readonly property string shownSource: fader.shownSource
     readonly property var shownFaces: fader.shownFaces
     readonly property bool isCovering: fader.isCovering
@@ -62,7 +66,7 @@ Item {
         _step = 1;
         _isLost = false;
         // One that stands beside an earlier photo comes with that one.
-        const holder = at >= 0 && !isEnlarged ? pairs.holder(feed.photos, at) : -1;
+        const holder = at >= 0 && !_isSingle ? pairs.holder(feed.photos, at) : -1;
         _index = holder >= 0 ? holder : _index;
         fader.resetSkips();
         _show(holder >= 0 ? feed.photos[holder].id : id);
@@ -70,14 +74,19 @@ Item {
         _askAtEnd();
     }
 
-    // Also when all that follow stand beside earlier ones: none of them gets a turn of its own.
-    function _askAtEnd() {
-        for (let n = _index + 1; n < feed.photos.length; n++) {
-            if (isEnlarged || pairs.holder(feed.photos, n) < 0) {
-                return;
-            }
+    // The first place from `at` on, going `step`, with a turn of its own: a photo beside an
+    // earlier one has had it. Past the end where none follows; the first always has its own.
+    function _ownPlace(at, step) {
+        while (!_isSingle && at >= 0 && at < feed.photos.length && pairs.holder(feed.photos, at) >= 0) {
+            at += step;
         }
-        feed.reachedEnd();
+        return at;
+    }
+
+    function _askAtEnd() {
+        if (_ownPlace(_index + 1, 1) >= feed.photos.length) {
+            feed.reachedEnd();
+        }
     }
 
     // The next turn counts from now; restart() alone would end a pause.
@@ -124,7 +133,7 @@ Item {
         }
         const at = feed.photos.findIndex(function(p) { return p.id === id; });
         const booking = _step > 0 ? PhotoPairs.Booking.NEW : PhotoPairs.Booking.KEPT;
-        _askedSecond = isEnlarged ? "" : pairs.partner(feed.photos, at, booking);
+        _askedSecond = _isSingle ? "" : pairs.partner(feed.photos, at, booking);
         fader.show(id, _askedSecond);
     }
 
@@ -137,11 +146,7 @@ Item {
         // Forward from a lost photo, the follower is already at _index.
         const move = _isLost && step > 0 ? 0 : step;
         _isLost = false;
-        _index = (_index + move + count) % count;
-        // A photo shown beside an earlier one has had its turn. The first is never one.
-        while (!isEnlarged && pairs.holder(feed.photos, _index) >= 0) {
-            _index = (_index + step + count) % count;
-        }
+        _index = _ownPlace((_index + move + count) % count, step) % count;
         _show(feed.photos[_index].id);
         _askAtEnd();
     }
@@ -201,6 +206,7 @@ Item {
             fader.clear();
             return;
         }
+        const first = fader.shownId;
         _loseGone();
         if (fader.shownId === _goneId || feed.hidden.includes(fader.shownId)) {
             _goneId = "";
@@ -214,11 +220,15 @@ Item {
             return;
         }
 
-        let current = photos.findIndex(function(p) { return p.id === fader.shownId; });
-        // A list that lost the first of two goes on from the other.
-        if (current < 0) {
-            current = photos.findIndex(function(p) { return p.id === fader.partnerId; });
+        // The first of two has left and the other stays: the walk goes on behind the first, so
+        // that none between the two is passed over.
+        if (!fader.busy && fader.shownId !== first) {
+            _index = _following(before, first, 1);
+            _isLost = photos[_index].id !== fader.shownId;
+            return;
         }
+
+        const current = photos.findIndex(function(p) { return p.id === fader.shownId; });
         // A held photo stays until the user or the next turn goes on.
         _isLost = current < 0 && _isHeld && fader.shownId !== "";
         if (_isLost) {
@@ -232,14 +242,20 @@ Item {
         }
     }
 
-    // Of two photos, a hidden or gone one leaves and the other stays.
+    // Gone, hidden or no longer listed. A held photo that is merely not listed stays.
+    function _hasLeft(id) {
+        const isListed = feed.photos.some(function(p) { return p.id === id; });
+        return id === _goneId || feed.hidden.includes(id) || !isListed && !_isHeld;
+    }
+
+    // Of two photos, on screen or on their way, one that has left goes and the other stays.
     function _loseGone() {
-        [fader.shownId, fader.secondId].forEach(function(id) {
-            if (id !== slideshowView._goneId && !slideshowView.feed.hidden.includes(id)) {
+        [fader.shownId, fader.secondId, _askedSecond].forEach(function(id) {
+            if (id === "" || !slideshowView._hasLeft(id)) {
                 return;
             }
-            // Large, the one seen is followed by the next of the list, not by the one beside it.
-            if (slideshowView.isEnlarged && id === fader.shownId) {
+            // Alone on screen, it is followed by the next of the list, not by the one beside it.
+            if (slideshowView._isSingle && id === fader.shownId) {
                 return;
             }
             fader.lose(id);
@@ -277,13 +293,11 @@ Item {
         const ids = feed.photos.map(function(p) { return p.id; });
         // A failure on the way there goes on the same way.
         _step = step;
-        _index = _following(before, left, step);
+        _index = _ownPlace(_following(before, left, step), step) % ids.length;
         _isLost = false;
         fader.resetSkips();
         _show(ids[_index]);
-        if (_index === ids.length - 1) {
-            feed.reachedEnd();
-        }
+        _askAtEnd();
     }
 
     // A photo has appeared: a list that lost the one before it in a pause no longer counts, the
@@ -298,12 +312,17 @@ Item {
         _isLost = false;
     }
 
-    // Large: the first of two alone. Small again: both, if they are still loaded.
-    onIsEnlargedChanged: {
-        if (isEnlarged) {
+    // Both again, if they are still loaded. Where the second was looked at large, the place goes
+    // back to the first; a photo on its way keeps the place it was asked for.
+    on_IsSingleChanged: {
+        if (_isSingle) {
             return;
         }
+        const seen = fader.shownId;
         fader.unpick();
+        if (fader.shownId === seen || fader.busy) {
+            return;
+        }
         _askedId = fader.shownId;
         _foundAgain();
     }
@@ -322,7 +341,7 @@ Item {
         // Whoever found out, the view or the strip: the one on screen goes, unless the user is
         // on the way to another already; the one on the way there, too.
         function onDropped(assetId) {
-            if (fader.busy ? assetId === _askedId : fader.holds(assetId)) {
+            if (fader.busy ? assetId === _askedId || assetId === _askedSecond : fader.holds(assetId)) {
                 slideshowView._goneId = assetId;
             }
         }
@@ -344,7 +363,7 @@ Item {
         id: fader
         anchors.fill: parent
         feed: slideshowView.feed
-        isSingle: slideshowView.isEnlarged
+        isSingle: slideshowView._isSingle
 
         onShown: {
             fader.resetSkips();

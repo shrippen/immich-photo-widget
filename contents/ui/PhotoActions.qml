@@ -45,6 +45,12 @@ QtObject {
 
     onPhotoIdChanged: feed.lookUp(photoId)
     onPartnerIdChanged: feed.askAbout(partnerId)
+    // A new list forgets what was told of an edited photo, see PhotoRecords.
+    onPartnerInfoChanged: {
+        if (partnerInfo === null) {
+            feed.askAbout(partnerId);
+        }
+    }
 
     function next() {
         view.advance();

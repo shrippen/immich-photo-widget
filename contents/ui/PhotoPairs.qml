@@ -39,12 +39,24 @@ QtObject {
         return one !== null && other !== null && Framing.isPairing(one, other, area, gap, unfit);
     }
 
-    // The place of the photo that has taken the one at `at` beside itself, -1 for none.
+    // The place of the photo that has taken the one at `at` beside itself, -1 for none. One that
+    // is taken itself takes none, else pairs of several lists would leave photos without a turn.
     function holder(photos, at) {
-        const id = photos[at].id;
-        return photos.findIndex(function(p, n) {
-            return n < at && pairs._booked[p.id] === id && pairs._fits(p, photos[at]);
-        });
+        // Who has asked for whom so far, e.g. { "3c4d": 0 }
+        const askedBy = {};
+        for (let n = 0; n <= at; n++) {
+            const id = photos[n].id;
+            const by = askedBy[id];
+            const isTaken = by !== undefined && _fits(photos[by], photos[n]);
+            if (n === at) {
+                return isTaken ? by : -1;
+            }
+            const wanted = _booked[id];
+            if (!isTaken && wanted !== undefined && askedBy[wanted] === undefined) {
+                askedBy[wanted] = n;
+            }
+        }
+        return -1;
     }
 
     // The photo to show beside the one at `at`, "" for none.

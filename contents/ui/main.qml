@@ -116,6 +116,7 @@ PlasmoidItem {
             widgetId: String(Plasmoid.id)
             isResting: restWatch.isResting
             isEnlarged: largeWindow.visible
+            isAreaSeen: !root.isInPanel || root.expanded
         }
     }
 

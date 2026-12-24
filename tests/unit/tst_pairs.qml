@@ -33,6 +33,16 @@ TestCase {
     Component { id: actionSets; PhotoActions {} }
     Component { id: controlSets; PhotoControls { width: test.wide; height: 360 } }
     Component { id: menus; PhotoMenu {} }
+    // Tells about photos as PhotoFeed does, and forgets like a new list after an edit.
+    Component {
+        id: tellingFeeds
+        FakeFeed {
+            property var infos: ({})
+            property var askedAbout: []
+            function info(id) { return infos[id] || null; }
+            function askAbout(id) { askedAbout = askedAbout.concat([id]); }
+        }
+    }
     Component { id: faders; PhotoFader { width: test.wide; height: 360 } }
 
     property var made: []
@@ -337,6 +347,123 @@ TestCase {
         verify(second.activeFocus);
         keyClick(Qt.Key_Return);
         compare(s.asked.signalArguments[0][0], "tall-2");
+    }
+
+    // ---- What leaves, and what is on its way ----
+
+    function test_leftTheList_data() {
+        return [
+            { tag: "second", without: "tall-2", left: "tall-1", next: "broad-3" },
+            { tag: "first", without: "tall-1", left: "tall-2", next: "broad-3" }
+        ];
+    }
+
+    // As a single photo: gone from the screen with the new list, without a fetch.
+    function test_leftTheList(data) {
+        const s = start(["tall-1", "tall-2", "broad-3"]);
+        tryVerify(function() { return seen(s.view) === "tall-1+tall-2"; });
+        const fetched = s.feed.asked.length;
+        s.feed.photos = s.feed.photos.filter(function(p) { return p.id !== data.without; });
+        compare(seen(s.view), data.left);
+        compare(s.feed.asked.length, fetched);
+        step(s.view, "advance", data.next);
+    }
+
+    // Those between the two have not had their turn yet.
+    function test_firstLeftNoneIsPassedOver() {
+        const s = start(["tall-1", "broad-2", "tall-3", "broad-4"]);
+        tryVerify(function() { return seen(s.view) === "tall-1+tall-3"; });
+        s.feed.photos = s.feed.photos.slice(1);
+        compare(seen(s.view), "tall-3");
+        step(s.view, "advance", "broad-2");
+    }
+
+    function test_partnerLeavesOnItsWay_data() {
+        return [{ tag: "gone", how: "drop" }, { tag: "no longer listed", how: "list" }];
+    }
+
+    function test_partnerLeavesOnItsWay(data) {
+        const s = start(["broad-1", "tall-2", "slow-tall-3"]);
+        s.feed.photos[2].shape = { width: 6, height: 12 };
+        tryCompare(s.view, "shownId", "broad-1");
+        s.view.advance();
+        if (data.how === "drop") {
+            s.feed.drop("slow-tall-3");
+        } else {
+            s.feed.photos = s.feed.photos.slice(0, 2);
+        }
+        tryCompare(s.view, "shownId", "tall-2");
+        wait(900);
+        compare(seen(s.view), "tall-2");
+    }
+
+    // Closed while a photo is on its way: the place stays at that one.
+    function test_largeClosedOnTheWay() {
+        const s = start(["broad-1", "slow-broad-2", "broad-3"]);
+        tryCompare(s.view, "shownId", "broad-1");
+        s.view.isEnlarged = true;
+        s.view.advance();
+        s.view.isEnlarged = false;
+        tryCompare(s.view, "shownId", "slow-broad-2");
+        step(s.view, "advance", "broad-3");
+    }
+
+    // Pairs of several lists must not take each other's turns until none is left.
+    function test_chainedPairsLoseNone() {
+        const s = start(["tall-a", "tall-b", "tall-c"]);
+        tryVerify(function() { return seen(s.view) === "tall-a+tall-b"; });
+        s.feed.photos = list(["tall-b", "tall-c"]);
+        step(s.view, "advance", "tall-c");
+        step(s.view, "advance", "tall-b+tall-c");
+        s.feed.photos = list(["tall-a", "tall-b", "tall-c", "broad-1", "broad-2"]);
+        const all = [];
+        for (let i = 0; i < 6; i++) {
+            const before = seen(s.view);
+            s.view.advance();
+            tryVerify(function() { return seen(s.view) !== before; });
+            all.push(seen(s.view));
+        }
+        verify(all.join(" ").includes("tall-c"), all.join(" "));
+    }
+
+    // After a removed photo, too, the end is where all that follow stand beside others.
+    function test_asksForMoreAfterARemovedPhoto() {
+        const s = start(["broad-0", "broad-1", "tall-2", "tall-3"]);
+        tryCompare(s.view, "shownId", "broad-0");
+        step(s.view, "advance", "broad-1");
+        compare(s.feed.ends, 0);
+        s.feed.drop("broad-1");
+        tryVerify(function() { return seen(s.view) === "tall-2+tall-3"; });
+        compare(s.feed.ends, 1);
+    }
+
+    // A new list forgets what was told of an edited photo: asked anew for the second one, too.
+    function test_secondIsAskedAnew() {
+        const feed = createTemporaryObject(tellingFeeds, test);
+        feed.photos = list(["tall-1", "tall-2"]);
+        feed.infos = { "tall-1": { taken: "", place: "A", people: [] }, "tall-2": { taken: "", place: "B", people: [] } };
+        const view = createTemporaryObject(views, test, { feed: feed });
+        const settings = createTemporaryObject(configs, test);
+        const actions = createTemporaryObject(actionSets, test, { feed: feed, settings: settings });
+        actions.view = view;
+        made = [actions, view];
+        tryVerify(function() { return actions.partnerInfo !== null; });
+        feed.askedAbout = [];
+        feed.infos = { "tall-1": feed.infos["tall-1"] };
+        compare(feed.askedAbout, ["tall-2"]);
+    }
+
+    // Where nobody sees the area, e.g. a closed panel popup, there is one photo at a time.
+    function test_unseenAreaNoPair() {
+        const s = start(["tall-1", "tall-2", "broad-3"], { isAreaSeen: false });
+        tryCompare(s.view, "shownId", "tall-1");
+        compare(s.view.partnerId, "");
+        step(s.view, "advance", "tall-2");
+        // Seen again: the next change may pair.
+        s.view.isAreaSeen = true;
+        compare(seen(s.view), "tall-2");
+        step(s.view, "advance", "broad-3");
+        step(s.view, "advance", "tall-1+tall-2");
     }
 
     // ---- What Immich tells of the shape ----

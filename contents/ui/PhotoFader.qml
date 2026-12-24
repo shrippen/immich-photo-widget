@@ -126,6 +126,11 @@ Item {
 
     // One of the photos on their way does not come.
     function _miss(photo, kind) {
+        // It must not stand beside the other after all. While fading, the back one is the old
+        // photo, and nothing of this one is read yet.
+        if (!fade.running) {
+            _imageOf(photo).source = "";
+        }
         photo.isBroken = true;
         photo.kind = kind;
         if (_coming.every(function(p) { return p.isBroken; })) {
@@ -154,8 +159,15 @@ Item {
         return id !== "" && (id === shownId || _ids.includes(id));
     }
 
-    // One of two has gone: the other stays, without a fade.
+    // One of two has gone: the other stays, without a fade. One on its way is not waited for.
     function lose(id) {
+        const coming = busy ? _coming.find(function(p) { return p.id === id; }) : undefined;
+        const isOneOfTwo = coming && !coming.isBroken
+            && _coming.some(function(p) { return p !== coming && !p.isBroken; });
+        if (isOneOfTwo) {
+            _miss(coming, Errors.ErrorKind.GONE);
+        }
+
         const at = _ids.indexOf(id);
         if (id === "" || at < 0 || _ids[1 - at] === "") {
             return;

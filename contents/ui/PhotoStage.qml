@@ -17,6 +17,8 @@ Item {
     property bool isResting: false
     // The large view is open.
     property bool isEnlarged: false
+    // Somebody can see the area, not so behind a closed popup.
+    property bool isAreaSeen: true
 
     // SlideshowView or DailyPhotoView
     readonly property var view: loader.item
@@ -38,6 +40,7 @@ Item {
             intervalSeconds: stage.settings.slideshowInterval
             isResting: stage.isResting
             isEnlarged: stage.isEnlarged
+            isAreaSeen: stage.isAreaSeen
         }
     }
 
