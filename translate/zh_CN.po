@@ -457,6 +457,9 @@ msgstr "选择相册"
 msgid "choose people"
 msgstr "选择人物"
 
+msgid "keep faces in the picture"
+msgstr "避免裁掉人脸"
+
 msgid "%1 (optional)"
 msgstr "%1（可选）"
 

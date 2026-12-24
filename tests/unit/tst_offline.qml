@@ -33,7 +33,7 @@ OfflineCase {
         verify(s.feed.error !== Errors.ErrorKind.NONE);
         // Date, place and heart come along.
         tryVerify(function() { return s.view.isCovering; });
-        compare(s.feed.info(ids[2]), null);
+        compare(s.feed.info(ids[2]).place, "Hamburg");
         verify(ids.includes(next(s)));
     }
 

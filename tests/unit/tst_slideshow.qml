@@ -28,7 +28,7 @@ TestCase {
     function coverage(view) {
         const images = [];
         function collect(item) {
-            if (item instanceof Image && item.fillMode === Image.PreserveAspectCrop) {
+            if (item.hasOwnProperty("isWhole")) {
                 images.push(item);
             }
             for (const child of item.children) {
