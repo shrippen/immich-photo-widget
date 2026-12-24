@@ -101,20 +101,23 @@ QtObject {
         }));
     }
 
-    // Edited in Immich since it was told about, e.g. cut to other faces: to be asked anew.
     function _noteHashes(list) {
-        const infos = Object.assign({}, _infos);
-        let isOutdated = false;
-        list.filter(function(p) { return p.thumbhash; }).forEach(function(p) {
-            records._hashes[p.id] = p.thumbhash;
-            if (p.id in infos && infos[p.id].thumbhash !== p.thumbhash) {
-                delete infos[p.id];
-                isOutdated = true;
-            }
+        list.filter(function(p) { return p.thumbhash; })
+            .forEach(function(p) { records._hashes[p.id] = p.thumbhash; });
+        dropOutdated();
+    }
+
+    // Edited in Immich since it was told about, e.g. cut to other faces: to be asked anew.
+    function dropOutdated() {
+        const outdated = Object.keys(_infos).filter(function(id) {
+            return id in records._hashes && records._infos[id].thumbhash !== records._hashes[id];
         });
-        if (isOutdated) {
-            _infos = infos;
+        if (outdated.length === 0) {
+            return;
         }
+        const infos = Object.assign({}, _infos);
+        outdated.forEach(function(id) { delete infos[id]; });
+        _infos = infos;
     }
 
     // Kept photos stand in. What is known from this run counts more than what was kept, unless

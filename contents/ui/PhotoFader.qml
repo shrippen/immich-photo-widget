@@ -62,7 +62,8 @@ Item {
     property bool _frontIsA: true
     property bool _isCovering: false
     property int _skips: 0
-    // The photos on their way: { id, slot, isRead, isBroken, kind, faces (null while unknown) }
+    // The photos on their way: { id, slot, isRead, isBroken, kind, faces (null while unknown),
+    // thumbhash (of the picture as it was asked for, see PhotoFeed.loadPhoto) }
     property var _coming: []
     // The two loaded ones on screen, "" for none.
     property var _ids: ["", ""]
@@ -88,7 +89,9 @@ Item {
         watchdog.restart();
         patience.stop();
         _coming = [id, second].filter(Boolean).map(function(photo, slot) {
-            return { id: photo, slot: slot, isRead: false, isBroken: false, kind: "", faces: null };
+            return {
+                id: photo, slot: slot, isRead: false, isBroken: false, kind: "", faces: null, thumbhash: ""
+            };
         });
         _coming.forEach(function(photo) { fader._fetch(photo, request); });
     }
@@ -100,7 +103,7 @@ Item {
                 fader._reveal();
             }
         }));
-        fader.feed.loadPhoto(photo.id, _life.bind(function(err, dataUri) {
+        fader.feed.loadPhoto(photo.id, _life.bind(function(err, dataUri, thumbhash) {
             // Given up on meanwhile, the other one is on screen.
             if (request !== fader._request || photo.isBroken) {
                 return;
@@ -116,6 +119,7 @@ Item {
             const image = fader._imageOf(photo);
             // Emptied first: the same address again would not load again.
             image.source = "";
+            photo.thumbhash = thumbhash || "";
             image.source = dataUri;
         }));
     }
@@ -278,7 +282,8 @@ Item {
         _failedId = "";
         // The first one last: it is the one the feed goes by.
         usable.reverse().forEach(function(p) {
-            fader.feed.photoArrived(p.id, String(p.slot === 0 ? image.source : image.other.source));
+            const source = p.slot === 0 ? image.source : image.other.source;
+            fader.feed.photoArrived(p.id, String(source), p.thumbhash);
         });
         shown(shownId);
     }

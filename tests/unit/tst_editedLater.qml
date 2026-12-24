@@ -23,6 +23,34 @@ FeedCase {
     Component { id: feeds; PhotoFeed {} }
     Component { id: faders; PhotoFader { width: 200; height: 150; fadeDuration: 10 } }
 
+    // Passes a feed on, but holds its faces back: the photo is read and not yet on screen.
+    Component {
+        id: holders
+        QtObject {
+            property var feed
+            property var photos: feed.photos
+            property string photoError: ""
+            property bool isRead: false
+            property var tellFaces: null
+
+            function askFaces(assetId, callback) {
+                tellFaces = callback;
+            }
+
+            function loadPhoto(assetId, callback) {
+                const holder = this;
+                feed.loadPhoto(assetId, function() {
+                    callback.apply(null, arguments);
+                    holder.isRead = true;
+                });
+            }
+
+            function photoArrived() {
+                feed.photoArrived.apply(feed, arguments);
+            }
+        }
+    }
+
     function start(version) {
         widgets++;
         const feed = createTemporaryObject(feeds, test, { serverUrl: server.replace("v4", version),
@@ -110,7 +138,10 @@ FeedCase {
 
         change("edited=" + photo);
         refresh(view);
-        tryVerify(function() { return String(view.feed.info(photo).faces) === String(cut); });
+        tryVerify(function() {
+            const info = view.feed.info(photo);
+            return info !== null && String(info.faces) === String(cut);
+        });
         // The photo on screen is still the old one: so are the kept faces.
         compare(row(view).uri, old);
         compare(facesOf(row(view)), "[]");
@@ -120,5 +151,82 @@ FeedCase {
         compare(kept.uri, picture(data.tag));
         verify(kept.uri !== old);
         compare(facesOf(kept), JSON.stringify(cut));
+    }
+
+    // Kept before the widget noted which picture it keeps: it may be any.
+    function test_unmarkedCopyIsReplaced_data() {
+        return versions();
+    }
+
+    function test_unmarkedCopyIsReplaced(data) {
+        const view = start(data.tag);
+        show(view, photo);
+        row(view);
+        // As the table was, with a picture of then.
+        verify(Database.run(function(tx) {
+            tx.executeSql("ALTER TABLE widget_photo RENAME TO newer");
+            tx.executeSql("CREATE TABLE widget_photo (widget TEXT NOT NULL, photo TEXT NOT NULL, "
+                + "source TEXT NOT NULL, server TEXT NOT NULL, mark INTEGER NOT NULL, uri TEXT NOT NULL, "
+                + "size INTEGER NOT NULL, info TEXT, favorite INTEGER, shown INTEGER NOT NULL, "
+                + "PRIMARY KEY (widget, photo))");
+            tx.executeSql("INSERT INTO widget_photo SELECT widget, photo, source, server, mark, 'old', 3, "
+                + "info, favorite, shown FROM newer");
+            tx.executeSql("DROP TABLE newer");
+        }));
+
+        const again = createTemporaryObject(feeds, test, { serverUrl: view.feed.serverUrl,
+            apiKey: "key", kind: "favorites", widgetId: view.feed.widgetId });
+        tryVerify(function() { return again.photos.length > 1; });
+        const next = { feed: again, fader: createTemporaryObject(faders, test, { feed: again }) };
+        compare(row(next).uri, "old");
+        show(next, photo);
+        compare(row(next).uri, picture(data.tag));
+    }
+
+    // A list with the new hash arrives between reading the picture and showing it.
+    function test_editedWhileLoading_data() {
+        return versions();
+    }
+
+    function test_editedWhileLoading(data) {
+        const view = start(data.tag);
+        const old = picture(data.tag);
+        const holder = createTemporaryObject(holders, test, { feed: view.feed });
+        const held = createTemporaryObject(faders, test, { feed: holder, framingWait: 60000 });
+        held.show(photo);
+        tryCompare(holder, "isRead", true);
+
+        change("edited=" + photo);
+        refresh(view);
+        holder.tellFaces([]);
+        tryCompare(held, "shownId", photo);
+        compare(row(view).uri, old);
+
+        showAgain(view);
+        compare(row(view).uri, picture(data.tag));
+        compare(facesOf(row(view)), JSON.stringify(cut));
+    }
+
+    // The kept details come back with the copies and must not stay for the new picture.
+    function test_keptDetailsLeaveWithTheCopies_data() {
+        return versions();
+    }
+
+    function test_keptDetailsLeaveWithTheCopies(data) {
+        const view = start(data.tag);
+        show(view, photo);
+        view.feed.lookUp(photo);
+        compare(facesOf(row(view)), "[]");
+
+        change("edited=" + photo);
+        refresh(view);
+        useKept(view.feed);
+        serverAnswers(view.feed);
+        tryVerify(function() {
+            const info = view.feed.info(photo);
+            return info !== null && String(info.faces) === String(cut);
+        });
+        showAgain(view);
+        compare(view.fader.shownFaces, cut);
     }
 }

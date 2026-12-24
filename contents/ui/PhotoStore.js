@@ -39,10 +39,19 @@ const CREATE = [
     "CREATE TABLE IF NOT EXISTS key_emptied (widget TEXT PRIMARY KEY, source TEXT NOT NULL)"
 ];
 
+// A table from before `thumbhash` gets the column: its rows do not tell their picture.
+function _migrate(tx) {
+    const columns = _list(tx.executeSql("PRAGMA table_info(widget_photo)").rows);
+    if (!columns.some(function(c) { return c.name === "thumbhash"; })) {
+        tx.executeSql("ALTER TABLE widget_photo ADD COLUMN thumbhash TEXT");
+    }
+}
+
 // A damaged database keeps nothing.
 function _run(work) {
     Database.run(function(tx) {
         CREATE.forEach(function(sql) { tx.executeSql(sql); });
+        _migrate(tx);
         work(tx);
     });
 }

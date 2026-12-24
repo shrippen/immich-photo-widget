@@ -269,9 +269,11 @@ QtObject {
         }
     }
 
-    // From the server, or the kept one where that is away.
+    // From the server, or the kept one where that is away. callback(error, dataUri, thumbhash): the
+    // hash is noted now, a list may name another before the picture shows.
     function loadPhoto(assetId, callback) {
-        _standIn.loadPhoto(assetId, callback);
+        const thumbhash = _records.thumbhash(assetId);
+        _standIn.loadPhoto(assetId, function(err, dataUri) { callback(err, dataUri, thumbhash); });
     }
 
     // Whether kept photos stand in for the list: nothing to make a lasting choice from.
@@ -291,6 +293,9 @@ QtObject {
 
     function _endStandIn() {
         _leaveKept();
+        // No list comes to tell which of the kept details are of an earlier picture.
+        _records.dropOutdated();
+        _records.lookUpOnScreen();
         photoError = Errors.ErrorKind.NONE;
     }
 
@@ -360,7 +365,7 @@ QtObject {
     // could not reach it need not wait. Only once until the list has loaded: where just the list
     // fails, every photo would ask for it.
     // A list the server answers with an error keeps its pace.
-    function photoArrived(assetId, dataUri) {
+    function photoArrived(assetId, dataUri, thumbhash) {
         const isCopy = !hidden.includes(assetId) && _keeper.show({
             widget: widgetId,
             source: listSource,
@@ -368,7 +373,8 @@ QtObject {
             id: assetId,
             uri: dataUri,
             info: info(assetId),
-            thumbhash: _records.thumbhash(assetId),
+            // No list names this photo, e.g. an older photo of the day: its look-up tells.
+            thumbhash: thumbhash || _records.thumbhash(assetId),
             favorite: _records.heart(assetId)
         });
         if (isCopy) {
