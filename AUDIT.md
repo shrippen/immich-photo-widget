@@ -1,117 +1,105 @@
-# Code-Audit immich-photo-widget, 23.12.2026, Stand a78626a
+# Code-Audit immich-photo-widget, 24.12.2026, Stand 6e73bcb
 
 ## Urteil
-Das Repo ist wartbar. Das Laden und Zeigen der Fotos ist klar aufgeteilt, die Dateien sind klein, und 120 automatische Prüfungen dieses Teils laufen fehlerfrei. Schwächer sind die beiden Einstellungsseiten und die Hauptdatei des Widgets: Dort steht Gleiches mehrfach, und keine Prüfung führt sie aus. Genau dort setzen viele der geplanten Änderungen an (Issues 3 und 5). Deshalb lohnen sich die Funde 1 bis 4 vor den neuen Funktionen. Einen Vergleich gibt es nicht, dies ist das erste Audit.
+Das Repo ist wartbar, und nichts in diesem Bericht muss vor der ersten Version behoben sein. Es ist besser abgesichert als beim letzten Audit: Alle neun Funde von damals sind behoben, die Einstellungsseiten haben jetzt Tests, und alle hier ausgeführten Tests laufen fehlerfrei. Zugleich ist das Widget stark gewachsen. Einige Dateien haben dabei eine zweite Aufgabe bekommen, und das Verbinden mit dem Server gibt es zweimal. Am meisten lohnen sich die Funde 1 und 2, weil dort die nächsten Änderungen ansetzen.
 
 ## Kennzahlen
-| | letztes Audit | jetzt |
+| | letztes Audit (a78626a) | jetzt (6e73bcb) |
 |---|---|---|
-| Quelldateien | | 30 (davon 13 im Widget selbst, ohne `contents/config`) |
-| Einträge in der Bestandsliste | | 0 |
-| größte Datei (Zeilen) | | 535 (`tools/structure-check.py`, aus dem Regel-Repo übernommen); größte eigene: 384 (`contents/ui/configDisplay.qml`) |
-| längste Funktion (Zeilen) | | 46 (`nextBatch` in `contents/ui/PhotoSource.js`) |
+| Quelldateien | 30 (davon 13 im Widget selbst) | 149 (davon 64 im Widget selbst, ohne `contents/config`) |
+| Einträge in der Bestandsliste | 0 | 0 |
+| größte Datei (Zeilen) | 535 (`tools/structure-check.py`); größte im Widget: 384 (`configDisplay.qml`) | 799 (`tests/unit/tst_large.qml`); größte im Widget: 571 (`contents/ui/ImmichApi.js`) |
+| längste Funktion im Widget (Zeilen) | 46 (`nextBatch` in `PhotoSource.js`) | 46 (dieselbe) |
 
-Die Strukturprüfung meldet keinen Verstoß. Sie misst Funktionen, aber nicht die Länge verschachtelter Oberflächen-Blöcke.
+Die Strukturprüfung meldet keinen Verstoß. Die Kopien des Design-Systems Kante sind nicht mitgezählt.
 
 ## Funde
 
-### 1. Die Auswahl der Alben und die der Menschen sind zweimal fast gleich gebaut
-Behoben: #14
-Liste, Zusammenfassung, Knopf „Laden“ und das An- und Abwählen gibt es je einmal für Alben und für Menschen. Das Zerlegen der gespeicherten Auswahl steht sogar dreimal im Code. Kennungen und Namen liegen außerdem in zwei getrennten Texten, die nur über die Reihenfolge zusammengehören, und das Komma trennt die Einträge. Enthält ein Name selbst ein Komma, verrutscht die Zuordnung: Aus „Oslo, 2024“ wird in der Anzeige „Oslo“. Wählt man danach „Rom“ dazu und „Oslo, 2024“ ab, steht dort „ 2024“ statt „Rom“. Nachgestellt ist das mit den kopierten Code-Zeilen, nicht im laufenden Plasma. Welche Fotos erscheinen, ändert sich dadurch nicht.
+### 1. Das Verbinden mit dem Server ist zweimal gebaut
+Die Einrichtung im Widget und die Einstellungsseite „Verbindung“ gehen denselben Weg: Adresse suchen, Schlüssel prüfen und speichern, neue Adresse übernehmen, Zähler für den neuen Schlüssel erhöhen, veraltete Antworten verwerfen, Fehler in einen Satz übersetzen. Jede Seite hat dafür eigenen Code, und die Abläufe weichen schon leicht voneinander ab. Die Einstellungsseite behandelt Adressen mit „https://“ gesondert, die Einrichtung nicht.
 
-Teurer wird: „Alben und Menschen mit Bild wählen“ und „Große Knöpfe, Tastatur, Vorlesen“ (Issue 3), weil jede Änderung zweimal nötig ist; ebenso „Quellen mischen“ (Issue 5).
+Teurer wird: jede Änderung am Verbinden, etwa eine weitere Art der Anmeldung oder eine neue Rückfrage bei unsicheren Adressen. Sie ist zweimal zu bauen und zweimal zu testen.
 
-Vorschlag: ein gemeinsamer Auswahl-Baustein für beide Listen und eine einzige Stelle, die die Auswahl liest und schreibt. Der Fehler mit dem Komma ist ein eigener PR, erst mit Test, dann mit Korrektur. Aufwand: mittel. Risiko: mittel, es gibt für diese Seite keine Tests; sie kommen zuerst.
+Vorschlag: Der Baustein zwischen Oberfläche und Server bekommt eine gemeinsame Aufgabe „verbinden“, die den ganzen Ablauf führt; die beiden Seiten zeigen nur noch Stand und Ergebnis. Aufwand: mittel. Risiko: gering bis mittel, beide Wege haben viele Tests.
 
-Beleg: `contents/ui/configDisplay.qml:55-75`, `:138-148` und `:150-160`, `:246-295` und `:298-345`; `contents/ui/main.qml:23-25`.
+Beleg: `contents/ui/configConnection.qml:176-227`; `contents/ui/SetupView.qml:131-190`; gemeinsamer Ort: `contents/ui/ServerLink.qml:47-130`.
 
-### 2. Jede Einstellung steht an fünf Stellen
-Behoben: #15
-Plasma übergibt jeder Einstellungsseite alle 16 Einstellungen samt Standardwert. Beide Seiten zählen sie deshalb vollständig auf, jeweils doppelt (Wert und Standardwert). Dazu kommt die eigentliche Liste der Einstellungen. Eine neue Einstellung oder ein anderer Standardwert muss an allen fünf Stellen von Hand gleich eingetragen werden.
+### 2. Die Fotoliste führt auch Buch über Herzen und Angaben zu jedem Foto
+Beim letzten Audit hatte diese Datei 217 Zeilen und eine Aufgabe: Fotos laden und auffrischen. Heute sind es 462 Zeilen. Dazugekommen ist, welches Foto ein Herz hat, welche Änderung gerade läuft und was über Datum, Ort und Menschen bekannt ist, samt eigenem Wiederholen nach Fehlern. Die Datei gehört zu den am häufigsten geänderten des Widgets.
 
-Teurer wird: jede neue Einstellung, etwa „Rahmen zur Wahl“ (Issue 4), „Themen“ und „Pause, wenn niemand hinsieht“ (Issue 5), und jede weitere Seite für „Einfache Einstellungen“ oder „Einrichtung in drei Schritten“ (Issue 3).
+Teurer wird: „Fotos ohne Internet“, das gerade entsteht, und jede neue Angabe zu einem Foto. Wer am Laden arbeitet, muss die Herzen mitlesen und umgekehrt.
 
-Vorschlag: eine gemeinsame Grundseite mit dieser Aufzählung, auf der alle Einstellungsseiten aufbauen; dann sind es drei Stellen in zwei Dateien. Aufwand: klein. Risiko: mittel, es gibt keine Tests, und ob Plasma die Werte weiterhin richtig übergibt, muss im laufenden Plasma geprüft werden.
+Vorschlag: Herzen und Angaben kommen in einen eigenen Baustein, dem die Fotoliste nur meldet, was sie geladen hat. Am besten geschieht das nach der laufenden Arbeit an „Fotos ohne Internet“, sonst stören sich beide. Aufwand: mittel. Risiko: mittel; die Tests sind gut, wenige greifen auf Innenteile zu und müssten angepasst werden.
 
-Beleg: `contents/config/main.xml:7-55`, `contents/ui/configGeneral.qml:15-48`, `contents/ui/configDisplay.qml:15-50`.
+Beleg: `contents/ui/PhotoFeed.qml:55-65`, `:107-113`, `:253-353`, `:402-410`; Zugriff der Tests auf Innenteile: `tests/unit/FeedCase.qml:42`, `tests/unit/tst_photoActions.qml:137`.
 
-### 3. Was bei einem kaputten Foto passiert, ist in beiden Ansichten getrennt festgelegt
-Behoben: #11
-Diashow und Tagesfoto enthalten dieselbe Regel: bis zu zehn kaputte Fotos überspringen, bei fehlender Verbindung oder falschem Schlüssel warten, danach die passende Meldung setzen. Zähler, Grenze und Wahl der Meldung stehen in beiden Dateien. Die Meldung wird zudem von beiden Ansichten und von der Fotoliste geschrieben.
+### 3. Eine neue Fehlerart ist an vielen Stellen einzutragen, und Vergessenes fällt nicht auf
+Überschrift, Satz, Symbol und die Texte für die Einstellungen stehen für jede Fehlerart in getrennten Listen. Fehlt in einer davon ein Eintrag, erscheint still ein allgemeiner Text wie „Serverproblem“ oder „Das Widget versucht es von selbst wieder“. Das kann falsch sein, und kein Test prüft, ob jede Fehlerart überall einen Eintrag hat. Ein Satz steht außerdem in der Einrichtung noch einmal in eigener Fassung, weil dort der Knopf anders heißt.
 
-Teurer wird: „Fotos auch ohne Internet“ (Issue 3), weil sich genau diese Regel ändert; außerdem jede neue Ansicht wie „Zwei Hochformate nebeneinander“ (Issue 4).
+Teurer wird: jede neue Funktion, die eigene Fehler kennt, zum Beispiel „Fotos ohne Internet“.
 
-Vorschlag: Die Regel zieht in den gemeinsamen Baustein, der ein Foto einblendet; die Ansichten sagen nur noch, welches Foto als nächstes kommt. Aufwand: klein. Risiko: gering, beide Ansichten haben gute Tests.
+Vorschlag: eine Tabelle mit einer Zeile je Fehlerart, wie es sie für die Fotoquellen schon gibt, und ein Test, der jede Fehlerart darin verlangt. Aufwand: klein bis mittel. Risiko: gering, es ändern sich keine Texte.
 
-Beleg: `contents/ui/SlideshowView.qml:16`, `:20`, `:75-90`; `contents/ui/DailyPhotoView.qml:18`, `:21`, `:103-114`; `contents/ui/PhotoFeed.qml:30`, `:89`.
+Beleg: `contents/ui/ErrorKinds.js:5-24`; `contents/ui/ErrorTexts.qml:9-168`; `contents/ui/SetupView.qml:182-184`.
 
-### 4. Die Hauptdatei zeigt das Widget an und regelt zugleich Schlüssel und Fotoliste
-Behoben: #16
-In der Datei für die sichtbare Oberfläche steht auch, wann der Schlüssel aus der Passwortverwaltung geholt wird, was bei einem Wechsel der Serveradresse gilt und wie aus den Einstellungen eine Fotoliste wird. Dieser Teil lässt sich nur zusammen mit Plasma starten und hat darum keinen Test.
+### 4. Die Einrichtung regelt den Ablauf und zugleich das Scrollen
+Die Datei führt durch die drei Schritte und speichert das Ergebnis. Daneben enthält sie rund 80 Zeilen, die das Bild so verschieben, dass Eingabefeld und Meldung sichtbar bleiben. Für die Einstellungsseiten gibt es dafür schon einen eigenen Baustein mit derselben Grundrechnung.
 
-Teurer wird: „Auch als Hintergrundbild“ (Issue 5), denn ein Hintergrundbild ist in Plasma ein eigenes Paket mit eigener Hauptdatei und müsste all das kopieren. Auch „Fotos auch ohne Internet“ (Issue 3) ändert diesen Ablauf.
+Teurer wird: ein weiterer Schritt in der Einrichtung und jede Korrektur am Scrollen, die in zwei Dateien nötig ist.
 
-Vorschlag: ein eigener Baustein, der aus den Einstellungen eine fertige Fotoliste samt Zustand macht; die Hauptdatei zeigt nur noch an. Aufwand: mittel. Risiko: mittel, Tests fehlen; der neue Baustein wäre aber ohne Plasma prüfbar.
+Vorschlag: Der vorhandene Scroll-Baustein lernt, auch eine Meldung im Bild zu halten, und die Einrichtung benutzt ihn. Aufwand: mittel. Risiko: mittel; es gibt Tests, aber das Verhalten hängt an Feinheiten der Reihenfolge.
 
-Beleg: `contents/ui/main.qml:23-90` (Schlüssel und Liste), `:101-108` (Zustand), `:133` (Kennung der Quelle), `:98-187` (Anzeige).
+Beleg: `contents/ui/SetupView.qml:277-355`; `contents/ui/FocusReveal.qml:13-35`.
 
-### 5. Eine neue Fotoquelle muss an vielen Stellen eingetragen werden
-Behoben: #20
-Welche Quellen es gibt und was sie brauchen, ist verstreut: ihr Filter, ob sie eine Auswahl braucht, welche Meldung ohne Auswahl kommt, ob sie verschwinden kann und wie sie in den Einstellungen heißt. Die Einstellungsseite schreibt die Namen der Quellen und der beiden Ansichten außerdem als freie Texte, obwohl es für die Quellen eine feste Liste gibt. Ein Tippfehler fällt dort nicht auf.
+### 5. Regeln für Adressen stehen mitten im Teil, der mit dem Server spricht
+Die größte Datei des Widgets enthält zwei Dinge. Das eine sind die Anfragen an Immich. Das andere sind rund 130 Zeilen Regeln, die nur Text prüfen: Ist die Adresse im eigenen Netz, darf der Schlüssel dorthin, wie zeigt man sie an? Diese Regeln schützen den Schlüssel, sind dort aber schwer zu finden. Das Weglassen von „https://“ für die Anzeige steht zusätzlich in zwei Oberflächen-Dateien.
 
-Teurer wird: „Heute vor … Jahren“, „Neues im gemeinsamen Album“, „Themen“ und „Quellen mischen“ (Issue 5). Für das Mischen kommt hinzu, dass überall genau eine Quelle angenommen wird.
+Teurer wird: jede Anpassung an eine neue Immich-Version und jede Prüfung der Schutzregeln, weil man jeweils das andere mitlesen muss.
 
-Vorschlag: eine Tabelle mit einer Zeile je Quelle, aus der alle Stellen lesen, und ebenso feste Namen für die Ansichten. Das Mischen selbst wird erst gebaut, wenn es an der Reihe ist. Aufwand: mittel. Risiko: gering beim Laden (gute Tests), mittel auf der Einstellungsseite (keine).
+Vorschlag: Die Adressregeln ziehen unverändert in eine eigene Datei, samt der Anzeigeform. Aufwand: klein bis mittel. Risiko: gering, die Regeln sind gut getestet.
 
-Beleg: `contents/ui/PhotoSource.js:10-16`, `:20-31`, `:35-37`, `:105`, `:135-137`; `contents/ui/PhotoFeed.qml:74-79`; `contents/ui/main.qml:74-83`, `:87`, `:89`, `:117`; `contents/ui/configDisplay.qml:81`, `:88-90`, `:171`, `:237-242`.
+Beleg: `contents/ui/ImmichApi.js:36-171`; `contents/ui/configConnection.qml:230-232`; `contents/ui/SetupKeyStep.qml:66`.
 
-### 6. Die Übersetzung kennt nur „eins“ und „viele“
-Behoben: #18
-„1 Album“ und „%1 Alben“ sind zwei unabhängige Texte, zwischen denen der Code selbst wählt. Polnisch, Russisch und Ukrainisch brauchen mehr Formen, je nach Zahl. Das Übersetzungswerkzeug kann solche Formen nicht schreiben und nimmt für unbekannte Sprachen stillschweigend die deutsche Regel an. Auch die Prüfung auf vollständige Übersetzung erkennt nur die einfache Art von Texten.
+### 6. Eine Fotoquelle mit eigener Auswahl ist in Einstellungen und Einrichtung getrennt eingebaut
+Seit dem letzten Audit gibt es eine Tabelle der Quellen. Für Quellen ohne Auswahl reicht sie fast aus. Für solche mit Auswahl, wie Alben und Menschen, sind die Listen aber auf beiden Seiten einzeln eingebaut, und die zugehörigen Einstellungen sind an mehreren Stellen von Hand aufgezählt.
 
-Teurer wird: „Weitere Sprachen“ und „Datum und Zahlen je Sprache“ (Issue 6), ebenso „Heute vor … Jahren“ (Issue 5), das eine Zahl im Satz hat.
+Teurer wird: „Themen“, „Quellen mischen“ und jede weitere Quelle, bei der man etwas auswählt.
 
-Vorschlag: vor der ersten neuen Sprache Mehrzahlformen in Werkzeug, Prüfung und den zwei Textpaaren einführen und bei einer Sprache ohne eingetragene Regel abbrechen. Aufwand: mittel. Risiko: gering, die Prüfung der Übersetzungen besteht und wird mit erweitert.
+Vorschlag: ein gemeinsamer Baustein „Quelle und Auswahl“, den beide Seiten zeigen. Er wird erst gebaut, wenn die nächste solche Quelle an der Reihe ist. Aufwand: mittel. Risiko: gering, beide Seiten haben Tests.
 
-Beleg: `contents/ui/configDisplay.qml:258-262`, `:310-314`; `translate/gen.py:11-21`, `:32`, `:46-50`; `tests/test_package.py:16`.
+Beleg: `contents/ui/configPhotos.qml:14-16`, `:48-88`; `contents/ui/SetupPhotosStep.qml:54-103`; `contents/ui/SetupView.qml:38-44`; `contents/ui/SettingsPage.qml:48`.
 
-### 7. Die Einstellungsseiten sprechen selbst mit dem Server
-Behoben: #17
-Die Regeln des Repos verlangen, dass die Oberfläche nie direkt Netzwerk-Code aufruft. Die Fotoansichten halten das beim Laden ein, die Einstellungsseiten nicht: Sie holen den Schlüssel, fragen den Server und deuten die Antwort selbst. Außerdem steht die Liste aller Fehlerarten im Netzwerk-Teil, auch für Fehler, die nichts mit dem Netz zu tun haben, etwa „Passwortverwaltung gesperrt“. Deshalb hängt fast jede Datei der Oberfläche an diesem Teil.
+### 7. Zwei Testdateien stoßen an die erlaubte Länge
+Eine Datei darf höchstens 800 Zeilen haben. Die Tests der großen Ansicht haben 799, die der Einrichtung 786. Der nächste Test dort lässt die automatische Prüfung scheitern, mitten in einer anderen Aufgabe.
 
-Teurer wird: „Einrichtung in drei Schritten“ und „Alben und Menschen mit Bild wählen“ (Issue 3), weil neue Seiten den Ablauf kopieren müssten. Auch `ARCHITECTURE.md` (Issue 7) müsste sonst gleich mit einer Abweichung beginnen.
+Teurer wird: jede Fehlerbehebung an der großen Ansicht oder der Einrichtung, weil jede einen neuen Test verlangt.
 
-Vorschlag: ein Baustein zwischen Seite und Server mit den Aufgaben „verbinden“, „Alben holen“ und „Menschen holen“, dazu eine eigene kleine Datei für die Fehlerarten. Aufwand: mittel. Risiko: mittel, die Abläufe der Seiten haben keine Tests; Server- und Schlüsselteil darunter haben welche.
+Vorschlag: beide Dateien nach Themen teilen, etwa Tasten, Meldungen und Bildstreifen. Aufwand: klein. Risiko: gering, es ändern sich nur Tests.
 
-Beleg: `contents/ui/configGeneral.qml:75-97`; `contents/ui/configDisplay.qml:115-136`, `:269`, `:321`; `contents/ui/ImmichApi.js:6-19`; nur wegen der Fehlerarten und ihrer Einordnung eingebunden in `contents/ui/SlideshowView.qml:5`, `DailyPhotoView.qml:3`, `PhotoFader.qml:3`, `Deadline.qml:3`, `ErrorTexts.qml:3`.
-
-### 8. Die genaue Fehlerursache wird gesammelt, aber nirgends ausgegeben
-Behoben: #19
-Zu jedem Fehler merkt sich das Programm eine technische Angabe, zum Beispiel die Antwortnummer des Servers. Keine Stelle zeigt oder protokolliert sie. Dass das Widget sie nicht anzeigt, ist richtig; so geht sie aber ganz verloren.
-
-Teurer wird: „Mit einem echten Immich-Server prüfen“ und „Probelauf mit Testpersonen“ (Issue 7). Meldet jemand „Der Fotoserver hat ein Problem“, lässt sich die Ursache nicht nachsehen.
-
-Vorschlag: entscheiden, ob die Angabe an einer Stelle ins Systemprotokoll geht (ohne Schlüssel und Adresse; das wäre eine kleine neue Funktion) oder entfällt. Aufwand: klein. Risiko: gering.
-
-Beleg: geschrieben in `contents/ui/ImmichApi.js:50-62`, `:79`, `:122`, `:139`, `:155`, `contents/ui/PhotoSource.js:173`, `contents/ui/Deadline.qml:32`; gelesen nur, um sie weiterzureichen.
-
-### 9. Einige Tests der Fotoliste hängen an ihrem Innenleben
-Behoben: #12
-Die Tests für Ausfälle greifen auf interne Teile der Fotoliste zu, lösen deren Uhr von Hand aus und tauschen ihre Quelle aus. Baut man die Liste innen um, schlagen sie fehl, obwohl das Widget richtig arbeitet. Der Helfer, der den nachgebauten Server umschaltet, steht außerdem in zwei Testdateien.
-
-Teurer wird: „Fotos auch ohne Internet“ (Issue 3), „Quellen mischen“ und „Dieses Foto nicht mehr zeigen“ (Issue 5), die alle die Fotoliste ändern.
-
-Vorschlag: Die Zugriffe kommen in einen gemeinsamen Test-Helfer, damit ein Umbau nur eine Stelle trifft. Aufwand: klein. Risiko: gering, es ändern sich nur Tests.
-
-Beleg: `tests/unit/tst_outages.qml:44-48`, `:60`, `:67-68`, `:224-229`; `tests/unit/tst_photoFeed.qml:16-20`, `:65`, `:100`.
+Beleg: `tests/unit/tst_large.qml` (799 Zeilen), `tests/unit/tst_setup.qml` (786 Zeilen).
 
 ### Geprüft und in Ordnung
-- Die Fotoliste (`contents/ui/PhotoFeed.qml`) ist die dichteste Datei und wurde in sechs der letzten sieben Änderungen am Widget angefasst. Laden, Auffrischen und erneutes Versuchen hängen dort eng zusammen und sind gut getestet; eine Trennung würde heute mehr kosten als nutzen. Für „Fotos auch ohne Internet“ sollte der Speicher ein eigener Baustein werden und nicht dort hinein.
-- Alle 67 Texte sind in allen neun Sprachen vorhanden, keiner ist überflüssig, und die erzeugten Textdateien passen zur Quelle.
 - Die Bestandsliste ist leer, dort gibt es nichts zu bewerten.
+- Im Widget wurde keine Funktion gefunden, die nichts aufruft.
+- Alle 164 benutzten Texte sind in allen neun Sprachen übersetzt. Einer ist übrig geblieben und wird nirgends mehr benutzt („Favorite“, `translate/translations.json:94`).
+- Die Standardwerte der 20 Einstellungen stehen weiterhin an drei Stellen und stimmen heute überein. Ein Test prüft Namen und Art, aber nicht die Werte.
+- Ausgeführt wurden die 16 Paketprüfungen und alle Oberflächen-Tests in `tests/unit` (4377 bestanden, keiner fehlgeschlagen; die Zahl enthält Vor- und Nachbereitung je Testdatei). Nicht ausgeführt wurde der Test mit zwei Bildschirmen (`tests/screens`). Im laufenden Plasma wurde nichts geprüft.
 
 ## Sicherheit
-Entfällt, weil das Widget nur selbst Verbindungen aufbaut und keine annimmt.
+Entfällt, weil das Widget keine Verbindungen annimmt, sondern nur selbst welche aufbaut.
 
 ## Seit dem letzten Audit
-Dies ist das erste Audit. Es gibt keine früheren Funde und keine abgelehnten. `ARCHITECTURE.md` fehlt noch (Issue 7), deshalb wurden die Schichten nur gegen `RULES.md` geprüft.
+Behoben sind alle neun Funde vom 23.12.2026:
+1. Auswahl der Alben und Menschen doppelt gebaut: #14
+2. Jede Einstellung an fünf Stellen: #15 (heute drei Stellen in zwei Dateien, wie vorgeschlagen)
+3. Regel für kaputte Fotos in beiden Ansichten: #11
+4. Hauptdatei regelt Schlüssel und Fotoliste: #16
+5. Neue Fotoquelle an vielen Stellen: #20 (Tabelle vorhanden; was bei Quellen mit Auswahl neu dazukam, steht in Fund 6)
+6. Übersetzung kennt nur „eins“ und „viele“: #18
+7. Einstellungsseiten sprechen selbst mit dem Server: #17
+8. Fehlerursache wird nirgends ausgegeben: #19
+9. Tests der Fotoliste hängen am Innenleben: #12
+
+Offen: keiner. Abgelehnt: keiner.
+
+`ARCHITECTURE.md`, die Beschreibung des gewünschten Aufbaus, fehlt weiterhin. Die Schichten wurden deshalb nur gegen `RULES.md` geprüft; dabei fiel keine Umgehung auf.
