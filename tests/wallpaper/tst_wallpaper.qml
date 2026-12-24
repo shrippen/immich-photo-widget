@@ -3,6 +3,7 @@ import QtTest
 import org.kde.plasma.workspace.dbus as DBus
 import "../../build/wallpaper/contents/ui"
 import "../../build/wallpaper/contents/ui/ImmichApi.js" as API
+import "../../build/wallpaper/contents/ui/ErrorKinds.js" as Errors
 
 // The wallpaper as packed: tests/run.sh lays the package out in build/wallpaper first.
 TestCase {
@@ -51,9 +52,11 @@ TestCase {
         }
     }
     Component { id: stores; KeyStore {} }
+    Component { id: texts; ErrorTexts {} }
 
     function init() {
         DBus.SessionBus.reset();
+        DBus.UPower.set({ isThere: true, hasBattery: false });
         Qt.application.name = "plasmashell";
         change("");
     }
@@ -176,13 +179,72 @@ TestCase {
         compare(notice(w), "");
     }
 
-    // The same refused key: asked once more, then the message, and no further question.
+    // The same refused key: asked once more, then no more, also after the next try at 7 s.
     function test_wrongKeyAsksOnce() {
         store(server, "old");
         const w = wallpaper({ serverUrl: server, keyRevision: 1 });
         tryVerify(function() { return notice(w) === "Please connect again in the settings."; });
-        wait(1000);
+        wait(9000);
         compare(DBus.SessionBus.reads, 2);
+
+        // Asked for by hand: the key is loaded anew, and read once more when refused.
+        action(w, "Check again").trigger();
+        tryCompare(DBus.SessionBus, "reads", 4);
+    }
+
+    // Plasma 6.2 and 6.3 do not tell the wallpaper that the screen is locked: it asks.
+    function test_lockedSessionNoReread() {
+        store(server, "old");
+        DBus.SessionBus.lockScreen(true);
+        const w = wallpaper({ serverUrl: server, keyRevision: 1 });
+        tryVerify(function() { return notice(w) === "Please connect again in the settings."; });
+        wait(500);
+        compare(DBus.SessionBus.reads, 1);
+    }
+
+    function test_refusedOverPhoto_data() {
+        return [{ tag: "401", sentence: "Please connect again in the settings." },
+                { tag: "403", sentence: "The settings list what the API key must be allowed to do." }];
+    }
+
+    // Only the settings help: it must be said although a photo shows.
+    function test_refusedOverPhoto(data) {
+        const w = connected({ refreshInterval: 1 });
+        tryVerify(function() { return shows(w); });
+        change("fail=" + data.tag);
+
+        tryVerify(function() { return notice(w) === data.sentence; }, 4000);
+        verify(shows(w));
+        verify(action(w, "Check again").visible);
+    }
+
+    // What passes by itself stays quiet over a photo.
+    function test_outageOverPhoto() {
+        const w = connected({ refreshInterval: 1 });
+        tryVerify(function() { return shows(w); });
+        change("fail=500");
+        wait(2500);
+        compare(notice(w), "");
+        verify(!action(w, "Check again").visible);
+    }
+
+    function test_noWordsOfTheWidget() {
+        const w = connected();
+        tryVerify(function() { return shows(w); });
+        const errorTexts = createTemporaryObject(texts, test);
+        // What the lists of albums and people in the settings can run into
+        const listed = ["UNREACHABLE", "KEY", "PERMISSION", "SERVER", "GONE", "NOT_CONNECTED", "LOCKED"];
+        // Only the ping of the setup finds these, which says them with the address.
+        const ofPing = ["PLAIN_ONLY", "MOVED"];
+        for (const name in Errors.ErrorKind) {
+            if (ofPing.includes(name)) {
+                continue;
+            }
+            const kind = Errors.ErrorKind[name];
+            const said = [w.view._photos.sentenceFor(kind),
+                          listed.includes(name) ? errorTexts.listText(kind) : ""].join(" ");
+            verify(!/widget|“More”/i.test(said), name + ": " + said);
+        }
     }
 
     function test_serverBroken() {
@@ -231,6 +293,97 @@ TestCase {
             const top = last.mapToItem(p, 0, 0).y;
             return top >= 0 && top + last.height <= p.height;
         });
+    }
+
+    function atChoice() {
+        store();
+        const p = page({ cfg_viewMode: "slideshow", cfg_contentSource: "recent" });
+        tryVerify(function() { return item(p, "address") !== null; });
+        item(p, "address").text = server;
+        item(p, "next").clicked();
+        tryVerify(function() { return item(p, "key") !== null && item(p, "next").enabled; });
+        item(p, "next").clicked();
+        tryVerify(function() { return item(p, "favorites") !== null && item(p, "next").enabled; });
+        return p;
+    }
+
+    // Plasma's "OK" does not wait for "Done": what shows as chosen is what is stored.
+    function test_choiceCountsAtOnce() {
+        const p = atChoice();
+        item(p, "favorites").clicked();
+        verify(p.cfg_contentSource.includes("favorites"), p.cfg_contentSource);
+    }
+
+    function connectedPage() {
+        store();
+        const p = page({ cfg_serverUrl: server, cfg_keyRevision: 1, cfg_viewMode: "slideshow",
+                         cfg_contentSource: "recent", cfg_period: "all" });
+        tryVerify(function() { return item(p, "card").sign === "✓"; });
+        return p;
+    }
+
+    function changeTo(p, address, key) {
+        p._change();
+        tryVerify(function() { return item(p, "address") !== null; });
+        item(p, "address").text = address;
+        item(p, "next").clicked();
+        tryVerify(function() { return item(p, "key") !== null; });
+        item(p, "key").text = key;
+    }
+
+    // Once connected anew there is nothing to take back: no button promises it.
+    function test_noCancelOnceConnected() {
+        const p = connectedPage();
+        changeTo(p, server.replace("v4", "v3"), "key");
+        verify(item(p, "cancelChange").visible);
+        item(p, "next").clicked();
+        tryVerify(function() { return item(p, "favorites") !== null; });
+        verify(!item(p, "cancelChange").visible);
+    }
+
+    // The wallet may still be writing: the old key of this address must survive.
+    function test_cancelKeepsTheOldKey() {
+        const p = connectedPage();
+        const id = Object.keys(DBus.SessionBus.entries)[0];
+        changeTo(p, server, "key-read-only");
+        DBus.SessionBus.holdAt = "writePassword";
+        item(p, "next").clicked();
+        tryVerify(function() { return DBus.SessionBus.held.length === 1; });
+
+        item(p, "cancelChange").clicked();
+        DBus.SessionBus.release();
+        wait(200);
+        compare(DBus.SessionBus.entries[id], "key");
+        compare(p.cfg_keyRevision, 1);
+        verify(item(p, "choices").visible);
+    }
+
+    // "Change" means the address: it is not held up by asking about the old key.
+    function test_changeIsNotHeldUp() {
+        const p = connectedPage();
+        change("fail=401");
+        p._change();
+        tryVerify(function() { return item(p, "address") !== null; });
+        const setup = item(p, "setupLoader").item;
+        verify(!setup._isBusy);
+        wait(500);
+        compare(setup._problem, "");
+    }
+
+    function test_switches() {
+        DBus.UPower.set({ isThere: true, hasBattery: true });
+        const p = connectedPage();
+        // All in view, so that the clicks reach.
+        p.height = 2000;
+        tryVerify(function() {
+            return item(p, "pauseOnBattery") !== null && item(p, "pauseOnBattery").visible;
+        });
+        mouseClick(item(p, "pauseOnBattery"));
+        compare(p.cfg_pauseOnBattery, true);
+
+        compare(item(p, "useAllPhotos").checked, false);
+        mouseClick(item(p, "useAllPhotos"));
+        compare(p.cfg_useAllPhotos, true);
     }
 
     function test_setupWithStoredKey() {

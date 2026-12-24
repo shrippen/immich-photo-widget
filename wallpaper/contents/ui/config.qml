@@ -7,6 +7,7 @@ import "Kante"
 import "Addresses.js" as Addresses
 import "ErrorKinds.js" as Errors
 import "PhotoSource.js" as Source
+import "ViewModes.js" as Views
 
 /**
  * The settings of the wallpaper, inside Plasma's "Configure Desktop" window. Plasma hands over one
@@ -71,6 +72,14 @@ QQC2.ScrollView {
     readonly property bool _isSettingUp: cfg_serverUrl === "" || cfg_keyRevision <= 0 || cfg_setupOpen
     // "Change" was pressed: the setup starts at the address, and there is a way back.
     property bool _isChanging: false
+    // The connection when "Change" was pressed: once another one is stored, nothing can be
+    // taken back.
+    property string _urlBefore: ""
+    property int _revisionBefore: 0
+    readonly property bool _canCancel: _isChanging && cfg_serverUrl === _urlBefore
+                                       && cfg_keyRevision === _revisionBefore
+    // Cancelled: the hidden setup stays, the wallet may still be writing and it takes that back.
+    property bool _isCancelled: false
     // Connected just now: it counts once "OK" is pressed.
     property bool _isFresh: false
     property bool _isShown: false
@@ -135,8 +144,17 @@ QQC2.ScrollView {
     }
 
     function _change() {
+        _isCancelled = false;
         _isChanging = true;
+        _urlBefore = cfg_serverUrl;
+        _revisionBefore = cfg_keyRevision;
         cfg_setupOpen = true;
+    }
+
+    function _cancel() {
+        setupLoader.item.cancel();
+        _isCancelled = true;
+        cfg_setupOpen = false;
     }
 
     // Enter stays here: the window would take it for “OK”.
@@ -171,6 +189,13 @@ QQC2.ScrollView {
             id: errorTexts
         }
 
+        // Tells whether there is a battery to speak of; only a slideshow pauses on it.
+        OptionalPart {
+            id: power
+            active: page.cfg_viewMode === Views.View.SLIDESHOW
+            source: "PowerWatch.qml"
+        }
+
         // The settings under the names the setup knows them by.
         QtObject {
             id: chosen
@@ -189,19 +214,23 @@ QQC2.ScrollView {
         // ---- Not connected yet, or changing the connection ----
 
         Loader {
+            id: setupLoader
             objectName: "setupLoader"
             Layout.fillWidth: true
             // So its buttons show in Plasma's window at its first size.
             Layout.preferredHeight: Kirigami.Units.gridUnit * 20
             visible: page._isSettingUp
-            active: page._isSettingUp
+            active: page._isSettingUp || page._isCancelled
             sourceComponent: SetupView {
                 settings: chosen
                 walletKey: SetupView.WalletKey.OFFERED
+                picks: SetupView.Picks.AT_ONCE
             }
-            // Somebody who wants to change the connection means the address.
+            // Somebody who wants to change the connection means the address: the question about
+            // the old key must not hold it up.
             onLoaded: {
                 if (page._isChanging) {
+                    item.cancel();
                     item.step = SetupView.Step.ADDRESS;
                 }
             }
@@ -209,10 +238,10 @@ QQC2.ScrollView {
 
         KanteButton {
             objectName: "cancelChange"
-            visible: page._isSettingUp && page._isChanging
+            visible: page._isSettingUp && page._canCancel
             text: i18n("Cancel")
             icon.name: "dialog-cancel"
-            onClicked: page.cfg_setupOpen = false
+            onClicked: page._cancel()
         }
 
         // ---- Connected ----
@@ -305,10 +334,25 @@ QQC2.ScrollView {
             }
 
             SwitchRow {
+                title: i18n("All photos")
+                switchName: "useAllPhotos"
+                checked: page.cfg_useAllPhotos
+                onToggled: page.cfg_useAllPhotos = checked
+            }
+
+            SwitchRow {
                 title: i18n("Date and place")
                 switchName: "showDateAndPlace"
                 checked: page.cfg_showDateAndPlace
                 onToggled: page.cfg_showDateAndPlace = checked
+            }
+
+            SwitchRow {
+                visible: power.item !== null && power.item.hasBattery
+                title: i18n("Pause on battery")
+                switchName: "pauseOnBattery"
+                checked: page.cfg_pauseOnBattery
+                onToggled: page.cfg_pauseOnBattery = checked
             }
         }
     }

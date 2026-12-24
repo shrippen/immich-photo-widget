@@ -48,6 +48,11 @@ Rectangle {
     // The optional rights the key does not have
     property var _lacking: []
 
+    // When a choice of step 3 is stored: with "Done", or as it is picked, where another "OK" beside
+    // it stores the page, e.g. Plasma's window around the wallpaper's settings.
+    enum Picks { ON_DONE, AT_ONCE }
+    property int picks: SetupView.Picks.ON_DONE
+
     // What a key already in the wallet for the typed address does. OFFERED where another part
     // shares the wallet, e.g. the wallpaper: a key the widget stored need not be typed again.
     enum WalletKey { IGNORED, OFFERED }
@@ -108,6 +113,11 @@ Rectangle {
         const shortcuts = Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier;
         const ways = [Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_Escape];
         return event.text !== "" && !(event.modifiers & shortcuts) && !ways.includes(event.key);
+    }
+
+    // Takes back what is on its way: a key not stored yet stays unstored.
+    function cancel() {
+        _flow.cancel();
     }
 
     function back() {
@@ -417,6 +427,11 @@ Rectangle {
             stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
             onPicked: function(changes) {
                 setup._choice = Object.assign({}, setup._choice, changes);
+                if (setup.picks === SetupView.Picks.AT_ONCE) {
+                    for (const name in changes) {
+                        setup.settings[name] = changes[name];
+                    }
+                }
             }
         }
     }

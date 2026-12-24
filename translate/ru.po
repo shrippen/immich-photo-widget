@@ -653,3 +653,9 @@ msgstr "Все фото здесь скрыты. Щёлкните правой �
 
 msgid "The photos come back by themselves."
 msgstr "Фото вернутся сами."
+
+msgid "No photos from this time. Please change the period in the settings."
+msgstr "Фото за это время нет. Измените период в настройках."
+
+msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
+msgstr "Поиск по картинкам на вашем фотосервере сейчас не отвечает. Попытка повторится сама; или выберите другой источник в настройках."

@@ -26,14 +26,16 @@ Item {
     readonly property bool hasPhoto: stage.shownSource !== ""
     // A photo may still come: also before the first question and while the first one is read.
     readonly property bool isWaiting: !hasPhoto && photoState.status !== WidgetState.Status.FAILED
-    // Nothing shows and nothing is on its way.
-    readonly property bool isStuck: !hasPhoto && photoState.status === WidgetState.Status.FAILED
+    // Only a change in the settings helps: said also over a photo, which would stay for good.
+    readonly property bool needsSettings: errorTexts.needsSettings(photoState.error)
+    // Failed with nothing to show, or so that it stays failed.
+    readonly property bool isStuck: photoState.status === WidgetState.Status.FAILED
+                                    && (!hasPhoto || needsSettings)
 
-    readonly property string notice: {
-        if (_isRereading) {
-            return "";
-        }
-        switch (photoState.error) {
+    readonly property string notice: _isRereading ? "" : sentenceFor(photoState.error)
+
+    function sentenceFor(kind) {
+        switch (kind) {
         case Errors.ErrorKind.NONE:
             return "";
         // The widget's sentences for these name its button, or the widget.
@@ -42,8 +44,12 @@ Item {
         case Errors.ErrorKind.SERVER:
         case Errors.ErrorKind.NOT_OWN:
             return i18n("The photos come back by themselves.");
+        case Errors.ErrorKind.OUT_OF_PERIOD:
+            return i18n("No photos from this time. Please change the period in the settings.");
+        case Errors.ErrorKind.SEARCH_AWAY:
+            return i18n("The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings.");
         default:
-            return errorTexts.sentence(photoState.error);
+            return errorTexts.sentence(kind);
         }
     }
 
@@ -51,23 +57,46 @@ Item {
     readonly property rect _free: Plasmoid.containment?.availableScreenRect ?? Qt.rect(0, 0, 0, 0)
 
     function retry() {
+        _isKeyRead = false;
         photoState.retry();
     }
 
-    // A refused key may have been renewed by the widget: the wallet is asked once per try, before
-    // saying so. Only another key starts a new try, so this cannot go in circles.
+    // A refused key may have been renewed by the widget: the wallet is asked once, before saying
+    // so. Not again while it stays refused: opening the wallet may ask for its password.
     property bool _isRereading: false
+    property bool _isKeyRead: false
+
+    function _followStatus() {
+        if (photoState.status === WidgetState.Status.READY) {
+            _isKeyRead = false;
+            return;
+        }
+        const isRefused = photoState.status === WidgetState.Status.FAILED
+                          && photoState.feed.error === Errors.ErrorKind.KEY;
+        if (!isRefused || _isKeyRead || _isRereading) {
+            return;
+        }
+        _isRereading = true;
+        photoState.rereadKey(function(isRead) {
+            photos._isRereading = false;
+            photos._isKeyRead = isRead;
+        });
+    }
 
     Connections {
         target: photoState
         function onStatusChanged() {
-            const isRefused = photoState.status === WidgetState.Status.FAILED
-                              && photoState.feed.error === Errors.ErrorKind.KEY;
-            if (!isRefused || photos._isRereading) {
-                return;
+            photos._followStatus();
+        }
+    }
+
+    // Other settings may name another key.
+    Connections {
+        target: photos.settings
+        function onValueChanged(key) {
+            if (key !== "hiddenPhotos") {
+                photos._isKeyRead = false;
             }
-            photos._isRereading = true;
-            photoState.rereadKey(function() { photos._isRereading = false; });
         }
     }
 

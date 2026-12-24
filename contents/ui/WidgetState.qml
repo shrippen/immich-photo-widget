@@ -70,16 +70,25 @@ QtObject {
         feed.reload();
     }
 
-    // Takes the wallet's key if it is another one by now, e.g. renewed by the widget. done()
+    // Takes the wallet's key if it is another one by now, e.g. renewed by the widget. While the
+    // screen is locked the wallet is left alone. done(isRead)
     function rereadKey(done) {
         const server = _serverUrl;
-        _keyStore.load(server, function(ok, key) {
-            if (ok && key !== "" && key !== feed.apiKey && server === state._serverUrl) {
-                feed.keyLoaded(key);
+        _lock.ask(function(isLocked) {
+            if (isLocked) {
+                done(false);
+                return;
             }
-            done();
+            _keyStore.load(server, function(ok, key) {
+                if (ok && key !== "" && key !== feed.apiKey && server === state._serverUrl) {
+                    feed.keyLoaded(key);
+                }
+                done(true);
+            });
         });
     }
+
+    readonly property LockQuery _lock: LockQuery {}
 
     // ---- The key comes from the wallet, never from the configuration ----
 

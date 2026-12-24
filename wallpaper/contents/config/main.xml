@@ -61,7 +61,7 @@
             <default>false</default>
         </entry>
         <entry name="useAllPhotos" type="Bool">
-            <default>false</default>
+            <default>true</default>
         </entry>
         <!-- Ids of photos the wallpaper does not show; nothing of this goes to Immich. -->
         <entry name="hiddenPhotos" type="StringList">

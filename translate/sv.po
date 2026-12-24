@@ -648,3 +648,9 @@ msgstr "Alla foton här är dolda. Högerklicka för att visa dem igen."
 
 msgid "The photos come back by themselves."
 msgstr "Fotona kommer tillbaka av sig själva."
+
+msgid "No photos from this time. Please change the period in the settings."
+msgstr "Inga foton från den här tiden. Ändra perioden i inställningarna."
+
+msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
+msgstr "Bildsökningen på din fotoserver svarar inte just nu. Det görs nya försök av sig självt, eller välj en annan källa i inställningarna."

@@ -8,7 +8,7 @@ import org.kde.plasma.plasmoid
 /**
  * The photos of the widget as the wallpaper.
  *
- *   ground, and on it one sentence while there is no photo
+ *   ground, and on it one sentence while there is no photo, or where only the settings help
  *   └─ WallpaperPhotos, not on the lock screen: nothing there may ask the wallet
  */
 WallpaperItem {
@@ -20,6 +20,8 @@ WallpaperItem {
     readonly property var _photos: photos.item
     readonly property var _actions: _photos ? _photos.actions : null
     readonly property bool _hasPhoto: _photos !== null && _photos.hasPhoto
+    // Said over the photo, too.
+    readonly property bool _mustTell: _photos !== null && _photos.needsSettings
     // The splash screen of the login waits for the first photo, but not for long.
     readonly property int _splashWait: 5000
     property bool _isLate: false
@@ -85,11 +87,21 @@ WallpaperItem {
         }
     }
 
+    // A calm ground under the sentence, where it lies on a photo.
+    Rectangle {
+        anchors.fill: notice
+        anchors.margins: -Kirigami.Units.largeSpacing
+        visible: notice.visible && root._hasPhoto
+        color: Kirigami.Theme.backgroundColor
+        radius: Kirigami.Units.cornerRadius
+    }
+
     PlasmaComponents3.Label {
+        id: notice
         objectName: "notice"
         anchors.centerIn: parent
         width: Math.min(implicitWidth, parent.width - Kirigami.Units.gridUnit * 4)
-        visible: !root._hasPhoto && text !== ""
+        visible: (!root._hasPhoto || root._mustTell) && text !== ""
         text: root.isLockScreen ? i18n("Photos are not shown on the lock screen.")
                                 : root._photos ? root._photos.notice : ""
         textFormat: Text.PlainText

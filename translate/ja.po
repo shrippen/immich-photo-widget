@@ -643,3 +643,9 @@ msgstr "ここの写真はすべて非表示です。右クリックでもう一
 
 msgid "The photos come back by themselves."
 msgstr "写真は自動で戻ります。"
+
+msgid "No photos from this time. Please change the period in the settings."
+msgstr "この期間の写真はありません。設定で期間を変更してください。"
+
+msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
+msgstr "写真サーバーの画像検索が今は応答しません。自動でもう一度試します。または設定で別のソースを選んでください。"

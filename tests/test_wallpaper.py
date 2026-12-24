@@ -13,8 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OWN = ROOT / "wallpaper"
 KCFG = "{http://www.kde.org/standards/kcfg/1.0}"
-# What the wallpaper starts with other than the widget: calmer, and nothing written on it.
-OWN_DEFAULTS = {"slideshowInterval": "60", "showDateAndPlace": "false"}
+# What the wallpaper starts with other than the widget: calmer, nothing written on it, and every
+# photo, not the newest 30.
+OWN_DEFAULTS = {"slideshowInterval": "60", "showDateAndPlace": "false", "useAllPhotos": "true"}
 # Settings of the widget's look alone
 WIDGET_ONLY = {"frameStyle", "widgetOpacity", "showPeople"}
 # Written by the wallpaper itself: the settings page must not write it back.
