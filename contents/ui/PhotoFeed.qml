@@ -114,6 +114,12 @@ QtObject {
         // A list that failed has its own retry.
         isPolling: feed._keeper.standIn !== null && feed.error === Errors.ErrorKind.NONE
         onDue: feed._probe()
+        // Nothing to show meanwhile: the kept photos; the request goes on.
+        onSilent: {
+            if (feed._all.length === 0 && feed._keeper.standIn === null) {
+                feed._useKept();
+            }
+        }
     }
 
     // Asks again for the photo on screen after a look-up that failed; the pauses grow.
@@ -581,11 +587,13 @@ QtObject {
         // This is the next try.
         _retry.stop();
         loading = true;
+        _watch.listAsked();
         Source.nextBatch(source, _deadline.guard(function(err, batch) {
             if (run !== _run) {
                 return;
             }
             loading = false;
+            _watch.listAnswered();
             if (err) {
                 _log.report(err);
                 Source.cancel(source);

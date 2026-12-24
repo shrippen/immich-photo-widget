@@ -6,6 +6,7 @@ import "ImmichApi.js" as API
 /**
  * Asks the server about single photos for a PhotoFeed, one question at a time and without a word
  * in the error log: whether it is there at all, and whether kept photos are still shown there.
+ * It also tells when a list keeps them waiting.
  *
  *   PhotoFeed ─► ServerWatch ─► ImmichApi, guarded by a Deadline
  */
@@ -18,6 +19,8 @@ QtObject {
     property bool isPolling: false
 
     signal due()
+    // A list has been asked for and nothing has come back for a while.
+    signal silent()
 
     readonly property int firstPause: 1000
     readonly property int longestPause: 30000
@@ -47,6 +50,19 @@ QtObject {
         }
     }
 
+    readonly property Timer _silence: Timer {
+        interval: watch.silentAfter
+        onTriggered: watch.silent()
+    }
+
+    function listAsked() {
+        _silence.restart();
+    }
+
+    function listAnswered() {
+        _silence.stop();
+    }
+
     // The next pauses start short again.
     function restart() {
         _poll.interval = firstPause;
@@ -57,6 +73,7 @@ QtObject {
         _isAsking = false;
         _unsure = [];
         _verifiedAt = 0;
+        _silence.stop();
         restart();
     }
 

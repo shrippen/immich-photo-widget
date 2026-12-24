@@ -424,4 +424,20 @@ FeedCase {
         tryCompare(feed, "error", Errors.ErrorKind.NOT_CONNECTED);
         compare(Store.photos(server + " favorites").length, data.tag === "shared" ? 2 : 0);
     }
+
+    // The server takes the request and says nothing: kept photos, while the list is still awaited.
+    function test_silentServer() {
+        setWidget();
+        const ids = seen(2);
+        change("hold=search");
+        const s = start();
+        tryVerify(function() { return s.view.shownId === ids[1]; }, 8000);
+        compare(s.feed.photos.length, 2);
+        compare(s.feed.loading, true);
+
+        change("");
+        tryCompare(s.feed, "loading", false);
+        compare(s.feed.photos.length, 30);
+        compare(s.view.shownId, ids[1]);
+    }
 }
