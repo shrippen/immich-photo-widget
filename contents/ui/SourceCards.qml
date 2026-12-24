@@ -13,8 +13,8 @@ GridLayout {
     id: cards
 
     property string kind
-    // What is wrong with a source, below its text, e.g. { album: "The key is missing: …" }
-    property var notes: ({})
+    // The rights the key lacks: the card of a source that needs one says so.
+    property var lacking: []
     signal chosen(string kind)
 
     // The keys start at the chosen card.
@@ -65,6 +65,10 @@ GridLayout {
     rowSpacing: Kirigami.Units.smallSpacing
     uniformCellWidths: true
 
+    RightTexts {
+        id: texts
+    }
+
     Repeater {
         id: repeater
         model: Source.SOURCES
@@ -77,7 +81,8 @@ GridLayout {
 
             readonly property var look: cards._looks[modelData.kind]
             readonly property bool isChosen: cards._kind === modelData.kind
-            readonly property string note: cards.notes[modelData.kind] || ""
+            readonly property string note: cards.lacking.includes(modelData.right)
+                                           ? texts.missing([modelData.right]) : ""
 
             objectName: modelData.kind
             Layout.fillWidth: true

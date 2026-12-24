@@ -26,14 +26,6 @@ SetupStep {
         cards.focusChosen();
     }
 
-    // By source: what the key does not allow.
-    function _notes(rights) {
-        const notes = {};
-        Source.SOURCES.filter(function(source) { return rights.includes(source.right); })
-            .forEach(function(source) { notes[source.kind] = texts.missing([source.right]); });
-        return notes;
-    }
-
     heading: i18n("Choose your photos, then press “Done”.")
 
     RightTexts {
@@ -73,7 +65,7 @@ SetupStep {
         id: cards
         Layout.fillWidth: true
         kind: step.choice.contentSource || ""
-        notes: step._notes(step.lacking)
+        lacking: step.lacking
         onChosen: function(kind) {
             step.picked({ contentSource: kind });
         }
