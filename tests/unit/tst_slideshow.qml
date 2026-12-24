@@ -204,4 +204,34 @@ TestCase {
         wait(300);
         compare(spy.count, 0);
     }
+
+    function test_goneOnTheWayBack_data() {
+        // The photo on screen, the one "Back" asks for and the one before that.
+        return [{ tag: "in the list", shown: "three", gone: "two", expected: "one" },
+                { tag: "at its start", shown: "two", gone: "one", expected: "four" }];
+    }
+
+    // "Back" to a photo that goes while it loads keeps going back.
+    function test_goneOnTheWayBack(data) {
+        const s = start(["one", "two", "three", "four"]);
+        tryCompare(s.view, "shownId", "one");
+        s.view.showPhoto(data.shown);
+        tryCompare(s.view, "shownId", data.shown);
+
+        s.view.goBack();
+        s.feed.drop(data.gone);
+        tryCompare(s.view, "shownId", data.expected);
+    }
+
+    // A jump goes on forward, also after "Back".
+    function test_goneAfterJump() {
+        const s = start(["one", "two", "three", "four"]);
+        tryCompare(s.view, "shownId", "one");
+        s.view.goBack();
+        tryCompare(s.view, "shownId", "four");
+
+        s.view.showPhoto("two");
+        s.feed.drop("two");
+        tryCompare(s.view, "shownId", "three");
+    }
 }
