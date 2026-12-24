@@ -213,4 +213,57 @@ SetupCase {
         }
         compare(s.view._choice.albumId, picked);
     }
+
+    // As a user types it: setting the text from here would cut the field off the setup.
+    function type(s, address) {
+        item(s, "address").selectAll();
+        for (const letter of address) {
+            keyClick(letter);
+        }
+    }
+
+    // The stored server, typed without http://, is no other one.
+    function test_bareTyped() {
+        const s = open({ serverUrl: server });
+        type(s, host);
+        next(s);
+        reach(s, SetupView.Step.KEY);
+        back(s);
+        connectElsewhere(s);
+        tryCompare(item(s, "address"), "text", other);
+    }
+
+    function test_bareSearched() {
+        const s = open({ serverUrl: server });
+        type(s, host);
+        change("fail=late");
+        next(s);
+        connectElsewhere(s);
+        wait(700);
+        compare(s.view.step, SetupView.Step.ADDRESS);
+        compare(field(s), other);
+    }
+
+    // Found before, then the stored one typed again, and the other one stored during its search
+    function test_storedFoundBefore() {
+        const s = open({ serverUrl: server });
+        toKey(s, other);
+        back(s);
+        type(s, server);
+        change("fail=late");
+        next(s);
+        connectElsewhere(s);
+        wait(700);
+        compare(s.view.step, SetupView.Step.ADDRESS);
+        compare(field(s), other);
+    }
+
+    function test_storedAfterNone() {
+        const s = open({ serverUrl: server });
+        next(s);
+        reach(s, SetupView.Step.KEY);
+        s.settings.serverUrl = "";
+        connectElsewhere(s);
+        compare(s.view._server, other);
+    }
 }

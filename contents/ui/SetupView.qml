@@ -71,6 +71,8 @@ Rectangle {
         settings: setup.settings
         onTaking: function(used) {
             setup._server = used;
+            // Written by the setup itself, so no news to _takeStored.
+            setup._know(used);
             // First of all, so the photos do not show in between.
             setup.settings.setupOpen = true;
         }
@@ -179,22 +181,33 @@ Rectangle {
         settings.setupOpen = false;
     }
 
+    // With or without "http://" it is the same server.
+    function _isSame(address, otherAddress) {
+        return Addresses.shownAddress(_link.cleanUrl(address))
+               === Addresses.shownAddress(_link.cleanUrl(otherAddress));
+    }
+
+    // The stored address from now on. Albums and people picked here belong to the server before.
+    function _know(url) {
+        if (!_isSame(url, _known)) {
+            _dropPicks();
+        }
+        _known = url;
+    }
+
     // An address stored meanwhile, e.g. on the settings page, is newer than the one here, unless
     // another one was typed. A question about the old one no longer counts: its answer would
     // write the old address back.
     function _takeStored() {
-        const before = _known;
-        _known = _link.cleanUrl(settings.serverUrl);
-        // Another server, whoever stored it; with or without "http://" it is the same one.
-        if (Addresses.shownAddress(_known) !== Addresses.shownAddress(before)) {
-            _dropPicks();
-        }
-        // Written by the setup itself, or no address at all
-        if (_known === "" || _known === _server) {
+        const url = _link.cleanUrl(settings.serverUrl);
+        // Known already, or none: the last one stays what typed ones are compared with.
+        if (url === "" || url === _known) {
             return;
         }
+        const before = _known;
+        _know(url);
         const typed = step === SetupView.Step.ADDRESS ? page.item.address.trim() : _server;
-        if (typed !== "" && _link.cleanUrl(typed) !== before) {
+        if (typed !== "" && !_isSame(typed, before)) {
             return;
         }
 
