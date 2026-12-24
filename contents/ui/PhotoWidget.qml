@@ -50,6 +50,7 @@ Item {
             problem: widget.problem
             hasPhoto: !widget.isEmpty
             loading: widget.isBusy
+            lostToNewKey: widget.widgetState.feed.lostToNewKey === true
             onRetryRequested: widget.widgetState.retry()
         }
     }

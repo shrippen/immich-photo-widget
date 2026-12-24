@@ -21,6 +21,9 @@ QtObject {
 
     readonly property Lifetime _life: Lifetime {}
 
+    // Whether a key just saved is the one that was there. OTHER, too, where that cannot be told.
+    enum Change { SAME, OTHER }
+
     function _call(tries, member, signature, args, done, failed) {
         // The form without callbacks: the only one Plasma 6.2 and 6.3 have.
         const reply = DBus.SessionBus.asyncCall({
@@ -100,7 +103,7 @@ QtObject {
         }, failed);
     }
 
-    // callback(true) when the key is stored. Once isWanted() says no, e.g. after "Back" while the
+    // callback(true, change) when the key is stored. Once isWanted() says no, e.g. after "Back" while the
     // wallet asked for its password, no callback comes, no further write is tried, and what was
     // written is taken back:
     //
@@ -119,7 +122,9 @@ QtObject {
                         return;
                     }
                     const write = { handle: handle, server: server, key: key, before: before, isWanted: isWanted };
-                    _write(patience, write, callback);
+                    const isSame = before.isThere && before.key === key;
+                    const change = isSame ? KeyStore.Change.SAME : KeyStore.Change.OTHER;
+                    _write(patience, write, function(ok) { callback(ok, change); });
                 }, failed);
             }, failed);
         }, failed);

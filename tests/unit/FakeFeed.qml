@@ -31,6 +31,10 @@ QtObject {
         photoError = "";
     }
 
+    function showsKept() {
+        return false;
+    }
+
     function list(ids) {
         photos = ids.map(function(id) { return { id: id }; });
     }
