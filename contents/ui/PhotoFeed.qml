@@ -42,9 +42,6 @@ QtObject {
     // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
     property string photoError: Errors.ErrorKind.NONE
 
-    // Another widget took a new key for this server: this one's has to be read again.
-    signal keyOutdated()
-
     // A photo that failed in an outage is worth another try.
     signal photoDue()
 
@@ -59,9 +56,7 @@ QtObject {
 
     property var _all: []
     readonly property var _list: _keeper.standIn || _all
-    readonly property PhotoKeeper _keeper: PhotoKeeper {
-        onOutdated: feed.keyOutdated()
-    }
+    readonly property PhotoKeeper _keeper: PhotoKeeper {}
     // Which photos are favorites, e.g. { "1a2b": true }, and which are being changed.
     property var _favorites: ({})
     property var _changing: ({})
@@ -137,7 +132,7 @@ QtObject {
     }
 
     onHiddenChanged: {
-        _keeper.forget(listSource, Array.from(hidden));
+        _keeper.forget(Array.from(hidden));
         Qt.callLater(_fillUp);
     }
 
@@ -203,7 +198,7 @@ QtObject {
             return;
         }
         _keeper.claim(widgetId, listSource);
-        _keeper.forget(listSource, Array.from(hidden));
+        _keeper.forget(Array.from(hidden));
     }
 
     // A photo lost the connection too: its next return may bring the list forward again.
@@ -251,7 +246,7 @@ QtObject {
 
     function loadPhoto(assetId, callback) {
         // The server is known to be away: show the kept one at once and ask meanwhile.
-        const kept = _keeper.standIn !== null ? _keeper.copy(listSource, assetId) : "";
+        const kept = _keeper.standIn !== null ? _keeper.copy(assetId) : "";
         if (kept !== "") {
             callback(null, kept);
             _probe();
@@ -264,10 +259,10 @@ QtObject {
             if (!err) {
                 feed._keeper.fetched(assetId);
             } else if (isCurrent && err.kind === Errors.ErrorKind.GONE) {
-                feed._keeper.forgetGone(feed.serverUrl, assetId);
+                feed._keeper.forget([assetId]);
             } else if (isCurrent && Errors.isOutage(err.kind)) {
                 feed._suspectAway();
-                const copy = feed._keeper.copy(feed.listSource, assetId);
+                const copy = feed._keeper.copy(assetId);
                 if (copy !== "") {
                     callback(null, copy);
                     return;
@@ -283,7 +278,7 @@ QtObject {
         if (_keeper.standIn !== null) {
             return;
         }
-        const kept = _keeper.photos(listSource);
+        const kept = _keeper.photos();
         if (kept.length === 0) {
             return;
         }
@@ -309,7 +304,7 @@ QtObject {
 
     // False when nothing is kept of this source.
     function _useKept() {
-        const kept = _keeper.photos(listSource);
+        const kept = _keeper.photos();
         if (kept.length === 0) {
             return false;
         }
@@ -388,20 +383,15 @@ QtObject {
 
     // The key has just been read from the wallet, also when it is the same.
     function keyLoaded(key) {
-        const isSame = key === apiKey;
+        // First: with a new key, nothing kept under the old one may be left to show.
+        _keeper.keyLoaded(widgetId, serverUrl);
         apiKey = key;
-        _keeper.keyLoaded(serverUrl, isSame ? PhotoKeeper.Key.SAME : PhotoKeeper.Key.NEW);
-    }
-
-    // Drops what is kept of this server, e.g. for a new key.
-    function forgetKept() {
-        _keeper.forgetServer(serverUrl);
     }
 
     // Takes a photo the server no longer shows out of a list that was not asked for anew.
     function drop(assetId) {
         dropped(assetId);
-        _keeper.forgetGone(serverUrl, assetId);
+        _keeper.forget([assetId]);
         // Only kept photos on screen so far: the list is not empty, it is not there.
         if (_keeper.standIn !== null && _all.length === 0) {
             return;
@@ -421,7 +411,7 @@ QtObject {
         const run = _run;
         API.checkPhoto(serverUrl, apiKey, assetId, _log.watch(function(err) {
             if (run === feed._run && err && err.kind === Errors.ErrorKind.GONE) {
-                feed._keeper.forgetGone(feed.serverUrl, assetId);
+                feed._keeper.forget([assetId]);
             }
             callback(err);
         }));
@@ -500,7 +490,7 @@ QtObject {
             delete feed._asked[assetId];
             if (err) {
                 if (err.kind === Errors.ErrorKind.GONE) {
-                    feed._keeper.forgetGone(feed.serverUrl, assetId);
+                    feed._keeper.forget([assetId]);
                 }
                 if (assetId === feed._onScreen) {
                     feed._lookAgain.start();
@@ -519,7 +509,7 @@ QtObject {
             if (!feed._changing[assetId] && !(assetId in feed._favorites)) {
                 feed._know([{ id: assetId, isFavorite: photo.isFavorite }]);
             }
-            feed._keeper.tell(feed.serverUrl, assetId, photo.info, feed.isFavorite(assetId));
+            feed._keeper.tell(assetId, photo.info, feed.isFavorite(assetId));
         })));
     }
 
@@ -544,7 +534,7 @@ QtObject {
             if (err) {
                 feed._know([{ id: assetId, isFavorite: was }]);
             } else {
-                feed._keeper.tell(feed.serverUrl, assetId, null, !was);
+                feed._keeper.tell(assetId, null, !was);
             }
             callback(err);
         })));
@@ -623,7 +613,7 @@ QtObject {
                     _useKept();
                 }
                 if (error === Errors.ErrorKind.GONE) {
-                    _keeper.forgetSource(listSource);
+                    _keeper.release(widgetId);
                     _all = [];
                     _again = function() { _restart(null); };
                 }
@@ -642,6 +632,7 @@ QtObject {
                 _leaveKept();
             }
             _forgetMarks();
+            _keeper.listed(serverUrl, listSource, _unhidden(batch).map(function(p) { return p.id; }));
             _checkKept(source, batch);
             _endOutage();
             // The server is there: a photo on screen that could not be looked up can be now.
@@ -658,13 +649,13 @@ QtObject {
         const missing = _keeper.ids().filter(function(id) { return !named.has(id); });
         if (Source.isComplete(source) && !_trimmed) {
             if (missing.length > 0) {
-                _keeper.forget(listSource, missing);
+                _keeper.forget(missing);
             }
             return;
         }
         // A random list leaves photos out by chance: that it named one before says nothing.
         const back = source.random ? [] : listed;
-        _watch.verify(missing, back, function(id) { feed._keeper.forgetGone(feed.serverUrl, id); });
+        _watch.verify(missing, back, function(id) { feed._keeper.forget([id]); });
     }
 
     // The list is back, so what kept a photo from showing is over too.
@@ -683,7 +674,7 @@ QtObject {
     function _replace(batch, current) {
         if (batch.length === 0) {
             error = Errors.ErrorKind.EMPTY;
-            _keeper.forgetSource(listSource);
+            _keeper.release(widgetId);
             _all = [];
             _again = function() { _restart(null); };
             _retry.interval = longestRetry;

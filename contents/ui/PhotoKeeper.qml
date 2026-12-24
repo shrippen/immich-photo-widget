@@ -3,47 +3,39 @@ import QtQuick
 import "PhotoStore.js" as Store
 
 /**
- * What a PhotoFeed keeps for while the server is away. Writing waits for the fade: the database
- * holds up the frame. A slideshow turns every few seconds, so what is kept already is not
- * written again, and a full store changes only now and then.
+ * What a PhotoFeed keeps for while the server is away, each widget on its own. Writing waits for
+ * the fade: the database holds up the frame. A slideshow turns every few seconds, so what is kept
+ * already is not written again, and a full store changes only now and then.
  *
  *   PhotoFeed ─► PhotoKeeper ─► PhotoStore
  */
 QtObject {
     id: keeper
 
-    // Whether a key just read is the one that was in use.
-    enum Key { SAME, NEW }
-
     // The kept photos shown instead of the server's list, or null.
     property var standIn: null
     // The photo shown last.
     property string shownId: ""
 
-    // Another widget took a new key: nothing is stored until keyLoaded().
-    signal outdated()
-
     // Longer than the fade of PhotoFader.
     readonly property int writeDelay: 1000
     // How old the time of a kept photo gets before it is written anew.
     readonly property int _touchAfter: 6 * 60 * 60 * 1000
-    // Where the store is full: how often this widget puts a new photo in another's place.
+    // Where the store is full: how often a new photo takes another's place.
     readonly property int _replaceEvery: 10 * 60 * 1000
 
     // Which photos came out of the database, e.g. { "1a2b": true }
     property var _copies: ({})
     property var _waiting: []
-    // The server's mark when its key was last read; undefined: not read from the wallet.
-    property var _mark
-    // The mark a new read was asked for, and the photo that waits for it.
-    property var _reported
-    property var _held: null
-    // What is written about photos of the source, so nothing is written twice; whether one is
-    // kept at all is for the database to say.
-    // { "1a2b": { shown, info (JSON or null), favorite (or null), isQueued } }
+    // What shownId was shown with, see PhotoStore.keep; null when it must not be kept.
+    property var _shown: null
+    // What is kept, so nothing is written twice. Only this widget changes its rows.
+    // { "1a2b": { shown, info (JSON or null), favorite (or null) } }
     property var _known: ({})
     property bool _isFull: false
     property double _replacedAt: 0
+    // The server's mark when its key was last read; undefined: not read from the wallet.
+    property var _mark
     // Whose claim it is, and when what is too old was last dropped.
     property string _widget: ""
     property string _source: ""
@@ -56,9 +48,14 @@ QtObject {
         repeat: true
         running: keeper._source !== ""
         onTriggered: {
-            if (Date.now() - keeper._sweptAt >= keeper._sweepEvery) {
-                keeper._sweep();
+            if (Date.now() - keeper._sweptAt < keeper._sweepEvery) {
+                return;
             }
+            // A photo that stays on screen does not get too old.
+            if (keeper._shown !== null && keeper._known[keeper._shown.id]) {
+                keeper._refresh(keeper._shown);
+            }
+            keeper._sweep();
         }
     }
 
@@ -67,6 +64,18 @@ QtObject {
         _write();
         _sweptAt = Date.now();
         Store.claim(_widget, _source, _sweptAt);
+        _read();
+    }
+
+    // What the database has of this widget.
+    function _read() {
+        const known = {};
+        Store.photos(_widget).forEach(function(p) {
+            known[p.id] = { shown: p.shown, info: p.info === null ? null : JSON.stringify(p.info),
+                            favorite: p.isFavorite };
+        });
+        _known = known;
+        _isFull = false;
     }
 
     readonly property Timer _later: Timer {
@@ -84,111 +93,97 @@ QtObject {
         _waiting.splice(0).forEach(function(write) { write(); });
     }
 
-    // The key of this server has just been read. With the same one, the photo held back is
-    // stored now; with another it may be the old account's.
-    function keyLoaded(server, key) {
-        const held = _held;
-        _mark = Store.mark(server);
-        _held = null;
-        if (key === PhotoKeeper.Key.SAME && held !== null) {
-            show(held);
-        }
+    // The key of this server has just been read: see PhotoStore.keyRead.
+    function keyLoaded(widget, server) {
+        _write();
+        _widget = widget;
+        _mark = Store.keyRead(widget, server);
+        _read();
     }
 
     function claim(widget, source) {
         _widget = widget;
         _source = source;
         _sweep();
-
-        const known = {};
-        Store.photos(source).forEach(function(p) {
-            known[p.id] = { shown: p.shown, info: p.info === null ? null : JSON.stringify(p.info),
-                            favorite: p.isFavorite };
-        });
-        _known = known;
-        _isFull = false;
-        _held = null;
     }
 
     function release(widget) {
         _write();
-        Store.release(widget, Date.now());
-        _source = "";
+        Store.release(widget);
+        _known = {};
+        _isFull = false;
+        standIn = null;
     }
 
-    // A photo is on screen. True for a kept copy, which says nothing about the server. Whether
-    // it is kept says the database alone: another widget may have taken it since.
+    // A photo is on screen. True for a kept copy, which says nothing about the server.
     // photo: see PhotoStore.keep
     function show(photo) {
         const isCopy = _copies[photo.id] === true;
         shownId = photo.id;
+        _shown = photo;
 
-        const seen = Store.look(photo.server, photo.source, photo.id);
-        if (_mark !== undefined && seen.mark !== _mark) {
-            _outdate(photo, seen.mark);
-        } else if (seen.isKept || _known[photo.id]?.isQueued) {
+        if (_known[photo.id]) {
             _refresh(photo);
         } else if (!isCopy) {
-            _add(photo, seen.hasOwn);
+            _add(photo);
         }
         return isCopy;
     }
 
-    // Nothing is stored with an old key; asked to read it once for each new one.
-    function _outdate(photo, mark) {
-        _held = photo;
-        if (mark !== _reported) {
-            _reported = mark;
-            outdated();
+    // A fresh list names these, so the photo on screen is good with this source and key: if it
+    // is not kept, e.g. since a new key, it is now, as it may stay for long.
+    function listed(server, source, assetIds) {
+        if (_shown === null || _shown.server !== server || !assetIds.includes(_shown.id)) {
+            return;
+        }
+        _shown.source = source;
+        if (!_known[_shown.id]) {
+            _add(_shown);
         }
     }
 
     // Kept already: only its time now and then, and what is new about it.
     function _refresh(photo) {
-        // Kept by another widget of this source: nothing is known of it here yet.
-        const known = _known[photo.id] || (_known[photo.id] = { shown: 0, info: null, favorite: null });
+        const known = _known[photo.id];
         const now = Date.now();
         if (now - known.shown >= _touchAfter) {
             known.shown = now;
-            _queue(function() { Store.touch(photo.widget, photo.source, photo.id, now); });
+            const widget = _widget;
+            _queue(function() { Store.touch(widget, photo.id, now); });
         }
-        tell(photo.server, photo.id, photo.info, photo.favorite);
+        tell(photo.id, photo.info, photo.favorite);
     }
 
-    function _add(photo, hasOwn) {
+    function _add(photo) {
         const now = Date.now();
         const isDue = now - _replacedAt >= _replaceEvery;
-        if (_isFull && !isDue && hasOwn) {
+        if (_isFull && !isDue) {
             return;
         }
-        const known = { shown: now, info: photo.info === null ? null : JSON.stringify(photo.info),
-                        favorite: photo.favorite, isQueued: true };
-        _known[photo.id] = known;
+        _known[photo.id] = { shown: now, info: photo.info === null ? null : JSON.stringify(photo.info),
+                             favorite: photo.favorite };
         const marked = Object.assign({ mark: _mark }, photo);
 
         _queue(function() {
-            const outcome = Store.keep(marked, now, isDue ? Store.WhenFull.REPLACE : Store.WhenFull.SKIP);
-            known.isQueued = false;
-            keeper._isFull = outcome === Store.Outcome.FULL || outcome === Store.Outcome.REPLACED;
-            if (outcome === Store.Outcome.REPLACED) {
+            const kept = Store.keep(marked, now, isDue ? Store.WhenFull.REPLACE : Store.WhenFull.SKIP);
+            keeper._isFull = kept.outcome === Store.Outcome.FULL || kept.outcome === Store.Outcome.REPLACED;
+            if (kept.outcome === Store.Outcome.REPLACED) {
                 keeper._replacedAt = now;
             }
-            // A new key was entered while this one waited.
-            if (outcome === Store.Outcome.OUTDATED) {
-                keeper._outdate(photo, Store.mark(photo.server));
-            }
+            const isLost = kept.outcome === Store.Outcome.FULL || kept.outcome === Store.Outcome.NOT_KEPT;
+            (isLost ? [photo.id] : kept.dropped).forEach(function(id) { delete keeper._known[id]; });
         });
     }
 
-    // The ids kept of the claimed source.
+    // The ids kept.
     function ids() {
-        return Store.ids(_source);
+        return Object.keys(_known);
     }
 
     // The data URI of a kept photo to show, or "".
-    function copy(source, assetId) {
+    function copy(assetId) {
         _write();
-        const uri = Store.picture(source, assetId);
+        const uri = Store.picture(_widget, assetId);
         _copies[assetId] = uri !== "";
         return uri;
     }
@@ -198,13 +193,17 @@ QtObject {
         delete _copies[assetId];
     }
 
-    function photos(source) {
+    function photos() {
         _write();
-        return Store.photos(source);
+        return Store.photos(_widget);
     }
 
     // info or favorite: null while unknown
-    function tell(server, assetId, info, favorite) {
+    function tell(assetId, info, favorite) {
+        if (_shown !== null && _shown.id === assetId) {
+            _shown.info = info === null ? _shown.info : info;
+            _shown.favorite = favorite === null ? _shown.favorite : favorite;
+        }
         const known = _known[assetId];
         if (!known) {
             return;
@@ -217,36 +216,23 @@ QtObject {
         }
         known.info = isNewInfo ? text : known.info;
         known.favorite = isNewHeart ? favorite : known.favorite;
-        _queue(function() { Store.tell(server, assetId, info, favorite); });
+        const widget = _widget;
+        _queue(function() { Store.tell(widget, assetId, info, favorite); });
     }
 
-    function forget(source, assetIds) {
+    // E.g. hidden or gone photos.
+    function forget(assetIds) {
+        const isMeant = function(p) { return assetIds.includes(p.id); };
         _write();
-        Store.forget(source, assetIds);
+        Store.forget(_widget, assetIds);
+        assetIds.forEach(function(id) { delete keeper._known[id]; });
         // There may be room again.
         _isFull = false;
-    }
-
-    function forgetGone(server, assetId) {
-        _write();
-        Store.forgetGone(server, assetId);
-        _isFull = false;
-        if (standIn !== null && standIn.some(function(p) { return p.id === assetId; })) {
-            standIn = standIn.filter(function(p) { return p.id !== assetId; });
+        if (_shown !== null && isMeant(_shown)) {
+            _shown = null;
         }
-    }
-
-    function forgetServer(server) {
-        _write();
-        Store.forgetServer(server);
-        _isFull = false;
-        standIn = null;
-    }
-
-    function forgetSource(source) {
-        _write();
-        Store.forgetSource(source);
-        _isFull = false;
-        standIn = null;
+        if (standIn !== null && standIn.some(isMeant)) {
+            standIn = standIn.filter(function(p) { return !isMeant(p); });
+        }
     }
 }

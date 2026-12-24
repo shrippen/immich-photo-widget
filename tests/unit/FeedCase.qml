@@ -22,7 +22,7 @@ TestCase {
     // Each test starts without kept photos: they outlive it.
     function init() {
         Database.run(function(tx) {
-            tx.executeSql("DROP TABLE IF EXISTS kept_photo");
+            tx.executeSql("DROP TABLE IF EXISTS widget_photo");
         });
     }
 

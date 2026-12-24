@@ -6,94 +6,14 @@ import "../../contents/ui"
 import "../../contents/ui/ImmichApi.js" as API
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/DailyStore.js" as DailyStore
-import "../../contents/ui/PhotoStore.js" as Store
 
 // The server or the network is away: the photos shown before go on, also after a restart.
-FeedCase {
+OfflineCase {
     id: test
     name: "Offline"
-    when: windowShown
-    width: 200
-    height: 150
-    visible: true
-
-    // Longer than the feed waits before it writes.
-    readonly property int written: 1300
-    // Never the user's own widget.
-    property int widgets: 0
-    property string widget: ""
-
-    function i18n(text) {
-        return text;
-    }
-
-    Component { id: feeds; PhotoFeed {} }
-    Component { id: slideshows; SlideshowView { anchors.fill: parent; intervalSeconds: 3600 } }
-    Component { id: dailies; DailyPhotoView { anchors.fill: parent; widgetId: test.widget; sourceId: feed.chosenSource } }
-    Component { id: stores; KeyStore {} }
-    Component { id: states; WidgetState {} }
-    Component {
-        id: configs
-        QtObject {
-            property string serverUrl: test.server
-            property int keyRevision: 1
-            property string viewMode: "slideshow"
-            property int refreshInterval: 300
-            property int photoCount: 30
-            property string contentSource: "favorites"
-            property string albumId: ""
-            property string personId: ""
-            property bool shufflePhotos: false
-            property bool useAllPhotos: false
-            property var hiddenPhotos: []
-        }
-    }
-
-    function newFeed(changes) {
-        return createTemporaryObject(feeds, test,
-            Object.assign({ serverUrl: server, apiKey: "key", kind: "favorites", widgetId: widget }, changes));
-    }
-
-    function start(changes) {
-        const feed = newFeed(changes);
-        const view = createTemporaryObject(slideshows, test, { feed: feed });
-        return { feed: feed, view: view };
-    }
-
-    function next(s) {
-        const before = s.view.shownId;
-        s.view.advance();
-        tryVerify(function() { return s.view.shownId !== before; });
-        return s.view.shownId;
-    }
-
-    // Shows so many photos and stops the widget, as a shut down does.
-    function seen(count, changes) {
-        const s = start(changes);
-        tryVerify(function() { return s.view.shownId !== ""; });
-        const ids = [s.view.shownId];
-        while (ids.length < count) {
-            ids.push(next(s));
-        }
-        wait(written);
-        s.view.destroy();
-        s.feed.destroy();
-        wait(0);
-        return ids;
-    }
 
     function idsOf(feed) {
         return feed.photos.map(function(p) { return p.id; }).sort().join();
-    }
-
-    // A widget of its own for each test.
-    function initTestCase() {
-        widgets = Date.now() % 1000000;
-    }
-
-    function setWidget() {
-        widget = "offline-" + ++widgets;
-        DBus.SessionBus.reset();
     }
 
     function test_awayAtStart_data() {
@@ -249,11 +169,6 @@ FeedCase {
         compare(locked.feed.photos.length, 0);
     }
 
-    function daily() {
-        const feed = newFeed({ keepsPlace: false, shuffle: true });
-        return { feed: feed, view: createTemporaryObject(dailies, test, { feed: feed }) };
-    }
-
     function test_photoOfTheDay() {
         setWidget();
         const first = daily();
@@ -290,6 +205,8 @@ FeedCase {
     function test_keyIsNotStored() {
         setWidget();
         const key = "key-read-only";
+        // Saved as the setup does, which counts it as another key.
+        connect(server, key);
         const ids = seen(2, { apiKey: key });
         const folder = String(StandardPaths.writableLocation(StandardPaths.AppDataLocation))
             .replace("file://", "") + "/QML/OfflineStorage";
@@ -353,10 +270,6 @@ FeedCase {
         compare(DailyStore.load(widget, s.feed.chosenSource, DailyStore.dayOf(new Date(), 0)), "");
     }
 
-    function keptIds(source) {
-        return Store.photos(server + " " + source).map(function(p) { return p.id; }).sort().join();
-    }
-
     // Gone at the server, and shown by no list since: asked about, without a word in the log.
     function test_goneMeanwhile() {
         setWidget();
@@ -380,49 +293,6 @@ FeedCase {
         newFeed(album);
         tryVerify(function() { return keptIds("album shared") === "own"; });
         compare(requests().slice(before).filter(function(p) { return p.includes("assets/daughters"); }).length, 0);
-    }
-
-    // A new key may be another account: nothing of the old one stays, for any widget.
-    function test_newKey() {
-        setWidget();
-        let stored = false;
-        createTemporaryObject(stores, test).save(server, "key", function(ok) { stored = ok; });
-        tryVerify(function() { return stored; });
-        seen(2);
-        const photo = { widget: widget + "b", source: server + " recent", server: server, id: "other",
-                        uri: "data:x", info: null, favorite: null };
-        Store.keep(photo, Date.now());
-        Store.keep(Object.assign({}, photo, { widget: widget + "c", source: "https://nas recent",
-                                              server: "https://nas" }), Date.now());
-
-        const settings = createTemporaryObject(configs, test);
-        const state = createTemporaryObject(states, test, { settings: settings, widgetId: widget });
-        tryVerify(function() { return state.feed.photos.length > 0; });
-        // Not at the start.
-        compare(Store.photos(server + " favorites").length, 2);
-
-        settings.keyRevision = 2;
-        compare(keptIds("favorites"), "");
-        compare(keptIds("recent"), "");
-        compare(Store.photos("https://nas recent").length, 1);
-    }
-
-    // No address any more: its photos go, unless another widget still shows them.
-    function test_addressCleared_data() {
-        return [{ tag: "alone" }, { tag: "shared" }];
-    }
-
-    function test_addressCleared(data) {
-        setWidget();
-        seen(2);
-        if (data.tag === "shared") {
-            Store.claim(widget + "b", server + " favorites", Date.now());
-        }
-        const feed = newFeed();
-        tryVerify(function() { return feed.photos.length > 0; });
-        feed.serverUrl = "";
-        tryCompare(feed, "error", Errors.ErrorKind.NOT_CONNECTED);
-        compare(Store.photos(server + " favorites").length, data.tag === "shared" ? 2 : 0);
     }
 
     // The server takes the request and says nothing: kept photos, while the list is still awaited.
@@ -515,86 +385,5 @@ FeedCase {
         const chosen = DailyStore.load(widget, s.feed.chosenSource, today);
         verify(s.feed.photos.some(function(p) { return p.id === chosen; }));
         tryCompare(s.view, "shownId", chosen);
-    }
-
-    // Another widget took a new key: this one, with the old key, stores nothing until it has
-    // read its own anew.
-    function test_keyOutdated() {
-        setWidget();
-        let stored = false;
-        createTemporaryObject(stores, test).save(server, "key", function(ok) { stored = ok; });
-        tryVerify(function() { return stored; });
-        const state = createTemporaryObject(states, test,
-            { settings: createTemporaryObject(configs, test), widgetId: widget });
-        const s = { view: createTemporaryObject(slideshows, test, { feed: state.feed }) };
-        tryVerify(function() { return s.view.shownId !== ""; });
-        wait(written);
-        compare(keptIds("favorites"), "favorite-0000");
-
-        // As the other widget does it.
-        Store.forgetServer(server);
-        const reads = DBus.SessionBus.reads;
-        next(s);
-        wait(written);
-        // The same key: the photo on screen is kept at once.
-        compare(keptIds("favorites"), "favorite-0001");
-        compare(DBus.SessionBus.reads, reads + 1);
-
-        next(s);
-        wait(written);
-        compare(keptIds("favorites"), "favorite-0001,favorite-0002");
-    }
-
-    // Two widgets; one takes a new key, the other one goes on and has its photos when it counts.
-    function test_otherWidgetsNewKey() {
-        setWidget();
-        let stored = false;
-        createTemporaryObject(stores, test).save(server, "key", function(ok) { stored = ok; });
-        tryVerify(function() { return stored; });
-        const state = createTemporaryObject(states, test,
-            { settings: createTemporaryObject(configs, test), widgetId: widget });
-        const s = { view: createTemporaryObject(slideshows, test, { feed: state.feed }) };
-        tryVerify(function() { return s.view.shownId !== ""; });
-        next(s);
-        next(s);
-        wait(written);
-
-        const settings = createTemporaryObject(configs, test, { keyRevision: 0 });
-        createTemporaryObject(states, test, { settings: settings, widgetId: widget + "b" });
-        settings.keyRevision = 1;
-        compare(keptIds("favorites"), "");
-
-        for (let i = 0; i < 11; i++) {
-            next(s);
-        }
-        renewed(state.feed);
-        wait(written);
-        change("fail=drop");
-        s.view.destroy();
-        state.feed.reload();
-        tryVerify(function() { return state.feed.photos.length > 0; });
-    }
-
-    // A locked wallet at the new read: said once, no asking over and over.
-    function test_outdatedAndLocked() {
-        setWidget();
-        let stored = false;
-        createTemporaryObject(stores, test).save(server, "key", function(ok) { stored = ok; });
-        tryVerify(function() { return stored; });
-        const state = createTemporaryObject(states, test,
-            { settings: createTemporaryObject(configs, test), widgetId: widget });
-        const s = { view: createTemporaryObject(slideshows, test, { feed: state.feed, intervalSeconds: 1 }) };
-        tryVerify(function() { return s.view.shownId !== ""; });
-        wait(written);
-        let asked = 0;
-        state.feed.keyOutdated.connect(function() { asked++; });
-
-        DBus.SessionBus.isLocked = true;
-        Store.forgetServer(server);
-        s.view.advance();
-        tryCompare(state, "error", Errors.ErrorKind.LOCKED);
-        wait(2500);
-        compare(asked, 1);
-        compare(keptIds("favorites"), "");
     }
 }

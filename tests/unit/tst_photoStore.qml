@@ -14,8 +14,7 @@ TestCase {
 
     function init() {
         Database.run(function(tx) {
-            tx.executeSql("DROP TABLE IF EXISTS kept_photo");
-            tx.executeSql("DROP TABLE IF EXISTS photo_user");
+            tx.executeSql("DROP TABLE IF EXISTS widget_photo");
         });
     }
 
@@ -25,31 +24,46 @@ TestCase {
     }
 
     function keep(id, changes, at) {
-        Store.keep(Object.assign({ widget: "1", source: nas + " recent", server: nas, id: id,
-                                   uri: "data:" + id, info: null, favorite: null }, changes), at || now());
+        return Store.keep(Object.assign({ widget: "1", source: nas + " recent", server: nas, id: id,
+                                          uri: "data:" + id, info: null, favorite: null }, changes),
+                          at || now(), Store.WhenFull.REPLACE);
     }
 
-    function ids(source) {
-        return Store.photos(source || nas + " recent").map(function(p) { return p.id; }).join();
+    function ids(widget) {
+        return Store.photos(widget || "1").map(function(p) { return p.id; }).join();
+    }
+
+    // Every column of what a widget keeps, one line per photo.
+    function rows(widget) {
+        let found = null;
+        verify(Database.run(function(tx) {
+            found = tx.executeSql("SELECT * FROM widget_photo WHERE widget = ? ORDER BY photo", [widget]).rows;
+        }));
+        const lines = [];
+        for (let i = 0; i < found.length; i++) {
+            lines.push(JSON.stringify(found.item(i)));
+        }
+        return lines.join("\n");
     }
 
     function test_lastShownFirst() {
         keep("a");
         keep("b");
         keep("c");
-        Store.touch("1", nas + " recent", "a", now());
+        Store.touch("1", "a", now());
         compare(ids(), "a,c,b");
-        compare(Store.picture(nas + " recent", "b"), "data:b");
-        compare(Store.picture(nas + " recent", "nothing"), "");
+        compare(Store.picture("1", "b"), "data:b");
+        compare(Store.picture("1", "nothing"), "");
     }
 
     function test_atMostSoMany() {
-        for (let i = 0; i < Store.MAX_PHOTOS + 3; i++) {
+        for (let i = 0; i < Store.MAX_PHOTOS; i++) {
             keep("p" + i);
         }
-        const kept = Store.photos(nas + " recent");
-        compare(kept.length, Store.MAX_PHOTOS);
-        compare(kept[kept.length - 1].id, "p3");
+        const kept = keep("one more");
+        compare(kept.outcome, Store.Outcome.REPLACED);
+        compare(kept.dropped.join(), "p0");
+        compare(Store.photos("1").length, Store.MAX_PHOTOS);
     }
 
     function test_atMostSoMuch() {
@@ -58,7 +72,7 @@ TestCase {
         for (let i = 0; i <= fit; i++) {
             keep("big" + i, { uri: big });
         }
-        compare(Store.photos(nas + " recent").length, fit);
+        compare(Store.photos("1").length, fit);
         verify(!ids().split(",").includes("big0"));
     }
 
@@ -68,103 +82,118 @@ TestCase {
         compare(ids(), "a");
     }
 
-    // A photo of the day is shown once a day, a slideshow all the time.
-    function test_otherWidgetsPhotoStays() {
-        keep("day", { widget: "daily", source: nas + " favorites" });
+    // Whatever one widget does, the rows of another stay as they are.
+    function test_othersStay_data() {
+        return [{ tag: "same source", source: nas + " recent" },
+                { tag: "other source", source: nas + " favorites" }];
+    }
+
+    function test_othersStay(data) {
+        keep("a", { widget: "2", source: data.source });
+        keep("b", { widget: "2", source: data.source });
+        const before = rows("2");
+
+        keep("a");
         for (let i = 0; i < Store.MAX_PHOTOS + 3; i++) {
             keep("p" + i);
         }
-        compare(ids(nas + " favorites"), "day");
-        compare(Store.photos(nas + " recent").length, Store.MAX_PHOTOS - 1);
+        keep("b", { info: { place: "Rome" }, favorite: true });
+        Store.touch("1", "b", now());
+        Store.tell("1", "a", { place: "Rome" }, false);
+        Store.forget("1", ["a", "b"]);
+        Store.countNewKey(nas);
+        Store.keyRead("1", nas);
+        Store.claim("1", other + " recent", now());
+        Store.release("1");
+
+        compare(rows("2"), before);
+        compare(ids("1"), "");
     }
 
-    function test_anotherAddress() {
-        keep("a");
-        keep("b", { widget: "2", source: other + " recent", server: other });
-        Store.claim("1", other + " recent", now());
-        compare(ids(), "");
-        compare(ids(other + " recent"), "b");
+    // Each widget has its own room.
+    function test_eachItsOwnRoom() {
+        for (let i = 0; i < Store.MAX_PHOTOS; i++) {
+            keep("p" + i, { widget: "2" });
+        }
+        compare(keep("a").outcome, Store.Outcome.ADDED);
+        compare(Store.photos("2").length, Store.MAX_PHOTOS);
     }
 
-    function test_sourceStillShown() {
+    function test_anotherSource() {
         keep("a");
-        keep("a", { widget: "2" });
-        Store.claim("1", other + " recent", now());
+        Store.claim("1", nas + " recent", now());
         compare(ids(), "a");
-        Store.claim("2", other + " recent", now());
+        Store.claim("1", other + " recent", now());
         compare(ids(), "");
     }
 
-    function test_forgetStaysInItsSource() {
+    // Only what was kept before the new key goes, at this server, once the key is read.
+    function test_newKey() {
         keep("a");
-        keep("b");
-        keep("a", { widget: "2", source: nas + " favorites" });
-        Store.forget(nas + " recent", ["a"]);
+        Store.countNewKey(other);
+        Store.keyRead("1", nas);
+        compare(ids(), "a");
+        Store.countNewKey(nas);
+        compare(ids(), "a");
+        const mark = Store.keyRead("1", nas);
+        compare(ids(), "");
+
+        keep("b", { mark: mark });
+        Store.keyRead("1", nas);
         compare(ids(), "b");
-        compare(ids(nas + " favorites"), "a");
-        Store.forgetSource(nas + " recent");
-        compare(ids(), "");
-        compare(ids(nas + " favorites"), "a");
     }
 
-    function test_goneAtItsServerOnly() {
-        keep("a");
-        keep("a", { widget: "2", source: nas + " favorites" });
-        keep("a", { widget: "3", source: other + " recent", server: other });
-        Store.forgetGone(nas, "a");
-        compare(ids(), "");
-        compare(ids(nas + " favorites"), "");
-        compare(ids(other + " recent"), "a");
-    }
-
+    // What was not shown for so long goes for all, e.g. of a removed widget.
     function test_oldOnesLeave() {
         keep("old", {}, Date.now() - Store.MAX_AGE_MS - 1000);
+        keep("gone", { widget: "removed" }, Date.now() - Store.MAX_AGE_MS - 1000);
         keep("new");
+        keep("theirs", { widget: "2" });
         Store.claim("1", nas + " recent", now());
         compare(ids(), "new");
+        compare(rows("removed"), "");
+        compare(ids("2"), "theirs");
     }
 
     // Too old is never offered, swept or not.
     function test_oldOnesAreNotOffered() {
         keep("a");
         Database.run(function(tx) {
-            tx.executeSql("UPDATE kept_photo SET shown = ?", [Date.now() - Store.MAX_AGE_MS - 1000]);
+            tx.executeSql("UPDATE widget_photo SET shown = ?", [Date.now() - Store.MAX_AGE_MS - 1000]);
         });
         compare(ids(), "");
-        compare(Store.picture(nas + " recent", "a"), "");
+        compare(Store.picture("1", "a"), "");
     }
 
     function test_infoAndHeart() {
         keep("a");
-        compare(Store.photos(nas + " recent")[0].info, null);
-        compare(Store.photos(nas + " recent")[0].isFavorite, null);
-        Store.tell(nas, "a", { place: "Hamburg" }, true);
-        Store.tell(other, "a", { place: "Rome" }, false);
-        // Kept again by another widget before it knows anything: what was kept stays.
-        keep("a");
-        const kept = Store.photos(nas + " recent")[0];
+        compare(Store.photos("1")[0].info, null);
+        compare(Store.photos("1")[0].isFavorite, null);
+        Store.tell("1", "a", { place: "Hamburg" }, true);
+        const kept = Store.photos("1")[0];
         compare(kept.info.place, "Hamburg");
         compare(kept.isFavorite, true);
-        Store.tell(nas, "a", null, false);
-        compare(Store.photos(nas + " recent")[0].isFavorite, false);
-        compare(Store.photos(nas + " recent")[0].info.place, "Hamburg");
+        Store.tell("1", "a", null, false);
+        compare(Store.photos("1")[0].isFavorite, false);
+        compare(Store.photos("1")[0].info.place, "Hamburg");
     }
 
     function damaged() {
         compare(ids(), "");
-        compare(Store.picture(nas + " recent", "a"), "");
-        keep("a");
+        compare(Store.picture("1", "a"), "");
+        compare(keep("a").outcome, Store.Outcome.NOT_KEPT);
         Store.claim("1", nas + " recent", now());
-        Store.touch("1", nas + " recent", "a", now());
-        Store.tell(nas, "a", null, true);
-        Store.forget(nas + " recent", ["a"]);
-        Store.forgetGone(nas, "a");
-        Store.forgetSource(nas + " recent");
+        Store.touch("1", "a", now());
+        Store.tell("1", "a", null, true);
+        Store.forget("1", ["a"]);
+        Store.countNewKey(nas);
+        Store.keyRead("1", nas);
+        Store.release("1");
         compare(ids(), "");
     }
 
     function test_damagedTable() {
-        Database.run(function(tx) { tx.executeSql("CREATE TABLE kept_photo (nonsense TEXT)"); });
+        Database.run(function(tx) { tx.executeSql("CREATE TABLE widget_photo (nonsense TEXT)"); });
         damaged();
     }
 

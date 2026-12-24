@@ -51,7 +51,6 @@ QtObject {
 
     readonly property PhotoFeed feed: PhotoFeed {
         widgetId: state.widgetId
-        onKeyOutdated: Qt.callLater(state._loadKey)
         serverUrl: state._serverUrl
         kind: state.settings.contentSource
         ids: {
@@ -120,8 +119,6 @@ QtObject {
     readonly property Connections _newKey: Connections {
         target: state.settings
         function onKeyRevisionChanged() {
-            // The new key may be another account.
-            state.feed.forgetKept();
             Qt.callLater(state._loadKey);
         }
     }
