@@ -7,6 +7,7 @@ Usage: fake_immich.py    (runs until it is killed)
 """
 
 import base64
+import hashlib
 import json
 import struct
 import time
@@ -68,6 +69,8 @@ MARKED = {}
 
 # Every path that was asked for, for the tests to look at: GET /v4/api/requests
 REQUESTS = []
+# For the tests alone.
+TEST_PATHS = ("requests", "change", "source", "database")
 # The same with the key that came along: GET /v4/api/requests?keys=1
 KEYED = []
 
@@ -91,6 +94,14 @@ def source(name):
     folders = {TRANSLATIONS: PAGES.parent.parent / "translate", SETTINGS: PAGES.parent / "config"}
     folder = folders.get(name, PAGES)
     return (folder / Path(name).name).read_bytes()
+
+
+def search_database(folder, secret, control):
+    """Whether the files of a database hold the secret, also hashed, and the control word."""
+    data = b"".join(f.read_bytes() for f in Path(folder).rglob("*") if f.is_file())
+    forms = [secret, base64.b64encode(secret.encode()).decode()]
+    forms += [hashlib.new(name, secret.encode()).hexdigest() for name in ("md5", "sha1", "sha256")]
+    return {"secret": any(form.encode() in data for form in forms), "control": control.encode() in data}
 
 
 def person(name, hidden=False):
@@ -268,7 +279,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def is_allowed(self, path, chosen=()):
         """Answers 401 or 403 itself. The ping and the key's own record need no permission."""
-        if path in ("requests", "change", "source"):
+        if path in TEST_PATHS:
             return True
         if self.fails(path, list(chosen)):
             return False
@@ -313,13 +324,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         return True
 
-    def do_GET(self):
-        version, path, query = self.route()
-        # `only=shared=true` fails for the request with this query alone.
-        if version is None or not self.is_allowed(path, pairs(query)):
-            return None
-
-        parts = path.split("/")
+    def for_tests(self, path, query):
+        """What a test asks of the server itself; these never fail."""
         if path == "requests":
             return self.answer((REQUESTS, KEYED)["keys" in query])
         if path == "change":
@@ -327,8 +333,19 @@ class Handler(BaseHTTPRequestHandler):
             CHANGES.update(query)
             MARKED.clear()
             return self.answer({})
-        if path == "source":
-            return self.answer(source(query["file"]), mime="text/plain")
+        if path == "database":
+            return self.answer(search_database(query["path"], query["secret"], query["control"]))
+        return self.answer(source(query["file"]), mime="text/plain")
+
+    def do_GET(self):
+        version, path, query = self.route()
+        # `only=shared=true` fails for the request with this query alone.
+        if version is None or not self.is_allowed(path, pairs(query)):
+            return None
+
+        parts = path.split("/")
+        if path in TEST_PATHS:
+            return self.for_tests(path, query)
         if path == "server/ping":
             return self.answer({"res": "pong"})
         if path == "api-keys/me":

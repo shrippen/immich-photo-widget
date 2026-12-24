@@ -27,6 +27,7 @@ PlasmoidItem {
     WidgetState {
         id: photoState
         settings: root.config
+        widgetId: String(Plasmoid.id)
     }
 
     // During the setup the popup stays while the key is fetched in the browser, and the widget on

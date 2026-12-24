@@ -1,0 +1,303 @@
+import QtCore
+import QtQuick
+import QtTest
+import org.kde.plasma.workspace.dbus as DBus
+import "../../contents/ui"
+import "../../contents/ui/ImmichApi.js" as API
+import "../../contents/ui/ErrorKinds.js" as Errors
+import "../../contents/ui/DailyStore.js" as DailyStore
+
+// The server or the network is away: the photos shown before go on, also after a restart.
+FeedCase {
+    id: test
+    name: "Offline"
+    when: windowShown
+    width: 200
+    height: 150
+    visible: true
+
+    // Longer than the feed waits before it writes.
+    readonly property int written: 1300
+    // Never the user's own widget.
+    property int widgets: 0
+    property string widget: ""
+
+    function i18n(text) {
+        return text;
+    }
+
+    Component { id: feeds; PhotoFeed {} }
+    Component { id: slideshows; SlideshowView { anchors.fill: parent; intervalSeconds: 3600 } }
+    Component { id: dailies; DailyPhotoView { anchors.fill: parent; widgetId: test.widget; sourceId: feed.chosenSource } }
+    Component { id: stores; KeyStore {} }
+    Component { id: states; WidgetState {} }
+    Component {
+        id: configs
+        QtObject {
+            property string serverUrl: test.server
+            property int keyRevision: 1
+            property string viewMode: "slideshow"
+            property int refreshInterval: 300
+            property int photoCount: 30
+            property string contentSource: "favorites"
+            property string albumId: ""
+            property string personId: ""
+            property bool shufflePhotos: false
+            property bool useAllPhotos: false
+            property var hiddenPhotos: []
+        }
+    }
+
+    function newFeed(changes) {
+        return createTemporaryObject(feeds, test,
+            Object.assign({ serverUrl: server, apiKey: "key", kind: "favorites", widgetId: widget }, changes));
+    }
+
+    function start(changes) {
+        const feed = newFeed(changes);
+        const view = createTemporaryObject(slideshows, test, { feed: feed });
+        return { feed: feed, view: view };
+    }
+
+    function next(s) {
+        const before = s.view.shownId;
+        s.view.advance();
+        tryVerify(function() { return s.view.shownId !== before; });
+        return s.view.shownId;
+    }
+
+    // Shows so many photos and stops the widget, as a shut down does.
+    function seen(count, changes) {
+        const s = start(changes);
+        tryVerify(function() { return s.view.shownId !== ""; });
+        const ids = [s.view.shownId];
+        while (ids.length < count) {
+            ids.push(next(s));
+        }
+        wait(written);
+        s.view.destroy();
+        s.feed.destroy();
+        wait(0);
+        return ids;
+    }
+
+    function idsOf(feed) {
+        return feed.photos.map(function(p) { return p.id; }).sort().join();
+    }
+
+    // A widget of its own for each test.
+    function initTestCase() {
+        widgets = Date.now() % 1000000;
+    }
+
+    function setWidget() {
+        widget = "offline-" + ++widgets;
+        DBus.SessionBus.reset();
+    }
+
+    function test_awayAtStart_data() {
+        setWidget();
+        return [{ tag: "drop" }, { tag: "503" }];
+    }
+
+    function test_awayAtStart(data) {
+        setWidget();
+        const ids = seen(3);
+        change("fail=" + data.tag);
+        const s = start();
+
+        tryVerify(function() { return s.view.shownId !== ""; });
+        compare(idsOf(s.feed), ids.slice().sort().join());
+        compare(s.view.shownId, ids[2]);
+        verify(s.feed.error !== Errors.ErrorKind.NONE);
+        // Date, place and heart come along.
+        tryVerify(function() { return s.view.isCovering; });
+        compare(s.feed.info(ids[2]), null);
+        verify(ids.includes(next(s)));
+    }
+
+    function test_infoComesAlong() {
+        setWidget();
+        const first = start();
+        tryVerify(function() { return first.view.shownId !== ""; });
+        const id = first.view.shownId;
+        first.feed.lookUp(id);
+        tryVerify(function() { return first.feed.info(id) !== null; });
+        wait(written);
+        first.view.destroy();
+        first.feed.destroy();
+
+        change("fail=drop");
+        const s = start();
+        tryVerify(function() { return s.view.shownId === id; });
+        compare(s.feed.info(id).place, "Hamburg");
+        compare(s.feed.isFavorite(id), true);
+    }
+
+    function test_awayWhileRunning_data() {
+        setWidget();
+        return [{ tag: "drop" }, { tag: "503" }];
+    }
+
+    function test_awayWhileRunning(data) {
+        setWidget();
+        const s = start();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        const ids = [s.view.shownId, next(s), next(s)];
+        wait(written);
+        change("fail=" + data.tag);
+
+        // The first turn finds out, the following ones show kept photos.
+        s.view.advance();
+        tryVerify(function() { return s.feed.photos.length === 3; });
+        verify(s.feed.photoError !== Errors.ErrorKind.NONE);
+        for (let i = 0; i < 4; i++) {
+            wait(50);
+            verify(ids.includes(next(s)));
+        }
+        verify(s.feed.photoError !== Errors.ErrorKind.NONE);
+
+        // Back: the list of before, and the photo on screen stays.
+        const shown = s.view.shownId;
+        change("");
+        tryVerify(function() { return s.feed.photos.length === 30; });
+        compare(s.feed.photoError, Errors.ErrorKind.NONE);
+        wait(200);
+        compare(s.view.shownId, shown);
+    }
+
+    // Started without the server: the list that comes does not cut the photo on screen.
+    function test_comesBackAfterStart() {
+        setWidget();
+        const ids = seen(2, { kind: "random" });
+        change("fail=drop");
+        const s = start({ kind: "random" });
+        tryVerify(function() { return s.view.shownId === ids[1]; });
+        const shown = [];
+        s.feed.photosChanged.connect(function() { shown.push(s.view.shownId); });
+
+        change("");
+        retryNow(s.feed);
+        tryCompare(s.feed, "error", Errors.ErrorKind.NONE);
+        wait(200);
+        compare(s.view.shownId, ids[1]);
+        verify(s.feed.photos.some(function(p) { return p.id === ids[1]; }));
+    }
+
+    function test_hiddenIsForgotten() {
+        setWidget();
+        const ids = seen(2);
+        const s = start({ hidden: [ids[0]] });
+        tryVerify(function() { return s.view.shownId !== ""; });
+        wait(written);
+        s.view.destroy();
+        s.feed.destroy();
+
+        change("fail=drop");
+        const feed = newFeed();
+        tryVerify(function() { return feed.photos.length > 0; });
+        verify(!feed.photos.some(function(p) { return p.id === ids[0]; }));
+    }
+
+    function test_goneIsForgotten() {
+        setWidget();
+        const ids = seen(2);
+        const s = start();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        change("deleted=" + ids[1]);
+        let answered = false;
+        s.feed.checkPhoto(ids[1], function() { answered = true; });
+        tryVerify(function() { return answered; });
+        wait(written);
+        s.view.destroy();
+        s.feed.destroy();
+
+        change("fail=drop");
+        const feed = newFeed();
+        tryVerify(function() { return feed.photos.length > 0; });
+        verify(!feed.photos.some(function(p) { return p.id === ids[1]; }));
+    }
+
+    function test_refusedKeyShowsNone() {
+        setWidget();
+        seen(2);
+        const feed = newFeed({ apiKey: "revoked" });
+        tryCompare(feed, "error", Errors.ErrorKind.KEY);
+        compare(feed.photos.length, 0);
+    }
+
+    // With the real state: the key from the wallet, and none of it while that is locked.
+    function test_widgetState() {
+        setWidget();
+        let stored = false;
+        createTemporaryObject(stores, test).save(server, "key", function(ok) { stored = ok; });
+        tryVerify(function() { return stored; });
+        seen(2);
+        change("fail=drop");
+
+        const state = createTemporaryObject(states, test,
+            { settings: createTemporaryObject(configs, test), widgetId: widget });
+        tryVerify(function() { return state.feed.photos.length === 2; });
+        compare(state.error, Errors.ErrorKind.UNREACHABLE);
+
+        DBus.SessionBus.isLocked = true;
+        const locked = createTemporaryObject(states, test,
+            { settings: createTemporaryObject(configs, test), widgetId: widget });
+        tryCompare(locked, "error", Errors.ErrorKind.LOCKED);
+        wait(200);
+        compare(locked.feed.photos.length, 0);
+    }
+
+    function daily() {
+        const feed = newFeed({ keepsPlace: false, shuffle: true });
+        return { feed: feed, view: createTemporaryObject(dailies, test, { feed: feed }) };
+    }
+
+    function test_photoOfTheDay() {
+        setWidget();
+        const first = daily();
+        tryVerify(function() { return first.view.shownId !== ""; });
+        const id = first.view.shownId;
+        wait(written);
+        first.view.destroy();
+        first.feed.destroy();
+
+        change("fail=drop");
+        const s = daily();
+        tryVerify(function() { return s.view.shownId === id; });
+    }
+
+    // A new day begins while the server is away: a kept photo, not yesterday's error.
+    function test_newDayOffline() {
+        setWidget();
+        const s = daily();
+        tryVerify(function() { return s.view.shownId !== ""; });
+        const id = s.view.shownId;
+        wait(written);
+        change("fail=drop");
+
+        DailyStore.forget(widget);
+        s.view.update();
+        tryVerify(function() {
+            s.view.update();
+            return DailyStore.load(widget, s.feed.chosenSource, DailyStore.dayOf(new Date(), 0)) === id;
+        });
+        compare(s.view.shownId, id);
+    }
+
+    // The key is in no file of the database, neither as it is nor hashed.
+    function test_keyIsNotStored() {
+        setWidget();
+        const key = "key-read-only";
+        const ids = seen(2, { apiKey: key });
+        const folder = String(StandardPaths.writableLocation(StandardPaths.AppDataLocation))
+            .replace("file://", "") + "/QML/OfflineStorage";
+        let found = null;
+        API._json(server, "", "database?path=" + encodeURIComponent(folder) + "&secret=" + key
+                  + "&control=" + ids[0], null, function(err, answer) { found = answer; });
+        tryVerify(function() { return found !== null; });
+        // The right file: it has the photo.
+        compare(found.control, true);
+        compare(found.secret, false);
+    }
+}

@@ -76,7 +76,9 @@ Item {
         if (feed.hidden.includes(fader.shownId)) {
             fader.clear();
         }
-        if (stored !== "" && !feed.hidden.includes(stored)) {
+        // Today's one cannot be had, e.g. a new day began without the server: take a kept one.
+        const isOutOfReach = stored === fader.failedId && !feed.photos.some(function(p) { return p.id === stored; });
+        if (stored !== "" && !isOutOfReach && !feed.hidden.includes(stored)) {
             fader.show(stored);
             _check(stored);
             return;
