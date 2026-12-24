@@ -387,8 +387,10 @@ QtObject {
     signal dropped(string assetId)
 
     // The key has just been read from the wallet, also when it is the same.
-    function keyLoaded() {
-        _keeper.keyLoaded(serverUrl);
+    function keyLoaded(key) {
+        const isSame = key === apiKey;
+        apiKey = key;
+        _keeper.keyLoaded(serverUrl, isSame ? PhotoKeeper.Key.SAME : PhotoKeeper.Key.NEW);
     }
 
     // Drops what is kept of this server, e.g. for a new key.

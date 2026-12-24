@@ -536,11 +536,65 @@ FeedCase {
         const reads = DBus.SessionBus.reads;
         next(s);
         wait(written);
-        compare(keptIds("favorites"), "");
+        // The same key: the photo on screen is kept at once.
+        compare(keptIds("favorites"), "favorite-0001");
         compare(DBus.SessionBus.reads, reads + 1);
 
         next(s);
         wait(written);
-        compare(keptIds("favorites"), "favorite-0002");
+        compare(keptIds("favorites"), "favorite-0001,favorite-0002");
+    }
+
+    // Two widgets; one takes a new key, the other one goes on and has its photos when it counts.
+    function test_otherWidgetsNewKey() {
+        setWidget();
+        let stored = false;
+        createTemporaryObject(stores, test).save(server, "key", function(ok) { stored = ok; });
+        tryVerify(function() { return stored; });
+        const state = createTemporaryObject(states, test,
+            { settings: createTemporaryObject(configs, test), widgetId: widget });
+        const s = { view: createTemporaryObject(slideshows, test, { feed: state.feed }) };
+        tryVerify(function() { return s.view.shownId !== ""; });
+        next(s);
+        next(s);
+        wait(written);
+
+        const settings = createTemporaryObject(configs, test, { keyRevision: 0 });
+        createTemporaryObject(states, test, { settings: settings, widgetId: widget + "b" });
+        settings.keyRevision = 1;
+        compare(keptIds("favorites"), "");
+
+        for (let i = 0; i < 11; i++) {
+            next(s);
+        }
+        renewed(state.feed);
+        wait(written);
+        change("fail=drop");
+        s.view.destroy();
+        state.feed.reload();
+        tryVerify(function() { return state.feed.photos.length > 0; });
+    }
+
+    // A locked wallet at the new read: said once, no asking over and over.
+    function test_outdatedAndLocked() {
+        setWidget();
+        let stored = false;
+        createTemporaryObject(stores, test).save(server, "key", function(ok) { stored = ok; });
+        tryVerify(function() { return stored; });
+        const state = createTemporaryObject(states, test,
+            { settings: createTemporaryObject(configs, test), widgetId: widget });
+        const s = { view: createTemporaryObject(slideshows, test, { feed: state.feed, intervalSeconds: 1 }) };
+        tryVerify(function() { return s.view.shownId !== ""; });
+        wait(written);
+        let asked = 0;
+        state.feed.keyOutdated.connect(function() { asked++; });
+
+        DBus.SessionBus.isLocked = true;
+        Store.forgetServer(server);
+        s.view.advance();
+        tryCompare(state, "error", Errors.ErrorKind.LOCKED);
+        wait(2500);
+        compare(asked, 1);
+        compare(keptIds("favorites"), "");
     }
 }

@@ -101,7 +101,8 @@ QtObject {
                 _keyLog.report({ kind: Errors.ErrorKind.LOCKED });
             }
             if (ok) {
-                feed.keyLoaded();
+                feed.keyLoaded(key);
+                return;
             }
             feed.apiKey = key;
         });

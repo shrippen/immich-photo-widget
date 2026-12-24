@@ -12,6 +12,7 @@ TestCase {
     readonly property string source: "https://nas recent"
 
     Component { id: keepers; PhotoKeeper {} }
+    Component { id: spies; SignalSpy {} }
 
     function sql(statement, values) {
         let rows = null;
@@ -153,5 +154,88 @@ TestCase {
         keeper.claim("1", album);
         show(keeper, "first", { source: album });
         compare(Store.photos(album).length, 1);
+    }
+
+    function keptIds(of) {
+        return Store.photos(of || source).map(function(p) { return p.id; }).sort().join();
+    }
+
+    // Every way another widget takes a kept photo away: the next look at it stores it again.
+    function test_takenByAnother_data() {
+        return [
+            { tag: "new key", take: function() { Store.forgetServer("https://nas"); } },
+            { tag: "hidden there", take: function() { Store.forget(source, ["a"]); } },
+            { tag: "gone there", take: function() { Store.forgetGone("https://nas", "a"); } },
+            { tag: "empty list there", take: function() { Store.forgetSource(source); } },
+            { tag: "claim ran out", take: function() {
+                sql("DELETE FROM photo_user WHERE widget = '1'");
+                Store.claim("2", "https://nas favorites", Date.now());
+            } },
+            { tag: "too old", take: function() {
+                sql("UPDATE kept_photo SET shown = ?", [Date.now() - Store.MAX_AGE_MS - 1000]);
+                Store.claim("2", source, Date.now());
+            } },
+            { tag: "pushed out", take: function() {
+                for (let i = 0; i < Store.MAX_PHOTOS; i++) {
+                    Store.keep({ widget: "2", source: "https://nas album", server: "https://nas",
+                                 id: "n" + i, uri: "data:x", info: null, favorite: null },
+                               Date.now() + 1000 + i);
+                }
+                // The newest of each source leaves last, so two were kept here.
+                verify(!keptIds().split(",").includes("a"));
+            } }
+        ];
+    }
+
+    function test_takenByAnother(data) {
+        const keeper = started();
+        // A keeper that never read a key has no mark to compare.
+        show(keeper, "a");
+        show(keeper, "b");
+        data.take();
+        verify(!keptIds().split(",").includes("a"));
+        show(keeper, "a");
+        verify(keptIds().split(",").includes("a"));
+    }
+
+    // Another widget of the same source kept it: its picture is not written again.
+    function test_keptByAnother() {
+        const keeper = started();
+        show(started(), "a");
+        countWrites();
+        show(keeper, "a");
+        const uri = sql("SELECT uri FROM kept_photo").item(0).uri;
+        compare(uri, "data:a");
+        compare(sql("SELECT COUNT(*) AS n FROM written WHERE photo = 'a'").item(0).n, 1);
+    }
+
+    // Asked once for a new key, however many photos follow while it is read.
+    function test_outdatedOnlyOnce() {
+        const keeper = started();
+        keeper.keyLoaded("https://nas", PhotoKeeper.Key.NEW);
+        const spy = createTemporaryObject(spies, test, { target: keeper, signalName: "outdated" });
+        show(keeper, "a");
+        Store.forgetServer("https://nas");
+        show(keeper, "a");
+        show(keeper, "b");
+        show(keeper, "c");
+        compare(spy.count, 1);
+        compare(keptIds(), "");
+
+        // The same key again: the photo on screen is kept without waiting for the next.
+        keeper.keyLoaded("https://nas", PhotoKeeper.Key.SAME);
+        keeper._write();
+        compare(keptIds(), "c");
+    }
+
+    // Another key: what is on screen may be the old account's.
+    function test_newKeyKeepsNothingOld() {
+        const keeper = started();
+        keeper.keyLoaded("https://nas", PhotoKeeper.Key.NEW);
+        Store.forgetServer("https://nas");
+        show(keeper, "a");
+        keeper.keyLoaded("https://nas", PhotoKeeper.Key.NEW);
+        keeper._write();
+        compare(keptIds(), "");
     }
 }

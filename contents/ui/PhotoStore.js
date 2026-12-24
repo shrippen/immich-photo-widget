@@ -70,8 +70,8 @@ function _use(tx, widget, source, now) {
 }
 
 // The least recently shown leave first. The newest of each source leaves last: a photo of the day
-// must not give way to the slideshow of another widget. Returns those of `source` that left.
-function _trim(tx, source) {
+// must not give way to the slideshow of another widget.
+function _trim(tx) {
     const all = _list(tx.executeSql("SELECT source, photo, size FROM kept_photo ORDER BY shown DESC, rowid DESC").rows);
     const seen = new Set();
     const newest = [];
@@ -81,7 +81,6 @@ function _trim(tx, source) {
         seen.add(p.source);
     });
 
-    const gone = [];
     let count = 0;
     let bytes = 0;
     newest.concat(older).forEach(function(p) {
@@ -91,11 +90,7 @@ function _trim(tx, source) {
             return;
         }
         tx.executeSql("DELETE FROM kept_photo WHERE source = ? AND photo = ?", [p.source, p.photo]);
-        if (p.source === source) {
-            gone.push(p.photo);
-        }
     });
-    return gone;
 }
 
 // Whether a new photo of this size would push another one out, and the source has one already.
@@ -117,6 +112,31 @@ function mark(server) {
     return found;
 }
 
+// What a photo on screen needs to know, from the indexes alone, without reading any picture:
+// { mark, isKept, hasOwn: the source has something kept }. Another widget may have taken it.
+function look(server, source, photo) {
+    const found = { mark: 0, isKept: false, hasOwn: false };
+    _run(function(tx) {
+        const row = tx.executeSql("SELECT EXISTS(SELECT 1 FROM kept_photo WHERE source = ? AND photo = ?) "
+                                  + "AS kept, EXISTS(SELECT 1 FROM kept_photo WHERE source = ?) AS own",
+                                  [source, photo, source]).rows.item(0);
+        found.mark = _markOf(tx, server);
+        found.isKept = Number(row.kept) === 1;
+        found.hasOwn = Number(row.own) === 1;
+    });
+    return found;
+}
+
+// The ids kept of a source.
+function ids(source) {
+    let found = [];
+    _run(function(tx) {
+        const rows = tx.executeSql("SELECT photo FROM kept_photo WHERE source = ?", [source]).rows;
+        found = _list(rows).map(function(row) { return row.photo; });
+    });
+    return found;
+}
+
 // The widget shows this source from now on.
 function claim(widget, source, now) {
     _run(function(tx) {
@@ -135,24 +155,24 @@ function release(widget, now) {
 
 // A new photo, or one another widget of the source has kept: what is null stays as it was.
 // photo: { widget, source, server, id, uri, info (or null), favorite (or null), mark (if known) }
-// { outcome: Outcome, dropped: ids of this source that had to leave }
+// Returns an Outcome.
 function keep(photo, now, whenFull) {
-    const done = { outcome: Outcome.NOT_KEPT, dropped: [] };
+    let outcome = Outcome.NOT_KEPT;
     const before = " FROM kept_photo WHERE source = ? AND photo = ?)";
     if (photo.uri.length > MAX_PHOTO_BYTES) {
-        return done;
+        return outcome;
     }
     const info = photo.info === null ? null : JSON.stringify(photo.info);
     const favorite = photo.favorite === null ? null : Number(photo.favorite);
 
     _run(function(tx) {
         if (photo.mark !== undefined && photo.mark !== _markOf(tx, photo.server)) {
-            done.outcome = Outcome.OUTDATED;
+            outcome = Outcome.OUTDATED;
             return;
         }
         const room = _isFull(tx, photo.source, photo.uri.length);
         if (room.isFull && room.hasOwn && whenFull === WhenFull.SKIP) {
-            done.outcome = Outcome.FULL;
+            outcome = Outcome.FULL;
             return;
         }
         _use(tx, photo.widget, photo.source, now);
@@ -161,10 +181,10 @@ function keep(photo, now, whenFull) {
                       + "COALESCE(?, (SELECT favorite" + before + "), ?)",
                       [photo.source, photo.id, photo.server, photo.uri, photo.uri.length,
                        info, photo.source, photo.id, favorite, photo.source, photo.id, now]);
-        done.dropped = _trim(tx, photo.source);
-        done.outcome = room.isFull ? Outcome.REPLACED : Outcome.ADDED;
+        _trim(tx);
+        outcome = room.isFull ? Outcome.REPLACED : Outcome.ADDED;
     });
-    return done;
+    return outcome;
 }
 
 // A kept photo was shown again.
