@@ -1,7 +1,9 @@
 import QtQuick
 import QtQuick.Templates as T
 import QtTest
+import org.kde.kirigami as Kirigami
 import "../../contents/ui"
+import "../../contents/ui/KantePlasma"
 import "../../contents/ui/ErrorKinds.js" as Errors
 
 TestCase {
@@ -49,6 +51,16 @@ TestCase {
 
     function icon(view, name) {
         return find(view, function(i) { return i.source === name; });
+    }
+
+    // The button is Kante's, and the note in the corner looks like the other notes on the photo:
+    // Kante's floating card with the theme's text.
+    function test_kanteParts() {
+        const view = show({ hasPhoto: true, problem: Errors.ErrorKind.UNREACHABLE });
+        verify(findChild(view, "button") instanceof KantePlasmaButton);
+        const corner = findChild(view, "cornerNote");
+        verify(find(corner, function(i) { return String(i).startsWith("KanteFloatingCard"); }));
+        compare(findChild(view, "noteText").color, Kirigami.Theme.textColor);
     }
 
     function test_eachProblem_data() {
@@ -106,7 +118,7 @@ TestCase {
     function test_noProblemShowsNothing() {
         const view = show({});
         verify(!label(view, "Try again").visible);
-        verify(!find(view, function(i) { return i.color === view.noteBackground; }).visible);
+        verify(!findChild(view, "cornerNote").visible);
     }
 
     function test_keys_data() {
@@ -117,7 +129,8 @@ TestCase {
         const view = show({ problem: Errors.ErrorKind.SERVER });
         label(view, "Try again").forceActiveFocus(Qt.TabFocusReason);
         keyClick(data.key);
-        compare(retries.count, 1);
+        // Kante presses an own button with a short animation.
+        tryCompare(retries, "count", 1);
     }
 
     function test_smallSizes_data() {
@@ -155,7 +168,7 @@ TestCase {
     function test_noteWithPhotos(data) {
         const view = show({ hasPhoto: true });
         // The heading has the same words: look in the corner.
-        const corner = find(view, function(i) { return i.color === view.noteBackground; });
+        const corner = findChild(view, "cornerNote");
         verify(!corner.visible);
 
         view.problem = data.kind;
@@ -178,7 +191,7 @@ TestCase {
         const view = show({ hasPhoto: true, problem: Errors.ErrorKind.KEY });
         verify(label(view, "Access refused").visible);
         verify(label(view, "Open settings").visible);
-        verify(!find(view, function(i) { return i.color === view.noteBackground; }).visible);
+        verify(!findChild(view, "cornerNote").visible);
     }
 
     // Without a photo the message stays while the next try is on its way.

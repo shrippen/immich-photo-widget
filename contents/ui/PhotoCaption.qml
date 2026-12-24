@@ -2,6 +2,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Kante"
 import "Sizes.js" as Sizes
 
 /**
@@ -27,12 +28,13 @@ Item {
         }
         return [_when(), _who()].filter(Boolean).join(" · ");
     }
-    // Where the text begins; above it there is only the gradient.
+    // Where the text begins; above it the shade fades in.
     readonly property real textTop: label.y
     readonly property int namesShown: 3
-    // Dark ground and light text read on every photo, whatever the theme.
-    readonly property color ground: "#b0000000"
-    readonly property color foreground: "white"
+    // Stage shade and stage text read on every photo, whatever the theme. With this much of the
+    // shade the text keeps 4.5:1 even on pure white; 0.74 would be the least.
+    readonly property real shadeOpacity: 0.8
+    readonly property color shade: Qt.alpha(KanteStyle.stageColor, shadeOpacity)
 
     function _when() {
         if (!showDateAndPlace) {
@@ -90,9 +92,11 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: caption.cornerRadius
+        // Full from the first line of the text on.
         gradient: Gradient {
-            GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 1; color: caption.ground }
+            GradientStop { position: 0; color: Qt.alpha(caption.shade, 0) }
+            GradientStop { position: Math.min(1, caption.textTop / Math.max(1, caption.height)); color: caption.shade }
+            GradientStop { position: 1; color: caption.shade }
         }
     }
 
@@ -108,7 +112,7 @@ Item {
             bottomMargin: caption.bottomRoom + Kirigami.Units.largeSpacing
         }
         text: caption.text
-        color: caption.foreground
+        color: KanteStyle.stageTextColor
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         maximumLineCount: 2

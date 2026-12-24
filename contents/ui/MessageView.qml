@@ -3,12 +3,17 @@ import QtQuick.Templates as T
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "Kante"
+import "KantePlasma"
 import "ErrorKinds.js" as Errors
 
 /**
  * Says over the widget what is wrong. Photos on screen stay: only what the settings solve covers
  * them, a lost connection or a server error is just noted in the corner. Without a photo there is
  * always something: the message, the running indicator, or both while it tries again.
+ *
+ * Built from Kante's parts and not its KanteEmptyState: that one has no icon and always shows
+ * title, text and action, so nothing of it could give way in a small widget.
  *
  *   +----------------+      +----------------+
  *   |     (icon)     |      |                |
@@ -32,9 +37,6 @@ Item {
     signal retryRequested()
     signal showHiddenRequested()
 
-    // Dark ground and light text read on every photo, whatever the theme.
-    readonly property color noteBackground: "#b0000000"
-    readonly property color noteForeground: "white"
     readonly property int narrowWidth: Kirigami.Units.gridUnit * 12
 
     // What the photo's caption has to stay clear of: the height the corner note takes at the
@@ -99,13 +101,14 @@ Item {
         id: texts
     }
 
-    // Keeps the message readable on a photo.
+    // Keeps the message readable on a photo: opaque, framed as Kante's empty state.
     Rectangle {
         anchors.fill: content
         anchors.margins: -Kirigami.Units.smallSpacing
         visible: content.visible && (view.hasPhoto || view.isBacked)
-        radius: Kirigami.Units.cornerRadius
-        color: Kirigami.Theme.backgroundColor
+        color: KanteStyle.backgroundColor
+        border.width: KanteStyle.borderWidth
+        border.color: KanteStyle.frameColor
     }
 
     Column {
@@ -130,7 +133,7 @@ Item {
             visible: view._fitsIcon
         }
 
-        Kirigami.Heading {
+        KantePlasmaHeading {
             id: heading
             objectName: "heading"
             width: parent.width
@@ -152,7 +155,7 @@ Item {
             visible: view._fitsSentence
         }
 
-        PlasmaComponents3.Button {
+        KantePlasmaButton {
             id: button
             objectName: "button"
             anchors.horizontalCenter: parent.horizontalCenter
@@ -167,8 +170,6 @@ Item {
                 return view.width < view.narrowWidth ? T.AbstractButton.TextOnly
                                                      : T.AbstractButton.TextBesideIcon;
             }
-            Keys.onReturnPressed: clicked()
-            Keys.onEnterPressed: clicked()
             icon.name: {
                 if (view._allHidden) {
                     return "view-visible";
@@ -220,14 +221,15 @@ Item {
     }
 
     // What the button would need with its words.
-    PlasmaComponents3.Button {
+    KantePlasmaButton {
         id: wordButton
         visible: false
         text: button.text
         icon.name: button.icon.name
     }
 
-    Rectangle {
+    // As the other notes on the photo: Kante's floating card with the theme's text.
+    Item {
         id: note
         objectName: "cornerNote"
         anchors {
@@ -241,11 +243,13 @@ Item {
         visible: view._offline
         // Above the buttons; where the widget is too low for both, they go first.
         opacity: view.lift === 0 || height + view.lift + 2 * Kirigami.Units.smallSpacing <= view.height ? 1 : 0
-        radius: Kirigami.Units.cornerRadius
-        color: view.noteBackground
 
         Accessible.role: Accessible.StaticText
         Accessible.name: noteText.text
+
+        KanteFloatingCard {
+            anchors.fill: parent
+        }
 
         Row {
             id: noteRow
@@ -259,7 +263,7 @@ Item {
                 height: width
                 source: texts.icon(view._problem)
                 isMask: true
-                color: view.noteForeground
+                color: KanteStyle.textColor
             }
 
             PlasmaComponents3.Label {
@@ -270,7 +274,7 @@ Item {
                                                - 4 * Kirigami.Units.smallSpacing)
                 text: texts.title(view._problem)
                 wrapMode: Text.WordWrap
-                color: view.noteForeground
+                color: KanteStyle.textColor
             }
         }
 

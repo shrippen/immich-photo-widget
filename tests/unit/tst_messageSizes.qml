@@ -186,8 +186,11 @@ TestCase {
         settle(view);
         for (const item of parts(view)) {
             const at = item.mapToItem(view, 0, 0);
-            verify(at.x >= 0 && at.y >= 0 && at.x + item.width <= view.width
-                   && at.y + item.height <= view.height,
+            // Kante's button carries a Translate of zero, whose float maths puts a button that
+            // fills the width 0.0000003 px outside.
+            const slack = 0.001;
+            verify(at.x >= -slack && at.y >= -slack && at.x + item.width <= view.width + slack
+                   && at.y + item.height <= view.height + slack,
                    item + " " + at.x + "," + at.y + " in " + view.width + "x" + view.height);
         }
     }

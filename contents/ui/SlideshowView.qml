@@ -39,6 +39,8 @@ Item {
     function showPhoto(id) {
         const at = feed.photos.findIndex(function(p) { return p.id === id; });
         _index = at >= 0 ? at : _index;
+        // From a jump it goes on forward.
+        _step = 1;
         _isLost = false;
         fader.resetSkips();
         _show(id);
@@ -145,7 +147,7 @@ Item {
         // Gone on its way here: the one on screen stays until the follower is there.
         if (fader.busy && _askedId === _goneId) {
             _goneId = "";
-            _goOn(before, _askedId);
+            _goOn(before, _askedId, _step);
             return;
         }
 
@@ -153,7 +155,7 @@ Item {
         // In a pause the photo on screen stays until the user goes on.
         _isLost = current < 0 && paused && fader.shownId !== "";
         if (_isLost) {
-            _index = _following(before, fader.shownId);
+            _index = _following(before, fader.shownId, 1);
             return;
         }
         _index = Math.max(current, 0);
@@ -163,12 +165,14 @@ Item {
         }
     }
 
-    // Where in the list the photo is that followed `left` in the list before.
-    function _following(before, left) {
-        const at = before.findIndex(function(p) { return p.id === left; });
+    // Where in the list the photo is that followed `left` in the list before; with step -1 the one
+    // that preceded it.
+    function _following(before, left, step) {
+        const way = step < 0 ? before.slice().reverse() : before;
+        const at = way.findIndex(function(p) { return p.id === left; });
         // Lost before: _index is its follower already.
         const from = at < 0 ? _index - 1 : at;
-        const order = before.slice(from + 1).concat(before.slice(0, from + 1));
+        const order = way.slice(from + 1).concat(way.slice(0, from + 1));
         const ids = feed.photos.map(function(p) { return p.id; });
         const next = order.find(function(p) { return ids.includes(p.id); });
         return next ? ids.indexOf(next.id) : 0;
@@ -178,12 +182,12 @@ Item {
     function _leaveHidden(before) {
         const left = fader.shownId;
         fader.clear();
-        _goOn(before, left);
+        _goOn(before, left, 1);
     }
 
-    function _goOn(before, left) {
+    function _goOn(before, left, step) {
         const ids = feed.photos.map(function(p) { return p.id; });
-        _index = _following(before, left);
+        _index = _following(before, left, step);
         _isLost = false;
         fader.resetSkips();
         _show(ids[_index]);

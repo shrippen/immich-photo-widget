@@ -1,6 +1,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
+import "Kante"
 import "FrameStyles.js" as Frames
 
 /**
@@ -74,7 +75,7 @@ Rectangle {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: Qt.alpha(Kirigami.Theme.highlightColor, 0.3)
+                    color: KanteStyle.tint(KanteStyle.highlightColor, KanteStyle.strongFillLevel)
                 }
 
                 Rectangle {

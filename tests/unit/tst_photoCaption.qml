@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import "../../contents/ui"
+import "../../contents/ui/Kante"
 
 // When, where and who on the photo, from the record of the fake server.
 TestCase {
@@ -208,5 +209,48 @@ TestCase {
         const low = caption.height - label.y - label.height;
         caption.bottomRoom = 50;
         tryVerify(function() { return caption.height - label.y - label.height === low + 50; });
+    }
+
+    Component {
+        id: onPhotos
+        Rectangle {
+            width: test.width
+            height: test.height
+            PhotoCaption {
+                objectName: "onPhoto"
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                info: ({ taken: "", place: "A rather long place name, ".repeat(3), people: [] })
+            }
+        }
+    }
+
+    function test_readable_data() {
+        const rows = [];
+        for (const photo of ["white", "yellow", "black"]) {
+            for (const bottomRoom of [0, 50]) {
+                rows.push({ tag: photo + " " + bottomRoom, photo: photo, bottomRoom: bottomRoom });
+            }
+        }
+        return rows;
+    }
+
+    // Behind every line of the text the photo is shaded enough, whatever its colours.
+    function test_readable(data) {
+        const photo = createTemporaryObject(onPhotos, test, { color: data.photo });
+        const caption = findChild(photo, "onPhoto");
+        caption.bottomRoom = data.bottomRoom;
+        const label = findChild(caption, "caption");
+        tryVerify(function() {
+            return caption.height === caption.implicitHeight
+                && caption.height - label.y - label.height > data.bottomRoom;
+        });
+        verify(label.lineCount === 2);
+        const picture = grabImage(photo);
+        // Left of the text: the shade alone, without letters.
+        for (let y = 0; y < label.height; ++y) {
+            const behind = picture.pixel(1, caption.y + label.y + y);
+            const ratio = KanteStyle.contrastOf(label.color, behind);
+            verify(ratio >= 4.5, "line " + y + " " + behind + " " + ratio);
+        }
     }
 }
