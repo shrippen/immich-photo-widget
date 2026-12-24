@@ -153,6 +153,18 @@ FeedCase {
         tryCompare(fader, "shownId", "tall-broken");
     }
 
+    // With no photo below, one that waits for its faces would show cut in the middle and jump.
+    function test_waitingPhotoIsNotSeen() {
+        const fader = makeFader(makeFeed(), 200, 250);
+        change("slow_record=1");
+        fader.show("tall-flash");
+        tryVerify(function() { return framed(fader) && framed(fader).status === Image.Ready; });
+        compare(fader.shownId, "");
+        compare(framed(fader).opacity, 0);
+        tryCompare(fader, "isCovering", true);
+        compare(framed(fader).opacity, 1);
+    }
+
     function test_tallPhotoOnAWideAreaIsWhole() {
         const fader = makeFader(makeFeed(), 400, 250);
         fader.show("tall-wide");
