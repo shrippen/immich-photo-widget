@@ -23,7 +23,7 @@ SettingsPage {
 
     property string _status: ""
     property int    _statusKind: KanteCallout.Kind.Info
-    property bool   _isConnecting: false
+    readonly property bool _isConnecting: connectFlow.asking === ConnectFlow.Asking.NEW_KEY
     // At the fields although connected: after "Change".
     property bool   _isEditing: false
 
@@ -34,8 +34,6 @@ SettingsPage {
     property bool   _hasAsked: false
     // The optional rights the stored key does not have
     property var    _lacking: []
-    // Counts the questions; the answer to an earlier one is dropped.
-    property int    _turn: 0
 
     // An address, and a key saved at some time
     readonly property bool _isStored: cfg_serverUrl !== "" && cfg_keyRevision > 0
@@ -46,6 +44,22 @@ SettingsPage {
 
     ServerLink {
         id: serverLink
+    }
+
+    ConnectFlow {
+        id: connectFlow
+        link: serverLink
+        settings: connectionPage
+        prefix: "cfg_"
+        onFound: function(server) {
+            serverUrlField.text = server;
+        }
+        onTaking: function(used, lacking) {
+            apiKeyField.clear();
+            connectionPage._lacking = lacking;
+            connectionPage._check = ConnectionCard.Check.CONNECTED;
+            serverUrlField.text = used;
+        }
     }
 
     ErrorTexts {
@@ -83,7 +97,7 @@ SettingsPage {
             return;
         }
         _showFields();
-        _turn++;
+        connectFlow.drop();
         _isEditing = false;
         _status = "";
         _refusal = "";
@@ -95,13 +109,9 @@ SettingsPage {
 
     // Asks the server with the stored key. Writes no setting.
     function _ask() {
-        const turn = ++_turn;
         _hasAsked = true;
         _check = ConnectionCard.Check.CHECKING;
-        serverLink.checkStored(cfg_serverUrl, function(err, lacking) {
-            if (turn !== _turn) {
-                return;
-            }
+        connectFlow.checkStored(cfg_serverUrl, function(err, lacking) {
             if (!err) {
                 _lacking = lacking;
                 _check = ConnectionCard.Check.CONNECTED;
@@ -130,7 +140,6 @@ SettingsPage {
 
     // The end of an attempt to connect.
     function _finish(text, kind) {
-        _isConnecting = false;
         _status = text;
         _statusKind = kind;
     }
@@ -176,51 +185,19 @@ SettingsPage {
     function _connect() {
         const typed = serverUrlField.text.trim();
         const key = apiKeyField.text.trim();
-        const turn = ++_turn;
         _hasAsked = true;
         _refusal = "";
         // "Connect" locks now: the focus waits at the key, where a new try may start.
         if (!serverUrlField.activeFocus) {
             apiKeyField.forceActiveFocus(Qt.TabFocusReason);
         }
-        _isConnecting = true;
         _status = i18n("Connecting…");
         _statusKind = KanteCallout.Kind.Info;
-        if (typed.includes("://")) {
-            serverUrlField.text = serverLink.cleanUrl(typed);
-            _connectTo(serverUrlField.text, key, turn, typed);
-            return;
-        }
-
-        serverLink.findServer(typed, function(err, server) {
-            if (turn !== _turn) {
-                return;
-            }
+        connectFlow.connectTyped(typed, key, function(err) {
             if (err) {
                 _finish(errorTexts.refusal(err, typed), KanteCallout.Kind.Danger);
                 return;
             }
-            serverUrlField.text = server;
-            _connectTo(server, key, turn, typed);
-        });
-    }
-
-    // The new revision tells the widget to fetch the key.
-    function _connectTo(server, key, turn, typed) {
-        serverLink.connectTo(server, key, function(err, lacking, used) {
-            if (turn !== _turn) {
-                return;
-            }
-            if (err) {
-                _finish(errorTexts.refusal(err, typed), KanteCallout.Kind.Danger);
-                return;
-            }
-            apiKeyField.clear();
-            _lacking = lacking;
-            _check = ConnectionCard.Check.CONNECTED;
-            serverUrlField.text = used;
-            cfg_serverUrl = used;
-            cfg_keyRevision++;
             _isEditing = false;
             _finish(i18n("Connected. Press “OK” to see your photos."), KanteCallout.Kind.Ok);
         });
@@ -232,7 +209,7 @@ SettingsPage {
     }
 
     function _change() {
-        _turn++;
+        connectFlow.drop();
         _isEditing = true;
         _status = "";
         serverUrlField.forceActiveFocus(Qt.TabFocusReason);
@@ -240,9 +217,7 @@ SettingsPage {
 
     // Back to the card; what was typed is forgotten.
     function _cancel() {
-        serverLink.cancel();
-        _turn++;
-        _isConnecting = false;
+        connectFlow.cancel();
         _isEditing = false;
         _status = "";
         _showFields();
