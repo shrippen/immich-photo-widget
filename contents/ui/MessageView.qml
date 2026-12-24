@@ -28,6 +28,8 @@ Item {
     property string problem: Errors.ErrorKind.NONE
     property bool hasPhoto: false
     property bool loading: false
+    // See PhotoFeed.word.
+    property string word
     // See PhotoFeed.lostToNewKey.
     property bool lostToNewKey: false
     // On a ground that is not the theme's: the words get the theme's below them, photo or not.
@@ -152,7 +154,7 @@ Item {
             objectName: "sentence"
             width: parent.width
             text: view.lostToNewKey && Errors.isOutage(view._problem)
-                  ? texts.lostToNewKey() : texts.sentence(view._problem)
+                  ? texts.lostToNewKey() : texts.sentence(view._problem, view.word)
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             visible: view._fitsSentence

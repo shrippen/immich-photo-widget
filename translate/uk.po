@@ -213,6 +213,63 @@ msgstr "Лише фото з ваших альбомів."
 msgid "Photos with certain people."
 msgstr "Фото з певними людьми."
 
+msgid "Themes"
+msgstr "Теми"
+
+msgid "Photos that show what you pick."
+msgstr "Фото, на яких є те, що ви виберете."
+
+msgid "Beach"
+msgstr "Пляж"
+
+msgid "Snow"
+msgstr "Сніг"
+
+msgid "Mountains"
+msgstr "Гори"
+
+msgid "Flowers"
+msgstr "Квіти"
+
+msgid "Animals"
+msgstr "Тварини"
+
+msgid "Food"
+msgstr "Їжа"
+
+msgid "Celebrations"
+msgstr "Свята"
+
+msgid "Or type a word of your own:"
+msgstr "Або введіть власне слово:"
+
+msgid "e.g. bicycle"
+msgstr "наприклад, велосипед"
+
+msgid "Choose at least one theme or type a word."
+msgstr "Виберіть принаймні одну тему або введіть слово."
+
+msgid "No theme chosen"
+msgstr "Тему не вибрано"
+
+msgid "Please choose a theme in the settings."
+msgstr "Виберіть тему в налаштуваннях."
+
+msgid "Themes not possible"
+msgstr "Теми недоступні"
+
+msgid "Your photo server cannot search inside pictures. Please choose another source in the settings."
+msgstr "Ваш фотосервер не вміє шукати за вмістом знімків. Виберіть у налаштуваннях інше джерело."
+
+msgid "Nothing found"
+msgstr "Нічого не знайдено"
+
+msgid "No photos for your themes yet. New photos appear here by themselves."
+msgstr "Поки немає фото за вашими темами. Нові фото з’являться тут самі."
+
+msgid "No photos for “%1” yet. New photos appear here by themselves."
+msgstr "Поки немає фото за запитом «%1». Нові фото з’являться тут самі."
+
 msgid "New photo: %1"
 msgstr "Нове фото: %1"
 

@@ -120,7 +120,7 @@ Item {
                 dailyView._checkedAt = 0;
             }
             // Nothing left in the source, so the photo of today is archived or deleted, too.
-            if (dailyView.feed.error === Errors.ErrorKind.EMPTY) {
+            if (Errors.isNothing(dailyView.feed.error)) {
                 Store.forget(dailyView.widgetId);
             }
             dailyView.update();

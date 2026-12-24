@@ -6,10 +6,10 @@ import "PhotoSource.js" as Source
 
 /**
  * Where the photos come from, as the page "Photos" and the setup show it: the cards, and below
- * them the list of what the chosen source lets choose.
+ * them what the chosen source lets choose.
  *
  *   values ──► SourceCards ─────────────────► picked({ contentSource })
- *        └───► list of the source's Pick ───► picked({ albumId, albumName })
+ *        └───► picker of the source's Pick ─► picked({ albumId, albumName })
  */
 ColumnLayout {
     id: picking
@@ -30,7 +30,8 @@ ColumnLayout {
     // What to ask for while nothing is chosen; "" where there is nothing to choose
     readonly property string ask: ({
         [Source.Kind.ALBUM]: i18n("Choose at least one album."),
-        [Source.Kind.PEOPLE]: i18n("Choose at least one person.")
+        [Source.Kind.PEOPLE]: i18n("Choose at least one person."),
+        [Source.Kind.THEMES]: i18n("Choose at least one theme or type a word.")
     })[_source.kind] || ""
 
     readonly property var _source: Source.row(values.contentSource)
@@ -90,6 +91,19 @@ ColumnLayout {
         }
         onChosen: function(idText, names) {
             picking.picked({ personId: idText, personName: names });
+        }
+    }
+
+    ThemePicker {
+        objectName: "themePicker"
+        wanted: picking._isListed(Source.Pick.THEMES)
+        themes: picking.values.themes || ""
+        word: picking.values.themeWord || ""
+        onChosen: function(themes) {
+            picking.picked({ themes: themes });
+        }
+        onTyped: function(word) {
+            picking.picked({ themeWord: word });
         }
     }
 }

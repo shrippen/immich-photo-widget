@@ -9,6 +9,7 @@ Item {
     property alias hasPhoto: message.hasPhoto
     property alias loading: message.loading
     property alias lostToNewKey: message.lostToNewKey
+    property alias word: message.word
     property alias detail: controls.detail
     property alias cornerRadius: controls.cornerRadius
 

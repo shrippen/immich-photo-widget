@@ -207,6 +207,63 @@ msgstr "自分のアルバムの写真だけ。"
 msgid "Photos with certain people."
 msgstr "特定の人が写っている写真。"
 
+msgid "Themes"
+msgstr "テーマ"
+
+msgid "Photos that show what you pick."
+msgstr "選んだものが写っている写真。"
+
+msgid "Beach"
+msgstr "ビーチ"
+
+msgid "Snow"
+msgstr "雪"
+
+msgid "Mountains"
+msgstr "山"
+
+msgid "Flowers"
+msgstr "花"
+
+msgid "Animals"
+msgstr "動物"
+
+msgid "Food"
+msgstr "食べ物"
+
+msgid "Celebrations"
+msgstr "お祝い"
+
+msgid "Or type a word of your own:"
+msgstr "または好きな言葉を入力："
+
+msgid "e.g. bicycle"
+msgstr "例：自転車"
+
+msgid "Choose at least one theme or type a word."
+msgstr "テーマを 1 つ以上選ぶか、言葉を入力してください。"
+
+msgid "No theme chosen"
+msgstr "テーマが選ばれていません"
+
+msgid "Please choose a theme in the settings."
+msgstr "設定でテーマを選んでください。"
+
+msgid "Themes not possible"
+msgstr "テーマは使えません"
+
+msgid "Your photo server cannot search inside pictures. Please choose another source in the settings."
+msgstr "お使いの写真サーバーは画像の中身を検索できません。設定で別の表示元を選んでください。"
+
+msgid "Nothing found"
+msgstr "見つかりません"
+
+msgid "No photos for your themes yet. New photos appear here by themselves."
+msgstr "テーマに合う写真はまだありません。新しい写真は自動でここに表示されます。"
+
+msgid "No photos for “%1” yet. New photos appear here by themselves."
+msgstr "「%1」の写真はまだありません。新しい写真は自動でここに表示されます。"
+
 msgid "New photo: %1"
 msgstr "新しい写真: %1"
 

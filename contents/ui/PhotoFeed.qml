@@ -41,6 +41,8 @@ QtObject {
     readonly property bool allHidden: !loading && _list.length > 0 && photos.length === 0
     // The source the photos are of; it lags behind chosenSource until the list is emptied.
     property string listSource: ""
+    // The word of one's own that is searched for, "" without one
+    readonly property string word: Source.wordOf(ids)
     property bool loading: false
     property string error: Errors.ErrorKind.NONE
     // Why no photo can be shown although the list is there. Only the fader knows: it sets it.
@@ -543,7 +545,7 @@ QtObject {
 
     function _replace(batch, current) {
         if (batch.length === 0) {
-            error = Errors.ErrorKind.EMPTY;
+            error = Source.row(kind).empty;
             _keeper.release(widgetId);
             _all = [];
             _again = function() { _restart(null); };

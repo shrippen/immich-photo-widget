@@ -210,6 +210,63 @@ msgstr "Nur Fotos aus deinen Alben."
 msgid "Photos with certain people."
 msgstr "Fotos mit bestimmten Menschen."
 
+msgid "Themes"
+msgstr "Themen"
+
+msgid "Photos that show what you pick."
+msgstr "Fotos, die zeigen, was du wählst."
+
+msgid "Beach"
+msgstr "Strand"
+
+msgid "Snow"
+msgstr "Schnee"
+
+msgid "Mountains"
+msgstr "Berge"
+
+msgid "Flowers"
+msgstr "Blumen"
+
+msgid "Animals"
+msgstr "Tiere"
+
+msgid "Food"
+msgstr "Essen"
+
+msgid "Celebrations"
+msgstr "Feste"
+
+msgid "Or type a word of your own:"
+msgstr "Oder gib ein eigenes Wort ein:"
+
+msgid "e.g. bicycle"
+msgstr "z. B. Fahrrad"
+
+msgid "Choose at least one theme or type a word."
+msgstr "Wähle mindestens ein Thema oder gib ein Wort ein."
+
+msgid "No theme chosen"
+msgstr "Kein Thema gewählt"
+
+msgid "Please choose a theme in the settings."
+msgstr "Bitte wähle in den Einstellungen ein Thema."
+
+msgid "Themes not possible"
+msgstr "Themen nicht möglich"
+
+msgid "Your photo server cannot search inside pictures. Please choose another source in the settings."
+msgstr "Dein Fotoserver kann nicht in Bildern suchen. Bitte wähle in den Einstellungen eine andere Quelle."
+
+msgid "Nothing found"
+msgstr "Nichts gefunden"
+
+msgid "No photos for your themes yet. New photos appear here by themselves."
+msgstr "Noch keine Fotos zu deinen Themen. Neue Fotos erscheinen hier von selbst."
+
+msgid "No photos for “%1” yet. New photos appear here by themselves."
+msgstr "Noch keine Fotos zu „%1“. Neue Fotos erscheinen hier von selbst."
+
 msgid "New photo: %1"
 msgstr "Neues Foto: %1"
 

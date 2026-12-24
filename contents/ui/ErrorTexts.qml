@@ -126,6 +126,36 @@ QtObject {
             setup: _asRefusal,
             needsSettings: true
         },
+        [Errors.ErrorKind.NO_THEME]: {
+            title: i18n("No theme chosen"),
+            icon: "edit-find",
+            text: i18n("Please choose a theme in the settings."),
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: true
+        },
+        [Errors.ErrorKind.NO_SEARCH]: {
+            title: i18n("Themes not possible"),
+            icon: "edit-find",
+            text: i18n("Your photo server cannot search inside pictures. Please choose another source in the settings."),
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: true
+        },
+        [Errors.ErrorKind.NO_MATCH]: {
+            title: i18n("Nothing found"),
+            icon: "edit-find",
+            text: i18n("No photos for your themes yet. New photos appear here by themselves."),
+            sentence: _asText,
+            settings: _asText,
+            list: _asText,
+            setup: _asRefusal,
+            needsSettings: false
+        },
         [Errors.ErrorKind.EMPTY]: {
             title: i18n("No photos yet"),
             icon: "image-x-generic",
@@ -200,7 +230,11 @@ QtObject {
         return _rows[kind].icon;
     }
 
-    function sentence(kind) {
+    // word: the own word of "Themes", which is named where nothing fits it
+    function sentence(kind, word = "") {
+        if (kind === Errors.ErrorKind.NO_MATCH && word !== "") {
+            return i18n("No photos for “%1” yet. New photos appear here by themselves.", word);
+        }
         return _rows[kind].sentence || text(kind);
     }
 

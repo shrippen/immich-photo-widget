@@ -13,7 +13,7 @@ SetupStep {
     required property var link
     property string serverUrl
     property int revision
-    // { contentSource, albumId, albumName, personId, personName }
+    // The settings of Source.valuesOf()
     property var choice: ({})
     property var lacking: []
 

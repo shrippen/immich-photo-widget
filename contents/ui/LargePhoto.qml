@@ -252,6 +252,7 @@ FocusScope {
         problem: large.widgetState.error
         hasPhoto: large.actions.hasPhoto && large.feed.photos.length > 0
         loading: large.widgetState.status === WidgetState.Status.LOADING
+        word: large.feed.word || ""
         isBacked: true
         lostToNewKey: large.feed.lostToNewKey === true
         lift: large.isAwake ? large.height - bar.y : 0

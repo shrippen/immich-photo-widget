@@ -126,7 +126,9 @@ function _sendOnce(request, read, callback) {
             request.ended(String(xhr.responseURL));
         }
         if (xhr.status < HTTP_OK_FIRST || xhr.status > HTTP_OK_LAST) {
-            callback(_httpError(xhr.status), null);
+            // A request may say more about its refusal.
+            const refused = _httpError(xhr.status);
+            callback(request.explain ? request.explain(xhr, refused) : refused, null);
             return;
         }
 
@@ -144,8 +146,15 @@ function _sendOnce(request, read, callback) {
 }
 
 function _json(server, key, path, body, callback) {
-    const request = { server: server, key: key, path: path, body: body, accept: "application/json" };
-    _send(request, function(xhr) { return JSON.parse(xhr.responseText); }, callback);
+    _send(_jsonRequest(server, key, path, body), _parsed, callback);
+}
+
+function _jsonRequest(server, key, path, body) {
+    return { server: server, key: key, path: path, body: body, accept: "application/json" };
+}
+
+function _parsed(xhr) {
+    return JSON.parse(xhr.responseText);
 }
 
 // Asks for the key's own record: the server's ping would answer without a key, too.
@@ -219,6 +228,37 @@ function searchPage(server, key, filter, size, next, callback) {
 
 function searchRandom(server, key, filter, size, callback) {
     _json(server, key, "search/random", _photoQuery(filter, size), callback);
+}
+
+// Immich's answer, with status 400, while searching by picture content is switched off
+const SEARCH_OFF = "Smart search is not enabled";
+
+function _explainSearch(xhr, err) {
+    if (err.status !== HTTP_BAD_REQUEST || !String(xhr.responseText).includes(SEARCH_OFF)) {
+        return err;
+    }
+    return { kind: Errors.ErrorKind.NO_SEARCH, detail: "smart search off" };
+}
+
+// The `size` photos which show filter.query best, e.g. { query: "snow", language: "en" }. Immich
+// ranks every photo, so there is always a next page, which is not asked for.
+// callback(error, { photos, next: null or { page } }); NO_SEARCH: the server cannot search so.
+function searchSmart(server, key, filter, size, callback) {
+    const request = _jsonRequest(server, key, "search/smart", _photoQuery(filter, size));
+    request.explain = _explainSearch;
+    _send(request, _parsed, function(err, data) {
+        // Still 404 after the ping: the server has no such search.
+        if (err && err.status === HTTP_NOT_FOUND && err.kind === Errors.ErrorKind.GONE) {
+            callback({ kind: Errors.ErrorKind.NO_SEARCH, detail: err.detail }, null);
+            return;
+        }
+        if (err) {
+            callback(err, null);
+            return;
+        }
+        const found = data.assets;
+        callback(null, { photos: found.items, next: found.nextPage ? { page: Number(found.nextPage) } : null });
+    });
 }
 
 // The photos of an album as the server lists them, or null from v3 on, where the search has them.

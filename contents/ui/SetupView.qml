@@ -52,7 +52,7 @@ Rectangle {
     readonly property bool _isKept: settings.keyRevision > 0 && _link.cleanUrl(settings.serverUrl) === _server
     readonly property var _source: Source.row(_shown.contentSource)
     readonly property bool _lacksRight: _lacking.includes(_source.right)
-    readonly property bool _hasChosen: _source.pick.length === 0
+    readonly property bool _hasChosen: _source.pick.settings.length === 0
                                        || Source.chosen(_source.kind, _shown).length > 0
     readonly property bool _canGoOn: {
         if (_isBusy || !page.item) {

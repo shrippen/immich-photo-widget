@@ -32,7 +32,9 @@ PhotosCase {
             { tag: "favorites", pickers: "" },
             { tag: "random", pickers: "" },
             { tag: "album", pickers: "No albums selected" },
-            { tag: "people", pickers: "No people selected" }
+            { tag: "people", pickers: "No people selected" },
+            // Its tiles are fixed: tst_themePicker.qml
+            { tag: "themes", pickers: "" }
         ];
     }
 
@@ -75,8 +77,8 @@ PhotosCase {
             { tag: "right", from: "favorites", key: Qt.Key_Right, to: "random" },
             { tag: "down", from: "favorites", key: Qt.Key_Down, to: "random" },
             { tag: "left", from: "favorites", key: Qt.Key_Left, to: "recent" },
-            { tag: "up over the start", from: "recent", key: Qt.Key_Up, to: "people" },
-            { tag: "right over the end", from: "people", key: Qt.Key_Right, to: "recent" }
+            { tag: "up over the start", from: "recent", key: Qt.Key_Up, to: "themes" },
+            { tag: "right over the end", from: "themes", key: Qt.Key_Right, to: "recent" }
         ];
     }
 

@@ -210,6 +210,63 @@ msgstr "Vain kuvat albumeistasi."
 msgid "Photos with certain people."
 msgstr "Kuvat, joissa on tiettyjä ihmisiä."
 
+msgid "Themes"
+msgstr "Teemat"
+
+msgid "Photos that show what you pick."
+msgstr "Kuvat, joissa näkyy valitsemasi."
+
+msgid "Beach"
+msgstr "Ranta"
+
+msgid "Snow"
+msgstr "Lumi"
+
+msgid "Mountains"
+msgstr "Vuoret"
+
+msgid "Flowers"
+msgstr "Kukat"
+
+msgid "Animals"
+msgstr "Eläimet"
+
+msgid "Food"
+msgstr "Ruoka"
+
+msgid "Celebrations"
+msgstr "Juhlat"
+
+msgid "Or type a word of your own:"
+msgstr "Tai kirjoita oma sana:"
+
+msgid "e.g. bicycle"
+msgstr "esim. polkupyörä"
+
+msgid "Choose at least one theme or type a word."
+msgstr "Valitse vähintään yksi teema tai kirjoita sana."
+
+msgid "No theme chosen"
+msgstr "Teemaa ei ole valittu"
+
+msgid "Please choose a theme in the settings."
+msgstr "Valitse teema asetuksissa."
+
+msgid "Themes not possible"
+msgstr "Teemat eivät ole käytettävissä"
+
+msgid "Your photo server cannot search inside pictures. Please choose another source in the settings."
+msgstr "Kuvapalvelimesi ei osaa etsiä kuvien sisällöstä. Valitse asetuksissa toinen lähde."
+
+msgid "Nothing found"
+msgstr "Mitään ei löytynyt"
+
+msgid "No photos for your themes yet. New photos appear here by themselves."
+msgstr "Teemoihisi ei ole vielä kuvia. Uudet kuvat ilmestyvät tähän itsestään."
+
+msgid "No photos for “%1” yet. New photos appear here by themselves."
+msgstr "Sanalle ”%1” ei ole vielä kuvia. Uudet kuvat ilmestyvät tähän itsestään."
+
 msgid "New photo: %1"
 msgstr "Uusi kuva: %1"
 

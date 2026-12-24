@@ -66,6 +66,7 @@ TestCase {
         const keyRefused = "The photo server does not accept the API key. Please connect again in the settings.";
         const lacking = "The API key may not show these photos. The settings list the permissions it needs.";
         const notConnected = "Connect to your photo server in the settings to see your photos here.";
+        const noSearch = "Your photo server cannot search inside pictures. Please choose another source in the settings.";
         const locked = "The KDE wallet with the API key is locked. Please unlock it and try again.";
         const unencrypted = "The photo server can only be reached unencrypted. If you want that anyway, type this address: there";
 
@@ -101,6 +102,12 @@ TestCase {
                  "Please choose an album in the settings.", { needsSettings: true }),
             said("noPerson", Kind.NO_PERSON, "No person chosen", "user-identity",
                  "Please choose a person in the settings.", { needsSettings: true }),
+            said("noTheme", Kind.NO_THEME, "No theme chosen", "edit-find",
+                 "Please choose a theme in the settings.", { needsSettings: true }),
+            said("noSearch", Kind.NO_SEARCH, "Themes not possible", "edit-find",
+                 noSearch, { needsSettings: true }),
+            said("noMatch", Kind.NO_MATCH, "Nothing found", "edit-find",
+                 "No photos for your themes yet. New photos appear here by themselves.", {}),
             said("empty", Kind.EMPTY, "No photos yet", "image-x-generic",
                  "New photos appear here by themselves.", {}),
             said("allHidden", Kind.ALL_HIDDEN, "All photos hidden", "view-hidden",
@@ -140,6 +147,14 @@ TestCase {
         const view = createTemporaryObject(views, test, { settings: createTemporaryObject(configs, test) });
         view._keyTaken({ kind: data.kind, address: "there" });
         compare(view._problem, data.setup);
+    }
+
+    // The own word is named, the other kinds do not care.
+    function test_word() {
+        const words = createTemporaryObject(texts, test);
+        compare(words.sentence(Errors.ErrorKind.NO_MATCH, "Oldtimer"),
+                "No photos for “Oldtimer” yet. New photos appear here by themselves.");
+        compare(words.sentence(Errors.ErrorKind.EMPTY, "Oldtimer"), "New photos appear here by themselves.");
     }
 
     function test_lostToNewKey() {
