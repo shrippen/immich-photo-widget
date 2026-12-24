@@ -406,4 +406,22 @@ FeedCase {
         compare(keptIds("recent"), "");
         compare(Store.photos("https://nas recent").length, 1);
     }
+
+    // No address any more: its photos go, unless another widget still shows them.
+    function test_addressCleared_data() {
+        return [{ tag: "alone" }, { tag: "shared" }];
+    }
+
+    function test_addressCleared(data) {
+        setWidget();
+        seen(2);
+        if (data.tag === "shared") {
+            Store.claim(widget + "b", server + " favorites", Date.now());
+        }
+        const feed = newFeed();
+        tryVerify(function() { return feed.photos.length > 0; });
+        feed.serverUrl = "";
+        tryCompare(feed, "error", Errors.ErrorKind.NOT_CONNECTED);
+        compare(Store.photos(server + " favorites").length, data.tag === "shared" ? 2 : 0);
+    }
 }

@@ -86,6 +86,13 @@ QtObject {
         _isFull = false;
     }
 
+    function release(widget) {
+        _write();
+        Store.release(widget, Date.now());
+        _source = "";
+        _known = {};
+    }
+
     // A photo is on screen. True for a kept copy, which says nothing about the server.
     // photo: see PhotoStore.keep
     function show(photo) {

@@ -110,6 +110,14 @@ function claim(widget, source, now) {
     });
 }
 
+// The widget shows nothing any more, e.g. after its address was cleared.
+function release(widget, now) {
+    _run(function(tx) {
+        tx.executeSql("DELETE FROM photo_user WHERE widget = ?", [widget]);
+        _sweep(tx, now);
+    });
+}
+
 // A new photo, or one another widget of the source has kept: what is null stays as it was.
 // photo: { widget, source, server, id, uri, info (or null), favorite (or null) }
 // { outcome: Outcome, dropped: ids of this source that had to leave }

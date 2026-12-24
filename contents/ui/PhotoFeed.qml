@@ -179,14 +179,20 @@ QtObject {
         _keeper.standIn = null;
         // After the photos: whoever finds the new source finds none of the old ones.
         listSource = chosenSource;
-        // Also without a key: another address empties what was kept of the old one.
-        if (serverUrl !== "") {
-            _keeper.claim(widgetId, listSource);
-            _keeper.forget(listSource, Array.from(hidden));
-        }
+        _claimKept();
         if (error === Errors.ErrorKind.NONE) {
             _restart(null);
         }
+    }
+
+    // Also without a key: another or no address empties what was kept of the old one.
+    function _claimKept() {
+        if (serverUrl === "") {
+            _keeper.release(widgetId);
+            return;
+        }
+        _keeper.claim(widgetId, listSource);
+        _keeper.forget(listSource, Array.from(hidden));
     }
 
     // A photo lost the connection too: its next return may bring the list forward again.
