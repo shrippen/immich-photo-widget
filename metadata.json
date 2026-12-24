@@ -21,7 +21,7 @@
         "Description[nb]": "Viser bilder fra Immich-serveren din på skrivebordet",
         "Description[sv]": "Visar foton från din Immich-server på skrivbordet",
         "Description[zh_CN]": "在桌面上显示 Immich 服务器中的照片",
-        "Icon": "image-x-generic",
+        "Icon": "/icons/widget.svg",
         "Id": "io.github.shrippen.immich-photo-widget",
         "License": "GPL-2.0-or-later",
         "Name": "Immich Photo Widget",

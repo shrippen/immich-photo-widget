@@ -66,6 +66,7 @@ TestCase {
 
         const code = request.responseText
             .replace(/Plasmoid\.backgroundHints:[^\n]*\n[^\n]*\n/, "")
+            .replace(/Plasmoid\.icon:[^\n]*\n/, "")
             .replace(/Plasmoid\.contextualActions:[^\n]*\n/, "")
             .replace("PlasmoidItem {", "PlasmoidItem { property alias spiedActions: photoActions; "
                      + "property alias spiedMenu: photoMenu; property alias spiedLarge: largeWindow");
