@@ -205,6 +205,9 @@ ColumnLayout {
     ColumnLayout {
         objectName: "choices"
         Layout.fillWidth: true
+        // Plasma's window puts the page right against its edges.
+        Layout.leftMargin: Kirigami.Units.largeSpacing
+        Layout.rightMargin: Kirigami.Units.largeSpacing
         visible: !page._isSettingUp
         spacing: Kirigami.Units.largeSpacing
 
