@@ -175,8 +175,9 @@ FeedCase {
         const feed = makeFeed();
         const fader = makeFader(feed, 200, 250);
         fader.framingWait = 60000;
-        change("fail=500&only=tall-broken&once=1");
-        // The look-up is asked first and takes the failure; the picture comes afterwards.
+        // The picture's request may reach the server first: held back until the look-up took the
+        // failure, which ends the hold.
+        change("fail=500&only=tall-broken&once=1&hold=assets/tall-broken/");
         feed.askAbout("tall-broken");
         fader.show("tall-broken");
         tryCompare(fader, "shownId", "tall-broken");
