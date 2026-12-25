@@ -360,7 +360,8 @@ QtObject {
     }
 
     // callback(error, dataUri), held back until the server has said whether the photo may still be
-    // shown. Only a clear no counts: another answer, or none in time, shows it.
+    // shown. Only a clear no counts: another answer, or none in time, shows it. It is always called,
+    // once: the views drop what they no longer wait for.
     function _ifShown(assetId, callback) {
         const run = _run;
         let picture = null;
@@ -372,6 +373,8 @@ QtObject {
             isShown = mayShow;
             if (!mayShow) {
                 feed.drop(assetId);
+                // Still waited for where the list without it has not moved the view on.
+                callback({ kind: Errors.ErrorKind.GONE, isDropped: true }, "");
             } else if (picture !== null) {
                 callback(picture.err, picture.dataUri);
             }
