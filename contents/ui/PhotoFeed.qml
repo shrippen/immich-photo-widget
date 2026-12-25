@@ -2,6 +2,7 @@ import QtQuick
 
 import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
+import "Period.js" as Period
 import "PhotoSource.js" as Source
 import "SourceMix.js" as Mix
 
@@ -39,6 +40,8 @@ QtObject {
     property bool isUnwatched: false
     // Tells the kept photos of several widgets apart.
     property string widgetId: ""
+    // How long a photo of a mix waits to hear whether it may still be shown, in ms
+    property int checkWait: 3000
 
     // What came of it
     readonly property var photos: _unhidden(_list)
@@ -113,6 +116,9 @@ QtObject {
     property bool _isRefreshDue: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
+    // The next round of a mix, asked for a moment later: its front ids, and the run it is of
+    property var _front: []
+    property int _roundRun: 0
 
     // Names what to show, e.g. "https://photos.example.org album 1a2b"
     readonly property string chosenSource: [serverUrl, kind].concat(ids, _limits).join(" ")
@@ -314,7 +320,11 @@ QtObject {
             if (_stale) {
                 Mix.renew(_source);
             }
-            _load(_source, function(batch) { feed._nextRound(batch, front); });
+            // Later: a mix may answer at once, while "photos" is still being worked out.
+            loading = true;
+            _front = front;
+            _roundRun = _run;
+            Qt.callLater(_loadRound);
             return;
         }
         // Random photos never end by themselves.
@@ -327,11 +337,56 @@ QtObject {
         }
     }
 
+    function _loadRound() {
+        // Started over meanwhile
+        if (_roundRun !== _run) {
+            return;
+        }
+        const front = _front;
+        _load(_source, function(batch) { feed._nextRound(batch, front); });
+    }
+
     // From the server, or the kept one where that is away. callback(error, dataUri, thumbhash): the
-    // hash is noted now, a list may name another before the picture shows.
+    // hash is noted now, a list may name another before the picture shows. In a mix, and for a new
+    // one, never for a photo the server no longer shows: that one is taken out, see drop().
     function loadPhoto(assetId, callback) {
         const thumbhash = _records.thumbhash(assetId);
-        _standIn.loadPhoto(assetId, function(err, dataUri) { callback(err, dataUri, thumbhash); });
+        const show = function(err, dataUri) { callback(err, dataUri, thumbhash); };
+        // Kept photos stand in: there is no server to ask. A single source lists anew often, but
+        // what is new may come in between without being listed.
+        const isAsked = _source !== null && _keeper.standIn === null
+                        && (Mix.isMix(_source) || _news.newOnes().includes(assetId));
+        _standIn.loadPhoto(assetId, isAsked ? _ifShown(assetId, show) : show);
+    }
+
+    // callback(error, dataUri), held back until the server has said whether the photo may still be
+    // shown. Only a clear no counts: another answer, or none in time, shows it. It is always called,
+    // once: the views drop what they no longer wait for.
+    function _ifShown(assetId, callback) {
+        const run = _run;
+        let picture = null;
+        let isShown = null;
+        const settle = function(mayShow) {
+            if (isShown !== null || run !== feed._run) {
+                return;
+            }
+            isShown = mayShow;
+            if (!mayShow) {
+                feed.drop(assetId);
+                // Still waited for where the list without it has not moved the view on.
+                callback({ kind: Errors.ErrorKind.GONE, isDropped: true }, "");
+            } else if (picture !== null) {
+                callback(picture.err, picture.dataUri);
+            }
+        };
+        checkPhoto(assetId, function(err) { settle(!err || err.kind !== Errors.ErrorKind.GONE); });
+        _deadline.later(checkWait, function() { settle(true); });
+        return function(err, dataUri) {
+            picture = { err: err, dataUri: dataUri };
+            if (isShown) {
+                callback(err, dataUri);
+            }
+        };
     }
 
     // Whether kept photos stand in for the list: nothing to make a lasting choice from.
@@ -472,6 +527,9 @@ QtObject {
         return _news.newOnes(hidden);
     }
 
+    // How many other photos come before the same new one returns
+    readonly property int apart: _news.apart
+
     // The new photo to show before the list goes on, "" for none; not one of `barred`. None
     // while the kept photos stand in.
     function interlude(barred) {
@@ -599,6 +657,10 @@ QtObject {
         // the photo on screen kept in front of it.
         const listed = (_batches > 1 ? _all : batch).map(function(p) { return p.id; });
         const isWhole = Mix.isComplete(source) && !_trimmed;
+        // What a whole list does not name is not shown in between either.
+        if (isWhole && !Period.isLimited(period, inSeason)) {
+            _news.keepOnly(listed);
+        }
         const part = source.random ? PhotoStandIn.Chance : PhotoStandIn.Part;
         _standIn.checkList(listed, isWhole ? PhotoStandIn.Whole : part);
     }

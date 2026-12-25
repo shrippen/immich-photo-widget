@@ -9,7 +9,15 @@
 //   large         [..rest][batch]  the next batch when through, after the last from the start
 //   small, in batches              large until the last one is there, then one list
 //
-// A list held whole is read anew beside it, a few batches a round, and replaced when done.
+// A list read to its end is read anew beside it, a few batches a round, and replaced when done.
+// A larger one comes anew by itself with its next pass.
+//
+// A reading, the first one or one beside the list, is never begun again or emptied before its
+// end: whatever asks for the list anew meanwhile gets one more reading after it. The first one
+// takes what the rounds are short of, no more.
+//
+// The list need only be about fresh: whether a photo may still be shown is asked when its turn
+// comes, see PhotoFeed.
 
 // A source with more photos than this is not held as one list.
 const WHOLE_MAX = 1000;
@@ -42,7 +50,7 @@ function make(kind, settings) {
         pass: [],
         // Random batches in a row which brought nothing new
         dry: 0,
-        // The list being read anew beside this one, and whether another reading is due after it
+        // The list being read anew beside this one, and whether another reading is due
         reader: null,
         isDue: false,
         // Batches read beside the list in this round
@@ -50,7 +58,6 @@ function make(kind, settings) {
         // The stock is all there is of the source
         isRead: false,
         remembered: [],
-        isStale: false,
         isBusy: false,
         // Took so long that a round went without it
         isSlow: false,
@@ -144,7 +151,7 @@ function _hold(pool, photos, isRead) {
 // All batches brought as one list, what was not shown yet at its end.
 function _holdAll(pool, photos) {
     let unshown = pool.stock.slice(pool.at);
-    // Random ones of before a refresh may be gone.
+    // Random ones of an earlier reading may be gone.
     if (pool.source.random) {
         unshown = unshown.filter(function(p) { return pool.pass.some(function(q) { return q.id === p.id; }); });
     }
@@ -161,7 +168,11 @@ function _holdAll(pool, photos) {
 function _takeNumber(pool, photos) {
     const source = pool.source;
     const isAll = source.random ? photos.length < source.settings.count : photos.length > 0;
-    _hold(pool, photos, isAll || !Source.hasMore(source));
+    const isRead = isAll || !Source.hasMore(source);
+    if (!isRead) {
+        pool.pass = null;
+    }
+    _hold(pool, photos, isRead);
 }
 
 function _take(pool, photos) {
@@ -216,11 +227,8 @@ function cancel(pool) {
     if (pool.source !== null) {
         Source.cancel(pool.source);
     }
-    // A reading beside the list begins anew.
     if (pool.reader !== null) {
-        Source.cancel(pool.reader.source);
-        pool.reader = null;
-        pool.isDue = true;
+        cancel(pool.reader);
     }
 }
 
@@ -270,16 +278,15 @@ function _readOn(pool, callback) {
         return;
     }
     pool.reads++;
-    _request(pool, reader.source, function(err, photos) {
+    // After an error the same batch is asked for again.
+    fetch(reader, function(err) {
         if (err) {
-            pool.reader = null;
             callback(err);
             return;
         }
-        _take(reader, photos);
         // A list held whole is so again before it takes the place.
         const isMore = !reader.isRead && reader.pass !== null && reader.pass.length > 0;
-        if (pool.isRead && isMore && reader.batches < READS_MAX) {
+        if (isMore && reader.batches < READS_MAX) {
             _readOn(pool, callback);
             return;
         }
@@ -289,54 +296,43 @@ function _readOn(pool, callback) {
     });
 }
 
-function _startReading(pool) {
-    pool.reader = make(pool.kind, pool.settings);
-    _use(pool.reader, _open(pool.reader));
-    pool.isDue = false;
+// Too large to hold, and all of it has come in one answer, e.g. an album up to Immich v2: read
+// anew, the walk goes on behind the photo given last. One read in several batches begins anew
+// after its last, else what is left of that one would not be shown.
+function _isWholeAtOnce(pool) {
+    return !pool.isRead && pool.batches === 1 && pool.source !== null && !Source.hasMore(pool.source);
 }
 
-// Whether a reading beside the list goes on, or is due.
+// Whether a reading beside the list goes on, or is due and may begin.
 function isReading(pool) {
-    return pool.reader !== null || pool.isDue && pool.isRead;
+    return pool.reader !== null || pool.isDue && (pool.isRead || _isWholeAtOnce(pool));
 }
 
-// Goes on reading beside the list. callback(error)
+// Whether that reading has brought a batch: then no round need wait for it.
+function goesOn(pool) {
+    return pool.reader !== null && pool.reader.batches > 0;
+}
+
+// Goes on with it. callback(error)
 function resume(pool, callback) {
     if (pool.reader === null) {
-        _startReading(pool);
+        pool.reader = make(pool.kind, pool.settings);
+        pool.isDue = false;
     }
     _readOn(pool, callback);
 }
 
-// Asks for the list anew, by the rule of a source on its own. callback(error); the stock stays
-// after one.
-function renew(pool, callback) {
-    if (pool.source === null) {
-        callback(null);
-        return;
+// A list under way is not read anew yet: what came new is looked for at once.
+function lookForNew(pool) {
+    if (!pool.isRead && pool.source !== null) {
+        Source.lookForNew(pool.source);
     }
-    // One reading at a time: another one follows it.
-    if (pool.reader !== null) {
-        pool.isDue = true;
-        _readOn(pool, callback);
-        return;
-    }
-    // Under way through more than one batch, the list comes anew after its last; what was read
-    // before now is read again once all is there.
-    if (!pool.isRead && Source.isUnderWay(pool.source, pool.batches)) {
-        // Random batches are new each time: what counts is what is read from now on.
-        if (pool.source.random && pool.pass !== null) {
-            pool.pass = [];
-            pool.dry = 0;
-        } else {
-            pool.isDue = true;
-        }
-        // The round has what came new.
-        Source.lookForNew(pool.source, function() { callback(null); });
-        return;
-    }
-    _startReading(pool);
-    _readOn(pool, callback);
+}
+
+// The list is asked for anew, see above.
+function renew(pool) {
+    // Without a batch nothing was read which could be old.
+    pool.isDue = pool.batches > 0;
 }
 
 // After a request: what to make of its error.
@@ -354,6 +350,8 @@ function settle(pool, err) {
         pool.at = 0;
         pool.isRead = false;
         pool.isDue = false;
+        pool.batches = 0;
+        pool.reader = null;
         pool.source = null;
     }
 }

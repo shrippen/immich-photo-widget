@@ -33,9 +33,16 @@ QtObject {
         photoError = "";
     }
 
+    // The ids which count as new
+    property var fresh: []
+    // This one cannot be had for now.
+    property string away: ""
+
     function newOnes() {
-        return [];
+        return fresh;
     }
+
+    property int apart: 12
 
     // Comes in between once.
     property string between: ""
@@ -77,6 +84,10 @@ QtObject {
 
     function loadPhoto(id, callback) {
         asked = asked.concat([id]);
+        if (id === away) {
+            callback({ kind: Errors.ErrorKind.UNREACHABLE });
+            return;
+        }
         API.loadPhoto(server, key, id, callback);
     }
 

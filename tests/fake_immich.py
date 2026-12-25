@@ -60,7 +60,8 @@ CHANGES = {}
 # `taken=own:2026-12-20,daughters:2015-01-01` gives photos these days, all others are of TAKEN.
 # The searches keep to takenAfter and takenBefore, and `order: "asc"` lists the oldest first.
 # `many=200` has so many photos before ASSETS, many-0000 the newest.
-# `extra=five:5` adds an album "five" of five photos, newer than all of `many`.
+# `extra=five:5` adds an album "five" of five photos, newer than all of `many`. `together=five`
+# shares it.
 
 # `uploaded=own:2026-12-20` says when photos came to the server, all others did at TAKEN; the search
 # keeps to createdAfter. `nonews=1` fails such a search alone, `nonews=hold` keeps it until the next
@@ -96,7 +97,7 @@ MARKED = {}
 REQUESTS = []
 # For the tests alone.
 TEST_PATHS = ("requests", "change", "source", "database")
-# [path, body] of every search: GET /v4/api/requests?bodies=1
+# [path, body] of every search: GET /v4/api/requests?bodies=1, their number: ?searched=1
 SEARCHED = []
 # The photos a smart search ranks first, by its query
 BEST = {"snow": ["other-album"]}
@@ -246,7 +247,9 @@ def own_albums():
                   "albumThumbnailAssetId": f"cover-{n:03}"}, False) for n in range(int(CHANGES["albums"]))]
     return [({"id": "shared", "albumName": "shared", "assetCount": 2, "albumThumbnailAssetId": "own"},
              "unshared" not in CHANGES),
-            ({"id": "second", "albumName": "second", "assetCount": 1, "albumThumbnailAssetId": None}, False)]
+            ({"id": "second", "albumName": "second", "assetCount": 1, "albumThumbnailAssetId": None}, False),
+            *(({"id": name, "albumName": name, "assetCount": 1, "albumThumbnailAssetId": None}, True)
+              for name in CHANGES.get("together", "").split(",") if name)]
 
 
 def sharing(is_shared, version):
@@ -484,6 +487,8 @@ class Handler(BaseHTTPRequestHandler):
     def for_tests(self, path, query):
         """What a test asks of the server itself; these never fail."""
         if path == "requests":
+            if "searched" in query:
+                return self.answer(len(SEARCHED))
             return self.answer(SEARCHED if "bodies" in query else (REQUESTS, KEYED)["keys" in query])
         if path == "change":
             CHANGES.clear()

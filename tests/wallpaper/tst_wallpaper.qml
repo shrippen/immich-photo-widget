@@ -564,4 +564,48 @@ TestCase {
         item(p, "cancelChange").clicked();
         compare(p.cfg_contentSource, "recent");
     }
+
+    // ---- A new photo of a shared album, in between ----
+
+    // "shared-0045" came to the server just now.
+    function between(changes) {
+        change("extra=shared:62&uploaded=shared-0045:" + new Date().toISOString().slice(0, 10));
+        const w = connected(Object.assign({ contentSource: "album", albumId: "shared",
+                                            useAllPhotos: true }, changes || {}));
+        tryVerify(function() { return shows(w); });
+        const actions = w.view._photos.actions;
+        for (let n = 0; actions.anchorId === ""; n++) {
+            verify(n < 30);
+            const before = actions.photoId;
+            actions.next();
+            tryVerify(function() { return actions.photoId !== before; });
+        }
+        compare(actions.photoId, "shared-0045");
+        return w;
+    }
+
+    // It can be hidden like any other, and comes back with the rest.
+    function test_hideBetween() {
+        const w = between();
+        verify(!w.view._actions.isPair);
+        action(w, "Don't show this photo again").trigger();
+        compare(JSON.stringify(w.settings.hiddenPhotos), JSON.stringify(["shared-0045"]));
+        tryVerify(function() {
+            return w.view._actions.photoId !== "" && w.view._actions.photoId !== "shared-0045";
+        });
+
+        action(w, "Show hidden photos again").trigger();
+        compare(w.settings.hiddenPhotos.length, 0);
+        verify(action(w, "Don't show this photo again").visible);
+    }
+
+    // Its sticker goes with date and place.
+    function test_newSticker() {
+        const w = between({ showDateAndPlace: true });
+        const sticker = findChild(w.view, "newSticker");
+        tryVerify(function() { return sticker.visible; });
+
+        w.settings.showDateAndPlace = false;
+        verify(!sticker.visible);
+    }
 }

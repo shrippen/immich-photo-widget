@@ -117,7 +117,8 @@ FeedServerCase {
 
     // A count is filled from the years there are, also where only one has photos.
     function test_count() {
-        change("many=12&taken=" + dated(12, 0));
+        // From yesterday on: the server dates at noon, which may be still to come today.
+        change("many=12&taken=" + dated(12, 1));
         const list = loaded({ inSeason: true, count: 10 });
         compare(list.photos.length, 10);
         compare(list.photos[0].id, "many-0000");

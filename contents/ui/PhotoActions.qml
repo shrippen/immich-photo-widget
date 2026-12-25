@@ -35,6 +35,8 @@ QtObject {
     // view, where it is clear which one is meant.
     readonly property string partnerId: hasPhoto && view.partnerId || ""
     readonly property bool isPair: partnerId !== ""
+    // See SlideshowView.anchorId
+    readonly property string anchorId: hasPhoto && view.anchorId || ""
     readonly property var partnerInfo: feed.info(partnerId)
     readonly property bool isFavorite: feed.isFavorite(photoId)
     // Date, place and people of the photo on screen, or null.
@@ -111,7 +113,7 @@ QtObject {
     function undo() {
         const id = _lastHidden;
         settings.hiddenPhotos = Array.from(settings.hiddenPhotos).filter(function(h) { return h !== id; });
-        view.showPhoto(id);
+        view.bringBack(id);
     }
 
     function showHidden() {

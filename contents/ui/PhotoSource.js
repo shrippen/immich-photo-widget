@@ -515,7 +515,8 @@ function _readStream(source, stream, callback) {
     });
 }
 
-// One small search, in one shared album whose list did not come with it. A failure changes nothing.
+// A small search in each shared album whose list did not come with it, a few at once at most, see
+// NewPhotos.group. A failure changes nothing.
 function _searchNew(source, done) {
     const s = source.settings;
     const albums = source.streams.map(function(stream) { return stream.shared; })
@@ -524,13 +525,18 @@ function _searchNew(source, done) {
         done();
         return;
     }
-    const album = s.news.next(albums);
-    const filter = { albumIds: [album.id], createdAfter: s.news.since() };
-    API.searchPage(s.server, s.key, filter, NEW_SIZE, null, function(err, page) {
-        if (!err && s.news.age === source.newsAge) {
-            s.news.learn(album.id, album.name, page.photos);
-        }
-        done();
+    const asked = s.news.group(albums);
+    let waiting = asked.length;
+    asked.forEach(function(album) {
+        const filter = { albumIds: [album.id], createdAfter: s.news.since() };
+        API.searchPage(s.server, s.key, filter, NEW_SIZE, null, function(err, page) {
+            if (!err && s.news.age === source.newsAge) {
+                s.news.learn(album.id, album.name, page.photos);
+            }
+            if (--waiting === 0) {
+                done();
+            }
+        });
     });
 }
 

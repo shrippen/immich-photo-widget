@@ -21,13 +21,15 @@ QtObject {
     readonly property int every: 4
     // So many other photos come before the same new one returns; shorter lists get none.
     readonly property int apart: 12
+    // The most albums asked at one load for what is new
+    readonly property int atOnce: 10
     readonly property int _dayMs: 86400000
 
     // Goes up with forget(): an answer asked for before that tells nothing any more.
     property int age: 0
     // { albumId: { name, photos } } as last listed
     property var _albums: ({})
-    // Whose turn it is to be asked
+    // Where the next albums to ask begin, with more than atOnce
     property int _turn: 0
     // Photos seen so far, and at which of them each was seen last, e.g. { "1a2b": 7 }
     property int _seen: 0
@@ -82,9 +84,14 @@ QtObject {
         _isDue = true;
     }
 
-    // One of them per load, one after the other
-    function next(list) {
-        return list[_turn++ % list.length];
+    // The albums to ask at this load: all of them, or the next atOnce.
+    function group(list) {
+        if (list.length <= atOnce) {
+            return list;
+        }
+        const from = _turn % list.length;
+        _turn = from + atOnce;
+        return list.concat(list).slice(from, from + atOnce);
     }
 
     // { id: { photo, album } } of all that is still new
@@ -132,7 +139,7 @@ QtObject {
     }
 
     // The new photo to show before the list goes on, "" for none. listed: how many photos the
-    // list has; barred: those on screen, coming next anyway or hidden.
+    // list has; barred: those on screen, coming soon anyway or hidden.
     function nextInterlude(listed, barred) {
         if (listed < apart) {
             return "";
@@ -148,11 +155,21 @@ QtObject {
         _asked = next;
         return next;
     }
-    function drop(assetId) {
+    function _keep(isKept) {
         Object.keys(_albums).forEach(function(albumId) {
             const entry = _albums[albumId];
-            news.learn(albumId, entry.name, entry.photos.filter(function(p) { return p.id !== assetId; }));
+            news.learn(albumId, entry.name, entry.photos.filter(function(p) { return isKept(p.id); }));
         });
+    }
+
+    function drop(assetId) {
+        _keep(function(id) { return id !== assetId; });
+    }
+
+    // The list is read as a whole, without a period: what it does not name is not there any more.
+    function keepOnly(assetIds) {
+        const listed = new Set(assetIds);
+        _keep(function(id) { return listed.has(id); });
     }
 
     // Other settings: other albums

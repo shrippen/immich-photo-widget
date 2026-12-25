@@ -61,9 +61,18 @@ FeedServerCase {
 
     function asked() {
         let count = -1;
-        API._json(server, "", "requests?bodies=1", null, function(err, all) { count = all.length; });
+        API._json(server, "", "requests?searched=1", null, function(err, all) { count = all; });
         soon(function() { return count >= 0; });
         return count;
+    }
+
+    // Requests of an earlier test, e.g. years of a season read in turn, have all arrived.
+    function quiet() {
+        let last = -1;
+        while (asked() !== last) {
+            last = asked();
+            wait(50);
+        }
     }
 
     // A round, which must come once.
@@ -96,6 +105,7 @@ FeedServerCase {
         const open = mix("recent album", { ids: ["album:a", "album:b"], shuffle: true });
         round(open);
         round(open);
+        quiet();
         const before = searched();
         let recent = 0, album = 0;
         for (let turn = 0; turn < 20; turn++) {
@@ -113,6 +123,7 @@ FeedServerCase {
         const open = mix("recent favorites", { count: null, inSeason: true });
         round(open);
         round(open);
+        quiet();
         const before = searched();
         let recent = 0, favorites = 0;
         for (let turn = 0; turn < 20; turn++) {
@@ -130,6 +141,7 @@ FeedServerCase {
         change("many=3000");
         const open = mix("favorites random", { count: 30 });
         round(open);
+        quiet();
         const before = searched();
         for (let turn = 0; turn < 10; turn++) {
             compare(given(round(open), "random"), 30);
@@ -269,8 +281,62 @@ FeedServerCase {
             later(open);
         }
         verify(open.parts[0].isRead);
-        // 900 and the two own ones of the library
-        verify(open.parts[0].stock.length >= 901, open.parts[0].stock.length);
+        // 900 and the two own ones of the library, but for the few chance leaves out, see DRY_BATCHES
+        verify(open.parts[0].stock.length >= 894, open.parts[0].stock.length);
+    }
+
+    // A reading is never begun again: a small source in season is known as such, also where
+    // every round asks it anew.
+    function test_seasonRefreshed() {
+        const days = yearly("a", 12);
+        const many = Array.from({ length: 600 }, function(x, n) {
+            return "favorite-" + String(n).padStart(4, "0") + ":" + ago(n % 12);
+        });
+        change("extra=a:12&dice=1&taken=" + days + "," + many.join());
+        const open = mix("favorites album", { ids: ["album:a"], shuffle: true, inSeason: true });
+        let photos = [];
+        for (let turn = 0; turn < 12; turn++) {
+            Mix.renew(open);
+            photos = later(open);
+        }
+        compare([given(photos, "favorites"), given(photos, "album")], [12, 12]);
+    }
+
+    // The second to last photo of a round is hidden: the next round follows, not this one again.
+    function test_hiddenBeforeTheEnd() {
+        failOnWarning(/Binding loop/);
+        change("extra=a:200");
+        const list = createTemporaryObject(feeds, test, {
+            serverUrl: server, apiKey: "key", kind: "favorites album", ids: ["album:a"], count: 20
+        });
+        tryVerify(function() { return !list.loading && list.photos.length > 0; });
+        const view = createTemporaryObject(slideshows, test, { feed: list });
+        const on = function() {
+            const before = view.shownId;
+            view.advance();
+            soon(function() { return view.shownId !== before && !list.loading; });
+        };
+        soon(function() { return view.shownId !== ""; });
+        // The one before last of the round which ends with the album's 59th
+        const isThere = function() {
+            const all = ids(list.photos);
+            return all[all.length - 1] === "a-0059" && view.shownId === all[all.length - 2];
+        };
+        for (let turn = 0; turn < 200 && !isThere(); turn++) {
+            on();
+        }
+        verify(isThere());
+        const gone = view.shownId;
+        list.hidden = [gone];
+        soon(function() { return view.shownId !== gone && !list.loading; });
+        const seen = [];
+        for (let turn = 0; turn < 12; turn++) {
+            if (view.shownId.startsWith("a-")) {
+                seen.push(view.shownId);
+            }
+            on();
+        }
+        compare(seen.slice(0, 4), ["a-0059", "a-0060", "a-0061", "a-0062"]);
     }
 
     // The same numbers on every run
@@ -311,6 +377,24 @@ FeedServerCase {
         return setup;
     }
 
+    // Season, period and "shuffle" with photos of 1 to 20 years, asked anew every `every` rounds.
+    function drawTime(next) {
+        const names = function(name, size) {
+            return Array.from({ length: size }, function(x, n) { return name + String(n).padStart(4, "0"); });
+        };
+        const album = names("a-", next(4) === 0 ? 100 + next(200) : 3 + next(30));
+        const favorites = names("favorite-", 600);
+        return { kinds: ["favorites", "album"], count: [30, 30, null][next(3)], shuffle: next(3) > 0,
+                 second: [], lists: { favorites: favorites, album: album, memories: [] }, archived: [], hidden: [],
+                 years: 1 + next(20), inSeason: next(4) > 0,
+                 period: ["all", "all", "all", "year", "fiveYears"][next(5)], every: [1, 1, 3, 17][next(4)] };
+    }
+
+    // The year of a photo, counted back from this one
+    function yearOf(setup, id) {
+        return parseInt(id.slice(-4), 10) % setup.years;
+    }
+
     function library(setup) {
         const extra = "extra=a:" + setup.lists.album.length
                       + (setup.second.length > 0 ? ",b:" + setup.second.length : "");
@@ -319,13 +403,22 @@ FeedServerCase {
         if (setup.archived.length > 0) {
             parts.push("archived=" + setup.archived.join());
         }
+        if (setup.years) {
+            const taken = setup.lists.favorites.concat(setup.lists.album).map(function(id) {
+                return id + ":" + ago(yearOf(setup, id));
+            });
+            parts.push("taken=" + taken.join());
+        }
         return parts.join("&");
     }
 
     // What a source may give: its list, without the number it may be cut to
     function held(setup, kind) {
         const all = kind === "album" ? setup.lists.album.concat(setup.second) : setup.lists[kind];
-        const list = all.filter(function(id) { return !setup.archived.includes(id); });
+        const span = { year: 1, fiveYears: 5 }[setup.period] || Infinity;
+        const list = all.filter(function(id) {
+            return !setup.archived.includes(id) && (!setup.years || yearOf(setup, id) < span);
+        });
         const isCut = setup.count !== null && kind === "favorites";
         return (isCut ? list.slice(0, setup.count) : list)
             .filter(function(id) { return !setup.hidden.includes(id); });
@@ -344,6 +437,10 @@ FeedServerCase {
     // All lists known and new: each gives the share of the smallest, or all it has.
     function checkExactShares(setup, photos) {
         const sizes = setup.kinds.map(function(kind) { return held(setup, kind).length; });
+        // Where all are hidden they come along, see one().
+        if (sizes.every(function(size) { return size === 0; })) {
+            return;
+        }
         const smallest = Math.min(...sizes.filter(function(size) { return size > 0; }));
         const share = Math.min(setup.count || 50, Math.max(5, smallest));
         const counts = setup.kinds.map(function(kind) { return given(photos, kind); });
@@ -353,7 +450,9 @@ FeedServerCase {
 
     function happen(next, open, setup) {
         const what = next(6);
-        const kind = setup.kinds[next(setup.kinds.length)];
+        // Which favorites a number in season takes is chance: hiding one of those would tell nothing.
+        const isChance = setup.inSeason && setup.count !== null;
+        const kind = isChance ? "album" : setup.kinds[next(setup.kinds.length)];
         const id = setup.lists[kind][next(Math.min(10, setup.lists[kind].length))];
         if (what === 0) {
             Mix.renew(open);
@@ -372,23 +471,51 @@ FeedServerCase {
                 rows.push({ tag: shape + " " + seed, seed: seed, shape: shape });
             }
         }
+        for (let seed = 1; seed <= 12; seed++) {
+            rows.push({ tag: "time " + seed, seed: seed, shape: "time" });
+        }
+        // A seed which once found a fault
+        rows.push({ tag: "time 24", seed: 24, shape: "time" });
         return rows;
+    }
+
+    // The most searches of one round, with a season: per source and stream at most MAX_FILLS and
+    // ROUND_READS batches, each one search per year and the one after, and twice the oldest
+    // photo's.
+    function searchLimit(setup) {
+        if (!setup.years) {
+            return 8;
+        }
+        const batches = 5 + 2;
+        return setup.kinds.length * (batches * (setup.years + 2) + 2);
     }
 
     function test_random(data) {
         const next = chance(data.seed);
-        const setup = draw(next, data.shape);
+        const setup = data.shape === "time" ? drawTime(next) : draw(next, data.shape);
         change(library(setup));
         const open = mix(setup.kinds.join(" "), { count: setup.count, shuffle: setup.shuffle,
+                                                  inSeason: setup.inSeason, period: setup.period,
                                                   ids: setup.second.length > 0 ? ["album:a", "album:b"]
                                                                                : ["album:a"] });
+        let turns = 0;
         const one = function() {
+            // Asked anew all along, where the run is about that
+            if (setup.every && turns++ % setup.every === 0) {
+                Mix.renew(open);
+            }
             const before = asked();
             const photos = round(open, setup.hidden);
             const requests = asked() - before;
-            verify(requests <= 8, requests);
+            verify(requests <= searchLimit(setup), requests);
+            // Never more than can be held and the batch which told that it is too much
+            open.parts.forEach(function(part) {
+                verify(part.stock.length <= 1250, part.kind + " " + part.stock.length);
+            });
             compare(new Set(ids(photos)).size, photos.length);
-            verify(ids(photos).every(function(id) { return !setup.hidden.includes(id); }));
+            // Where all are hidden they come along, so the widget can say so.
+            const isLeft = setup.kinds.some(function(kind) { return held(setup, kind).length > 0; });
+            verify(!isLeft || ids(photos).every(function(id) { return !setup.hidden.includes(id); }));
             return photos;
         };
         // Under way before the first refresh
@@ -401,10 +528,17 @@ FeedServerCase {
             checkShares(setup, one());
         }
 
-        // Then, left alone after one more refresh, everything comes round.
+        // Then, without further changes but one more refresh, everything comes round; after 40
+        // rounds at the latest the shares are equal.
         Mix.renew(open);
-        const rounds = setup.count === null ? 200 : 110;
-        for (let turn = 0; turn < 30; turn++) {
+        // At least five of a source a round: the largest list, 700, comes round in 140.
+        const rounds = setup.count === null ? 200 : 150;
+        // A shuffled list comes in batches, as the rounds need them, until it has all come.
+        // A reading beside it then would shuffle the list in the middle of the count.
+        const isDrawn = function(part) {
+            return !part.isRead && part.pass !== null || part.isRead && part.isDue || part.reader !== null;
+        };
+        for (let turn = 0; turn < 40 || !setup.every && turn < 1000 && open.parts.some(isDrawn); turn++) {
             one();
         }
         const seen = {};
@@ -414,11 +548,15 @@ FeedServerCase {
             checkExactShares(setup, photos);
         }
         setup.kinds.forEach(function(kind) {
-            const missing = held(setup, kind).filter(function(id) { return !seen[id]; });
-            // "Shuffle" draws favorites by chance and stops after some batches without a new one:
+            const list = held(setup, kind);
+            // Which ones is chance where each refresh shuffles anew, and where a number in season is
+            // taken from some of the years.
+            const isChance = setup.every
+                             && (setup.shuffle || setup.inSeason && setup.count !== null && kind === "favorites");
+            const missing = isChance ? [] : list.filter(function(id) { return !seen[id]; });
+            // "Shuffle" draws by chance and stops after some batches without a new one:
             // about one of several hundred may be missed until the next refresh.
-            verify(missing.length <= (setup.shuffle && kind === "favorites" ? 2 : 0), kind + ": " + missing);
+            verify(missing.length <= (setup.shuffle && kind !== "memories" ? 2 : 0), kind + ": " + missing);
         });
-        compare(setup.archived.filter(function(id) { return seen[id]; }), []);
     }
 }

@@ -37,6 +37,11 @@ Item {
         fader.show(id);
     }
 
+    // Brings back one which was hidden.
+    function bringBack(id) {
+        showPhoto(id);
+    }
+
     // Any photo; in a mix first one of the sources, so a small one has its turn as often.
     function _draw(photos) {
         const any = function(list) { return list[Math.floor(Math.random() * list.length)]; };
