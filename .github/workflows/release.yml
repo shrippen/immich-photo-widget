@@ -1,7 +1,8 @@
 name: Release
 
 # A tag vX.Y.Z reaches GitHub through the Gitea push mirror. This creates the GitHub release with
-# the notes from CHANGELOG.md and attaches the .plasmoid. Only here: the release on Gitea gets
+# the notes from CHANGELOG.md and attaches the .plasmoid (widget) and the .zip (wallpaper).
+# Only here: the release on Gitea gets
 # the notes, never a file. Steps before the tag: RELEASE.md.
 on:
   push:
@@ -22,11 +23,12 @@ jobs:
       - name: Notes and package
         run: |
           version="${GITHUB_REF_NAME#v}"
-          package="$(scripts/package-plasmoid.sh)"
-          case "$package" in
-            *-"$version".plasmoid) ;;
-            *) echo "::error::metadata.json names another version than the tag: $package"; exit 1 ;;
-          esac
+          for package in "$(scripts/package-plasmoid.sh)" "$(scripts/package-wallpaper.py)"; do
+            case "$package" in
+              *-"$version".plasmoid | *-"$version".zip) ;;
+              *) echo "::error::a metadata.json names another version than the tag: $package"; exit 1 ;;
+            esac
+          done
           scripts/release-notes.sh "$version" > "$RUNNER_TEMP/notes.md"
 
       # A second run of the same tag replaces the file.
@@ -38,4 +40,4 @@ jobs:
           gh release view "$TAG" > /dev/null 2>&1 \
             || gh release create "$TAG" --title "Immich Photo Widget ${TAG#v}" \
                  --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
-          gh release upload "$TAG" dist/*.plasmoid --clobber
+          gh release upload "$TAG" dist/*.plasmoid dist/*.zip --clobber

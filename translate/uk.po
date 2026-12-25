@@ -650,3 +650,27 @@ msgid_plural "%1 years ago"
 msgstr[0] "%1 рік тому"
 msgstr[1] "%1 роки тому"
 msgstr[2] "%1 років тому"
+
+msgid "Photos are not shown on the lock screen."
+msgstr "На екрані блокування фото не показуються."
+
+msgid "All photos here are hidden. Right-click to show them again."
+msgstr "Усі фото тут приховано. Клацніть правою кнопкою, щоб показати їх знову."
+
+msgid "The photos come back by themselves."
+msgstr "Фото повернуться самі."
+
+msgid "No photos from this time. Please change the period in the settings."
+msgstr "Фото за цей час немає. Змініть період у налаштуваннях."
+
+msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
+msgstr "Пошук за зображеннями на вашому фотосервері зараз не відповідає. Спроба повториться сама; або виберіть інше джерело в налаштуваннях."
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "Усі показуються однаково часто. За коло стільки, скільки в найменшому, але не менше %1."
+
+msgid "Don't show the left photo again"
+msgstr "Більше не показувати ліве фото"
+
+msgid "Don't show the right photo again"
+msgstr "Більше не показувати праве фото"

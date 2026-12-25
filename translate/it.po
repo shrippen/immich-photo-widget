@@ -645,3 +645,27 @@ msgid "%1 year ago"
 msgid_plural "%1 years ago"
 msgstr[0] "%1 anno fa"
 msgstr[1] "%1 anni fa"
+
+msgid "Photos are not shown on the lock screen."
+msgstr "Le foto non vengono mostrate sulla schermata di blocco."
+
+msgid "All photos here are hidden. Right-click to show them again."
+msgstr "Qui tutte le foto sono nascoste. Fai clic con il tasto destro per mostrarle di nuovo."
+
+msgid "The photos come back by themselves."
+msgstr "Le foto tornano da sole."
+
+msgid "No photos from this time. Please change the period in the settings."
+msgstr "Nessuna foto di questo periodo. Cambia il periodo nelle impostazioni."
+
+msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
+msgstr "La ricerca immagini del tuo server di foto ora non risponde. Si riprova da sé; oppure scegli un’altra fonte nelle impostazioni."
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "Ognuna compare con la stessa frequenza. A ogni giro tante quante ne ha la più piccola, almeno %1."
+
+msgid "Don't show the left photo again"
+msgstr "Non mostrare più la foto a sinistra"
+
+msgid "Don't show the right photo again"
+msgstr "Non mostrare più la foto a destra"

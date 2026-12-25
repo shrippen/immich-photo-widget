@@ -12,10 +12,12 @@ Item {
 
     property bool isLocked: false
 
-    readonly property string service: "org.freedesktop.ScreenSaver"
-    readonly property string path: "/ScreenSaver"
+    readonly property string service: query.service
+    readonly property string path: query.path
 
-    readonly property Lifetime _life: Lifetime {}
+    readonly property LockQuery _query: LockQuery {
+        id: query
+    }
 
     DBus.SignalWatcher {
         service: watch.service
@@ -29,26 +31,5 @@ Item {
     }
 
     // The signal only tells of changes; the screen may be locked already.
-    Component.onCompleted: {
-        // The form without callbacks, as in KeyStore.qml.
-        const reply = DBus.SessionBus.asyncCall({
-            service: service,
-            path: path,
-            iface: service,
-            member: "GetActive",
-            signature: "",
-            arguments: []
-        });
-        const answered = _life.bind(function() {
-            if (!reply.isError) {
-                isLocked = Values.isTrue(reply.value);
-            }
-        });
-
-        // The connected function holds the reply until the answer, destroy() lets it go.
-        reply.finished.connect(function() {
-            answered();
-            reply.destroy();
-        });
-    }
+    Component.onCompleted: query.ask(function(isLocked) { watch.isLocked = isLocked; })
 }

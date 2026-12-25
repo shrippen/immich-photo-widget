@@ -443,7 +443,8 @@ class Handler(BaseHTTPRequestHandler):
             return True
 
         key = self.headers.get("x-api-key")
-        if key not in (KEY, KEY_WITHOUT_RIGHTS, KEY_READ_ONLY):
+        # revoked=key: deleted in Immich, e.g. after the widget made a new one.
+        if key not in (KEY, KEY_WITHOUT_RIGHTS, KEY_READ_ONLY) or key == CHANGES.get("revoked"):
             self.answer({"message": "Invalid API key"}, 401)
             return False
         if key == KEY_WITHOUT_RIGHTS and path != "api-keys/me":

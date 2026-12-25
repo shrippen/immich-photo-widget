@@ -103,6 +103,31 @@ QtObject {
         }, failed);
     }
 
+    // callback(has): asked without opening the wallet, which may show windows of its own
+    function has(server, callback) {
+        function none() {
+            callback(false);
+        }
+
+        _call(1, "networkWallet", "", [], function(name) {
+            _call(patience, "keyDoesNotExist", "(sss)", [name, app, server], function(isMissing) {
+                callback(!isMissing);
+            }, none);
+        }, none);
+    }
+
+    // callback(isOpen): whether the key can be read without asking for the wallet's password;
+    // false where that cannot be told
+    function isOpen(callback) {
+        function no() {
+            callback(false);
+        }
+
+        _call(1, "networkWallet", "", [], function(name) {
+            _call(1, "isOpen", "(s)", [name], callback, no);
+        }, no);
+    }
+
     // callback(true, change) when the key is stored. Once isWanted() says no, e.g. after "Back" while the
     // wallet asked for its password, no callback comes, no further write is tried, and what was
     // written is taken back:

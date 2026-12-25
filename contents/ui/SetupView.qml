@@ -51,8 +51,26 @@ Rectangle {
     // The optional rights the key does not have
     property var _lacking: []
 
+    // When a choice of step 3 is stored: with "Done", or as it is picked, where another "OK" beside
+    // it stores the page, e.g. Plasma's window around the wallpaper's settings.
+    enum Picks { ON_DONE, AT_ONCE }
+    property int picks: SetupView.Picks.ON_DONE
+
+    // See SourceChoice.Limit
+    property int limit: SourceChoice.Limit.NAMED
+
+    // What a key already in the wallet for the typed address does. OFFERED where another part
+    // shares the wallet, e.g. the wallpaper: a key the widget stored need not be typed again.
+    enum WalletKey { IGNORED, OFFERED }
+    property int walletKey: SetupView.WalletKey.IGNORED
+    // The address whose key was found in the wallet, "" for none
+    property string _walletServer: ""
+
+    // The settings name this address and its key.
+    readonly property bool _isStored: settings.keyRevision > 0
+                                      && _link.cleanUrl(settings.serverUrl) === _server
     // The key is in the wallet for this address.
-    readonly property bool _isKept: settings.keyRevision > 0 && _link.cleanUrl(settings.serverUrl) === _server
+    readonly property bool _isKept: _isStored || _walletServer !== "" && _walletServer === _server
     readonly property bool _canGoOn: {
         if (_isBusy || !page.item) {
             return false;
@@ -105,6 +123,11 @@ Rectangle {
         return event.text !== "" && !(event.modifiers & shortcuts) && !ways.includes(event.key);
     }
 
+    // Takes back what is on its way: a key not stored yet stays unstored.
+    function cancel() {
+        _flow.cancel();
+    }
+
     function back() {
         _flow.cancel();
         _problem = "";
@@ -137,7 +160,17 @@ Rectangle {
                 return;
             }
             _server = server;
+            _lookInWallet(server);
             step = SetupView.Step.KEY;
+        });
+    }
+
+    function _lookInWallet(server) {
+        if (walletKey !== SetupView.WalletKey.OFFERED || _isStored) {
+            return;
+        }
+        _link.hasKey(server, function(has) {
+            _walletServer = has ? server : "";
         });
     }
 
@@ -146,10 +179,21 @@ Rectangle {
         const key = typed.trim();
         _problem = "";
         if (key === "") {
-            _flow.checkStored(_server, _keyTaken);
+            _flow.checkStored(_server, _storedTaken);
             return;
         }
         _flow.connectTo(_server, key, _keyTaken);
+    }
+
+    // The key of the wallet works; where the settings do not name it yet, they do now.
+    function _storedTaken(err, lacking) {
+        if (!err && !_isStored) {
+            // In the order of a new connection, see onTaking.
+            settings.setupOpen = true;
+            settings.serverUrl = _server;
+            settings.keyRevision++;
+        }
+        _keyTaken(err, lacking);
     }
 
     function _keyTaken(err, lacking) {
@@ -229,6 +273,13 @@ Rectangle {
             delete kept[name];
         }
         _choice = kept;
+        if (picks !== SetupView.Picks.AT_ONCE || _known === "") {
+            return;
+        }
+        // Stored as they were picked, so they go from there, too.
+        for (const name of Source.Pick.ALBUM.settings.concat(Source.Pick.PERSON.settings)) {
+            settings[name] = typeof settings[name] === "string" ? "" : [];
+        }
     }
 
     Connections {
@@ -447,10 +498,16 @@ Rectangle {
             revision: setup.settings.keyRevision
             choice: setup._shown
             lacking: setup._lacking
+            limit: setup.limit
             problem: setup._problem
             stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
             onPicked: function(changes) {
                 setup._choice = Object.assign({}, setup._choice, changes);
+                if (setup.picks === SetupView.Picks.AT_ONCE) {
+                    for (const name in changes) {
+                        setup.settings[name] = changes[name];
+                    }
+                }
             }
         }
     }

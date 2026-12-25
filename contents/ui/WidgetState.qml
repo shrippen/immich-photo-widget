@@ -70,6 +70,42 @@ QtObject {
         feed.reload();
     }
 
+    // MAY_ASK: opening the wallet may ask for its password. ONLY_OPEN: only one which is open is read.
+    enum Wallet { MAY_ASK, ONLY_OPEN }
+
+    // Takes the wallet's key if it is another one by now, e.g. renewed by the widget. While the
+    // screen is locked the wallet is left alone. done(isRead)
+    function rereadKey(wallet, done) {
+        const server = _serverUrl;
+        const read = function() {
+            _keyStore.load(server, function(ok, key) {
+                if (ok && key !== "" && key !== feed.apiKey && server === state._serverUrl) {
+                    feed.keyLoaded(key);
+                }
+                done(true);
+            });
+        };
+        _lock.ask(function(isLocked) {
+            if (isLocked) {
+                done(false);
+                return;
+            }
+            if (wallet === WidgetState.Wallet.MAY_ASK) {
+                read();
+                return;
+            }
+            _keyStore.isOpen(function(isOpen) {
+                if (isOpen) {
+                    read();
+                    return;
+                }
+                done(false);
+            });
+        });
+    }
+
+    readonly property LockQuery _lock: LockQuery {}
+
     // ---- The key comes from the wallet, never from the configuration ----
 
     readonly property string _serverUrl: Addresses.cleanUrl(settings.serverUrl)

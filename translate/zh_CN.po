@@ -640,3 +640,27 @@ msgstr "显示往年的照片"
 msgid "%1 year ago"
 msgid_plural "%1 years ago"
 msgstr[0] "%1年前"
+
+msgid "Photos are not shown on the lock screen."
+msgstr "锁屏界面不显示照片。"
+
+msgid "All photos here are hidden. Right-click to show them again."
+msgstr "这里的照片都已隐藏。右键单击可重新显示。"
+
+msgid "The photos come back by themselves."
+msgstr "照片会自行恢复显示。"
+
+msgid "No photos from this time. Please change the period in the settings."
+msgstr "这段时间没有照片。请在设置中更改时间范围。"
+
+msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
+msgstr "照片服务器的图片搜索暂时没有响应。系统会自动重试；也可以在设置中选择其他来源。"
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "每个来源出现次数相同。每轮张数与最少的来源相同，至少 %1 张。"
+
+msgid "Don't show the left photo again"
+msgstr "不再显示左侧照片"
+
+msgid "Don't show the right photo again"
+msgstr "不再显示右侧照片"

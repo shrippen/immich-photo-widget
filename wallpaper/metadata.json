@@ -1,0 +1,51 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "shrippen"
+            },
+            {
+                "Name": "NotDonnovan"
+            }
+        ],
+        "BugReportUrl": "https://github.com/shrippen/immich-photo-widget/issues",
+        "Category": "Photos",
+        "Description": "Show photos from your Immich server as your wallpaper",
+        "Description[de]": "Zeigt Fotos von deinem Immich-Server als Hintergrundbild",
+        "Description[es]": "Muestra las fotos de tu servidor Immich como fondo de pantalla",
+        "Description[fi]": "Näyttää Immich-palvelimesi kuvat taustakuvana",
+        "Description[fr]": "Affiche les photos de votre serveur Immich en fond d’écran",
+        "Description[it]": "Mostra le foto del tuo server Immich come sfondo",
+        "Description[ja]": "Immich サーバーの写真を壁紙として表示",
+        "Description[nb]": "Viser bilder fra Immich-serveren din som skrivebordsbakgrunn",
+        "Description[nl]": "Toont foto's van je Immich-server als achtergrond",
+        "Description[pl]": "Pokazuje zdjęcia z twojego serwera Immich jako tapetę",
+        "Description[pt_BR]": "Mostra fotos do seu servidor Immich como papel de parede",
+        "Description[ru]": "Показывает фото с вашего сервера Immich на обоях",
+        "Description[sv]": "Visar foton från din Immich-server som bakgrundsbild",
+        "Description[uk]": "Показує фото з вашого сервера Immich як шпалери",
+        "Description[zh_CN]": "将 Immich 服务器中的照片用作壁纸",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "io.github.shrippen.immich-photo-wallpaper",
+        "License": "GPL-2.0-or-later",
+        "Name": "Immich Photo Wallpaper",
+        "Name[de]": "Immich-Fotohintergrund",
+        "Name[es]": "Fondo de fotos Immich",
+        "Name[fi]": "Immich-kuvatausta",
+        "Name[fr]": "Fond d’écran photo Immich",
+        "Name[it]": "Sfondo foto Immich",
+        "Name[ja]": "Immich フォト壁紙",
+        "Name[nb]": "Immich-bildebakgrunn",
+        "Name[nl]": "Immich-fotoachtergrond",
+        "Name[pl]": "Tapeta ze zdjęciami Immich",
+        "Name[pt_BR]": "Papel de parede de fotos do Immich",
+        "Name[ru]": "Фотообои Immich",
+        "Name[sv]": "Immich-fotobakgrund",
+        "Name[uk]": "Фотошпалери Immich",
+        "Name[zh_CN]": "Immich 照片壁纸",
+        "Version": "0.1.0",
+        "Website": "https://github.com/shrippen/immich-photo-widget"
+    },
+    "X-Plasma-API-Minimum-Version": "6.2"
+}

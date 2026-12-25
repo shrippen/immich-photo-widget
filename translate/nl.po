@@ -645,3 +645,27 @@ msgid "%1 year ago"
 msgid_plural "%1 years ago"
 msgstr[0] "%1 jaar geleden"
 msgstr[1] "%1 jaar geleden"
+
+msgid "Photos are not shown on the lock screen."
+msgstr "Op het vergrendelscherm worden geen foto's getoond."
+
+msgid "All photos here are hidden. Right-click to show them again."
+msgstr "Alle foto's hier zijn verborgen. Klik met de rechtermuisknop om ze weer te tonen."
+
+msgid "The photos come back by themselves."
+msgstr "De foto's komen vanzelf terug."
+
+msgid "No photos from this time. Please change the period in the settings."
+msgstr "Geen foto's uit deze tijd. Wijzig de periode in de instellingen."
+
+msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
+msgstr "De beeldzoekfunctie van je fotoserver antwoordt nu niet. Het wordt vanzelf opnieuw geprobeerd; of kies een andere bron in de instellingen."
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "Elk komt even vaak aan bod. Per ronde zoveel als de kleinste heeft, minstens %1."
+
+msgid "Don't show the left photo again"
+msgstr "De linkerfoto niet meer tonen"
+
+msgid "Don't show the right photo again"
+msgstr "De rechterfoto niet meer tonen"

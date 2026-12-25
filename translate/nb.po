@@ -645,3 +645,27 @@ msgid "%1 year ago"
 msgid_plural "%1 years ago"
 msgstr[0] "for %1 år siden"
 msgstr[1] "for %1 år siden"
+
+msgid "Photos are not shown on the lock screen."
+msgstr "Bilder vises ikke på låseskjermen."
+
+msgid "All photos here are hidden. Right-click to show them again."
+msgstr "Alle bildene her er skjult. Høyreklikk for å vise dem igjen."
+
+msgid "The photos come back by themselves."
+msgstr "Bildene kommer tilbake av seg selv."
+
+msgid "No photos from this time. Please change the period in the settings."
+msgstr "Ingen bilder fra denne tiden. Endre tidsrommet i innstillingene."
+
+msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
+msgstr "Bildesøket på fotoserveren din svarer ikke akkurat nå. Det prøves igjen av seg selv; eller velg en annen kilde i innstillingene."
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "Alle kommer like ofte. Per runde så mange som den minste har, minst %1."
+
+msgid "Don't show the left photo again"
+msgstr "Ikke vis bildet til venstre igjen"
+
+msgid "Don't show the right photo again"
+msgstr "Ikke vis bildet til høyre igjen"

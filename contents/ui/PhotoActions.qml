@@ -99,12 +99,13 @@ QtObject {
         settingsRequested();
     }
 
-    function hide() {
+    // id: one of the two on screen; without it the first
+    function hide(id) {
         if (!hasPhoto) {
             return;
         }
-        _lastHidden = photoId;
-        settings.hiddenPhotos = Array.from(settings.hiddenPhotos).concat([photoId]);
+        _lastHidden = id || photoId;
+        settings.hiddenPhotos = Array.from(settings.hiddenPhotos).concat([_lastHidden]);
         noticed(PhotoActions.Notice.HIDDEN);
     }
 

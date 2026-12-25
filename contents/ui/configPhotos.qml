@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 import "Kante"
-import "Period.js" as Period
 import "PhotoSource.js" as Source
 import "Steps.js" as Steps
 import "ViewModes.js" as Views
@@ -13,10 +12,6 @@ SettingsPage {
     id: photosPage
 
     readonly property bool isDaily: cfg_viewMode === Views.View.DAILY
-
-    // What Immich remembers is of all years: a period and the season are of no use there alone.
-    readonly property bool isTimeless: Source.kinds(cfg_contentSource).join() === Source.Kind.MEMORIES
-    readonly property var periods: [Period.Span.ALL, Period.Span.YEAR, Period.Span.FIVE]
 
     // The steps of "Look for new photos", in seconds
     readonly property var refreshSteps: [60, 300, 3600, 86400]
@@ -177,34 +172,16 @@ SettingsPage {
                 }
             }
 
-            KanteSettingRow {
-                Layout.fillWidth: true
-                title: i18n("Period")
-                enabled: !photosPage.isTimeless
-
-                PageCombo {
-                    objectName: "period"
-                    model: [i18n("All years"), i18n("Last twelve months"), i18n("Last five years")]
-                    currentIndex: Math.max(0, photosPage.periods.indexOf(cfg_period))
-                    onActivated: cfg_period = photosPage.periods[currentIndex]
-                    Accessible.name: i18n("Period")
+            PeriodRows {
+                period: cfg_period
+                inSeason: cfg_inSeason
+                contentSource: cfg_contentSource
+                onPeriodChosen: function(period) {
+                    cfg_period = period;
                 }
-            }
-
-            SwitchRow {
-                title: i18n("In season")
-                switchName: "inSeason"
-                enabled: !photosPage.isTimeless
-                checked: cfg_inSeason
-                onToggled: cfg_inSeason = checked
-            }
-
-            QQC2.Label {
-                objectName: "timelessNote"
-                Layout.fillWidth: true
-                visible: photosPage.isTimeless
-                text: i18n("“On this day” always looks at all years.")
-                wrapMode: Text.Wrap
+                onSeasonToggled: function(inSeason) {
+                    cfg_inSeason = inSeason;
+                }
             }
         }
     }

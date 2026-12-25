@@ -640,3 +640,27 @@ msgstr "以前の年の写真を表示する"
 msgid "%1 year ago"
 msgid_plural "%1 years ago"
 msgstr[0] "%1年前"
+
+msgid "Photos are not shown on the lock screen."
+msgstr "ロック画面には写真を表示しません。"
+
+msgid "All photos here are hidden. Right-click to show them again."
+msgstr "ここの写真はすべて非表示です。右クリックでもう一度表示できます。"
+
+msgid "The photos come back by themselves."
+msgstr "写真は自動で戻ります。"
+
+msgid "No photos from this time. Please change the period in the settings."
+msgstr "この期間の写真はありません。設定で期間を変更してください。"
+
+msgid "The picture search of your photo server does not answer right now. It is tried again by itself; or choose another source in the settings."
+msgstr "写真サーバーの画像検索が今は応答しません。自動でもう一度試します。または設定で別のソースを選んでください。"
+
+msgid "Each comes equally often. Per turn as many as the smallest one has, at least %1."
+msgstr "どれも同じ回数で表示します。1 回につき、いちばん少ないものの枚数ずつ、最低 %1 枚です。"
+
+msgid "Don't show the left photo again"
+msgstr "左の写真を今後表示しない"
+
+msgid "Don't show the right photo again"
+msgstr "右の写真を今後表示しない"
