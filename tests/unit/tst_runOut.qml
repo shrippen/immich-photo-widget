@@ -77,10 +77,14 @@ FeedCase {
         return [
             { tag: "album", settings: { kind: "album", ids: ["second"] }, changes: "", id: "other-album" },
             { tag: "all of it", settings: { kind: "album", ids: ["second"], useAll: true, shuffle: true },
-              changes: "", id: "other-album" }
+              changes: "", id: "other-album" },
+            // In a mix: no source has anything left to show.
+            { tag: "mix", settings: { kind: "album memories", ids: ["album:second"] },
+              changes: "&memories=none", id: "other-album" }
         ];
     }
     function test_onlyPhoto(data) {
+        change("x=" + data.changes);
         const start = requests().length;
         const s = daily(data.settings);
         compare(s.view.shownId, data.id);
@@ -88,23 +92,30 @@ FeedCase {
         const perList = asked(start).length;
         const before = requests().length;
 
-        change("archived=" + data.id);
+        change("archived=" + data.id + data.changes);
         check(s);
         until(function() { return s.feed.error === Errors.ErrorKind.EMPTY; });
         wait(300);
         const questions = asked(before).length;
         compare(s.view.shownId, "");
 
-        change("x=");
+        change("x=" + data.changes);
         retryNow(s.feed);
         tryVerify(function() { return s.view.shownId === data.id; });
         compare(questions, perList);
     }
 
     // A server that goes on naming what it no longer shows: asked once, not without end.
-    function test_stillNamed() {
+    function test_stillNamed_data() {
+        return [
+            { tag: "album", settings: { kind: "album", ids: ["second"] }, changes: "" },
+            { tag: "mix", settings: { kind: "album memories", ids: ["album:second"] }, changes: "&memories=none" }
+        ];
+    }
+    function test_stillNamed(data) {
+        change("x=" + data.changes);
         const start = requests().length;
-        const s = daily({ kind: "album", ids: ["second"] });
+        const s = daily(data.settings);
         const perList = asked(start).length;
         const before = requests().length;
 
@@ -115,5 +126,50 @@ FeedCase {
 
         compare(asked(before).length, perList);
         compare(s.feed.error, Errors.ErrorKind.EMPTY);
+    }
+
+    // The slideshow of a mix: all of it archived between two looks is "empty", after one question.
+    function test_mixRunsOut_data() {
+        return [{ tag: "at a photo found gone", isRefreshed: false },
+                { tag: "at a refresh", isRefreshed: true }];
+    }
+    function test_mixRunsOut(data) {
+        change("memories=none");
+        const feed = createTemporaryObject(feeds, test, {
+            serverUrl: server, apiKey: "key", kind: "album memories", ids: ["album:second"]
+        });
+        until(function() { return feed.photos.length === 1 && !feed.loading; });
+        const before = requests().length;
+
+        change("archived=other-album&memories=none");
+        if (data.isRefreshed) {
+            refreshNow(feed);
+            feed.reachedEnd();
+        } else {
+            feed.drop("other-album");
+        }
+        until(function() { return feed.error === Errors.ErrorKind.EMPTY && !feed.loading; });
+        wait(300);
+        // One question: the memories, the album and its search
+        compare(asked(before).length, 3);
+
+        change("memories=none");
+        retryNow(feed);
+        until(function() { return feed.photos.length === 1 && feed.error === Errors.ErrorKind.NONE; });
+    }
+
+    // Every photo of a mix hidden: said so, and asked no further.
+    function test_mixHidden() {
+        change("memories=none");
+        const feed = createTemporaryObject(feeds, test, {
+            serverUrl: server, apiKey: "key", kind: "album memories", ids: ["album:second"]
+        });
+        until(function() { return feed.photos.length === 1 && !feed.loading; });
+        const before = requests().length;
+        feed.hidden = ["other-album"];
+        wait(500);
+        verify(asked(before).length <= 3, asked(before).join());
+        compare(feed.photos.length, 0);
+        compare(feed.loading, false);
     }
 }

@@ -142,8 +142,16 @@ SetupCase {
         return null;
     }
 
-    function pick(s, kind) {
+    // Makes it the only source: several can be chosen, each with a picker of its own.
+    function choose(s, kind) {
+        const before = (s.view._choice.contentSource || "recent").split(" ");
         card(s, kind).clicked();
+        before.filter(function(other) { return other !== kind; })
+              .forEach(function(other) { card(s, other).clicked(); });
+    }
+
+    function pick(s, kind) {
+        choose(s, kind);
         tryVerify(function() { return tile(s.view) !== null; });
         tile(s.view).clicked();
     }
@@ -155,7 +163,7 @@ SetupCase {
         pick(s, "album");
         pick(s, "people");
         verify(s.view._choice.albumId !== "" && s.view._choice.personId !== "");
-        card(s, "themes").clicked();
+        choose(s, "themes");
         item(s, "snow").clicked();
         connectElsewhere(s);
         next(s);

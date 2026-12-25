@@ -77,7 +77,7 @@ SetupCase {
         tryVerify(function() { return item(s, "key") === null; });
         tryVerify(function() { return card(s, "recent").activeFocus; });
 
-        card(s, "favorites").clicked();
+        only(s, "favorites");
         compare(s.settings.contentSource, "recent");
         next(s);
         compare(s.settings.contentSource, "favorites");
@@ -106,7 +106,7 @@ SetupCase {
         item(s, "key").text = "key";
         next(s);
         reach(s, SetupView.Step.PHOTOS);
-        card(s, "random").clicked();
+        only(s, "random");
 
         // The saved key stays; an empty field is enough.
         back(s);
@@ -144,7 +144,7 @@ SetupCase {
         const s = open();
         toPhotos(s);
         s.settings.contentSource = "random";
-        card(s, "favorites").clicked();
+        only(s, "favorites");
         next(s);
         compare(s.settings.contentSource, "favorites");
     }
@@ -162,7 +162,7 @@ SetupCase {
     function test_albumsNeedAChoice() {
         const s = open();
         toPhotos(s);
-        card(s, "album").clicked();
+        only(s, "album");
         verify(!item(s, "next").enabled);
         verify(item(s, "chooseNote").visible);
 

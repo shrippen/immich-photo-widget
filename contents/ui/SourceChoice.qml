@@ -1,8 +1,12 @@
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
+import "Kante"
+
 import "PhotoSource.js" as Source
+import "SourceMix.js" as Mix
 
 /**
  * Where the photos come from, as the page "Photos" and the setup show it: the cards, and below
@@ -27,14 +31,7 @@ ColumnLayout {
     enum Unallowed { SHOWN, HIDDEN }
     property int unallowed: SourceChoice.Unallowed.SHOWN
 
-    // What to ask for while nothing is chosen; "" where there is nothing to choose
-    readonly property string ask: ({
-        [Source.Kind.ALBUM]: i18n("Choose at least one album."),
-        [Source.Kind.PEOPLE]: i18n("Choose at least one person."),
-        [Source.Kind.THEMES]: i18n("Choose at least one theme or type a word.")
-    })[_source.kind] || ""
-
-    readonly property var _source: Source.row(values.contentSource)
+    readonly property var _kinds: Source.kinds(values.contentSource)
 
     // The settings that change with a click
     signal picked(var changes)
@@ -46,13 +43,44 @@ ColumnLayout {
         cards.focusChosen();
     }
 
-    function _isListed(pick) {
-        const isHidden = unallowed === SourceChoice.Unallowed.HIDDEN && lacking.includes(_source.right);
-        return _source.pick === pick && !isHidden;
+    // What to ask for while nothing of a source is chosen, "" where there is nothing to choose
+    function askFor(kind) {
+        return ({
+            [Source.Kind.ALBUM]: i18n("Choose at least one album."),
+            [Source.Kind.PEOPLE]: i18n("Choose at least one person."),
+            [Source.Kind.THEMES]: i18n("Choose at least one theme or type a word.")
+        })[kind] || "";
+    }
+
+    // The chosen source whose list is shown for this kind of choice, "" for none
+    function _listed(pick) {
+        const found = _kinds.find(function(kind) { return Source.row(kind).pick === pick; });
+        const isHidden = found && unallowed === SourceChoice.Unallowed.HIDDEN
+                         && lacking.includes(Source.row(found).right);
+        return found && !isHidden ? found : "";
+    }
+
+    // Above each list where several sources are chosen, to tell them apart
+    component ListHeading: KanteSectionLabel {
+        property string kind
+        objectName: "listHeading"
+        Layout.fillWidth: true
+        visible: kind !== "" && picking._kinds.length > 1
+        text: cards.nameOf(kind)
+        wrapMode: Text.Wrap
     }
 
     Layout.fillWidth: true
     spacing: Kirigami.Units.largeSpacing
+
+    QQC2.Label {
+        Layout.fillWidth: true
+        // How a mix is shared out, once there is one
+        text: picking._kinds.length > 1
+              ? i18n("Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”.", Mix.MIN_SHARE)
+              : i18n("You can choose more than one.")
+        wrapMode: Text.Wrap
+    }
 
     SourceCards {
         id: cards
@@ -64,9 +92,13 @@ ColumnLayout {
         }
     }
 
+    ListHeading {
+        kind: picking._listed(Source.Pick.ALBUM)
+    }
+
     AlbumPicker {
         link: picking.link
-        wanted: picking._isListed(Source.Pick.ALBUM)
+        wanted: picking._listed(Source.Pick.ALBUM) !== ""
         serverUrl: picking.serverUrl
         revision: picking.revision
         idText: picking.values.albumId || ""
@@ -79,9 +111,13 @@ ColumnLayout {
         }
     }
 
+    ListHeading {
+        kind: picking._listed(Source.Pick.PERSON)
+    }
+
     PeoplePicker {
         link: picking.link
-        wanted: picking._isListed(Source.Pick.PERSON)
+        wanted: picking._listed(Source.Pick.PERSON) !== ""
         serverUrl: picking.serverUrl
         revision: picking.revision
         idText: picking.values.personId || ""
@@ -94,9 +130,13 @@ ColumnLayout {
         }
     }
 
+    ListHeading {
+        kind: picking._listed(Source.Pick.THEMES)
+    }
+
     ThemePicker {
         objectName: "themePicker"
-        wanted: picking._isListed(Source.Pick.THEMES)
+        wanted: picking._listed(Source.Pick.THEMES) !== ""
         themes: picking.values.themes || ""
         word: picking.values.themeWord || ""
         onChosen: function(themes) {

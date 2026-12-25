@@ -16,6 +16,15 @@ QtObject {
 
     readonly property Lifetime _life: Lifetime {}
 
+    // Calls callback() after ms, never once this is gone.
+    function later(ms, callback) {
+        const clock = _clock.createObject(deadline, { interval: ms });
+        clock.triggered.connect(function() {
+            clock.destroy();
+            callback();
+        });
+    }
+
     // Wraps callback(error, result): it is called once, at the latest with "unreachable",
     // or never when the deadline is gone before the answer.
     function guard(callback) {

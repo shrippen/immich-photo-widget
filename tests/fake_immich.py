@@ -9,6 +9,7 @@ Usage: fake_immich.py    (runs until it is killed)
 import base64
 import hashlib
 import json
+import random
 import struct
 import time
 import zlib
@@ -56,6 +57,11 @@ CHANGES = {}
 # "posed" the photos of POSED.
 # GET /v4/api/requests?bodies=1 has the searches' bodies.
 
+# `taken=own:2026-12-20,daughters:2015-01-01` gives photos these days, all others are of TAKEN.
+# The searches keep to takenAfter and takenBefore, and `order: "asc"` lists the oldest first.
+# `many=200` has so many photos before ASSETS, many-0000 the newest.
+# `extra=five:5` adds an album "five" of five photos, newer than all of `many`.
+
 # `hold=search` keeps every answer to a path that starts so until the next /change.
 HOLD_LIMIT = 30
 
@@ -76,6 +82,9 @@ HOLD_LIMIT = 30
 # GET /v4/api/change?memories=own,late puts these photos on this day a year ago instead of the
 # ones below; memories=none has nothing to remember.
 
+# `dice=1` draws the random photos as Immich does; else they are the first ones.
+DICE = random.Random(1)
+
 # The favorite marks written by the widget, until the next /change: { "own": True }
 MARKED = {}
 
@@ -83,7 +92,7 @@ MARKED = {}
 REQUESTS = []
 # For the tests alone.
 TEST_PATHS = ("requests", "change", "source", "database")
-# [path, body] of every search: GET /v4/api/requests?bodies=1
+# [path, body] of every search: GET /v4/api/requests?bodies=1, their number: ?searched=1
 SEARCHED = []
 # The photos a smart search ranks first, by its query
 BEST = {"snow": ["other-album"]}
@@ -267,6 +276,12 @@ def matches(item, query, version):
         return False
 
     # Without a visibility v2 means the timeline, v3 and later everything not locked.
+    taken = item.get("fileCreatedAt", TAKEN)
+    if query.get("takenAfter") and taken < query["takenAfter"]:
+        return False
+    if query.get("takenBefore") and taken > query["takenBefore"]:
+        return False
+
     wanted = query.get("visibility") or ("timeline" if version < 3 else None)
     if wanted and item["visibility"] != wanted:
         return False
@@ -300,10 +315,28 @@ def with_changes(assets):
     return current
 
 
+def dated(assets):
+    """Each photo with the time it was taken."""
+    days = dict(pair.split(":") for pair in CHANGES.get("taken", "").split(",") if pair)
+    out = []
+    for a in assets:
+        taken = days[a["id"]] + "T12:00:00.000Z" if a["id"] in days else TAKEN
+        out.append(dict(a, localDateTime=taken, fileCreatedAt=taken))
+    return out
+
+
+def library():
+    """ASSETS, behind as many further photos as `many` asks for; `new` puts one before all."""
+    newest = [asset(CHANGES["new"])] if "new" in CHANGES else []
+    for name, size in (pair.split(":") for pair in CHANGES.get("extra", "").split(",") if pair):
+        newest += [asset(f"{name}-{n:04}", albums=[name]) for n in range(int(size))]
+    return newest + [asset(f"many-{n:04}") for n in range(int(CHANGES.get("many", 0)))] + ASSETS
+
+
 def listed(assets):
     """What lists and searches still name."""
     out = changed("trashed") + changed("deleted") + changed("removed")
-    return [a for a in with_changes(assets) if a["id"] not in out]
+    return dated([a for a in with_changes(assets) if a["id"] not in out])
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -418,6 +451,8 @@ class Handler(BaseHTTPRequestHandler):
     def for_tests(self, path, query):
         """What a test asks of the server itself; these never fail."""
         if path == "requests":
+            if "searched" in query:
+                return self.answer(len(SEARCHED))
             return self.answer(SEARCHED if "bodies" in query else (REQUESTS, KEYED)["keys" in query])
         if path == "change":
             CHANGES.clear()
@@ -517,8 +552,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.answer(dict(asset(name), isFavorite=MARKED[name]))
 
     def album(self, name, version):
-        inside = [a for a in listed(ASSETS + POSED) if name in a["albums"]]
-        if not any(name in a["albums"] for a in ASSETS + POSED) and name != EMPTY_ALBUM:
+        inside = [a for a in listed(library() + POSED) if name in a["albums"]]
+        if not any(name in a["albums"] for a in library() + POSED) and name != EMPTY_ALBUM:
             return self.answer({"message": "Not found or no album.read access"}, 400)
 
         body = {"id": name, "albumName": name}
@@ -563,9 +598,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.smart(query, version)
 
         person = (query.get("personIds") or [None])[0]
-        everything = POSED if query.get("albumIds") == ["posed"] else ASSETS
+        everything = POSED if query.get("albumIds") == ["posed"] else library()
         pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, everything))
-        found = [shaped(a, version, query.get("withExif")) for a in pool if matches(a, query, version)]
+        found = [a for a in pool if matches(a, query, version)]
+        if query.get("order") == "asc":
+            found.sort(key=lambda a: a["fileCreatedAt"])
+        found = [shaped(a, version, query.get("withExif")) for a in found]
         size = query.get("size", PAGE_SIZE)
         if path == "search/metadata":
             body = {"assets": self.page(found, query, size, version)}
@@ -574,7 +612,7 @@ class Handler(BaseHTTPRequestHandler):
                 time.sleep(SLOW_SECONDS)
             return self.answer(body)
         if path == "search/random":
-            return self.answer(found[:size])
+            return self.answer(DICE.sample(found, min(size, len(found))) if "dice" in CHANGES else found[:size])
         return self.answer({"message": "Not found"}, 404)
 
     def smart(self, query, version):
@@ -590,7 +628,7 @@ class Handler(BaseHTTPRequestHandler):
         if not words or not 1 <= size <= MAX_SIZE:
             return self.answer({"message": "Bad Request"}, 400)
         pools = {"nothing": [], "many": FAVORITE_ASSETS, "posed": POSED}
-        pool = listed(pools.get(words, ASSETS))
+        pool = listed(pools.get(words, library()))
         best = BEST.get(words, [])
         found = sorted((shaped(a, version, query.get("withExif")) for a in pool if matches(a, query, version)),
                        key=lambda a: best.index(a["id"]) if a["id"] in best else len(best))

@@ -2,7 +2,7 @@ import QtQuick
 
 import "Addresses.js" as Addresses
 import "ErrorKinds.js" as Errors
-import "PhotoSource.js" as Source
+import "SourceMix.js" as Mix
 import "ViewModes.js" as Views
 
 /**
@@ -51,8 +51,10 @@ QtObject {
     readonly property PhotoFeed feed: PhotoFeed {
         widgetId: state.widgetId
         serverUrl: state._serverUrl
-        kind: state.settings.contentSource
-        ids: Source.chosen(kind, state.settings)
+        kind: Mix.canonical(state.settings.contentSource)
+        ids: Mix.ids(kind, state.settings)
+        period: state.settings.period || "all"
+        inSeason: state.settings.inSeason === true
         count: state.settings.photoCount
         useAll: state.settings.useAllPhotos
         // The photo of the day comes from all photos, not only from the newest ones.

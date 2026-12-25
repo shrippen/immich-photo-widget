@@ -48,7 +48,7 @@ SetupCase {
     function test_themes(data) {
         const s = open();
         toPhotos(s);
-        card(s, "themes").clicked();
+        only(s, "themes");
         verify(!item(s, "next").enabled);
         if (data.tag === "a tile") {
             item(s, "snow").clicked();
@@ -62,6 +62,22 @@ SetupCase {
         compare(s.settings.contentSource, "themes");
         compare(s.settings.themes, data.tag === "a tile" ? "snow" : "");
         compare(s.settings.themeWord, data.tag === "a tile" ? "" : "o");
+    }
+
+    // Several cards: a list for each, and "Done" waits for all of them.
+    function test_mix() {
+        const s = open();
+        toPhotos(s);
+        card(s, "album").clicked();
+        card(s, "themes").clicked();
+        tryCompare(pickers(s.view), "length", 1);
+        compare(item(s, "chooseNote").text, "Choose at least one album.");
+        item(s, "snow").clicked();
+        verify(!item(s, "next").enabled);
+        s.view._choice = Object.assign({}, s.view._choice, { albumId: "shared", albumName: ["shared"] });
+        compare(item(s, "chooseNote").visible, false);
+        next(s);
+        compare(s.settings.contentSource, "recent album themes");
     }
 
     // Without the right there is nothing to choose from; the note says why.

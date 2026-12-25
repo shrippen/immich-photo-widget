@@ -20,7 +20,8 @@ SetupStep {
     // The settings that change with a click
     signal picked(var changes)
 
-    readonly property var _source: Source.row(choice.contentSource)
+    // The source "Done" waits for, or null
+    readonly property var _unready: Source.unready(choice, lacking)
 
     function focusFirst() {
         picking.focusChosen();
@@ -45,12 +46,16 @@ SetupStep {
     // Why "Done" is not ready: a missing right, else nothing chosen yet.
     KanteCallout {
         objectName: "chooseNote"
-        readonly property bool lacksRight: step.lacking.includes(step._source.right)
+        readonly property string lackedRight: step._unready ? step._unready.right : ""
         Layout.fillWidth: true
-        visible: lacksRight
-                 || (picking.ask !== "" && Source.chosen(step._source.kind, step.choice).length === 0)
-        kind: lacksRight ? KanteCallout.Kind.Warn : KanteCallout.Kind.Info
-        text: lacksRight ? texts.missing([step._source.right]) : picking.ask
+        visible: step._unready !== null
+        kind: lackedRight !== "" ? KanteCallout.Kind.Warn : KanteCallout.Kind.Info
+        text: {
+            if (lackedRight !== "") {
+                return texts.missing([lackedRight]);
+            }
+            return step._unready ? picking.askFor(step._unready.kind) : "";
+        }
         Accessible.role: Accessible.AlertMessage
         Accessible.name: text
     }

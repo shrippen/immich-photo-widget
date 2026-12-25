@@ -207,6 +207,36 @@ msgstr "只显示你相册里的照片。"
 msgid "Photos with certain people."
 msgstr "包含特定人物的照片。"
 
+msgid "You can choose more than one."
+msgstr "可以选择多个。"
+
+msgid "Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”."
+msgstr "各来源出现的次数相同。每轮张数与最少的来源一致：至少 %1 张，最多为“照片数量”。"
+
+msgid "Nothing from this time"
+msgstr "这段时间没有内容"
+
+msgid "No photos from this time. Please change the period in the settings, under “More”."
+msgstr "这段时间没有照片。请在设置的“更多”中更改时间范围。"
+
+msgid "Period"
+msgstr "时间范围"
+
+msgid "All years"
+msgstr "所有年份"
+
+msgid "Last twelve months"
+msgstr "最近十二个月"
+
+msgid "Last five years"
+msgstr "最近五年"
+
+msgid "In season"
+msgstr "应季"
+
+msgid "“On this day” always looks at all years."
+msgstr "“那年今日”始终查看所有年份。"
+
 msgid "Themes"
 msgstr "主题"
 

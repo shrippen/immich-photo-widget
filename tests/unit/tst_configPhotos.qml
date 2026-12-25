@@ -41,6 +41,10 @@ PhotosCase {
     function test_source(data) {
         const page = openPage({ cfg_contentSource: "none yet" });
         mouseClick(card(page, data.tag));
+        // Cards add up: "recent" is taken out again.
+        if (data.tag !== "recent") {
+            card(page, "recent").clicked();
+        }
         compare(page.cfg_contentSource, data.tag);
         compare(pickers(page), data.pickers);
 
@@ -70,15 +74,17 @@ PhotosCase {
     }
 
     function test_cardKeys_data() {
+        // Space and Enter add or take out; the arrows only move the focus.
         return [
-            { tag: "space", from: "favorites", key: Qt.Key_Space, to: "favorites" },
-            { tag: "return", from: "favorites", key: Qt.Key_Return, to: "favorites" },
-            { tag: "enter", from: "favorites", key: Qt.Key_Enter, to: "favorites" },
-            { tag: "right", from: "favorites", key: Qt.Key_Right, to: "random" },
-            { tag: "down", from: "favorites", key: Qt.Key_Down, to: "random" },
-            { tag: "left", from: "favorites", key: Qt.Key_Left, to: "recent" },
-            { tag: "up over the start", from: "recent", key: Qt.Key_Up, to: "themes" },
-            { tag: "right over the end", from: "themes", key: Qt.Key_Right, to: "recent" }
+            { tag: "space", from: "favorites", key: Qt.Key_Space, chosen: "favorites album", to: "favorites" },
+            { tag: "return", from: "favorites", key: Qt.Key_Return, chosen: "favorites album", to: "favorites" },
+            { tag: "enter", from: "favorites", key: Qt.Key_Enter, chosen: "favorites album", to: "favorites" },
+            { tag: "the last one stays", from: "album", key: Qt.Key_Space, chosen: "album", to: "album" },
+            { tag: "right", from: "favorites", key: Qt.Key_Right, chosen: "album", to: "random" },
+            { tag: "down", from: "favorites", key: Qt.Key_Down, chosen: "album", to: "random" },
+            { tag: "left", from: "favorites", key: Qt.Key_Left, chosen: "album", to: "recent" },
+            { tag: "up over the start", from: "recent", key: Qt.Key_Up, chosen: "album", to: "themes" },
+            { tag: "right over the end", from: "themes", key: Qt.Key_Right, chosen: "album", to: "recent" }
         ];
     }
 
@@ -87,8 +93,9 @@ PhotosCase {
         card(page, data.from).forceActiveFocus(Qt.TabFocusReason);
         keyClick(data.key);
 
-        compare(page.cfg_contentSource, data.to);
-        compare(chosenCards(page), data.to);
+        // Kante presses an own button with a short animation.
+        tryCompare(page, "cfg_contentSource", data.chosen);
+        compare(chosenCards(page), data.chosen.replace(" ", ","));
         verify(card(page, data.to).activeFocus);
     }
 
@@ -315,8 +322,59 @@ PhotosCase {
         compare(findChild(page, "album").note, "");
     }
 
+    // The headings above the lists, only where there are several sources to tell apart.
+    function headings(page) {
+        return findAll(page, function(i) { return i.objectName === "listHeading" && i.visible; })
+            .map(function(i) { return i.text; }).join();
+    }
+
+    function test_mixNote() {
+        const note = "Each comes equally often. Per turn as many as the smallest one has: at least 5, at most the “Number of photos”.";
+        verify(says(openPage({ cfg_contentSource: "recent" }), "You can choose more than one."));
+        verify(says(openPage({ cfg_contentSource: "recent favorites" }), note));
+    }
+
+    function test_headings() {
+        const page = openPage({ cfg_contentSource: "people" });
+        compare(headings(page), "");
+        page.cfg_contentSource = "recent album people";
+        tryCompare(pickers(page), "length", "No albums selected,No people selected".length);
+        compare(headings(page), "Albums,People");
+    }
+
+    function period(page) {
+        return findAll(page, function(i) { return i.objectName === "period"; })[0];
+    }
+
+    function test_period() {
+        const page = openPage({ cfg_period: "none yet" });
+        more(page).clicked();
+        compare(period(page).currentIndex, 0);
+        compare(period(page).model, ["All years", "Last twelve months", "Last five years"]);
+        period(page).currentIndex = 2;
+        period(page).activated(2);
+        compare(page.cfg_period, "fiveYears");
+        mouseClick(box(page, "In season"));
+        compare(page.cfg_inSeason, true);
+    }
+
+    // Alone "On this day" has no use for them.
+    function test_timeless_data() {
+        return [{ tag: "memories", kind: "memories", enabled: false },
+                { tag: "mixed", kind: "recent memories", enabled: true }];
+    }
+
+    function test_timeless(data) {
+        const page = openPage({ cfg_contentSource: data.kind });
+        more(page).clicked();
+        compare(period(page).enabled, data.enabled);
+        compare(box(page, "In season").enabled, data.enabled);
+        compare(says(page, "“On this day” always looks at all years."), !data.enabled);
+    }
+
     function test_themesLimit_data() {
         return [{ tag: "themes", kind: "themes", says: true },
+                { tag: "mixed", kind: "recent themes", says: true },
                 { tag: "recent", kind: "recent", says: false }];
     }
 

@@ -2,6 +2,7 @@
 .import "Choice.js" as Choice
 .import "ErrorKinds.js" as Errors
 .import "ImmichApi.js" as API
+.import "Period.js" as Period
 .import "Permissions.js" as Permissions
 .import "Themes.js" as Themes
 
@@ -138,6 +139,46 @@ const BATCH_SIZE = 250;
 // ever less fitting ones. As many as Immich itself sends where none is asked for.
 const BEST_MATCHES = 100;
 
+// How the photos of several albums, people or themes follow each other in a batch
+var Merge = {
+    APPEND: "append",
+    TURNS: "turns"
+};
+
+// The chosen sources, e.g. "album moon recent" -> ["recent", "album"]: in the order of the table, so
+// the same mix is named the same. Nothing known counts as recent.
+function kinds(text) {
+    const words = String(text).split(" ");
+    const known = SOURCES.map(function(source) { return source.kind; })
+                         .filter(function(kind) { return words.includes(kind); });
+    return known.length > 0 ? known : [Kind.RECENT];
+}
+
+// The setting with the source added, or taken out; the last one stays.
+function toggle(text, kind) {
+    const chosen = kinds(text);
+    if (!chosen.includes(kind)) {
+        return kinds(chosen.concat(kind).join(" ")).join(" ");
+    }
+    const left = chosen.filter(function(k) { return k !== kind; });
+    return (left.length > 0 ? left : chosen).join(" ");
+}
+
+// The first chosen source which cannot be shown yet, or null:
+// { kind, right: the right the key lacks for it, "" where only nothing is chosen }
+function unready(values, lacking) {
+    for (const kind of kinds(values.contentSource)) {
+        const source = row(kind);
+        if (lacking.includes(source.right)) {
+            return { kind: kind, right: source.right };
+        }
+        if (source.pick.settings.length > 0 && source.pick.read(values).length === 0) {
+            return { kind: kind, right: "" };
+        }
+    }
+    return null;
+}
+
 // The row of a source; an unknown one, e.g. a typo in the config file, counts as recent.
 function row(kind) {
     return SOURCES.find(function(source) { return source.kind === kind; }) || SOURCES[0];
@@ -174,20 +215,33 @@ function dayOf(date) {
     return Qt.formatDate(date, "yyyy-MM-dd");
 }
 
+// The error for a source that answered and has no photo
+function emptyKind(source) {
+    return source.limited ? Errors.ErrorKind.OUT_OF_PERIOD : row(source.settings.kind).empty;
+}
+
 // Whether the source is of an earlier day; only what Immich remembers has one.
 function isOutdated(source) {
     return source.day !== "" && source.day !== dayOf(new Date());
 }
 
-// How many photos one request asks for
-function _sizeOf(source, count) {
+// How many photos one request asks for. All photos of a season come in small pages, one for each of
+// a few years; a count asks each year for all of it, as the others may have none, see _searchWithin.
+function _sizeOf(source, settings) {
+    const count = settings.count;
+    let size = count === null || source.reading === Reading.ALBUM ? BATCH_SIZE : count;
     if (source.reading === Reading.SMART) {
-        return Math.min(count || BEST_MATCHES, BEST_MATCHES);
+        size = Math.min(count || BEST_MATCHES, BEST_MATCHES);
     }
-    return count === null || source.reading === Reading.ALBUM ? BATCH_SIZE : count;
+    const isSeason = count === null && settings.inSeason === true && source.reading !== Reading.MEMORIES;
+    return isSeason ? Math.ceil(size / Period.YEARS_PER_BATCH) : size;
 }
 
-// settings: { server, key, kind, ids, count (null: all photos), shuffle, hidden (ids, optional) }
+// settings: { server, key, kind, ids, count (null: all photos), shuffle, hidden (ids, optional),
+//             period and inSeason (optional), see Period,
+//             seed (optional): picks the years of a season, the same for the same seed and day,
+//             slots (optional, Period.slots(most)): bounds the requests of a season at a time,
+//             guard (optional, guard(callback)): a deadline for each of those, merge (optional) }
 function open(settings) {
     const source = row(settings.kind);
     const isAlbum = source.reading === Reading.ALBUM;
@@ -199,6 +253,11 @@ function open(settings) {
     return {
         settings: settings,
         random: isRandom,
+        // What Immich remembers is of its years already.
+        limited: source.reading !== Reading.MEMORIES
+                 && Period.isLimited(settings.period, settings.inSeason),
+        // The newest photos stand in for a day without any to remember.
+        standsIn: true,
         day: source.reading === Reading.MEMORIES ? dayOf(new Date()) : "",
         // The ids of that day's memories, none where the newest photos stand in.
         remembered: [],
@@ -206,9 +265,10 @@ function open(settings) {
         single: !wantsAll && !isRandom,
         // Counts the batches asked for; the answer to an earlier one is dropped.
         turn: 0,
-        size: _sizeOf(source, settings.count),
+        slots: settings.slots || Period.slots(),
+        size: _sizeOf(source, settings),
         streams: source.filters(settings.ids).map(function(filter) {
-            return { filter: filter, next: null, done: false, tried: false };
+            return { filter: filter, next: null, done: false, tried: false, slices: null };
         })
     };
 }
@@ -220,6 +280,12 @@ function cancel(source) {
 
 function hasMore(source) {
     return source.streams.some(function(s) { return !s.done; });
+}
+
+// Whether a list of so many batches is left in place until its end: a new one would lose the
+// place in a large library or among random photos.
+function isUnderWay(source, batches) {
+    return source.random || batches > 1;
 }
 
 // Streams change only when a batch arrived.
@@ -246,11 +312,12 @@ function _step(stream, photos, changes) {
     return { photos: photos, move: function() { Object.assign(stream, changes); } };
 }
 
-function _search(source, stream, callback) {
+// One request. callback(error, { photos, next, done })
+function _ask(source, filter, next, callback) {
     const s = source.settings;
     if (source.random) {
-        API.searchRandom(s.server, s.key, stream.filter, source.size, function(err, photos) {
-            callback(err, err ? null : _step(stream, photos, { tried: true, done: photos.length === 0 }));
+        API.searchRandom(s.server, s.key, filter, source.size, function(err, photos) {
+            callback(err, err ? null : { photos: photos, next: null, done: photos.length === 0 });
         });
         return;
     }
@@ -260,17 +327,130 @@ function _search(source, stream, callback) {
             callback(err, null);
             return;
         }
-        callback(null, _step(stream, page.photos, {
-            tried: true,
-            next: page.next,
-            done: source.single || page.next === null
-        }));
+        callback(null, { photos: page.photos, next: page.next,
+                         done: source.single || page.next === null });
     };
     if (row(s.kind).reading === Reading.SMART) {
-        API.searchSmart(s.server, s.key, stream.filter, source.size, read);
+        API.searchSmart(s.server, s.key, filter, source.size, read);
         return;
     }
-    API.searchPage(s.server, s.key, stream.filter, source.size, stream.next, read);
+    API.searchPage(s.server, s.key, filter, source.size, next, read);
+}
+
+function _search(source, stream, callback) {
+    if (source.limited) {
+        _searchWithin(source, stream, callback);
+        return;
+    }
+    _ask(source, stream.filter, stream.next, function(err, answer) {
+        callback(err, err ? null : _step(stream, answer.photos,
+                                         { tried: true, next: answer.next, done: answer.done }));
+    });
+}
+
+// Runs request(done) when a slot is free. callback(error, answer), not for a dropped batch.
+function _queued(source, request, callback) {
+    const turn = source.turn;
+    const guard = source.settings.guard;
+    Period.queue(source.slots, function(release) {
+        if (turn !== source.turn) {
+            release();
+            return;
+        }
+        const done = function(err, answer) {
+            release();
+            callback(err, answer);
+        };
+        request(guard ? guard(done) : done);
+    });
+}
+
+// The year of the oldest photo of a stream, this year where it has none.
+function _oldestYear(source, stream, callback) {
+    const s = source.settings;
+    const filter = Object.assign({ order: "asc" }, stream.filter);
+    delete filter.query;
+    delete filter.language;
+    const read = function(err, page) {
+        const oldest = !err && page.photos.length > 0 ? page.photos[0].localDateTime : "";
+        callback(err, parseInt(oldest, 10) || new Date().getFullYear());
+    };
+    _queued(source, function(done) {
+        API.searchPage(s.server, s.key, filter, 1, null, done);
+    }, read);
+}
+
+// The bounds of the stream, asked for once.
+function _sliced(source, stream, callback) {
+    const s = source.settings;
+    if (stream.slices !== null) {
+        callback(null, stream.slices);
+        return;
+    }
+    const make = function(err, oldestYear) {
+        if (err) {
+            callback(err, null);
+            return;
+        }
+        const slices = Period.ranges(s.period, s.inSeason, new Date(), oldestYear).map(function(limits) {
+            return { limits: limits, next: null, done: false };
+        });
+        // The same years at every refresh; random photos pick anew each time.
+        const seed = source.random ? String(Math.random()) : dayOf(new Date()) + (s.seed || "");
+        stream.slices = Period.ordered(slices, seed);
+        callback(null, stream.slices);
+    };
+    if (Period.needsOldest(s.period, s.inSeason)) {
+        _oldestYear(source, stream, make);
+        return;
+    }
+    make(null, 0);
+}
+
+function _searchWithin(source, stream, callback) {
+    const turn = source.turn;
+    _sliced(source, stream, function(err, slices) {
+        if (turn !== source.turn || err) {
+            callback(err, null);
+            return;
+        }
+        const ask = function(limits, next, done) {
+            _queued(source, function(answer) {
+                _ask(source, Object.assign({}, stream.filter, limits), next, answer);
+            }, done);
+        };
+        // A number is filled from as many years as it takes; an album is read as a whole.
+        const isNumber = source.single
+            || source.random && row(source.settings.kind).reading !== Reading.ALBUM;
+        const most = isNumber && source.settings.count || Infinity;
+        Period.read(slices, ask, most, function(readErr, read) {
+            if (readErr) {
+                callback(readErr, null);
+                return;
+            }
+            // The newest first, as without a season.
+            if (row(source.settings.kind).reading === Reading.PAGES && !source.random) {
+                read.photos.sort(function(a, b) {
+                    return String(b.localDateTime).localeCompare(String(a.localDateTime));
+                });
+            }
+            callback(null, { photos: read.photos, move: function() {
+                read.apply();
+                // Random photos of the other years next, else it would be the same few each time.
+                if (source.random) {
+                    stream.slices = slices.filter(function(s) { return !read.asked.includes(s); })
+                                          .concat(read.asked);
+                }
+                const isRead = slices.every(function(s) { return s.done; });
+                // Cut to the count, or more behind a page: not all of the choice was named.
+                const isAll = isRead && !read.isCut && slices.every(function(s) { return s.next === null; });
+                // A count asks for one batch only, however many years are left.
+                stream.done = isRead || source.single && read.photos.length > 0;
+                stream.tried = true;
+                stream.next = isAll ? null : {};
+            } });
+        });
+    });
 }
 
 // A day without a photo to remember, or with all of them hidden, goes on as "recent" does.
@@ -283,7 +463,7 @@ function _remember(source, stream, callback) {
             return;
         }
         const hidden = s.hidden || [];
-        if (photos.every(function(p) { return hidden.includes(p.id); })) {
+        if (source.standsIn && photos.every(function(p) { return hidden.includes(p.id); })) {
             _search(source, stream, callback);
             return;
         }
@@ -313,7 +493,10 @@ function _readStream(source, stream, callback) {
             _search(source, stream, callback);
             return;
         }
-        callback(null, _step(stream, photos, { done: true }));
+        const within = !source.limited ? photos : photos.filter(function(p) {
+            return Period.matches(p.localDateTime, s.period, s.inSeason, new Date());
+        });
+        callback(null, _step(stream, within, { done: true }));
     });
 }
 
@@ -334,6 +517,7 @@ function nextBatch(source, callback) {
     const open = source.streams.filter(function(s) { return !s.done; });
     const turn = ++source.turn;
     const steps = [];
+    const lists = open.map(function() { return []; });
     const goneStreams = [];
     let waiting = open.length;
     let error = null;
@@ -348,12 +532,14 @@ function nextBatch(source, callback) {
 
         goneStreams.forEach(function(stream) { stream.done = true; });
         steps.forEach(function(step) { step.move(); });
-        const photos = steps.reduce(function(all, step) { return all.concat(step.photos); }, []);
+        const photos = source.settings.merge === Merge.TURNS
+            ? Period.inTurns(lists, Infinity)
+            : steps.reduce(function(all, step) { return all.concat(step.photos); }, []);
         const batch = _unique(photos);
         callback(null, source.settings.shuffle ? shuffled(batch) : batch);
     }
 
-    open.forEach(function(stream) {
+    open.forEach(function(stream, at) {
         _readStream(source, stream, function(err, step) {
             if (turn !== source.turn) {
                 return;
@@ -367,6 +553,7 @@ function nextBatch(source, callback) {
                 error = err;
             } else {
                 steps.push(step);
+                lists[at] = step.photos;
             }
 
             waiting--;

@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 import "Kante"
+import "Period.js" as Period
 import "PhotoSource.js" as Source
 import "Steps.js" as Steps
 import "ViewModes.js" as Views
@@ -12,6 +13,10 @@ SettingsPage {
     id: photosPage
 
     readonly property bool isDaily: cfg_viewMode === Views.View.DAILY
+
+    // What Immich remembers is of all years: a period and the season are of no use there alone.
+    readonly property bool isTimeless: Source.kinds(cfg_contentSource).join() === Source.Kind.MEMORIES
+    readonly property var periods: [Period.Span.ALL, Period.Span.YEAR, Period.Span.FIVE]
 
     // The steps of "Look for new photos", in seconds
     readonly property var refreshSteps: [60, 300, 3600, 86400]
@@ -138,7 +143,7 @@ SettingsPage {
 
             QQC2.Label {
                 Layout.fillWidth: true
-                visible: cfg_contentSource === Source.Kind.THEMES
+                visible: Source.kinds(cfg_contentSource).includes(Source.Kind.THEMES)
                 text: i18n("Themes show at most the %1 best photos per theme.", Source.BEST_MATCHES)
                 wrapMode: Text.Wrap
             }
@@ -147,26 +152,11 @@ SettingsPage {
                 Layout.fillWidth: true
                 title: i18n("Look for new photos")
 
-                KanteComboBox {
+                PageCombo {
                     model: [i18n("every minute"), i18n("every 5 minutes"), i18n("every hour"), i18n("every day")]
                     currentIndex: Steps.nearest(photosPage.refreshSteps, cfg_refreshInterval)
                     onActivated: cfg_refreshInterval = photosPage.refreshSteps[currentIndex]
                     Accessible.name: i18n("Look for new photos")
-                    // Enter opens the list, as Space does; the window must not take it for “OK”.
-                    // Opened on release: Qt closes an open list when Enter is let go.
-                    property bool _isOpening: false
-                    Keys.onPressed: function(event) {
-                        const isEnter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
-                        _isOpening = isEnter && !popup.visible;
-                        event.accepted = _isOpening;
-                    }
-                    Keys.onReleased: function(event) {
-                        event.accepted = _isOpening;
-                        if (_isOpening) {
-                            _isOpening = false;
-                            popup.open();
-                        }
-                    }
                 }
             }
 
@@ -185,6 +175,36 @@ SettingsPage {
                     onValueModified: cfg_dailyResetHour = value
                     Accessible.name: i18n("New photo at")
                 }
+            }
+
+            KanteSettingRow {
+                Layout.fillWidth: true
+                title: i18n("Period")
+                enabled: !photosPage.isTimeless
+
+                PageCombo {
+                    objectName: "period"
+                    model: [i18n("All years"), i18n("Last twelve months"), i18n("Last five years")]
+                    currentIndex: Math.max(0, photosPage.periods.indexOf(cfg_period))
+                    onActivated: cfg_period = photosPage.periods[currentIndex]
+                    Accessible.name: i18n("Period")
+                }
+            }
+
+            SwitchRow {
+                title: i18n("In season")
+                switchName: "inSeason"
+                enabled: !photosPage.isTimeless
+                checked: cfg_inSeason
+                onToggled: cfg_inSeason = checked
+            }
+
+            QQC2.Label {
+                objectName: "timelessNote"
+                Layout.fillWidth: true
+                visible: photosPage.isTimeless
+                text: i18n("“On this day” always looks at all years.")
+                wrapMode: Text.Wrap
             }
         }
     }

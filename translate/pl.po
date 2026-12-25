@@ -213,6 +213,36 @@ msgstr "Tylko zdjęcia z twoich albumów."
 msgid "Photos with certain people."
 msgstr "Zdjęcia z wybranymi osobami."
 
+msgid "You can choose more than one."
+msgstr "Można wybrać kilka."
+
+msgid "Each comes equally often. Per turn as many as the smallest one has: at least %1, at most the “Number of photos”."
+msgstr "Wszystkie pojawiają się równie często. W każdej rundzie tyle, ile ma najmniejsze: co najmniej %1, najwyżej „Liczba zdjęć”."
+
+msgid "Nothing from this time"
+msgstr "Nic z tego okresu"
+
+msgid "No photos from this time. Please change the period in the settings, under “More”."
+msgstr "Brak zdjęć z tego okresu. Zmień okres w ustawieniach, w sekcji „Więcej”."
+
+msgid "Period"
+msgstr "Okres"
+
+msgid "All years"
+msgstr "Wszystkie lata"
+
+msgid "Last twelve months"
+msgstr "Ostatnie dwanaście miesięcy"
+
+msgid "Last five years"
+msgstr "Ostatnie pięć lat"
+
+msgid "In season"
+msgstr "Zgodnie z porą roku"
+
+msgid "“On this day” always looks at all years."
+msgstr "„Tego dnia” zawsze obejmuje wszystkie lata."
+
 msgid "Themes"
 msgstr "Motywy"
 
