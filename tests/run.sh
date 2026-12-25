@@ -33,7 +33,8 @@ for ((i = 0; i < READY_TRIES; i++)); do
     sleep 0.1
 done
 
-QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs -input tests/unit
+# In several jobs, each with a server and database of its own.
+tests/unit.sh
 
 # East of UTC the day of the computer is not the one of UTC just after midnight.
 TZ="LOCAL-14" QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}" "$RUNNER" -import tests/stubs \

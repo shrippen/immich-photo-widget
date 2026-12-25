@@ -228,6 +228,52 @@ FeedServerCase {
         verify(!ids(list.photos).includes("a-0001"));
     }
 
+    // "Gone" after the time is up: the photo leaves all the same, and its load has one answer.
+    function test_goneLate_data() {
+        return [{ tag: "picture there", isEarly: true }, { tag: "picture to come", isEarly: false }];
+    }
+
+    function test_goneLate(data) {
+        change("extra=a:40");
+        const list = createTemporaryObject(feeds, test, {
+            serverUrl: server, apiKey: "key", kind: "favorites album", ids: ["album:a"], count: 30, checkWait: 1
+        });
+        soon(function() { return !list.loading && list.photos.length > 0; });
+        change("extra=a:40&archived=a-0001&slow_record=1");
+        const got = [];
+        const arrive = list._ifShown("a-0001", function(err, dataUri) { got.push(err ? err.kind : dataUri); });
+        if (data.isEarly) {
+            arrive(null, "picture");
+        }
+        soon(function() { return !ids(list.photos).includes("a-0001"); }, "still listed", 20000);
+        if (!data.isEarly) {
+            arrive(null, "picture");
+        }
+        wait(50);
+        compare(got, [data.isEarly ? "picture" : Errors.ErrorKind.GONE]);
+    }
+
+    // What was last given is archived: the walk goes on behind the last one still there.
+    function test_lastGivenGone_data() {
+        return [{ tag: "five", gone: 5 }, { tag: "twenty", gone: 20 }];
+    }
+
+    function test_lastGivenGone(data) {
+        change("extra=a:200");
+        const open = Mix.open({ server: server, key: "key", kind: "favorites album", ids: ["album:a"],
+                                count: 30, shuffle: false, hidden: [] });
+        const next = function() {
+            const got = { list: null };
+            Mix.nextBatch(open, function(err, photos) { got.list = photos || []; });
+            soon(function() { return got.list !== null; });
+            return ids(got.list).filter(function(id) { return id.startsWith("a-"); });
+        };
+        compare(next(), names("a-", 0, 30));
+        change("extra=a:200&archived=" + names("a-", 30 - data.gone, data.gone).join());
+        Mix.renew(open);
+        compare(next(), names("a-", 30, 30));
+    }
+
     // The second of two portraits: the first stands alone.
     function test_partner() {
         change("extra=a:2");
