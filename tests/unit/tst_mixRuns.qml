@@ -196,7 +196,7 @@ FeedServerCase {
             }, hidden);
             tryVerify(function() { return got.done; });
             // At most one list of each source, and none without a reason
-            const most = isDue || open.parts.some(function(p) { return p.isStale; }) ? 6 : 1;
+            const most = isDue || open.parts.some(function(p) { return p.reader !== null || p.isDue; }) ? 6 : 1;
             verify(searched() - before <= most, searched() - before);
             // What a refresh that worked has seen archived is gone.
             if (isDue && !state.isFailing) {
