@@ -96,7 +96,7 @@ MARKED = {}
 REQUESTS = []
 # For the tests alone.
 TEST_PATHS = ("requests", "change", "source", "database")
-# [path, body] of every search: GET /v4/api/requests?bodies=1
+# [path, body] of every search: GET /v4/api/requests?bodies=1, their number: ?searched=1
 SEARCHED = []
 # The photos a smart search ranks first, by its query
 BEST = {"snow": ["other-album"]}
@@ -483,6 +483,8 @@ class Handler(BaseHTTPRequestHandler):
     def for_tests(self, path, query):
         """What a test asks of the server itself; these never fail."""
         if path == "requests":
+            if "searched" in query:
+                return self.answer(len(SEARCHED))
             return self.answer(SEARCHED if "bodies" in query else (REQUESTS, KEYED)["keys" in query])
         if path == "change":
             CHANGES.clear()

@@ -61,9 +61,18 @@ FeedServerCase {
 
     function asked() {
         let count = -1;
-        API._json(server, "", "requests?bodies=1", null, function(err, all) { count = all.length; });
+        API._json(server, "", "requests?searched=1", null, function(err, all) { count = all; });
         soon(function() { return count >= 0; });
         return count;
+    }
+
+    // Requests of an earlier test, e.g. years of a season read in turn, have all arrived.
+    function quiet() {
+        let last = -1;
+        while (asked() !== last) {
+            last = asked();
+            wait(50);
+        }
     }
 
     // A round, which must come once.
@@ -96,6 +105,7 @@ FeedServerCase {
         const open = mix("recent album", { ids: ["album:a", "album:b"], shuffle: true });
         round(open);
         round(open);
+        quiet();
         const before = searched();
         let recent = 0, album = 0;
         for (let turn = 0; turn < 20; turn++) {
@@ -113,6 +123,7 @@ FeedServerCase {
         const open = mix("recent favorites", { count: null, inSeason: true });
         round(open);
         round(open);
+        quiet();
         const before = searched();
         let recent = 0, favorites = 0;
         for (let turn = 0; turn < 20; turn++) {
@@ -130,6 +141,7 @@ FeedServerCase {
         change("many=3000");
         const open = mix("favorites random", { count: 30 });
         round(open);
+        quiet();
         const before = searched();
         for (let turn = 0; turn < 10; turn++) {
             compare(given(round(open), "random"), 30);
@@ -269,8 +281,8 @@ FeedServerCase {
             later(open);
         }
         verify(open.parts[0].isRead);
-        // 900 and the two own ones of the library
-        verify(open.parts[0].stock.length >= 901, open.parts[0].stock.length);
+        // 900 and the two own ones of the library, but for the few chance leaves out, see DRY_BATCHES
+        verify(open.parts[0].stock.length >= 894, open.parts[0].stock.length);
     }
 
     // A reading is never begun again: a small source in season is known as such, also where
