@@ -39,6 +39,8 @@ QtObject {
     property bool isUnwatched: false
     // Tells the kept photos of several widgets apart.
     property string widgetId: ""
+    // How long a photo of a mix waits to hear whether it may still be shown, in ms
+    property int checkWait: 3000
 
     // What came of it
     readonly property var photos: _unhidden(_list)
@@ -341,10 +343,41 @@ QtObject {
     }
 
     // From the server, or the kept one where that is away. callback(error, dataUri, thumbhash): the
-    // hash is noted now, a list may name another before the picture shows.
+    // hash is noted now, a list may name another before the picture shows. In a mix never for a
+    // photo the server no longer shows: that one is taken out, see drop().
     function loadPhoto(assetId, callback) {
         const thumbhash = _records.thumbhash(assetId);
-        _standIn.loadPhoto(assetId, function(err, dataUri) { callback(err, dataUri, thumbhash); });
+        const show = function(err, dataUri) { callback(err, dataUri, thumbhash); };
+        // Kept photos stand in: there is no server to ask. A single source lists anew often.
+        const isAsked = _source !== null && Mix.isMix(_source) && _keeper.standIn === null;
+        _standIn.loadPhoto(assetId, isAsked ? _ifShown(assetId, show) : show);
+    }
+
+    // callback(error, dataUri), held back until the server has said whether the photo may still be
+    // shown. Only a clear no counts: another answer, or none in time, shows it.
+    function _ifShown(assetId, callback) {
+        const run = _run;
+        let picture = null;
+        let isShown = null;
+        const settle = function(mayShow) {
+            if (isShown !== null || run !== feed._run) {
+                return;
+            }
+            isShown = mayShow;
+            if (!mayShow) {
+                feed.drop(assetId);
+            } else if (picture !== null) {
+                callback(picture.err, picture.dataUri);
+            }
+        };
+        checkPhoto(assetId, function(err) { settle(!err || err.kind !== Errors.ErrorKind.GONE); });
+        _deadline.later(checkWait, function() { settle(true); });
+        return function(err, dataUri) {
+            picture = { err: err, dataUri: dataUri };
+            if (isShown) {
+                callback(err, dataUri);
+            }
+        };
     }
 
     // Whether kept photos stand in for the list: nothing to make a lasting choice from.

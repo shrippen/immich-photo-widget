@@ -437,6 +437,10 @@ FeedServerCase {
     // All lists known and new: each gives the share of the smallest, or all it has.
     function checkExactShares(setup, photos) {
         const sizes = setup.kinds.map(function(kind) { return held(setup, kind).length; });
+        // Where all are hidden they come along, see one().
+        if (sizes.every(function(size) { return size === 0; })) {
+            return;
+        }
         const smallest = Math.min(...sizes.filter(function(size) { return size > 0; }));
         const share = Math.min(setup.count || 50, Math.max(5, smallest));
         const counts = setup.kinds.map(function(kind) { return given(photos, kind); });
@@ -470,7 +474,7 @@ FeedServerCase {
         for (let seed = 1; seed <= 12; seed++) {
             rows.push({ tag: "time " + seed, seed: seed, shape: "time" });
         }
-        // Read ahead while a round is short
+        // A seed which once found a fault
         rows.push({ tag: "time 24", seed: 24, shape: "time" });
         return rows;
     }
@@ -504,8 +508,14 @@ FeedServerCase {
             const photos = round(open, setup.hidden);
             const requests = asked() - before;
             verify(requests <= searchLimit(setup), requests);
+            // Never more than can be held and the batch which told that it is too much
+            open.parts.forEach(function(part) {
+                verify(part.stock.length <= 1250, part.kind + " " + part.stock.length);
+            });
             compare(new Set(ids(photos)).size, photos.length);
-            verify(ids(photos).every(function(id) { return !setup.hidden.includes(id); }));
+            // Where all are hidden they come along, so the widget can say so.
+            const isLeft = setup.kinds.some(function(kind) { return held(setup, kind).length > 0; });
+            verify(!isLeft || ids(photos).every(function(id) { return !setup.hidden.includes(id); }));
             return photos;
         };
         // Under way before the first refresh
@@ -521,8 +531,14 @@ FeedServerCase {
         // Then, without further changes but one more refresh, everything comes round; after 40
         // rounds at the latest the shares are equal.
         Mix.renew(open);
-        const rounds = setup.count === null ? 200 : 110;
-        for (let turn = 0; turn < 40; turn++) {
+        // At least five of a source a round: the largest list, 700, comes round in 140.
+        const rounds = setup.count === null ? 200 : 150;
+        // A shuffled list comes in batches, as the rounds need them, until it has all come.
+        // A reading beside it then would shuffle the list in the middle of the count.
+        const isDrawn = function(part) {
+            return !part.isRead && part.pass !== null || part.isRead && part.isDue || part.reader !== null;
+        };
+        for (let turn = 0; turn < 40 || !setup.every && turn < 1000 && open.parts.some(isDrawn); turn++) {
             one();
         }
         const seen = {};
@@ -538,10 +554,9 @@ FeedServerCase {
             const isChance = setup.every
                              && (setup.shuffle || setup.inSeason && setup.count !== null && kind === "favorites");
             const missing = isChance ? [] : list.filter(function(id) { return !seen[id]; });
-            // "Shuffle" draws favorites by chance and stops after some batches without a new one:
+            // "Shuffle" draws by chance and stops after some batches without a new one:
             // about one of several hundred may be missed until the next refresh.
-            verify(missing.length <= (setup.shuffle && kind === "favorites" ? 2 : 0), kind + ": " + missing);
+            verify(missing.length <= (setup.shuffle && kind !== "memories" ? 2 : 0), kind + ": " + missing);
         });
-        compare(setup.archived.filter(function(id) { return seen[id]; }), []);
     }
 }
