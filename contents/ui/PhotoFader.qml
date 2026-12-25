@@ -62,7 +62,7 @@ Item {
     property bool _frontIsA: true
     property bool _isCovering: false
     property int _skips: 0
-    // The photos on their way: { id, slot, isRead, isBroken, kind, faces (null while unknown),
+    // The photos on their way: { id, slot, isRead, isBroken, isDropped, kind, faces (null while unknown),
     // thumbhash (of the picture as it was asked for, see PhotoFeed.loadPhoto) }
     property var _coming: []
     // The two loaded ones on screen, "" for none.
@@ -92,7 +92,8 @@ Item {
         patience.stop();
         _coming = [id, second].filter(Boolean).map(function(photo, slot) {
             return {
-                id: photo, slot: slot, isRead: false, isBroken: false, kind: "", faces: null, thumbhash: ""
+                id: photo, slot: slot, isRead: false, isBroken: false, isDropped: false, kind: "",
+                faces: null, thumbhash: ""
             };
         });
         _coming.forEach(function(photo) { fader._fetch(photo, request); });
@@ -111,6 +112,7 @@ Item {
                 return;
             }
             if (err) {
+                photo.isDropped = err.isDropped === true;
                 fader._miss(photo, err.kind);
                 return;
             }
@@ -254,7 +256,10 @@ Item {
         _pendingId = "";
         watchdog.stop();
         patience.stop();
-        _skips++;
+        // Taken out of the list is no failure.
+        if (!_coming.every(function(p) { return p.isDropped; })) {
+            _skips++;
+        }
 
         if (Errors.stopsAll(kind)) {
             _failedId = id;

@@ -15,6 +15,19 @@ FeedServerCase {
     visible: true
 
     Component { id: slideshows; SlideshowView { width: 200; height: 150; intervalSeconds: 3600 } }
+    Component { id: faders; PhotoFader { width: 200; height: 150 } }
+    // Answers as PhotoFeed does for a photo it has just taken out.
+    Component {
+        id: droppers
+        QtObject {
+            property var photos: ["left"]
+            property string photoError: ""
+            function askFaces(assetId, callback) {}
+            function loadPhoto(assetId, callback) {
+                callback({ kind: Errors.ErrorKind.GONE, isDropped: true }, "", "");
+            }
+        }
+    }
     Component { id: dailies; DailyPhotoView { width: 200; height: 150 } }
 
     function i18n(text) {
@@ -206,11 +219,13 @@ FeedServerCase {
         });
         soon(function() { return !list.loading && list.photos.length > 0; });
         change("extra=a:40&" + data.change + "=a-0001");
-        const got = { called: false };
-        list.loadPhoto("a-0001", function() { got.called = true; });
-        soon(function() { return !ids(list.photos).includes("a-0001"); });
+        // One answer, without a picture.
+        const got = [];
+        list.loadPhoto("a-0001", function(err, dataUri) { got.push([err && err.kind, dataUri]); });
+        soon(function() { return got.length > 0; });
         wait(50);
-        verify(!got.called);
+        compare(got, [[Errors.ErrorKind.GONE, ""]]);
+        verify(!ids(list.photos).includes("a-0001"));
     }
 
     // The second of two portraits: the first stands alone.
@@ -266,6 +281,55 @@ FeedServerCase {
         compare(asked(before, kept[0].id), 0);
     }
 
+    // The server says "gone" after the list has moved on: the slideshow waits for that photo in a
+    // pause, and must still get another one.
+    function test_goneTooLate_data() {
+        return [{ tag: "kept photos stand in", isKept: true }, { tag: "not listed any more", isKept: false }];
+    }
+
+    function test_goneTooLate(data) {
+        change("extra=a:40");
+        const s = watch({ widgetId: "late-" + Date.now(), count: 5 });
+        for (let turn = 0; turn < 4; turn++) {
+            on(s);
+            wait(20);
+        }
+        s.view.togglePause();
+        const before = s.view.shownId;
+        const listed = ids(s.list.photos);
+        const next = listed[(listed.indexOf(before) + 1) % listed.length];
+        change("extra=a:40&archived=" + next);
+        const seen = [];
+        s.view.shownIdChanged.connect(function() { seen.push(s.view.shownId); });
+        // Asked for now, answered later
+        s.view.advance();
+        if (data.isKept) {
+            // Nor is the server asked whether it is back: nothing else tells the view anything.
+            s.list.isUnwatched = true;
+            verify(s.list._standIn.use());
+        } else {
+            s.list._all = s.list._all.filter(function(p) { return p.id !== next; });
+        }
+        soon(function() { return seen.length > 0; }, "still " + s.view.shownId);
+        wait(200);
+        compare(seen.length, 1, seen.join());
+        verify(seen[0] !== next && seen[0] !== "", seen.join());
+        compare(s.list.photoError, Errors.ErrorKind.NONE);
+    }
+
+    function test_takenOutNoFailure() {
+        const fader = createTemporaryObject(faders, test, { feed: createTemporaryObject(droppers, test) });
+        let skipped = 0;
+        let isGivenUp = false;
+        fader.skipped.connect(function() { skipped++; });
+        fader.gaveUp.connect(function() { isGivenUp = true; });
+        for (let n = 0; n <= fader.maxSkips + 1; n++) {
+            fader.show("taken-" + n);
+        }
+        verify(!isGivenUp);
+        compare(skipped, fader.maxSkips + 2);
+    }
+
     function ago(years) {
         const date = new Date();
         date.setFullYear(date.getFullYear() - years);
@@ -305,6 +369,7 @@ FeedServerCase {
                           kind: ["favorites album", "album random"][roll(2)], shuffle: roll(2) === 1,
                           inSeason: roll(2) === 1, period: ["all", "all", "year", "fiveYears"][roll(4)] });
         const every = [1, 3, 17, 1000][roll(4)];
+        const fader = Array.from(s.view.children).find(function(c) { return c.coming !== undefined; });
         for (let step = 0; step < 80; step++) {
             // Some at once, not one on screen: those are asked about at a refresh.
             if (roll(6) === 0) {
@@ -320,14 +385,33 @@ FeedServerCase {
                 s.list.refresh();
                 soon(function() { return !s.list.loading; });
             }
+            // Where all the others are gone, the one on screen stays.
+            if (!s.view.canBrowse) {
+                continue;
+            }
             const before = s.view.shownId;
             if (roll(8) === 0) {
                 s.view.goBack();
             } else {
                 s.view.advance();
             }
-            soon(function() { return s.view.shownId !== before && s.view.shownId !== ""; },
-                 "step " + step + " " + before + " " + s.list.photoError + " " + s.list.photos.length, 20000);
+            // Where the others of the list all turn out gone, a turn ends on this photo, and the next
+            // one goes on. A photo still on its way ignores that, so a view which stands fails.
+            let turned = Date.now();
+            soon(function() {
+                if (s.view.shownId !== before && s.view.shownId !== "") {
+                    return true;
+                }
+                // Meanwhile all the others have turned out gone.
+                if (!s.view.canBrowse && !s.list.loading && !fader.busy) {
+                    return true;
+                }
+                if (Date.now() - turned > 1000) {
+                    turned = Date.now();
+                    s.view.advance();
+                }
+                return false;
+            }, "step " + step + " " + before + " " + s.list.photoError + " " + s.list.photos.length, 20000);
             const seen = [s.view.shownId, s.view.partnerId];
             verify(seen.every(function(id) { return gone.indexOf(id) < 0; }), "step " + step + ": " + seen);
             compare(s.list.photoError, Errors.ErrorKind.NONE);
