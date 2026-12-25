@@ -181,6 +181,7 @@ FocusScope {
             objectName: "strip"
             feed: large.feed
             currentId: large._photoId
+            anchorId: large.actions.anchorId
             visible: large.actions.canBrowse
             anchors {
                 left: parent.left

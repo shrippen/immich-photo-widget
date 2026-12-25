@@ -17,6 +17,9 @@ Item {
     property int intervalSeconds: 5
     readonly property string shownId: fader.shownId
     readonly property string partnerId: fader.partnerId
+    // While one in between is on screen: the photo the walk stands on, "" else.
+    readonly property string anchorId: _anchor
+    property string _anchor: ""
     // The large view is open: one photo at a time, through the list.
     property bool isEnlarged: false
     // Whether somebody can see the area, e.g. not behind a closed popup in a panel.
@@ -54,6 +57,10 @@ Item {
     property string _askedSecond: ""
     // The photo asked for in between, "" for one of the list.
     property string _extra: ""
+    // The last one asked for in between, also after the walk has gone on, e.g. to fetch it later,
+    // and the one of those which left the screen as hidden or gone.
+    property string _lastExtra: ""
+    property string _hiddenExtra: ""
     // A turn came due while resting; it is made once afterwards.
     property bool _isDue: false
 
@@ -80,6 +87,18 @@ Item {
         _show(holder >= 0 ? feed.photos[holder].id : id);
         // A jump to the end asks for more, as a turn does.
         _askAtEnd();
+    }
+
+    // Brings back one which was hidden: it comes as it stood there, in between or in the list.
+    function bringBack(id) {
+        if (id !== _hiddenExtra) {
+            showPhoto(id);
+            return;
+        }
+        _step = 1;
+        _extra = _lastExtra = id;
+        fader.resetSkips();
+        _show(id);
     }
 
     // The first place from `at` on, going `step`, with a turn of its own: a photo beside an
@@ -136,6 +155,7 @@ Item {
         const at = _at(id);
         if (id !== _extra) {
             _extra = "";
+            _lastExtra = id === _lastExtra ? "" : _lastExtra;
             _place = at >= 0 ? { id: id, index: at, isLost: false }
                              : { id: id, index: _place.index, isLost: _place.isLost };
         }
@@ -184,24 +204,35 @@ Item {
 
     // Shows a new photo in between, if one is due.
     function _showInterlude() {
-        // On screen, or coming next anyway
+        // On screen, or coming soon anyway, also as a partner a few places early
         const from = _place.index + (_place.isLost ? 0 : 1);
-        const next = [from, from + 1].map(function(at) { return feed.photos[at % feed.photos.length].id; });
+        const soon = feed.apart + (_isSingle ? 0 : pairs.reach);
+        const ahead = feed.photos.slice(from).concat(feed.photos.slice(0, from)).slice(0, soon);
+        const next = ahead.map(function(p) { return p.id; });
         const extra = feed.interlude(next.concat([fader.shownId, fader.partnerId]));
         if (extra === "") {
             return false;
         }
-        _extra = extra;
+        _extra = _lastExtra = extra;
         _show(extra);
         return true;
     }
 
-    // Shows the photo an outage kept away, if it is still in the list.
+    // Whether the photo an outage kept away may still be shown. One in between stays one.
+    function _isFetchable(id) {
+        return id !== "" && id === _lastExtra ? feed.newOnes().includes(id) : _at(id) >= 0;
+    }
+
+    // Shows the photo an outage kept away, if it is still there.
     function _retryFailed() {
-        if (_at(fader.failedId) < 0 || fader.busy) {
+        const id = fader.failedId;
+        if (!_isFetchable(id) || fader.busy) {
             return;
         }
-        _show(fader.failedId);
+        if (id === _lastExtra) {
+            _extra = id;
+        }
+        _show(id);
     }
 
     // Fetches the photo that is missing on screen, without moving on otherwise.
@@ -210,7 +241,7 @@ Item {
             return;
         }
         fader.resetSkips();
-        if (_at(fader.failedId) >= 0) {
+        if (_isFetchable(fader.failedId)) {
             _retryFailed();
             return;
         }
@@ -249,6 +280,7 @@ Item {
         _before = feed.photos;
         _gone = [];
         if (feed.photos.length === 0) {
+            _extra = _lastExtra = "";
             fader.clear();
             return;
         }
@@ -269,6 +301,9 @@ Item {
         // Seen alone, it is followed by the list, not by the one loaded beside it.
         const isScreenLeft = kept.length === 0 || _isSingle && !kept.includes(fader.shownId);
         const isToVanish = isScreenLeft && loaded.some(isOut);
+        if (loaded.some(isOut)) {
+            _hiddenExtra = loaded.includes(_extra) && isOut(_extra) ? _extra : "";
+        }
         fader.keep(stays);
         if (coming.length > 0) {
             _onTheWay(coming, stays, isToVanish);
@@ -281,6 +316,11 @@ Item {
         fader.resetSkips();
         if (isToVanish) {
             fader.clear();
+            _go(1);
+            return;
+        }
+        // One in between which is not new any more: on behind the walk's place.
+        if (_extra !== "") {
             _go(1);
             return;
         }
@@ -374,6 +414,7 @@ Item {
         isSingle: slideshowView._isSingle
 
         onShown: {
+            slideshowView._anchor = fader.shownId === slideshowView._extra ? slideshowView._place.id : "";
             fader.resetSkips();
             // A partner that did not come has its own turn again.
             if (slideshowView._askedSecond !== "" && fader.secondId === "") {

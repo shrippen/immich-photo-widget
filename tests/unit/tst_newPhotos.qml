@@ -19,6 +19,8 @@ FeedServerCase {
     Component { id: newsOf; NewPhotos {} }
     Component { id: views; DailyPhotoView { width: 100; height: 100 } }
     Component { id: slideshows; SlideshowView { width: 200; height: 150; intervalSeconds: 3600 } }
+    Component { id: fakes; FakeFeed {} }
+    Component { id: strips; PhotoStrip { width: 700 } }
 
     function i18n(text) {
         const args = Array.from(arguments).slice(1);
@@ -150,9 +152,10 @@ FeedServerCase {
 
     // A large album is listed anew only at its end: new photos are still looked for at a refresh.
     function test_largeAlbum_data() {
-        // `turns` until the second page of the list is in: a mix takes thirty a round.
-        return [{ tag: "alone", kind: "album", ids: ["shared"], turns: 1 },
-                { tag: "in a mix", kind: "album memories", ids: ["album:shared"], turns: 10 }];
+        // `turns` until the second page of the list is in: a mix takes thirty a round. A mix reads
+        // the rest at the refresh and then the list anew, which looks once more.
+        return [{ tag: "alone", kind: "album", ids: ["shared"], turns: 1, asks: 1 },
+                { tag: "in a mix", kind: "album memories", ids: ["album:shared"], turns: 10, asks: 2 }];
     }
 
     function test_largeAlbum(data) {
@@ -172,7 +175,7 @@ FeedServerCase {
         onward();
         tryVerify(function() { return list.newOnes().includes("daughters"); });
         verify(isNew(list, "daughters"));
-        compare(lookups(before).length, 1);
+        compare(lookups(before).length, data.asks);
     }
 
     // An album that is no longer shared has no news any more.
@@ -287,12 +290,6 @@ FeedServerCase {
         compare(news.mark(null, "a"), null);
     }
 
-    // One album per load, in turn.
-    function test_turns() {
-        const news = createTemporaryObject(newsOf, test);
-        compare([news.next(["a", "b"]), news.next(["a", "b"]), news.next(["a", "b"])], ["a", "b", "a"]);
-    }
-
     // The photo of the day: a new one which has not had a day yet, also after a restart.
     function test_nextDay() {
         change("uploaded=daughters:" + ago(1) + ",own:" + ago(1));
@@ -398,9 +395,9 @@ FeedServerCase {
 
     // The list stays as it is, and the walk goes on where it was.
     function test_between() {
-        const view = watch(30, [20]);
+        const view = watch(60, [20]);
         // Two more than added.
-        compare(view.feed.photos.length, 32);
+        compare(view.feed.photos.length, 62);
         let anchor = view.shownId;
         compare(on(view), name(20));
         compare(on(view), follower(view, anchor));
@@ -477,42 +474,277 @@ FeedServerCase {
         compare(missing, []);
     }
 
-    // Random walks with fixed seeds: nothing twice in a row, nothing hidden, none left out.
+    // "extra=a:10,…&together=a,…" with the photo 4 of each new
+    function albums(names, changes = "") {
+        return "extra=" + names.map(function(n) { return n + ":10"; }).join()
+            + "&together=" + names.join()
+            + "&uploaded=" + names.map(function(n) { return n + "-0004:" + ago(1); }).join() + changes;
+    }
+
+    function walkOn(view, steps) {
+        const seen = [];
+        for (let n = 0; n < steps; n++) {
+            seen.push(on(view));
+        }
+        return seen;
+    }
+
+    // What the list no longer names is not shown in between either, with several albums.
+    function test_goneOfSeveral_data() {
+        const rows = [];
+        for (const version of ["v3", "v4"]) {
+            for (const what of ["archived", "deleted", "removed"]) {
+                rows.push({ tag: what + " " + version, what: what, version: version, count: 4 });
+            }
+        }
+        // More than are asked at a load: the whole list tells.
+        rows.push({ tag: "twelve albums", what: "archived", version: "v4", count: 12 });
+        return rows;
+    }
+
+    function test_goneOfSeveral(data) {
+        const names = "abcdefghijkl".slice(0, data.count).split("");
+        change(albums(names));
+        const list = loaded(feed({ serverUrl: host + data.version, kind: "album", ids: names,
+                                   useAll: true, shuffle: false }));
+        const view = createTemporaryObject(slideshows, test, { feed: list });
+        until(function() { return view.shownId !== ""; });
+        // Until each album has told its news
+        for (let n = 1; n < data.count; n++) {
+            list.refresh();
+            until(function() { return !list.loading; });
+        }
+        const gone = names[data.count - 3] + "-0004";
+        change(albums(names, "&" + data.what + "=" + gone));
+        list.refresh();
+        until(function() { return !list.loading && ids(list).indexOf(gone) < 0; });
+        wait(50);
+        if (view.shownId === gone) {
+            on(view);
+        }
+        verify(walkOn(view, list.photos.length * 2).indexOf(gone) < 0);
+    }
+
+    // All shared albums tell what is new at each load, ten at most.
+    function test_allAsked() {
+        change(albums(["a", "b", "c", "d"]));
+        const before = searched();
+        const list = loaded(feed({ kind: "album", ids: ["a", "b", "c", "d"], useAll: true }));
+        compare(lookups(before).length, 4);
+        compare(list.newOnes().sort(), ["a-0004", "b-0004", "c-0004", "d-0004"]);
+    }
+
+    function test_tensInTurn() {
+        const news = createTemporaryObject(newsOf, test);
+        const all = Array.from({ length: 23 }, function(x, n) { return n; });
+        compare(news.group(all.slice(0, 4)), [0, 1, 2, 3]);
+        compare(news.group(all), all.slice(0, 10));
+        compare(news.group(all), all.slice(10, 20));
+        compare(news.group(all), all.slice(20).concat(all.slice(0, 7)));
+    }
+
+    // Brought back with "Undo" it comes in between again: nothing of the list is skipped.
+    function test_undoBetween() {
+        const view = watch(62, [45]);
+        compare(on(view), name(45));
+        const anchor = view._place.id;
+        turn(view, function() { view.feed.hidden = [name(45)]; });
+        const next = view.shownId;
+        compare(next, follower(view, anchor));
+        turn(view, function() {
+            view.feed.hidden = [];
+            view.bringBack(name(45));
+        });
+        compare(view.shownId, name(45));
+        compare(on(view), follower(view, next));
+    }
+
+    // One in between which an outage kept away is still one when it is fetched.
+    function test_caughtUp_data() {
+        return [{ tag: "in the list", listed: true, isBack: false },
+                { tag: "not in the list", listed: false, isBack: false },
+                { tag: "after back", listed: true, isBack: true }];
+    }
+
+    function test_caughtUp(data) {
+        const names = Array.from({ length: 30 }, function(x, n) { return "p" + n; });
+        const fake = createTemporaryObject(fakes, test);
+        fake.list(names);
+        const view = createTemporaryObject(slideshows, test, { feed: fake });
+        until(function() { return view.shownId === "p0"; });
+        compare(on(view), "p1");
+        const extra = data.listed ? "p20" : "own";
+        fake.fresh = [extra];
+        fake.away = extra;
+        fake.between = extra;
+        view.advance();
+        until(function() { return fake.photoError !== "" || view.shownId === "p2"; });
+        if (data.isBack && view.shownId === "p1") {
+            view.goBack();
+        }
+        wait(50);
+        fake.away = "";
+        fake.photoDue();
+        until(function() { return view.shownId === extra; });
+        compare(on(view), "p2");
+    }
+
+    // Also where it stands in the line: twelve others between, pairs included.
+    function test_farFromItsPlace() {
+        const view = watch(40, [5]);
+        const seen = [view.shownId].concat(walkOn(view, 100));
+        const places = seen.map(function(id, at) { return id === name(5) ? at : -1; })
+                           .filter(function(at) { return at >= 0; });
+        verify(places.length > 3, places);
+        for (let n = 1; n < places.length; n++) {
+            verify(places[n] - places[n - 1] > 12, "places " + places);
+        }
+    }
+
+    // One which is not in the list leaves the album while on screen: on behind the walk's place.
+    function test_newNoLonger() {
+        const taken = Array.from({ length: 40 }, function(x, n) { return name(n) + ":" + ago(5); });
+        const base = "extra=shared:40&taken=" + taken.join() + ",own:" + ago(5) + ",daughters:2001-01-01"
+                     + "&uploaded=daughters:" + ago(1);
+        change(base);
+        const list = loaded(album({ useAll: true, shuffle: false, period: "year" }));
+        const view = createTemporaryObject(slideshows, test, { feed: list });
+        until(function() { return view.shownId !== ""; });
+        for (let n = 0; n < 14 || view.shownId !== "daughters"; n++) {
+            verify(n < 100);
+            on(view);
+        }
+        const anchor = view._place.id;
+        const expected = follower(view, anchor);
+        change(base + "&removed=daughters," + name(39));
+        turn(view, function() { list.refresh(); });
+        compare(view.shownId, expected);
+    }
+
+    // The strip of the large view stays at the walk's place for one in between.
+    function test_stripStays() {
+        const view = watch(62, [45]);
+        walkOn(view, 1);
+        while (view._extra !== "" || at(view, view.shownId) < 20) {
+            on(view);
+        }
+        const strip = createTemporaryObject(strips, test, {
+            feed: view.feed,
+            currentId: Qt.binding(function() { return view.shownId; }),
+            anchorId: Qt.binding(function() { return view.anchorId; })
+        });
+        for (let n = 0; n < 8 && view._extra === ""; n++) {
+            on(view);
+        }
+        verify(view._extra !== "");
+        compare(strip._first, at(view, view._place.id) - Math.floor(strip.shown / 2));
+    }
+
+    // What a random walk does: run is { view, list, roll, names, gone, hidden, seen }.
+    function goneChanges(run) {
+        return albums(run.names, run.gone.length > 0 ? "&archived=" + run.gone.join() : "");
+    }
+
+    function back(run) {
+        turn(run.view, function() { run.view.goBack(); });
+    }
+
+    function jump(run) {
+        const view = run.view;
+        const photos = view.feed.photos.filter(function(p) { return p.id !== view.shownId; });
+        turn(view, function() { view.showPhoto(photos[run.roll(photos.length)].id); });
+        run.seen.length = 0;
+    }
+
+    // Hides the one on screen, or brings back the one hidden before.
+    function hideOrUndo(run) {
+        const back = run.hidden;
+        run.hidden = back === "" ? run.view.shownId : "";
+        turn(run.view, function() {
+            run.list.hidden = [run.hidden].filter(Boolean);
+            if (back !== "") {
+                run.view.bringBack(back);
+            }
+        });
+    }
+
+    function archive(run) {
+        const next = run.names[run.roll(run.names.length)] + "-000" + (3 + run.roll(3));
+        // Not the hidden one: "Undo" shows that by its id, whatever became of it.
+        if (run.gone.length === 3 || next === run.hidden) {
+            on(run.view);
+            return;
+        }
+        run.gone.push(next);
+        change(goneChanges(run));
+        run.list.refresh();
+        until(function() { return !run.list.loading && ids(run.list).indexOf(next) < 0; });
+        until(function() { return run.view.shownId !== "" && run.gone.indexOf(run.view.shownId) < 0; });
+        run.seen.length = 0;
+    }
+
+    // The server is away for one turn.
+    function outage(run) {
+        change("fail=503");
+        run.view.advance();
+        wait(100);
+        change(goneChanges(run));
+        run.list.photoDue();
+        wait(100);
+        run.seen.length = 0;
+    }
+
+    function act(run, what) {
+        const steps = [back, back, back, jump, hideOrUndo, hideOrUndo, archive, outage];
+        if (what < steps.length) {
+            steps[what](run);
+            return;
+        }
+        on(run.view);
+    }
+
+    function check(run, what, step) {
+        const view = run.view;
+        verify(view.shownId !== run.hidden, "hidden, step " + step);
+        verify(run.gone.indexOf(view.shownId) < 0, "gone " + view.shownId + ", step " + step);
+        if (what > 6 && view._extra !== "" && view.shownId === view._extra) {
+            verify(run.seen.slice(-12).indexOf(view.shownId) < 0, "again " + view.shownId + ", step " + step);
+        }
+    }
+
+    // Random walks with fixed seeds through several shared albums. After each step: nothing
+    // hidden or gone is seen, one in between is far from itself, and in the end the list is whole.
     function test_randomWalks_data() {
-        return [{ tag: "1", seed: 1 }, { tag: "2", seed: 2 }, { tag: "3", seed: 3 }];
+        return [{ tag: "1", seed: 1 }, { tag: "2", seed: 2 }, { tag: "3", seed: 3 }, { tag: "4", seed: 4 },
+                { tag: "5", seed: 5 }, { tag: "6", seed: 6 }];
     }
 
     function test_randomWalks(data) {
         let state = data.seed;
-        const roll = function(sides) {
+        const run = { gone: [], hidden: "", seen: [], roll: function(sides) {
             state = (state * 48271) % 2147483647;
             return state % sides;
-        };
-        const view = watch(20 + roll(10), [roll(20), 2 + roll(17)]);
-        const hidden = [];
-        for (let n = 0; n < 60; n++) {
+        } };
+        run.names = ["a", "b", "c", "d"].slice(0, 2 + run.roll(3));
+        change(goneChanges(run));
+        run.list = loaded(feed({ kind: "album", ids: run.names, useAll: true, shuffle: false }));
+        const view = createTemporaryObject(slideshows, test, { feed: run.list });
+        run.view = view;
+        until(function() { return view.shownId !== ""; });
+        run.seen.push(view.shownId);
+
+        for (let n = 0; n < 90; n++) {
             const before = view.shownId;
-            const what = roll(20);
-            if (what < 3) {
-                turn(view, function() { view.goBack(); });
-            } else if (what === 3) {
-                const photos = view.feed.photos.filter(function(p) { return p.id !== before; });
-                turn(view, function() { view.showPhoto(photos[roll(photos.length)].id); });
-            } else if (what === 4 && hidden.length < 3) {
-                hidden.push(before);
-                turn(view, function() { view.feed.hidden = hidden.slice(); });
-            } else {
-                on(view);
+            const what = run.roll(24);
+            act(run, what);
+            check(run, what, n);
+            if (view.shownId !== before) {
+                run.seen.push(view.shownId);
             }
-            verify(view.shownId !== before);
-            verify(!hidden.includes(view.shownId));
         }
 
-        const seen = {};
-        for (let n = 0; n < view.feed.photos.length * 2; n++) {
-            seen[on(view)] = true;
-        }
-        compare(view.feed.photos.filter(function(p) { return !seen[p.id]; }), []);
+        const last = walkOn(view, run.list.photos.length * 2);
+        compare(ids(run.list).filter(function(id) { return last.indexOf(id) < 0; }), []);
     }
 
     function find(item, name) {

@@ -2,6 +2,7 @@ import QtQuick
 
 import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
+import "Period.js" as Period
 import "PhotoSource.js" as Source
 import "SourceMix.js" as Mix
 
@@ -488,6 +489,9 @@ QtObject {
         return _news.newOnes(hidden);
     }
 
+    // How many other photos come before the same new one returns
+    readonly property int apart: _news.apart
+
     // The new photo to show before the list goes on, "" for none; not one of `barred`. None
     // while the kept photos stand in.
     function interlude(barred) {
@@ -615,6 +619,10 @@ QtObject {
         // the photo on screen kept in front of it.
         const listed = (_batches > 1 ? _all : batch).map(function(p) { return p.id; });
         const isWhole = Mix.isComplete(source) && !_trimmed;
+        // What a whole list does not name is not shown in between either.
+        if (isWhole && !Period.isLimited(period, inSeason)) {
+            _news.keepOnly(listed);
+        }
         const part = source.random ? PhotoStandIn.Chance : PhotoStandIn.Part;
         _standIn.checkList(listed, isWhole ? PhotoStandIn.Whole : part);
     }
