@@ -347,13 +347,15 @@ QtObject {
     }
 
     // From the server, or the kept one where that is away. callback(error, dataUri, thumbhash): the
-    // hash is noted now, a list may name another before the picture shows. In a mix never for a
-    // photo the server no longer shows: that one is taken out, see drop().
+    // hash is noted now, a list may name another before the picture shows. In a mix, and for a new
+    // one, never for a photo the server no longer shows: that one is taken out, see drop().
     function loadPhoto(assetId, callback) {
         const thumbhash = _records.thumbhash(assetId);
         const show = function(err, dataUri) { callback(err, dataUri, thumbhash); };
-        // Kept photos stand in: there is no server to ask. A single source lists anew often.
-        const isAsked = _source !== null && Mix.isMix(_source) && _keeper.standIn === null;
+        // Kept photos stand in: there is no server to ask. A single source lists anew often, but
+        // what is new may come in between without being listed.
+        const isAsked = _source !== null && _keeper.standIn === null
+                        && (Mix.isMix(_source) || _news.newOnes().includes(assetId));
         _standIn.loadPhoto(assetId, isAsked ? _ifShown(assetId, show) : show);
     }
 

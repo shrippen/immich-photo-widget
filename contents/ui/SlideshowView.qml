@@ -57,10 +57,13 @@ Item {
     property string _askedSecond: ""
     // The photo asked for in between, "" for one of the list.
     property string _extra: ""
-    // The last one asked for in between, also after the walk has gone on, e.g. to fetch it later,
-    // and the one of those which left the screen as hidden or gone.
+    // The last one asked for in between, also after the walk has gone on, e.g. to fetch it later.
     property string _lastExtra: ""
-    property string _hiddenExtra: ""
+    // The one in between hidden last and the photo the walk stood on then, null if the one hidden
+    // last was of the list: { id, anchor }.
+    property var _hidden: null
+    // What is new, to see one in between stop being so.
+    readonly property var _fresh: feed.newOnes()
     // A turn came due while resting; it is made once afterwards.
     property bool _isDue: false
 
@@ -91,9 +94,16 @@ Item {
 
     // Brings back one which was hidden: it comes as it stood there, in between or in the list.
     function bringBack(id) {
-        if (id !== _hiddenExtra) {
+        const hidden = _hidden;
+        _hidden = null;
+        if (!hidden || hidden.id !== id) {
             showPhoto(id);
             return;
+        }
+        // Nothing came since: the one that was to follow is still to come.
+        const at = _at(hidden.anchor);
+        if (_anchor === hidden.anchor && at >= 0) {
+            _place = { id: hidden.anchor, index: at, isLost: false };
         }
         _step = 1;
         _extra = _lastExtra = id;
@@ -301,8 +311,10 @@ Item {
         // Seen alone, it is followed by the list, not by the one loaded beside it.
         const isScreenLeft = kept.length === 0 || _isSingle && !kept.includes(fader.shownId);
         const isToVanish = isScreenLeft && loaded.some(isOut);
-        if (loaded.some(isOut)) {
-            _hiddenExtra = loaded.includes(_extra) && isOut(_extra) ? _extra : "";
+        if (loaded.some(function(id) { return slideshowView.feed.hidden.includes(id); })) {
+            // Also while the next one loads: the anchor is that of the photo on screen.
+            const isBetween = _anchor !== "" && feed.hidden.includes(fader.shownId);
+            _hidden = isBetween ? { id: fader.shownId, anchor: _anchor } : null;
         }
         fader.keep(stays);
         if (coming.length > 0) {
@@ -327,6 +339,17 @@ Item {
         // Not there any more, or nothing there yet: from the top.
         _show(feed.photos[0].id);
     }
+
+    // One in between which is neither new nor listed any more leaves, also where the list stays
+    // as it is, e.g. with a period.
+    function _leaveStale() {
+        if (_extra !== "" && _at(_extra) < 0 && !feed.newOnes().includes(_extra)) {
+            _onPhotos();
+        }
+    }
+
+    // After whatever changed the news has changed the list too.
+    on_FreshChanged: Qt.callLater(_leaveStale)
 
     // The same for the photos on their way. isToVanish: what is on screen may not stay.
     function _onTheWay(coming, stays, isToVanish) {
@@ -401,6 +424,8 @@ Item {
         }
         // Where the photo would stand for long: held, or with no other to turn to.
         function onRefreshed() {
+            // A new one also ages out without anything telling.
+            slideshowView._leaveStale();
             if (slideshowView._isHeld || !slideshowView.canBrowse) {
                 slideshowView._checkShown();
             }
