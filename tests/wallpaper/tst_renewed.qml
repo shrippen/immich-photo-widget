@@ -80,7 +80,7 @@ TestCase {
                                            { configuration: settings, width: width, height: height });
         tryVerify(function() { return view._hasPhoto; });
 
-        const w = { view: view, said: [], photos: view._photos.actions };
+        const w = { view: view, settings: settings, said: [], photos: view._photos.actions };
         const label = findChild(view, "notice");
         const hear = function() {
             if (label.visible && label.text !== "") {
@@ -149,5 +149,90 @@ TestCase {
         DBus.SessionBus.lockScreen(false);
         tryVerify(function() { return String(w.photos.feed.apiKey) === "key-read-only"; }, 10000);
         compare(DBus.SessionBus.reads, 2);
+    }
+
+    // ---- Renewed only after the sentence ----
+
+    function put(key) {
+        DBus.SessionBus.entries[Object.keys(DBus.SessionBus.entries)[0]] = key;
+    }
+
+    // The old key is refused and still in the wallet; the wallet is looked into every second.
+    function refusedFirst(settings, query = "") {
+        const w = connected(Object.assign({ refreshInterval: 1 }, settings), query);
+        renew("key", query ? "&" + query : "");
+        w.photos.next();
+        tryVerify(function() { return w.said.includes(refused); }, 4000);
+        return w;
+    }
+
+    function asked() {
+        const got = { list: null };
+        API._json(server, "", "requests", null, function(err, list) { got.list = list; });
+        tryVerify(function() { return got.list !== null; });
+        return got.list.length;
+    }
+
+    function test_renewedAfterwards_data() {
+        return test_photoFailsFirst_data();
+    }
+
+    function test_renewedAfterwards(data) {
+        const w = refusedFirst(data.settings, data.query);
+        put("key-read-only");
+        tryVerify(function() { return String(w.photos.feed.apiKey) === "key-read-only"; }, 4000);
+        tryVerify(function() { return notice(w) === ""; }, 4000);
+    }
+
+    // Now and then, not with every photo; and nothing goes to Immich with the same key.
+    function test_sameKeyNowAndThen() {
+        const w = refusedFirst({ contentSource: "random" });
+        wait(500);
+        const reads = DBus.SessionBus.reads;
+        const requests = asked();
+        wait(3200);
+        const more = DBus.SessionBus.reads - reads;
+        verify(more >= 1 && more <= 4, more);
+        // The one more is the question itself.
+        compare(asked(), requests + 1);
+        compare(notice(w), refused);
+    }
+
+    // Opening it would ask for its password.
+    function test_shutWalletStaysShut() {
+        const w = refusedFirst({ contentSource: "random" });
+        wait(500);
+        DBus.SessionBus.isShut = true;
+        put("key-read-only");
+        const opens = DBus.SessionBus.opens;
+        wait(2500);
+        compare(DBus.SessionBus.opens, opens);
+        compare(String(w.photos.feed.apiKey), "key");
+    }
+
+    function test_lockedNotLookedInto() {
+        const w = refusedFirst({ contentSource: "random" });
+        wait(500);
+        DBus.SessionBus.lockScreen(true);
+        const opens = DBus.SessionBus.opens;
+        wait(2500);
+        compare(DBus.SessionBus.opens, opens);
+    }
+
+    // A changed setting leaves the sentence where the key stays refused.
+    function test_sentenceAfterAChange() {
+        const w = connected({ contentSource: "random" });
+        renew("key", "");
+        w.photos.next();
+        tryVerify(function() { return w.said.includes(refused); }, 4000);
+        w.settings.slideshowInterval = 1800;
+        w.settings.valueChanged("slideshowInterval");
+        wait(1000);
+        compare(notice(w), refused);
+    }
+
+    function notice(w) {
+        const label = findChild(w.view, "notice");
+        return label.visible ? label.text : "";
     }
 }

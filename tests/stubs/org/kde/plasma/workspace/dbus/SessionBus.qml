@@ -30,6 +30,10 @@ QtObject {
     property int writes: 0
     // How often a key was asked for.
     property int reads: 0
+    // True: the wallet is closed, `open` would ask for its password.
+    property bool isShut: false
+    // How often the wallet was opened.
+    property int opens: 0
     // True: booleans arrive wrapped, as before Plasma 6.4.
     property bool isBoolWrapped: false
     // Over D-Bus no answer is there before the caller connected to `finished`. False plays that.
@@ -118,6 +122,8 @@ QtObject {
         holdAt = "";
         writes = 0;
         reads = 0;
+        isShut = false;
+        opens = 0;
         isBoolWrapped = false;
         isAtOnce = true;
     }
@@ -158,6 +164,9 @@ QtObject {
         if (message.member === "writePassword") {
             writes++;
         }
+        if (message.member === "open") {
+            opens++;
+        }
         if (message.member === "readPassword") {
             reads++;
         }
@@ -177,6 +186,8 @@ QtObject {
         switch (member) {
         case "networkWallet":
             return wallet;
+        case "isOpen":
+            return !isShut;
         case "open":
             return _open();
         case "createFolder":

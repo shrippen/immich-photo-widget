@@ -608,4 +608,18 @@ TestCase {
         w.settings.showDateAndPlace = false;
         verify(!sticker.visible);
     }
+
+    // "Done" with the stored key stores nothing new: the wallpaper must still read the wallet again.
+    function test_doneReadsTheKeyAgain() {
+        const p = connectedPage();
+        p._change();
+        tryVerify(function() { return item(p, "address") !== null; });
+        item(p, "next").clicked();
+        tryVerify(function() { return item(p, "key") !== null && item(p, "next").enabled; });
+        item(p, "next").clicked();
+        tryVerify(function() { return item(p, "favorites") !== null && item(p, "next").enabled; });
+        item(p, "next").clicked();
+        compare(p.cfg_setupOpen, false);
+        compare(p.cfg_keyRevision, 2);
+    }
 }

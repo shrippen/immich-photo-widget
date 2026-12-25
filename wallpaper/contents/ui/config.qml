@@ -95,6 +95,10 @@ QQC2.ScrollView {
 
     // Plasma writes the settings one by one, so the question waits until both are there.
     on_IsSettingUpChanged: {
+        // "Done" with the stored key stores nothing new: the wallpaper reads the wallet again.
+        if (!_isSettingUp && _canCancel && !_isCancelled) {
+            cfg_keyRevision++;
+        }
         _isFresh = _isShown && !_isSettingUp && !_isCancelled;
         _askLater();
     }

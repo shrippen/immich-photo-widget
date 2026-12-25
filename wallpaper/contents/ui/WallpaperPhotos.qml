@@ -64,14 +64,15 @@ Item {
     }
 
     // A refused key, told by the list or first by a photo, may have been renewed by the widget: the
-    // wallet is asked once, before saying so. Not again while it stays refused: opening the wallet
-    // may ask for its password.
+    // wallet is read once, before saying so. While it stays refused it is looked into now and then,
+    // but only an open one: opening it may ask for its password.
     readonly property bool _isKeyDue: photoState.error === Errors.ErrorKind.KEY && !_isKeyRead
     property bool _isKeyRead: false
     property bool _isRereading: false
     property bool _isLocked: false
 
     readonly property Lifetime _life: Lifetime {}
+    readonly property var _followLater: _life.bind(function() { photos._followState(); })
 
     function _followState() {
         if (photoState.status === WidgetState.Status.READY) {
@@ -95,7 +96,7 @@ Item {
             photos._isKeyRead = true;
             photos._isLocked = false;
         });
-        photoState.rereadKey(function(isRead) {
+        photoState.rereadKey(WidgetState.Wallet.MAY_ASK, function(isRead) {
             if (!isRead) {
                 photos._isRereading = false;
                 photos._isLocked = true;
@@ -108,6 +109,25 @@ Item {
             }
             read();
         });
+    }
+
+    // The widget may get its new key only after the sentence.
+    function _lookAgain() {
+        if (_isRereading) {
+            return;
+        }
+        _isRereading = true;
+        photoState.rereadKey(WidgetState.Wallet.ONLY_OPEN, function() {
+            photos._isRereading = false;
+        });
+    }
+
+    // As often as new photos are looked for, not with every photo.
+    Timer {
+        interval: photos.settings.refreshInterval * 1000
+        repeat: true
+        running: photoState.error === Errors.ErrorKind.KEY && photos._isKeyRead
+        onTriggered: photos._lookAgain()
     }
 
     Connections {
@@ -134,6 +154,8 @@ Item {
         function onValueChanged(key) {
             if (key !== "hiddenPhotos") {
                 photos._isKeyRead = false;
+                // Nothing else may change, e.g. after a photo alone was refused.
+                Qt.callLater(photos._followLater);
             }
         }
     }
