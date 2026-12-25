@@ -9,10 +9,15 @@
 //   large         [..rest][batch]  the next batch when through, after the last from the start
 //   small, in batches              large until the last one is there, then one list
 //
-// A list held whole is read anew beside it, a few batches a round, and replaced when done.
+// A list read to its end is read anew beside it, a few batches a round, and replaced when done.
+// A larger one comes anew by itself with its next pass.
 //
 // A reading, the first one or one beside the list, is never begun again or emptied before its
-// end: whatever asks for the list anew meanwhile gets one more reading after it.
+// end: whatever asks for the list anew meanwhile gets one more reading after it. The first one
+// takes what the rounds are short of, no more.
+//
+// The list need only be about fresh: whether a photo may still be shown is asked when its turn
+// comes, see PhotoFeed.
 
 // A source with more photos than this is not held as one list.
 const WHOLE_MAX = 1000;
@@ -163,7 +168,11 @@ function _holdAll(pool, photos) {
 function _takeNumber(pool, photos) {
     const source = pool.source;
     const isAll = source.random ? photos.length < source.settings.count : photos.length > 0;
-    _hold(pool, photos, isAll || !Source.hasMore(source));
+    const isRead = isAll || !Source.hasMore(source);
+    if (!isRead) {
+        pool.pass = null;
+    }
+    _hold(pool, photos, isRead);
 }
 
 function _take(pool, photos) {
@@ -287,25 +296,25 @@ function _readOn(pool, callback) {
     });
 }
 
-// Whether there is reading to do beside what the rounds take: a reading beside the list goes on,
-// or one is due, and then one under way comes to its end first.
-function isReading(pool) {
-    return pool.reader !== null || pool.isDue && (pool.isRead || pool.pass !== null);
+// Too large to hold, and all of it has come in one answer, e.g. an album up to Immich v2: read
+// anew, the walk goes on behind the photo given last. One read in several batches begins anew
+// after its last, else what is left of that one would not be shown.
+function _isWholeAtOnce(pool) {
+    return !pool.isRead && pool.batches === 1 && pool.source !== null && !Source.hasMore(pool.source);
 }
 
-// Whether a reading beside the list has brought a batch: then no round need wait for it. One
-// under way fills the stock, so the next round must not pass it by.
+// Whether a reading beside the list goes on, or is due and may begin.
+function isReading(pool) {
+    return pool.reader !== null || pool.isDue && (pool.isRead || _isWholeAtOnce(pool));
+}
+
+// Whether that reading has brought a batch: then no round need wait for it.
 function goesOn(pool) {
     return pool.reader !== null && pool.reader.batches > 0;
 }
 
 // Goes on with it. callback(error)
 function resume(pool, callback) {
-    if (pool.reader === null && !pool.isRead) {
-        pool.reads++;
-        fetch(pool, callback);
-        return;
-    }
     if (pool.reader === null) {
         pool.reader = make(pool.kind, pool.settings);
         pool.isDue = false;
