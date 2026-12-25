@@ -46,7 +46,17 @@ TestCase {
     // The paths the server was asked for.
     function requests() {
         const log = { paths: null };
-        API._json(server, "", "requests", null, function(err, paths) { log.paths = paths; });
+        // As with change(): Qt may lose a request right after dropped ones, unsent.
+        const send = function() {
+            API._json(server, "", "requests", null, function(err, paths) {
+                if (err) {
+                    send();
+                    return;
+                }
+                log.paths = paths;
+            });
+        };
+        send();
         until(function() { return log.paths !== null; });
         return log.paths;
     }
