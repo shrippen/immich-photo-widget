@@ -114,6 +114,13 @@ function cancel(source) {
     source.parts.forEach(Pool.cancel);
 }
 
+// See PhotoSource; the sources of a mix look as their lists are renewed.
+function lookForNew(source) {
+    if (!isMix(source)) {
+        Source.lookForNew(source);
+    }
+}
+
 // A photo which is gone or archived leaves the stock of every source.
 function drop(source, assetId) {
     if (isMix(source)) {
@@ -219,6 +226,7 @@ function _prepare(source) {
         part.reads = 0;
         if (source.isRenewing) {
             Pool.renew(part);
+            Pool.lookForNew(part);
         }
         // With nothing to show, or after a while, a failed one is asked again.
         if (source.isRenewing || isEmpty || Date.now() - part.failedAt >= retry) {

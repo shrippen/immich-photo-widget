@@ -63,6 +63,12 @@ msgstr "Osoby pojawią się tutaj, gdy nadasz im imię w Immich."
 msgid "Nothing found."
 msgstr "Nic nie znaleziono."
 
+msgid "New"
+msgstr "Nowe"
+
+msgid "New in album %1"
+msgstr "Nowe w albumie %1"
+
 msgid "No people selected"
 msgstr "Nie wybrano osób"
 

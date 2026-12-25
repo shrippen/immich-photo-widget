@@ -61,6 +61,12 @@ msgstr "Les personnes apparaissent ici dès que vous leur avez donné un nom dan
 msgid "Nothing found."
 msgstr "Aucun résultat."
 
+msgid "New"
+msgstr "Nouveau"
+
+msgid "New in album %1"
+msgstr "Nouveau dans l’album %1"
+
 msgid "No people selected"
 msgstr "Aucune personne sélectionnée"
 

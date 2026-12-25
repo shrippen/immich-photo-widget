@@ -17,6 +17,8 @@ Item {
     required property var feed
     // The photo on screen
     property string currentId
+    // Set while the one on screen comes in between: the strip stays at this one.
+    property string anchorId: ""
 
     signal picked(string photoId)
     // Tiles without a picture ask for it once more.
@@ -44,7 +46,8 @@ Item {
     readonly property color _accent: KanteStyle.readable(KanteStyle.accentColor, KanteStyle.stageColor, 3)
 
     function _locate() {
-        const at = feed.photos.findIndex(function(p) { return p.id === strip.currentId; });
+        const id = anchorId || currentId;
+        const at = feed.photos.findIndex(function(p) { return p.id === id; });
         if (at >= 0) {
             _at = at;
         }
@@ -55,6 +58,7 @@ Item {
         _locate();
         askAgain();
     }
+    onAnchorIdChanged: _locate()
     Component.onCompleted: _locate()
 
     Connections {
@@ -127,7 +131,7 @@ Item {
         Accessible.role: Accessible.Button
         // Number, and date and place where known, e.g. "Photo 3 of 9, Hamburg, June 2019".
         readonly property string place: i18n("Photo %1 of %2", strip._first + index + 1, strip.count)
-        Accessible.name: words.text ? i18n("%1, %2", place, words.text) : place
+        Accessible.name: words.spoken ? i18n("%1, %2", place, words.spoken) : place
         // Not as checked: Qt puts the button's own state over that when a screen reader starts.
         Accessible.selectable: true
         Accessible.selected: isCurrent

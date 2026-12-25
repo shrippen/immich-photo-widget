@@ -294,15 +294,25 @@ function searchSmart(server, key, filter, size, callback) {
     });
 }
 
-// The photos of an album as the server lists them, or null from v3 on, where the search has them.
-// Up to v2 the search leaves out other people's photos in a shared album.
-function albumPhotos(server, key, albumId, callback) {
+// Shared with people. Immich also calls an album shared which only has a public link.
+function _isShared(album) {
+    return album.shared === true
+           && (album.albumUsers || []).some(function(u) { return u.role !== "owner"; });
+}
+
+// An album: { name, shared, photos }. The photos as the server lists them, or null from v3 on, where
+// the search has them. Up to v2 the search leaves out other people's photos in a shared album.
+function readAlbum(server, key, albumId, callback) {
     _json(server, key, "albums/" + albumId, null, function(err, album) {
         if (err) {
             callback(err, null);
             return;
         }
-        callback(null, Array.isArray(album.assets) ? _shaped(album.assets.filter(_isShown)) : null);
+        callback(null, {
+            name: album.albumName || "",
+            shared: _isShared(album),
+            photos: Array.isArray(album.assets) ? _shaped(album.assets.filter(_isShown)) : null
+        });
     });
 }
 

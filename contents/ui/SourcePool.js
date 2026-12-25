@@ -322,6 +322,13 @@ function resume(pool, callback) {
     _readOn(pool, callback);
 }
 
+// A list under way is not read anew yet: what came new is looked for at once.
+function lookForNew(pool) {
+    if (!pool.isRead && pool.source !== null) {
+        Source.lookForNew(pool.source);
+    }
+}
+
 // The list is asked for anew, see above.
 function renew(pool) {
     // Without a batch nothing was read which could be old.

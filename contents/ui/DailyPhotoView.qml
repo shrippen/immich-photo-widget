@@ -37,11 +37,28 @@ Item {
         fader.show(id);
     }
 
+    // Brings back one which was hidden.
+    function bringBack(id) {
+        showPhoto(id);
+    }
+
     // Any photo; in a mix first one of the sources, so a small one has its turn as often.
     function _draw(photos) {
         const any = function(list) { return list[Math.floor(Math.random() * list.length)]; };
         const from = any(Array.from(new Set(photos.map(function(p) { return p.from; }))));
         return any(photos.filter(function(p) { return p.from === from; })).id;
+    }
+
+    // A new photo of a shared album which has not had its day yet, else any.
+    function _choose(photos, unusable) {
+        const fresh = feed.newOnes().find(function(id) {
+            return id !== unusable && !Store.wasHad(dailyView.widgetId, id);
+        });
+        if (fresh === undefined) {
+            return _draw(photos);
+        }
+        Store.markHad(widgetId, fresh, _day);
+        return fresh;
     }
 
     // Takes a photo for today, but not the unusable one.
@@ -52,7 +69,7 @@ Item {
             _pickPassing(photos);
             return;
         }
-        const photo = _draw(photos);
+        const photo = _choose(photos, unusable);
         Store.save(widgetId, sourceId, _day, photo);
         fader.show(photo);
         // Tomorrow's choice comes from a fresh list.

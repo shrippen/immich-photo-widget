@@ -60,7 +60,12 @@ CHANGES = {}
 # `taken=own:2026-12-20,daughters:2015-01-01` gives photos these days, all others are of TAKEN.
 # The searches keep to takenAfter and takenBefore, and `order: "asc"` lists the oldest first.
 # `many=200` has so many photos before ASSETS, many-0000 the newest.
-# `extra=five:5` adds an album "five" of five photos, newer than all of `many`.
+# `extra=five:5` adds an album "five" of five photos, newer than all of `many`. `together=five`
+# shares it.
+
+# `uploaded=own:2026-12-20` says when photos came to the server, all others did at TAKEN; the search
+# keeps to createdAfter. `nonews=1` fails such a search alone, `nonews=hold` keeps it until the next
+# /change.
 
 # `hold=search` keeps every answer to a path that starts so until the next /change.
 HOLD_LIMIT = 30
@@ -240,8 +245,21 @@ def own_albums():
     if "albums" in CHANGES:
         return [({"id": f"album-{n:03}", "albumName": f"Album {n:03}", "assetCount": n,
                   "albumThumbnailAssetId": f"cover-{n:03}"}, False) for n in range(int(CHANGES["albums"]))]
-    return [({"id": "shared", "albumName": "shared", "assetCount": 2, "albumThumbnailAssetId": "own"}, True),
-            ({"id": "second", "albumName": "second", "assetCount": 1, "albumThumbnailAssetId": None}, False)]
+    return [({"id": "shared", "albumName": "shared", "assetCount": 2, "albumThumbnailAssetId": "own"},
+             "unshared" not in CHANGES),
+            ({"id": "second", "albumName": "second", "assetCount": 1, "albumThumbnailAssetId": None}, False),
+            *(({"id": name, "albumName": name, "assetCount": 1, "albumThumbnailAssetId": None}, True)
+              for name in CHANGES.get("together", "").split(",") if name)]
+
+
+def sharing(is_shared, version):
+    """Who an album is shared with. `linked=1` leaves a shared one with its public link alone:
+    Immich calls that shared, too. From v3 the users include the owner."""
+    linked = "linked" in CHANGES
+    users = [{"role": "owner", "user": {"id": OWN}}] if version >= 3 else []
+    if is_shared and not linked:
+        users.append({"role": "editor", "user": {"id": "daughter"}})
+    return {"shared": is_shared, "hasSharedLink": is_shared and linked, "albumUsers": users}
 
 
 def album_list(version, query):
@@ -265,6 +283,16 @@ def pairs(query):
     return [f"{k}={v}" for k, v in query.items()]
 
 
+def within(item, query):
+    """The bounds by time of a search."""
+    taken = item.get("fileCreatedAt", TAKEN)
+    if query.get("takenAfter") and taken < query["takenAfter"]:
+        return False
+    if query.get("takenBefore") and taken > query["takenBefore"]:
+        return False
+    return not query.get("createdAfter") or item.get("createdAt", TAKEN) >= query["createdAfter"]
+
+
 def matches(item, query, version):
     """The filters of POST /search/metadata, as the given version applies them."""
     album = (query.get("albumIds") or [None])[0]
@@ -276,10 +304,7 @@ def matches(item, query, version):
         return False
 
     # Without a visibility v2 means the timeline, v3 and later everything not locked.
-    taken = item.get("fileCreatedAt", TAKEN)
-    if query.get("takenAfter") and taken < query["takenAfter"]:
-        return False
-    if query.get("takenBefore") and taken > query["takenBefore"]:
+    if not within(item, query):
         return False
 
     wanted = query.get("visibility") or ("timeline" if version < 3 else None)
@@ -287,6 +312,13 @@ def matches(item, query, version):
         return False
 
     return query.get("type") in (None, item["type"])
+
+
+def pool_of(query):
+    """The photos a search looks through."""
+    person = (query.get("personIds") or [None])[0]
+    everything = POSED if query.get("albumIds") == ["posed"] else library()
+    return listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, everything))
 
 
 def changed(name):
@@ -317,12 +349,15 @@ def with_changes(assets):
 
 def dated(assets):
     """Each photo with the time it was taken."""
-    days = dict(pair.split(":") for pair in CHANGES.get("taken", "").split(",") if pair)
-    out = []
-    for a in assets:
-        taken = days[a["id"]] + "T12:00:00.000Z" if a["id"] in days else TAKEN
-        out.append(dict(a, localDateTime=taken, fileCreatedAt=taken))
-    return out
+    taken, uploaded = days_of("taken"), days_of("uploaded")
+    return [dict(a, localDateTime=taken.get(a["id"], TAKEN), fileCreatedAt=taken.get(a["id"], TAKEN),
+                 createdAt=uploaded.get(a["id"], TAKEN)) for a in assets]
+
+
+def days_of(name):
+    """{id: time} of a change like taken=own:2026-12-20."""
+    pairs = (pair.split(":") for pair in CHANGES.get(name, "").split(",") if pair)
+    return {asset_id: day + "T12:00:00.000Z" for asset_id, day in pairs}
 
 
 def library():
@@ -556,7 +591,8 @@ class Handler(BaseHTTPRequestHandler):
         if not any(name in a["albums"] for a in library() + POSED) and name != EMPTY_ALBUM:
             return self.answer({"message": "Not found or no album.read access"}, 400)
 
-        body = {"id": name, "albumName": name}
+        is_shared = any(album["id"] == name and shared for album, shared in own_albums())
+        body = dict({"id": name, "albumName": name}, **sharing(is_shared, version))
         if version < 3:
             # An album has exifInfo without being asked.
             body["assets"] = [shaped(a, version, True) for a in inside]
@@ -594,13 +630,12 @@ class Handler(BaseHTTPRequestHandler):
         if version is None or not self.is_allowed(path, chosen):
             return None
         SEARCHED.append([self.path, query])
+        if "nonews" in CHANGES and query.get("createdAfter"):
+            return self.news_trouble()
         if path == "search/smart":
             return self.smart(query, version)
 
-        person = (query.get("personIds") or [None])[0]
-        everything = POSED if query.get("albumIds") == ["posed"] else library()
-        pool = listed(FAVORITE_ASSETS if query.get("isFavorite") else TAGGED.get(person, everything))
-        found = [a for a in pool if matches(a, query, version)]
+        found = [a for a in pool_of(query) if matches(a, query, version)]
         if query.get("order") == "asc":
             found.sort(key=lambda a: a["fileCreatedAt"])
         found = [shaped(a, version, query.get("withExif")) for a in found]
@@ -614,6 +649,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "search/random":
             return self.answer(DICE.sample(found, min(size, len(found))) if "dice" in CHANGES else found[:size])
         return self.answer({"message": "Not found"}, 404)
+
+    def news_trouble(self):
+        """The search for new photos fails or hangs."""
+        if CHANGES["nonews"] != "hold":
+            return self.answer({"message": "On purpose"}, 500)
+        end = time.monotonic() + HOLD_LIMIT
+        while CHANGES.get("nonews") == "hold" and time.monotonic() < end:
+            time.sleep(0.02)
+        return self.answer({"assets": {"items": [], "nextPage": None}})
 
     def smart(self, query, version):
         """POST /search/smart: no threshold, the best first. Without `filter` or `cursor` every

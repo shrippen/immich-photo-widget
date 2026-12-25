@@ -31,6 +31,8 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
   its usual model knows mostly English, so try the English word if yours finds the wrong photos)
 - **On this day** — Immich’s memories of this day, with “6 years ago” on the photo; a day without any shows the newest photos
 - Multi-select albums and people
+- **New in a shared album** — the slideshow shows photos of the last week in between, with a
+  “New” sticker (a chosen album that is shared; “new” is when the photo reached the server)
 - Frames to choose: round corners, Plasma frame or passepartout; opacity and shuffle
 - In your system's language: Chinese, Dutch, English, Finnish, French, German, Italian, Japanese,
   Norwegian, Polish, Portuguese (Brazil), Russian, Spanish, Swedish and Ukrainian

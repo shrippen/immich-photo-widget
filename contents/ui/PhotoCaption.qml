@@ -32,8 +32,19 @@ Item {
         }
         return [_when(_isShort ? Sizes.Detail.DATE : detail), _who()].filter(Boolean).join(" · ");
     }
+    // The sticker goes with date and place.
+    readonly property bool _isNew: !!info && info.isNew === true && showDateAndPlace
+                                   && detail !== Sizes.Detail.PHOTO
+    // What a screen reader hears, e.g. "New in album Family · June 2019"
+    readonly property string spoken: {
+        if (!_isNew) {
+            return text;
+        }
+        const news = info.album ? i18n("New in album %1", info.album) : i18n("New");
+        return [news, text].filter(Boolean).join(" · ");
+    }
     // Where the text begins; above it the shade fades in.
-    readonly property real textTop: label.y
+    readonly property real textTop: _isNew ? sticker.y : label.y
     readonly property int namesShown: 3
     // Stage shade and stage text read on every photo, whatever the theme. With this much of the
     // shade the text keeps 4.5:1 even on pure white; 0.74 would be the least.
@@ -98,8 +109,9 @@ Item {
         }
     }
 
-    visible: text !== ""
+    visible: spoken !== ""
     implicitHeight: label.implicitHeight + bottomRoom + Kirigami.Units.largeSpacing * 3
+                    + (_isNew ? sticker.height + Kirigami.Units.smallSpacing : 0)
 
     Behavior on bottomRoom {
         NumberAnimation {
@@ -124,6 +136,18 @@ Item {
         }
     }
 
+    KanteSticker {
+        id: sticker
+        objectName: "newSticker"
+        anchors {
+            left: label.left
+            bottom: label.top
+            bottomMargin: Kirigami.Units.smallSpacing
+        }
+        visible: caption._isNew
+        text: i18n("New")
+    }
+
     PlasmaComponents3.Label {
         id: label
         objectName: "caption"
@@ -142,6 +166,6 @@ Item {
         maximumLineCount: caption.lines === PhotoCaption.Lines.ONE ? 1 : 2
         elide: Text.ElideRight
         Accessible.role: Accessible.StaticText
-        Accessible.name: text
+        Accessible.name: caption.spoken
     }
 }

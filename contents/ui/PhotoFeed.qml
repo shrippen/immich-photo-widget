@@ -2,6 +2,7 @@ import QtQuick
 
 import "ErrorKinds.js" as Errors
 import "ImmichApi.js" as API
+import "Period.js" as Period
 import "PhotoSource.js" as Source
 import "SourceMix.js" as Mix
 
@@ -95,6 +96,7 @@ QtObject {
         onAnswered: feed._serverAnswers()
         onFailed: kind => feed.photoError = kind
     }
+    readonly property NewPhotos _news: NewPhotos {}
     readonly property MemoryDay _memory: MemoryDay {
         source: feed._source
         onLooked: feed.isOutdated()
@@ -232,6 +234,7 @@ QtObject {
     function reload() {
         _run++;
         _records.reset();
+        _news.forget();
         _retry.stop();
         _retry.interval = firstRetry;
         _isRetryDue = false;
@@ -280,6 +283,7 @@ QtObject {
         // With nothing to show there is no place to lose.
         if (keepsPlace && photos.length > 0 && Mix.isUnderWay(_source, _batches)) {
             _stale = true;
+            Mix.lookForNew(_source);
             // No list to tell whether the server is back: the photo finds out.
             if (Errors.isOutage(photoError)) {
                 _standIn.probe();
@@ -343,13 +347,15 @@ QtObject {
     }
 
     // From the server, or the kept one where that is away. callback(error, dataUri, thumbhash): the
-    // hash is noted now, a list may name another before the picture shows. In a mix never for a
-    // photo the server no longer shows: that one is taken out, see drop().
+    // hash is noted now, a list may name another before the picture shows. In a mix, and for a new
+    // one, never for a photo the server no longer shows: that one is taken out, see drop().
     function loadPhoto(assetId, callback) {
         const thumbhash = _records.thumbhash(assetId);
         const show = function(err, dataUri) { callback(err, dataUri, thumbhash); };
-        // Kept photos stand in: there is no server to ask. A single source lists anew often.
-        const isAsked = _source !== null && Mix.isMix(_source) && _keeper.standIn === null;
+        // Kept photos stand in: there is no server to ask. A single source lists anew often, but
+        // what is new may come in between without being listed.
+        const isAsked = _source !== null && _keeper.standIn === null
+                        && (Mix.isMix(_source) || _news.newOnes().includes(assetId));
         _standIn.loadPhoto(assetId, isAsked ? _ifShown(assetId, show) : show);
     }
 
@@ -443,6 +449,7 @@ QtObject {
     function drop(assetId) {
         dropped(assetId);
         _keeper.forget([assetId]);
+        _news.drop(assetId);
         if (_source) {
             Mix.drop(_source, assetId);
         }
@@ -515,9 +522,28 @@ QtObject {
         return _records.isFavorite(assetId);
     }
 
-    // With isMemory where today remembers the photo.
+    // The ids of all which are new in a shared album
+    function newOnes() {
+        return _news.newOnes(hidden);
+    }
+
+    // How many other photos come before the same new one returns
+    readonly property int apart: _news.apart
+
+    // The new photo to show before the list goes on, "" for none; not one of `barred`. None
+    // while the kept photos stand in.
+    function interlude(barred) {
+        return _keeper.standIn === null ? _news.nextInterlude(photos.length, barred.concat(hidden)) : "";
+    }
+
+    // These are on screen now.
+    function sawPhotos(ids) {
+        _news.count(ids);
+    }
+
+    // With isMemory where today remembers the photo, isNew and album where it is new.
     function info(assetId) {
-        return _memory.mark(_records.info(assetId), assetId);
+        return _news.mark(_memory.mark(_records.info(assetId), assetId), assetId);
     }
 
     function lookUp(assetId) {
@@ -551,7 +577,8 @@ QtObject {
             seed: widgetId,
             guard: function(callback) { return feed._deadline.guard(callback); },
             later: function(ms, callback) { feed._deadline.later(ms, callback); },
-            retryMs: longestRetry
+            retryMs: longestRetry,
+            news: _news
         });
         _load(source, function(batch) {
             _memory.look();
@@ -609,6 +636,7 @@ QtObject {
             _hurried = false;
             // In a mix a source may fail while others go on; the log writes each once an hour.
             (source.failures || []).forEach(_log.report);
+            // Without the new ones it does not name: their hearts may be older than what is known.
             _records.listArrived(batch, asked);
             accept(batch);
             if (_keeper.standIn !== null) {
@@ -629,6 +657,10 @@ QtObject {
         // the photo on screen kept in front of it.
         const listed = (_batches > 1 ? _all : batch).map(function(p) { return p.id; });
         const isWhole = Mix.isComplete(source) && !_trimmed;
+        // What a whole list does not name is not shown in between either.
+        if (isWhole && !Period.isLimited(period, inSeason)) {
+            _news.keepOnly(listed);
+        }
         const part = source.random ? PhotoStandIn.Chance : PhotoStandIn.Part;
         _standIn.checkList(listed, isWhole ? PhotoStandIn.Whole : part);
     }

@@ -59,6 +59,12 @@ msgstr "Immichで名前を付けた人物がここに表示されます。"
 msgid "Nothing found."
 msgstr "見つかりませんでした。"
 
+msgid "New"
+msgstr "新着"
+
+msgid "New in album %1"
+msgstr "アルバム「%1」の新着"
+
 msgid "No people selected"
 msgstr "人物が選択されていません"
 

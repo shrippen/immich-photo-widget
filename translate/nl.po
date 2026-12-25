@@ -61,6 +61,12 @@ msgstr "Mensen verschijnen hier zodra je ze in Immich een naam hebt gegeven."
 msgid "Nothing found."
 msgstr "Niets gevonden."
 
+msgid "New"
+msgstr "Nieuw"
+
+msgid "New in album %1"
+msgstr "Nieuw in album %1"
+
 msgid "No people selected"
 msgstr "Niemand geselecteerd"
 
