@@ -191,28 +191,16 @@ function _ask(source, part, isShort) {
             source.wake();
         }
     };
-    if (part.isStale) {
-        part.isBusy = true;
-        // Still stale after a failure: asked again after a while.
-        Pool.renew(part, function(err) {
-            part.isStale = !!err;
-            isDone(err);
-        });
-    } else if (Pool.isReading(part)) {
-        if (part.reads >= Pool.ROUND_READS) {
-            return;
-        }
-        // The round goes with the list there is.
-        part.isBusy = true;
-        part.isSlow = true;
-        Pool.resume(part, function(err) {
-            part.isStale = !!err;
-            isDone(err);
-        });
-    } else if (isShort && !part.isRead && part.fills < MAX_FILLS) {
+    // What the round is short of comes first.
+    if (isShort && !part.isRead && part.fills < MAX_FILLS) {
         part.isBusy = true;
         part.fills++;
         Pool.fetch(part, isDone);
+    } else if (Pool.isReading(part) && part.reads < Pool.ROUND_READS) {
+        part.isBusy = true;
+        // The round waits for a reading to start; while it goes on, it takes the list there is.
+        part.isSlow = Pool.goesOn(part);
+        Pool.resume(part, isDone);
     }
 }
 
@@ -229,7 +217,9 @@ function _prepare(source) {
         }
         part.fills = 0;
         part.reads = 0;
-        part.isStale = part.isStale || source.isRenewing;
+        if (source.isRenewing) {
+            Pool.renew(part);
+        }
         // With nothing to show, or after a while, a failed one is asked again.
         if (source.isRenewing || isEmpty || Date.now() - part.failedAt >= retry) {
             part.error = null;

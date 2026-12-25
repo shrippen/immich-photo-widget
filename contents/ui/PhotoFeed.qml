@@ -112,6 +112,9 @@ QtObject {
     property bool _isRefreshDue: false
     // Answers of an earlier configuration are dropped.
     property int _run: 0
+    // The next round of a mix, asked for a moment later: its front ids, and the run it is of
+    property var _front: []
+    property int _roundRun: 0
 
     // Names what to show, e.g. "https://photos.example.org album 1a2b"
     readonly property string chosenSource: [serverUrl, kind].concat(ids, _limits).join(" ")
@@ -311,7 +314,11 @@ QtObject {
             if (_stale) {
                 Mix.renew(_source);
             }
-            _load(_source, function(batch) { feed._nextRound(batch, front); });
+            // Later: a mix may answer at once, while "photos" is still being worked out.
+            loading = true;
+            _front = front;
+            _roundRun = _run;
+            Qt.callLater(_loadRound);
             return;
         }
         // Random photos never end by themselves.
@@ -322,6 +329,15 @@ QtObject {
         if (_trimmed || _stale) {
             _restart(photos.filter(function(p) { return front.includes(p.id); }));
         }
+    }
+
+    function _loadRound() {
+        // Started over meanwhile
+        if (_roundRun !== _run) {
+            return;
+        }
+        const front = _front;
+        _load(_source, function(batch) { feed._nextRound(batch, front); });
     }
 
     // From the server, or the kept one where that is away. callback(error, dataUri, thumbhash): the
