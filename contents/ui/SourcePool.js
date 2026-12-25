@@ -247,13 +247,13 @@ function fetch(pool, callback) {
     });
 }
 
-// The new list takes the place of the stock, going on behind the photo given last.
+// The new list takes the place of the stock, going on behind the photo given last, or the last
+// one given before it which is still there.
 function _replace(pool, fresh) {
     const length = pool.stock.length;
     // At 0 a list read through has just given its last; a batch has given none yet.
     const given = pool.at > 0 ? pool.at : pool.isRead ? length : 0;
-    const last = given > 0 ? pool.stock[given - 1].id : "";
-    const place = pool.at;
+    const before = pool.stock.slice(0, given).reverse();
 
     // Nothing of the new one was shown: in the order it came.
     const isWhole = fresh.isRead && fresh.pass !== null && fresh.pass.length > 0;
@@ -265,8 +265,10 @@ function _replace(pool, fresh) {
     pool.isRead = fresh.isRead;
     pool.remembered = fresh.remembered;
 
-    const found = pool.stock.findIndex(function(p) { return p.id === last; });
-    const at = found >= 0 ? found + 1 : Math.min(place, pool.stock.length);
+    const ids = pool.stock.map(function(p) { return p.id; });
+    const listed = new Set(ids);
+    const last = before.find(function(p) { return listed.has(p.id); });
+    const at = last ? ids.indexOf(last.id) + 1 : 0;
     pool.at = pool.isRead && pool.stock.length > 0 ? at % pool.stock.length : at;
 }
 
