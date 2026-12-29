@@ -402,6 +402,12 @@ msgstr "选择照片…"
 msgid "That did not work. Please try again later."
 msgstr "操作没有成功，请稍后再试。"
 
+msgid "This photo is no longer shown. Right-click the widget to show hidden photos again."
+msgstr "这张照片将不再显示。右键点击小部件可重新显示已隐藏的照片。"
+
+msgid "Hidden photos are shown again."
+msgstr "已隐藏的照片将重新显示。"
+
 msgid "This photo is no longer shown."
 msgstr "这张照片将不再显示。"
 
@@ -511,8 +517,11 @@ msgstr "此地址没有照片服务器响应。请检查地址。"
 msgid "No photo server answers at this address. Please check it or leave out http://."
 msgstr "此地址没有照片服务器响应。请检查地址，或去掉 http://。"
 
-msgid "Make a key in Immich and paste it here."
-msgstr "在 Immich 中创建密钥并粘贴到这里。"
+msgid "Enter your key."
+msgstr "请输入你的密钥。"
+
+msgid "No key yet? Make one in Immich:"
+msgstr "还没有密钥？在 Immich 中创建一个："
 
 msgid "Paste the key here"
 msgstr "在此粘贴密钥"

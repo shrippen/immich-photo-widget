@@ -129,7 +129,7 @@ AccessCase {
     function test_passwords() {
         const key = findChild(setup(SetupView.Step.KEY), "key");
         verify(key.Accessible.labelledBy, "setup: no label");
-        compare(key.Accessible.labelledBy.text, "Make a key in Immich and paste it here.");
+        compare(key.Accessible.labelledBy.text, "Enter your key.");
 
         const fields = controls(connection()).filter(function(c) { return c instanceof T.TextField; });
         compare(fields[1].Accessible.description, "Key");

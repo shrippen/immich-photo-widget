@@ -405,6 +405,12 @@ msgstr "Foto's kiezen…"
 msgid "That did not work. Please try again later."
 msgstr "Dat is niet gelukt. Probeer het later opnieuw."
 
+msgid "This photo is no longer shown. Right-click the widget to show hidden photos again."
+msgstr "Deze foto wordt niet meer getoond. Klik met rechts op de widget om verborgen foto's weer te tonen."
+
+msgid "Hidden photos are shown again."
+msgstr "Verborgen foto's worden weer getoond."
+
 msgid "This photo is no longer shown."
 msgstr "Deze foto wordt niet meer getoond."
 
@@ -515,8 +521,11 @@ msgstr "Op dit adres antwoordt geen fotoserver. Controleer het adres."
 msgid "No photo server answers at this address. Please check it or leave out http://."
 msgstr "Op dit adres antwoordt geen fotoserver. Controleer het adres of laat http:// weg."
 
-msgid "Make a key in Immich and paste it here."
-msgstr "Maak een sleutel in Immich en plak hem hier."
+msgid "Enter your key."
+msgstr "Voer je sleutel in."
+
+msgid "No key yet? Make one in Immich:"
+msgstr "Nog geen sleutel? Maak er een in Immich:"
 
 msgid "Paste the key here"
 msgstr "Plak de sleutel hier"

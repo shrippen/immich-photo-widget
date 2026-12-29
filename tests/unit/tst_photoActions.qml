@@ -292,6 +292,17 @@ ActionCase {
         tryCompare(note, "visible", false);
     }
 
+    function test_shownAgainSays() {
+        const s = connectTo("v4", {}, slideshows, ["own"]);
+        overlay = overlays.createObject(test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "other-album");
+        s.actions.showHidden();
+        compare(s.settings.hiddenPhotos, []);
+        compare(findChild(overlay, "noticeText").text, "Hidden photos are shown again.");
+        verify(findChild(overlay, "notice").visible);
+        verify(!findChild(overlay, "noticeButton").visible);
+    }
+
     function test_noticeFits_data() {
         const out = [];
         for (const size of [[80, 80], [150, 110], [240, 180], [480, 320]]) {
@@ -320,7 +331,8 @@ ActionCase {
 
         s.actions.noticed(data.notice);
         const undo = findChild(overlay, "noticeButton");
-        const words = findChild(overlay, "noticeText").text;
+        const callout = findChild(overlay, "noticeCallout");
+        const words = (callout.visible ? callout : findChild(overlay, "noticeText")).text;
         const note = findChild(overlay, "notice");
         const bar = findChild(overlay, "back").parent.parent;
         wait(50);

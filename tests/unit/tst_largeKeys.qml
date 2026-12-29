@@ -61,7 +61,7 @@ LargeCase {
             reached.push(item.objectName || item.Accessible.name);
             verify(item.Accessible.name !== "");
         }
-        for (const name of ["back", "pause", "next", "favorite", "close", "Photo 1 of 3", "Photo 3 of 3"]) {
+        for (const name of ["back", "pause", "next", "favorite", "hide", "close", "Photo 1 of 3", "Photo 3 of 3"]) {
             verify(reached.includes(name), name + " not in " + reached.join());
         }
         verify(!reached.includes("large"));

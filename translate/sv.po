@@ -405,6 +405,12 @@ msgstr "Välj foton…"
 msgid "That did not work. Please try again later."
 msgstr "Det gick inte. Försök igen senare."
 
+msgid "This photo is no longer shown. Right-click the widget to show hidden photos again."
+msgstr "Det här fotot visas inte längre. Högerklicka på widgeten för att visa dolda foton igen."
+
+msgid "Hidden photos are shown again."
+msgstr "Dolda foton visas igen."
+
 msgid "This photo is no longer shown."
 msgstr "Det här fotot visas inte längre."
 
@@ -515,8 +521,11 @@ msgstr "Ingen fotoserver svarar på den här adressen. Kontrollera den."
 msgid "No photo server answers at this address. Please check it or leave out http://."
 msgstr "Ingen fotoserver svarar på den här adressen. Kontrollera den eller utelämna http://."
 
-msgid "Make a key in Immich and paste it here."
-msgstr "Skapa en nyckel i Immich och klistra in den här."
+msgid "Enter your key."
+msgstr "Ange din nyckel."
+
+msgid "No key yet? Make one in Immich:"
+msgstr "Ingen nyckel än? Skapa en i Immich:"
 
 msgid "Paste the key here"
 msgstr "Klistra in nyckeln här"

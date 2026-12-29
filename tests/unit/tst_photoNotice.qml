@@ -102,9 +102,28 @@ TestCase {
         }
     }
 
+    // The way back later is told where there is room for it, else the short sentence.
+    function test_wayBack_data() {
+        return [
+            { tag: "large", height: 300, text: "This photo is no longer shown. Right-click the widget to show hidden photos again." },
+            { tag: "small", height: 78, text: "This photo is no longer shown." }
+        ];
+    }
+
+    function test_wayBack(data) {
+        const actions = createTemporaryObject(actionSets, test);
+        const note = createTemporaryObject(notes, test, { actions: actions, room: 380, roomHeight: data.height });
+        actions.noticed(PhotoActions.Notice.HIDDEN);
+        wait(settleTime);
+        verify(findChild(note, "noticeCallout").visible);
+        compare(told(note), data.text);
+        check(note, data.tag);
+    }
+
     function test_settles_data() {
         const kinds = { hidden: PhotoActions.Notice.HIDDEN, notAllowed: PhotoActions.Notice.NOT_ALLOWED,
-                        notOwn: PhotoActions.Notice.NOT_OWN, failed: PhotoActions.Notice.FAILED };
+                        notOwn: PhotoActions.Notice.NOT_OWN, failed: PhotoActions.Notice.FAILED,
+                        shown: PhotoActions.Notice.SHOWN };
         const rows = [];
         for (const kind in kinds) {
             for (let width = 160; width <= 440; width += 20) {
@@ -136,7 +155,8 @@ TestCase {
 
     function test_afterAnother_data() {
         const kinds = { hidden: PhotoActions.Notice.HIDDEN, notAllowed: PhotoActions.Notice.NOT_ALLOWED,
-                        notOwn: PhotoActions.Notice.NOT_OWN, failed: PhotoActions.Notice.FAILED };
+                        notOwn: PhotoActions.Notice.NOT_OWN, failed: PhotoActions.Notice.FAILED,
+                        shown: PhotoActions.Notice.SHOWN };
         const rows = [];
         for (const first in kinds) {
             for (const then in kinds) {
@@ -149,6 +169,10 @@ TestCase {
             rows.push({ tag: "first of all " + then, first: -1, then: kinds[then] });
         }
         return rows;
+    }
+
+    function told(note) {
+        return findChild(note, "noticeCallout").text;
     }
 
     // A note is as high as one that always had all the room: nothing stays of the button another
@@ -179,7 +203,8 @@ TestCase {
         wait(settleTime);
         for (const one of all) {
             check(one.note, one.size);
-            if (hasCallout(one.note)) {
+            // With less room it may tell less.
+            if (hasCallout(one.note) && told(one.note) === told(one.reference)) {
                 compare(one.note.height, one.reference.height, one.size);
             }
         }
