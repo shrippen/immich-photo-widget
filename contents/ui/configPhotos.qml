@@ -23,8 +23,8 @@ SettingsPage {
     // The optional rights the stored key does not have; the card of the source says so.
     property var _lacking: []
 
-    // The stored key was refused: the page with the field is another one.
-    property bool _isRefused: false
+    // What is wrong with the key, else NONE: the page with the field is another one.
+    property string _keyError: Errors.ErrorKind.NONE
     property var _openConnection: null
 
     // Plasma writes the settings one by one, so the question waits until both are there.
@@ -34,7 +34,7 @@ SettingsPage {
 
     function _askRights() {
         _lacking = [];
-        _isRefused = false;
+        _keyError = Errors.ErrorKind.NONE;
         const server = cfg_serverUrl;
         if (server === "" || cfg_keyRevision <= 0) {
             return;
@@ -48,9 +48,9 @@ SettingsPage {
                 photosPage._lacking = lacking;
                 return;
             }
-            if (err.kind === Errors.ErrorKind.KEY) {
+            if (err.kind === Errors.ErrorKind.KEY || err.kind === Errors.ErrorKind.NOT_CONNECTED) {
                 photosPage._openConnection = Pages.opener(photosPage.Window.contentItem, "configConnection.qml");
-                photosPage._isRefused = true;
+                photosPage._keyError = err.kind;
             }
         });
     }
@@ -86,11 +86,18 @@ SettingsPage {
         KanteCallout {
             objectName: "refused"
             Layout.fillWidth: true
-            visible: photosPage._isRefused
+            visible: photosPage._keyError !== Errors.ErrorKind.NONE
             kind: KanteCallout.Kind.Danger
-            text: photosPage._openConnection !== null
-                ? i18n("The photo server no longer accepts the saved key. Please enter a new one.")
-                : i18n("The photo server no longer accepts the saved key. Please enter a new one: choose “%1” on the left.", i18n("Connection"))
+            text: {
+                const canOpen = photosPage._openConnection !== null;
+                if (photosPage._keyError === Errors.ErrorKind.NOT_CONNECTED) {
+                    return canOpen ? i18n("No key is stored for this photo server. Please paste your API key.")
+                                   : i18n("Connect to your photo server first: choose “%1” on the left.", i18n("Connection"));
+                }
+                return canOpen
+                    ? i18n("The photo server no longer accepts the saved key. Please enter a new one.")
+                    : i18n("The photo server no longer accepts the saved key. Please enter a new one: choose “%1” on the left.", i18n("Connection"));
+            }
             Accessible.role: Accessible.AlertMessage
             Accessible.name: text
 
