@@ -126,9 +126,18 @@ Item {
         });
     }
 
-    // As often as new photos are looked for, not with every photo.
+    // "Next" with a refused key: perhaps the widget has a new one by now.
+    function next() {
+        if (photoState.error === Errors.ErrorKind.KEY) {
+            _lookAgain();
+        }
+        actions.next();
+    }
+
+    // Reads the wallet alone; the server is asked only with another key.
+    property int lookTime: 15000
     Timer {
-        interval: photos.settings.refreshInterval * 1000
+        interval: photos.lookTime
         repeat: true
         running: photoState.error === Errors.ErrorKind.KEY && photos._isKeyRead
         onTriggered: photos._lookAgain()

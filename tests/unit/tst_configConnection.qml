@@ -305,7 +305,7 @@ TestCase {
 
     function test_refused_data() {
         return [
-            { tag: "rejected", key: "typo", query: "", says: "does not know this API key" },
+            { tag: "rejected", key: "typo", query: "", says: "no longer accepts the saved key" },
             { tag: "none stored", key: "", query: "",
               says: "No key is stored for this photo server. Please paste your API key." },
             { tag: "right missing", key: "key", query: "fail=403", says: "may not show these photos" }
@@ -337,14 +337,14 @@ TestCase {
     // The reason goes once the person tries again.
     function test_refusedThenConnect() {
         const page = openStored("typo");
-        tryVerify(function() { return says(page, "does not know this API key"); });
+        tryVerify(function() { return says(page, "no longer accepts the saved key"); });
 
         find(page, function(i) { return i.echoMode === TextInput.Password; }).text = "key";
         button(page, "Connect").clicked();
         tryCompare(page, "cfg_keyRevision", 2);
         verify(card(page).visible);
         verify(says(page, "Connected to " + host));
-        verify(!says(page, "does not know this API key"));
+        verify(!says(page, "no longer accepts the saved key"));
     }
 
     function test_away_data() {
@@ -411,12 +411,12 @@ TestCase {
         DBus.SessionBus.release();
         wait(500);
 
-        verify(!says(page, "does not know this API key"));
+        verify(!says(page, "no longer accepts the saved key"));
         verify(button(page, "Cancel").visible);
 
         // Back at the card, the question is still open, so it is asked again.
         button(page, "Cancel").clicked();
-        tryVerify(function() { return says(page, "does not know this API key"); });
+        tryVerify(function() { return says(page, "no longer accepts the saved key"); });
     }
 
     function test_lateAfterConnect() {
@@ -437,7 +437,7 @@ TestCase {
 
         verify(card(page).visible);
         verify(says(page, "Connected to " + host));
-        verify(!says(page, "does not know this API key"));
+        verify(!says(page, "no longer accepts the saved key"));
         // The question, and the old key read before the new one is written.
         compare(DBus.SessionBus.reads, 2);
     }

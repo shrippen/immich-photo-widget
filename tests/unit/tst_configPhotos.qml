@@ -26,6 +26,40 @@ PhotosCase {
         }).map(function(p) { return p.noneText; }).join();
     }
 
+    // Plasma's list of pages, as in AppletConfiguration.qml
+    Component {
+        id: pageLists
+        Item {
+            property string opened: ""
+            function openCategory(item) {
+                opened = item.source;
+            }
+            Item { property var item: ({ source: "file:///widget/configPhotos.qml" }) }
+            Item { property var item: ({ source: "file:///widget/configConnection.qml" }) }
+        }
+    }
+
+    function test_refusedKey_data() {
+        return [{ tag: "button", hasList: true }, { tag: "words alone", hasList: false }];
+    }
+
+    // The way to the field for the new key (QA round 2, Q2-05).
+    function test_refusedKey(data) {
+        const list = data.hasList ? createTemporaryObject(pageLists, test) : null;
+        store("typo");
+        const page = openPage({ cfg_contentSource: "recent", cfg_serverUrl: server, cfg_keyRevision: 1 });
+        const note = card(page, "refused");
+        const open = card(page, "newKey");
+        verify(!note.visible);
+        tryVerify(function() { return note.visible; });
+        compare(open.visible, data.hasList);
+        compare(note.text.includes("on the left"), !data.hasList);
+        if (list) {
+            open.clicked();
+            compare(list.opened, "file:///widget/configConnection.qml");
+        }
+    }
+
     function test_source_data() {
         return [
             { tag: "recent", pickers: "" },

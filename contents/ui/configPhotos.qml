@@ -1,9 +1,13 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import QtQuick.Window
 import org.kde.kirigami as Kirigami
 
+import "ConfigPages.js" as Pages
+import "ErrorKinds.js" as Errors
 import "Kante"
+import "KantePlasma"
 import "PhotoSource.js" as Source
 import "Steps.js" as Steps
 import "ViewModes.js" as Views
@@ -19,6 +23,10 @@ SettingsPage {
     // The optional rights the stored key does not have; the card of the source says so.
     property var _lacking: []
 
+    // The stored key was refused: the page with the field is another one.
+    property bool _isRefused: false
+    property var _openConnection: null
+
     // Plasma writes the settings one by one, so the question waits until both are there.
     onCfg_serverUrlChanged: Qt.callLater(_askRights)
     onCfg_keyRevisionChanged: Qt.callLater(_askRights)
@@ -26,14 +34,23 @@ SettingsPage {
 
     function _askRights() {
         _lacking = [];
+        _isRefused = false;
         const server = cfg_serverUrl;
         if (server === "" || cfg_keyRevision <= 0) {
             return;
         }
         serverLink.checkStored(server, function(err, lacking) {
+            if (server !== photosPage.cfg_serverUrl) {
+                return;
+            }
             // Without an answer the pickers tell what is wrong.
-            if (!err && server === photosPage.cfg_serverUrl) {
+            if (!err) {
                 photosPage._lacking = lacking;
+                return;
+            }
+            if (err.kind === Errors.ErrorKind.KEY) {
+                photosPage._openConnection = Pages.opener(photosPage.Window.contentItem, "configConnection.qml");
+                photosPage._isRefused = true;
             }
         });
     }
@@ -64,6 +81,26 @@ SettingsPage {
             text: i18n("Connect to your photo server first: choose “%1” on the left.", i18n("Connection"))
             Accessible.role: Accessible.AlertMessage
             Accessible.name: text
+        }
+
+        KanteCallout {
+            objectName: "refused"
+            Layout.fillWidth: true
+            visible: photosPage._isRefused
+            kind: KanteCallout.Kind.Danger
+            text: photosPage._openConnection !== null
+                ? i18n("The photo server no longer accepts the saved key. Please enter a new one.")
+                : i18n("The photo server no longer accepts the saved key. Please enter a new one: choose “%1” on the left.", i18n("Connection"))
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: text
+
+            KantePlasmaButton {
+                objectName: "newKey"
+                visible: photosPage._openConnection !== null
+                text: i18n("Enter a new key")
+                icon.name: "dialog-password"
+                onClicked: photosPage._openConnection()
+            }
         }
 
         KanteSectionLabel {

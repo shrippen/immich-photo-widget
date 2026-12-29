@@ -50,6 +50,15 @@ msgstr[0] "%1件"
 msgid "Connect to your photo server first: choose “%1” on the left."
 msgstr "まず写真サーバーに接続してください。左の「%1」を選びます。"
 
+msgid "The photo server no longer accepts the saved key. Please enter a new one."
+msgstr "写真サーバーは保存されたキーを受け付けなくなりました。新しいキーを入力してください。"
+
+msgid "The photo server no longer accepts the saved key. Please enter a new one: choose “%1” on the left."
+msgstr "写真サーバーは保存されたキーを受け付けなくなりました。左の「%1」を選んで、新しいキーを入力してください。"
+
+msgid "Enter a new key"
+msgstr "新しいキーを入力"
+
 msgid "There are no albums here yet."
 msgstr "まだアルバムがありません。"
 

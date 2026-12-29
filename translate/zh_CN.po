@@ -50,6 +50,15 @@ msgstr[0] "%1 个项目"
 msgid "Connect to your photo server first: choose “%1” on the left."
 msgstr "请先连接到您的照片服务器：在左侧选择“%1”。"
 
+msgid "The photo server no longer accepts the saved key. Please enter a new one."
+msgstr "照片服务器不再接受已保存的密钥。请输入新的密钥。"
+
+msgid "The photo server no longer accepts the saved key. Please enter a new one: choose “%1” on the left."
+msgstr "照片服务器不再接受已保存的密钥。请在左侧选择“%1”，输入新的密钥。"
+
+msgid "Enter a new key"
+msgstr "输入新密钥"
+
 msgid "There are no albums here yet."
 msgstr "这里还没有相册。"
 

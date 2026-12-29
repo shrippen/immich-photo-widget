@@ -116,6 +116,29 @@ LargeCase {
         compare(spy.count, data.told);
     }
 
+    // "Close" lies apart from the other buttons; H and Del work from there, too.
+    function test_holdsAtClose() {
+        const s = connected();
+        const large = openLarge(s);
+        findChild(large, "close").forceActiveFocus(Qt.TabFocusReason);
+        verify(s.actions.isKeyed);
+    }
+
+    // Without a caption it is at least told that there is another photo.
+    function test_turnWithoutCaption() {
+        const s = connected();
+        const large = openLarge(s);
+        s.settings.showDateAndPlace = false;
+        s.settings.showPeople = false;
+        findChild(large, "largePhoto").forceActiveFocus();
+        tryCompare(findChild(large, "largePhoto").Accessible, "name", "Photo");
+        wait(50);
+        const spy = told(large);
+        s.view.advance();
+        tryCompare(spy, "count", 1);
+        compare(spy.signalArguments[0][0], "Photo");
+    }
+
     // Other keys go on meanwhile, e.g. the arrows.
     function test_largeKeysHold() {
         const s = connected();

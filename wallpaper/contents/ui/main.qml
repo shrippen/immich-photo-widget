@@ -34,7 +34,7 @@ WallpaperItem {
             text: i18n("Next photo")
             icon.name: "media-skip-forward"
             visible: root._actions !== null && root._actions.canBrowse
-            onTriggered: root._photos.aim.act(root._actions.next)
+            onTriggered: root._photos.aim.act(root._photos.next)
         },
         PlasmaCore.Action {
             text: i18n("Don't show this photo again")
