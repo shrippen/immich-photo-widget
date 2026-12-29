@@ -51,3 +51,5 @@ kommen auch die unpassenden.
 ## Runden
 
 - Runde 1 (Probelauf, 29.12.2026): Renate A1, A2, A3. Bericht `planung/qa/RUNDE-1.md`.
+- Runde 2 (29.12.2026): Theo A5 bis A9 und K2, Ingrid A10, A11, F1; Renate noch einmal A1 und A3.
+  Bericht `planung/qa/RUNDE-2.md`.
