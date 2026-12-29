@@ -14,6 +14,12 @@
         { "photo": "harbour", "x": 840, "y": 590, "width": 380, "height": 160 }
       ]
     },
+    {
+      "name": "wallpaper",
+      "size": [1280, 800],
+      "ground": "lake",
+      "widgets": [{ "photo": "breakfast", "x": 60, "y": 60, "width": 360, "height": 270 }]
+    },
     { "name": "large", "size": [1280, 800], "large": "lake" },
     { "name": "setup", "size": [500, 520], "setup": "KEY" },
     {
