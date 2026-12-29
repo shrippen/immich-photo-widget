@@ -35,8 +35,8 @@ POLL_S = 0.5
 CALL_MS = 20_000
 # The widget as somebody else has left it: on the desktop, not set up.
 PLACE = 'desktops()[0].addWidget("io.github.shrippen.immich-photo-widget", 460, 130, 520, 420)'
-# QImage::Format of KWin's picture -> the order of its bytes
-PIXELS = {4: "BGRX", 5: "BGRA", 6: "BGRA", 16: "RGBX", 17: "RGBA", 18: "RGBA"}
+# QImage::Format of KWin's picture -> the order of its bytes; the fourth is dropped
+PIXELS = {4: "BGRA", 5: "BGRA", 6: "BGRA", 16: "RGBA", 17: "RGBA", 18: "RGBA"}
 # What a screen reader calls to use something, in this order.
 ACTIONS = ("press", "toggle", "click", "activate", "showmenu")
 

@@ -80,6 +80,16 @@ class Session(unittest.TestCase):
         subprocess.run([other / "qa", "stop"], check=True)
         self.assertEqual([pid for pid in family if Path(f"/proc/{pid}").exists()], [])
 
+    def test_starts_together(self):
+        # Each packs the widget into the same file.
+        folders = [self.work.parent / f"together-{n}" for n in range(4)]
+        started = [subprocess.Popen([SCRIPT, "start", folder], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+                   for folder in folders]
+        problems = [process.communicate()[1] for process in started]
+        for folder in folders:
+            subprocess.run([SCRIPT, "stop", folder], check=True)
+        self.assertEqual([(process.returncode, problem) for process, problem in zip(started, problems)], [(0, "")] * 4)
+
     def test_has_no_network(self):
         links = Path(f"/proc/{self.inside()}/net/dev").read_text().splitlines()[2:]
         self.assertEqual([link.split(":")[0].strip() for link in links], ["lo"])
