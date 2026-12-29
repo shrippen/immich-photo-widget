@@ -54,7 +54,7 @@ PhotosCase {
 
     function test_load_data() {
         return [
-            { tag: "album", source: "album", rows: 2, first: "second", second: "2 items",
+            { tag: "album", source: "album", rows: 2, first: "second", second: "2 items · shared",
               subtitle: "1 item", pictured: 1 },
             // The fifth has no name, so it is not offered.
             { tag: "person", source: "people", rows: 4, first: "Person 1", subtitle: "", pictured: 0 },

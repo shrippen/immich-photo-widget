@@ -264,18 +264,18 @@ def sharing(is_shared, version):
 
 def album_list(version, query):
     """GET /albums. Up to v2 it has only own albums, and with shared=true every shared one, also
-    other people's. From v3 it has all, and `shared` means nothing."""
+    other people's. From v3 it has all, and the parameter `shared` means nothing."""
     theirs = []
     if THEIRS in CHANGES:
         theirs = [({"id": THEIRS, "albumName": THEIRS, "assetCount": 1, "albumThumbnailAssetId": "daughters"}, True)]
     if version >= 3:
-        return [album for album, _ in own_albums() + theirs]
+        return [dict(album, **sharing(is_shared, version)) for album, is_shared in own_albums() + theirs]
 
     if query.get("shared") == "true":
-        found = [album for album, is_shared in own_albums() + theirs if is_shared]
+        found = [entry for entry in own_albums() + theirs if entry[1]]
     else:
-        found = [album for album, _ in own_albums()]
-    return [dict(album, assets=[]) for album in found]
+        found = own_albums()
+    return [dict(album, assets=[], **sharing(is_shared, version)) for album, is_shared in found]
 
 
 def pairs(query):

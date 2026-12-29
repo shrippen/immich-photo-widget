@@ -272,7 +272,7 @@ SettingsPage {
             objectName: "plainNote"
             visible: serverLink.isPlainAtHome(cfg_serverUrl)
             Layout.fillWidth: true
-            text: i18n("Not encrypted, which is common in your own network.")
+            text: i18n("Connected in your own network, without encryption as is usual there.")
         }
 
         // ── Fields ─────────────────────────────────────────────────────

@@ -617,8 +617,14 @@ msgstr "De fotoserver is verhuisd. Typ dit adres: %1"
 msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
 msgstr "De fotoserver is verhuisd, maar het nieuwe adres kan hier niet worden getoond. Vraag het aan wie hem heeft ingesteld."
 
-msgid "Not encrypted, which is common in your own network."
-msgstr "Niet versleuteld, wat in je eigen netwerk gebruikelijk is."
+msgid "Connected in your own network, without encryption as is usual there."
+msgstr "Verbonden in je eigen netwerk, zoals daar gebruikelijk zonder versleuteling."
+
+msgid "New photos in a shared album you choose come sooner. For a week they are marked “New”."
+msgstr "Nieuwe foto’s uit een gedeeld album dat je kiest, komen eerder aan de beurt. Een week lang staat er ‘Nieuw’ bij."
+
+msgid "%1 · shared"
+msgstr "%1 · gedeeld"
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "Je hebt hier alle foto's verborgen. De knop toont ze weer."

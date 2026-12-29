@@ -11,8 +11,11 @@ TilePicker {
     iconName: "folder-pictures"
     fetch: link.fetchAlbums
     loadPicture: link.loadCover
+    note: _all.some(function(album) { return album.isTogether === true; })
+          ? i18n("New photos in a shared album you choose come sooner. For a week they are marked “New”.") : ""
     entryOf: function(album) {
         return { entryId: album.id, entryName: album.albumName || i18n("Unnamed Album"),
-                 count: album.assetCount, pictureId: album.albumThumbnailAssetId || "" };
+                 count: album.assetCount, pictureId: album.albumThumbnailAssetId || "",
+                 isTogether: album.isTogether };
     }
 }

@@ -617,8 +617,14 @@ msgstr "Kuvapalvelin on muuttanut. Kirjoita tämä osoite: %1"
 msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
 msgstr "Kuvapalvelin on muuttanut, mutta uutta osoitetta ei voi näyttää tässä. Kysy siltä, joka otti sen käyttöön."
 
-msgid "Not encrypted, which is common in your own network."
-msgstr "Ei salattu, mikä on tavallista omassa verkossa."
+msgid "Connected in your own network, without encryption as is usual there."
+msgstr "Yhdistetty omassa verkossasi, siellä tavalliseen tapaan ilman salausta."
+
+msgid "New photos in a shared album you choose come sooner. For a week they are marked “New”."
+msgstr "Valitsemasi jaetun albumin uudet kuvat näytetään aiemmin. Niissä on viikon ajan merkintä ”Uusi”."
+
+msgid "%1 · shared"
+msgstr "%1 · jaettu"
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "Olet piilottanut täältä kaikki kuvat. Painike näyttää ne taas."

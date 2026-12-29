@@ -366,6 +366,7 @@ TestCase {
     // A mix is shared out without naming a setting which only the widget has.
     function test_mixNamesNoNumber() {
         const p = atChoice();
+        item(p, "recent").clicked();
         item(p, "favorites").clicked();
         tryVerify(function() { return said(item(p, "setupLoader")).includes("equally often"); });
         verify(!said(item(p, "setupLoader")).includes("Number of photos"));

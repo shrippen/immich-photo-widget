@@ -617,8 +617,14 @@ msgstr "Le serveur photo a déménagé. Saisissez cette adresse : %1"
 msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
 msgstr "Le serveur photo a déménagé, mais sa nouvelle adresse ne peut pas être affichée ici. Demandez à la personne qui l’a installé."
 
-msgid "Not encrypted, which is common in your own network."
-msgstr "Non chiffré, ce qui est courant sur son propre réseau."
+msgid "Connected in your own network, without encryption as is usual there."
+msgstr "Connecté dans votre propre réseau, sans chiffrement, comme c’est l’usage."
+
+msgid "New photos in a shared album you choose come sooner. For a week they are marked “New”."
+msgstr "Les nouvelles photos d’un album partagé que vous choisissez passent plus tôt. Pendant une semaine, elles portent la mention « Nouveau »."
+
+msgid "%1 · shared"
+msgstr "%1 · partagé"
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "Vous avez masqué toutes les photos ici. Le bouton les réaffiche."

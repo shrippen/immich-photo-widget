@@ -164,7 +164,7 @@ SetupCase {
         toPhotos(s);
         only(s, "album");
         verify(!item(s, "next").enabled);
-        verify(item(s, "chooseNote").visible);
+        compare(waitsFor(s), "Choose at least one album.");
 
         tryVerify(function() { return findChild(s.view, "shared") === null; });
         s.view._choice = Object.assign({}, s.view._choice, { albumId: "shared", albumName: ["shared"] });
@@ -246,13 +246,13 @@ SetupCase {
         compare(item(s, "key"), null);
     }
 
-    // The marked rows of the drawing are filled, to show in dark themes too.
+    // The marked rows are bold beside a bar; filled they passed for buttons (QA round 2, Q2-07).
     function test_marked() {
         const s = open();
         toKey(s);
         const line = findChild(s.view, "keysLine");
-        compare(line.color, Kirigami.Theme.highlightedTextColor);
-        compare(findChild(line, "mark").color, Kirigami.Theme.highlightColor);
+        verify(line.font.bold);
+        verify(findChild(line, "mark").width < line.width / 10);
     }
 
     function test_keyPage() {

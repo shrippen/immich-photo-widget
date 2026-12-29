@@ -45,19 +45,18 @@ SetupStep {
         Accessible.name: text
     }
 
-    // Why "Done" is not ready: a missing right, else nothing chosen yet.
+    // What "Done" still needs, "" for nothing. The setup says it beside "Done", as this page is
+    // mostly scrolled down to the tiles.
+    readonly property string waitsFor: _unready && _unready.right === "" ? picking.askFor(_unready.kind) : ""
+
+    // Why "Done" is not ready: a missing right
     KanteCallout {
         objectName: "chooseNote"
         readonly property string lackedRight: step._unready ? step._unready.right : ""
         Layout.fillWidth: true
-        visible: step._unready !== null
-        kind: lackedRight !== "" ? KanteCallout.Kind.Warn : KanteCallout.Kind.Info
-        text: {
-            if (lackedRight !== "") {
-                return texts.missing([lackedRight]);
-            }
-            return step._unready ? picking.askFor(step._unready.kind) : "";
-        }
+        visible: lackedRight !== ""
+        kind: KanteCallout.Kind.Warn
+        text: visible ? texts.missing([lackedRight]) : ""
         Accessible.role: Accessible.AlertMessage
         Accessible.name: text
     }
@@ -70,6 +69,7 @@ SetupStep {
         values: step.choice
         lacking: step.lacking
         limit: step.limit
+        extent: TilePicker.Extent.WHOLE
         // The note above says what is missing.
         unallowed: SourceChoice.Unallowed.HIDDEN
         onPicked: function(changes) {

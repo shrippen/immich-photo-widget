@@ -47,7 +47,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `theo/shot-012` bis `019`, `055`
 - **Nachgeprüft:** ja, an Theos Bildern
 - **Einordnung:** Die Vorauswahl ist beim Wählen schon weggescrollt.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #86
 
 ### Q2-03 Nach „Fertig“ und in der großen Ansicht sagt der Bildschirmleser nichts
 - **Art, Stufe:** Fehler, mittel
@@ -83,7 +83,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `theo/shot-042` bis `050`
 - **Nachgeprüft:** ja, am Code
 - **Einordnung:** Der Aufkleber „Neu“ erscheint nur, wenn das geteilte Album ausgewählt ist. Das steht nirgends, und die Albenkachel sagt nicht, dass es geteilt ist.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #86
 
 ### Q2-07 Der Schritt „Schlüssel“ verunsichert weiter
 - **Art, Stufe:** unverständlich, mittel
@@ -92,7 +92,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `renate/shot-005`
 - **Nachgeprüft:** ja
 - **Einordnung:** Der neue Satz aus Q1-03 half, sie kam ohne Umweg durch. Der Hinweis fiel in beiden Runden auf.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #86
 
 ### Q2-08 Der Hintergrund übernimmt nichts vom Widget
 - **Art, Stufe:** fehlt in der Oberfläche, mittel
@@ -126,7 +126,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Getan / Gesehen / Erwartet:** Im Widget zwei Rollbereiche ineinander, Gesichter abgeschnitten, „Fertig“ ohne Grund grau. Beim Hintergrund ein flacher Streifen im leeren Fenster.
 - **Beleg:** `theo/shot-012` bis `016`, `055`
 - **Nachgeprüft:** ja, an Theos Bildern
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #86
 
 ### Q2-12 Ausblenden im Widget geht nur per Rechtsklick
 - **Art, Stufe:** Reibung, niedrig

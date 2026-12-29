@@ -10,14 +10,20 @@ import "Kante"
  *
  *   | photos.example.org     |
  *   | Account                |
- *   | [API Keys]             |
- *   |      [New API Key]     |
+ *   | ▌API Keys              |
+ *   |     ▌New API Key       |
  *   | Authorized devices     |
  */
 Rectangle {
     id: drawing
 
     property string host
+    readonly property font _markFont: {
+        const small = KanteStyle.smallFont;
+        // One of the two is -1, which Qt.font() refuses.
+        const size = small.pointSize > 0 ? { pointSize: small.pointSize } : { pixelSize: small.pixelSize };
+        return Qt.font(Object.assign({ family: small.family, bold: true }, size));
+    }
 
     implicitHeight: rows.implicitHeight + 2 * Kirigami.Units.smallSpacing
     radius: Kirigami.Units.cornerRadius
@@ -35,15 +41,16 @@ Rectangle {
         elide: Text.ElideRight
         // Set, so it mirrors with the sketch: English words would stay left beside the indented one.
         horizontalAlignment: Text.AlignLeft
-        font: KanteStyle.smallFont
-        color: isMarked ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+        leftPadding: Kirigami.Units.smallSpacing * 2
+        font: isMarked ? drawing._markFont : KanteStyle.smallFont
+        color: Kirigami.Theme.textColor
 
+        // A bar, no filled row: that passed for a button to press here.
         Rectangle {
             objectName: "mark"
-            anchors.fill: parent
-            z: -1
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+            width: KanteStyle.unit(3)
             visible: parent.isMarked
-            radius: Kirigami.Units.cornerRadius
             color: Kirigami.Theme.highlightColor
         }
     }

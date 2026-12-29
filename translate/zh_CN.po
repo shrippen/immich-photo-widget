@@ -613,8 +613,14 @@ msgstr "照片服务器已搬迁。请输入此地址：%1"
 msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
 msgstr "照片服务器已迁移，但新地址无法在此显示。请询问安装它的人。"
 
-msgid "Not encrypted, which is common in your own network."
-msgstr "未加密，这在自己的网络中很常见。"
+msgid "Connected in your own network, without encryption as is usual there."
+msgstr "已在自己的网络中连接，通常不加密。"
+
+msgid "New photos in a shared album you choose come sooner. For a week they are marked “New”."
+msgstr "所选共享相册中的新照片会更早显示，并在一周内标有“新照片”。"
+
+msgid "%1 · shared"
+msgstr "%1 · 共享"
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "你已隐藏这里的所有照片。按按钮即可重新显示。"
