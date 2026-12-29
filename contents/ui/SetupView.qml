@@ -160,6 +160,7 @@ Rectangle {
     function _findServer() {
         _address = page.item.address.trim();
         _problem = "";
+        _wanted = null;
         _flow.findServer(_address, function(err, server) {
             if (err) {
                 _problem = errorTexts.refusal(err, _address);
@@ -181,7 +182,8 @@ Rectangle {
     }
 
     // Server, key and photos of the widget in one go. The key is in the wallet, but it may be
-    // refused by now, or be gone: then the way leads on from step 2. Anything else is told here.
+    // refused by now, or be gone: then the way leads on from step 2, and step 3 shows the photos
+    // of the widget as chosen. Anything else is told here.
     function _takeShared() {
         const choice = shared;
         const server = _link.cleanUrl(choice.serverUrl);
@@ -191,6 +193,7 @@ Rectangle {
                 _address = choice.serverUrl;
                 if ([Errors.ErrorKind.KEY, Errors.ErrorKind.NOT_CONNECTED].includes(err.kind)) {
                     _server = server;
+                    _wanted = choice;
                     step = SetupView.Step.KEY;
                 }
                 _problem = errorTexts.setupRefusal(err, _address);
@@ -199,12 +202,19 @@ Rectangle {
             _know(server);
             // Open until all is written, so no half of it shows.
             settings.setupOpen = true;
-            for (const name in choice) {
-                settings[name] = choice[name];
-            }
+            _write(choice);
             settings.keyRevision++;
             settings.setupOpen = false;
         });
+    }
+
+    // What a widget shows, to be chosen here once its server has a key again, or null.
+    property var _wanted: null
+
+    function _write(choice) {
+        for (const name in choice) {
+            settings[name] = choice[name];
+        }
     }
 
     // An empty field keeps the saved key.
@@ -242,6 +252,10 @@ Rectangle {
         // Stored now: typed without https:// it would pass for another address.
         _address = settings.serverUrl;
         _lacking = lacking;
+        if (_wanted) {
+            _write(Object.assign({}, _wanted, { serverUrl: settings.serverUrl }));
+            _wanted = null;
+        }
         // The field and its key go with the step.
         step = SetupView.Step.PHOTOS;
     }

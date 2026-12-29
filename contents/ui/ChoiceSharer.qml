@@ -10,6 +10,15 @@ QtObject {
     required property var settings
     required property string widgetId
     property bool isSettingUp: false
+    // Taken off the desktop: its photos are no longer on offer.
+    property bool isRemoved: false
+    onIsRemovedChanged: {
+        if (isRemoved) {
+            Choices.forget(widgetId);
+        } else {
+            _later.restart();
+        }
+    }
 
     // Plasma writes the settings one by one, and the database holds up a frame.
     property int delay: 1000
@@ -21,7 +30,7 @@ QtObject {
         interval: sharer.delay
         running: true
         onTriggered: {
-            if (sharer._choice !== "") {
+            if (sharer._choice !== "" && !sharer.isRemoved) {
                 Choices.save(sharer.widgetId, JSON.parse(sharer._choice), Date.now());
             }
         }

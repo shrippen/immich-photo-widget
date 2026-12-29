@@ -35,9 +35,18 @@ PlasmoidItem {
     }
 
     ChoiceSharer {
+        id: sharer
         settings: root.config
         widgetId: String(Plasmoid.id)
         isSettingUp: photoState.settingUp
+    }
+
+    // Also false again: "Undo" after a removal.
+    Connections {
+        target: Plasmoid
+        function onDestroyedChanged(isRemoved) {
+            sharer.isRemoved = isRemoved;
+        }
     }
 
     // During the setup the popup stays while the key is fetched in the browser, and the widget on

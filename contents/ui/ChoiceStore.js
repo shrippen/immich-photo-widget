@@ -36,6 +36,13 @@ function save(widget, choice, now) {
     });
 }
 
+function forget(widget) {
+    Database.run(function(tx) {
+        tx.executeSql(CREATE);
+        tx.executeSql("DELETE FROM widget_choice WHERE widget = ?", [widget]);
+    });
+}
+
 // The choice of the widget changed last, or null
 function latest() {
     let found = null;

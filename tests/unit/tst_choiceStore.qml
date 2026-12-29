@@ -46,6 +46,22 @@ TestCase {
         compare(Choices.latest().serverUrl, "https://c");
     }
 
+    // A widget taken off the desktop no longer counts; Plasma can bring it back for a while.
+    function test_removed() {
+        Choices.save("1", { serverUrl: "https://a" }, 1000);
+        const settings = createTemporaryObject(configs, test);
+        const sharer = createTemporaryObject(sharers, test, { settings: settings, widgetId: "2" });
+        tryVerify(function() { return Choices.latest().serverUrl === "https://nas"; });
+
+        sharer.isRemoved = true;
+        tryVerify(function() { return Choices.latest().serverUrl === "https://a"; });
+        settings.period = "year";
+        wait(60);
+        compare(Choices.latest().serverUrl, "https://a");
+        sharer.isRemoved = false;
+        tryVerify(function() { return Choices.latest().serverUrl === "https://nas"; });
+    }
+
     function test_sharer() {
         const settings = createTemporaryObject(configs, test);
         const sharer = createTemporaryObject(sharers, test, { settings: settings, widgetId: "1", isSettingUp: true });

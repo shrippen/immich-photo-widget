@@ -137,6 +137,33 @@ TestCase {
         verify(findChild(s.view, "problem").text.includes("No key is stored"), findChild(s.view, "problem").text);
         compare(s.settings.serverUrl, "");
         compare(s.settings.contentSource, "recent");
+
+        // With a new key the photos are those of the widget, to be seen in step 3.
+        findChild(s.view, "key").text = "key";
+        s.view.next();
+        tryCompare(s.view, "step", SetupView.Step.PHOTOS);
+        compare(s.settings.contentSource, "people");
+        compare(s.settings.period, "year");
+        s.view.next();
+        tryCompare(s.settings, "setupOpen", false);
+        compare(s.settings.personId, "p1");
+        compare(s.settings.serverUrl, server);
+    }
+
+    // Another server typed instead: its photos are chosen anew.
+    function test_sharedThenOther() {
+        const s = atStart(widgets);
+        findChild(s.view, "share").clicked();
+        tryCompare(s.view, "step", SetupView.Step.KEY);
+        s.view.back();
+        findChild(s.view, "address").text = server.replace("v4", "v3");
+        s.view.next();
+        tryCompare(s.view, "step", SetupView.Step.KEY);
+        findChild(s.view, "key").text = "key";
+        s.view.next();
+        tryCompare(s.view, "step", SetupView.Step.PHOTOS);
+        compare(s.settings.contentSource, "recent");
+        compare(s.settings.personId, "");
     }
 
     // The server is away: said at the address, which is filled in.

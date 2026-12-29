@@ -45,7 +45,8 @@ the desktop, **Desktop and Wallpaper**, and choose it as wallpaper type. Sources
 store, pairs and resting are those of the widget; a new photo every minute, date and place off.
 Switches for all photos (on) or only the newest few, and for pausing on battery. Right-click for the
 next photo or to hide one, of two the left or the right. If a widget is set up already, the first
-step offers **Same photos as in the widget**: server, key and photos in one go. The lock screen shows no photos.
+step offers **Same photos as in the widget**: server, key and photos in one go. Photos hidden in the
+widget are not hidden here. The lock screen shows no photos.
 
 Install the `.zip` of the [release](https://github.com/shrippen/immich-photo-widget/releases) with
 `kpackagetool6 --type Plasma/Wallpaper --install <file>`, or build it with
