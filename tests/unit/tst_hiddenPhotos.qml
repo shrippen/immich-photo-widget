@@ -114,12 +114,74 @@ LargeCase {
         tryVerify(function() { return !says.visible; });
     }
 
+    // One broken picture among others is not the server's trouble, also when asked for again.
+    function test_oneBroken_data() {
+        return [{ tag: "failing", id: "failing-1" }, { tag: "damaged", id: "damaged-1" }];
+    }
+
+    function test_oneBroken(data) {
+        const s = hidden(["favorite-0001", data.id]);
+        const page = openPage(s);
+        tryVerify(function() { return tile(page, "favorite-0001")._uri !== ""; });
+        page.askEvery = 50;
+        wait(400);
+        verify(!findChild(page, "problem").visible);
+    }
+
+    // The server is back, but the only photo is deleted by now.
+    function test_awayThenGone() {
+        const s = hidden(["missing-1"]);
+        change("fail=503");
+        const page = openPage(s);
+        tryVerify(function() { return findChild(page, "problem").visible; });
+        change("");
+        page.askEvery = 50;
+        tryVerify(function() { return !findChild(page, "problem").visible; });
+    }
+
+    // The picture came, date and place did not: they are asked for again.
+    function test_wordsLater() {
+        const s = hidden(["own"]);
+        change("fail=503");
+        const page = openPage(s);
+        tryVerify(function() { return findChild(page, "problem").visible && !s.feed._records._asked["own"]; });
+        page._pictureEnded("own", null);
+        change("");
+        page.askEvery = 50;
+        tryVerify(function() { return tile(page, "own").name.startsWith("Hamburg"); });
+    }
+
+    // A proxy says 404 while Immich starts.
+    function test_startingServer() {
+        const s = hidden(["own"]);
+        change("fail=404");
+        const page = openPage(s);
+        wait(200);
+        change("");
+        page.askEvery = 50;
+        tryVerify(function() { return tile(page, "own")._uri !== "" && tile(page, "own").name !== "Photo"; });
+    }
+
+    // Less and less often, and not at all while nobody looks.
+    function test_asksLess() {
+        const s = hidden(["own"]);
+        change("fail=503");
+        const page = openPage(s);
+        page.askEvery = 50;
+        tryVerify(function() { return page._tries >= 3; });
+        verify(page._wait >= 400);
+        s.feed.isUnwatched = true;
+        const tries = page._tries;
+        wait(1000);
+        compare(page._tries, tries);
+    }
+
     // The feed has seen that the server is back: no waiting for the next try.
     function test_backAtOnce() {
         const s = hidden(["own"]);
         change("fail=503");
         const page = openPage(s);
-        tryVerify(function() { return findChild(page, "problem").visible; });
+        tryVerify(function() { return findChild(page, "problem").visible && !s.feed._records._asked["own"]; });
         change("");
         s.feed.photoDue();
         tryVerify(function() { return tile(page, "own")._uri !== "" && tile(page, "own").name !== "Photo"; });
