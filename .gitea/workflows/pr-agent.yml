@@ -40,7 +40,7 @@ jobs:
       startsWith(github.event.comment.body, '/review')
     timeout-minutes: 20
     runs-on: ubuntu-latest
-    container: git.arianw.de/shrippen/pr-agent:0.47.0
+    container: git.arianw.de/shrippen/pr-agent:0.47.0@sha256:eb1eed73c5c8c0568d3bca19e44a77e1c34b146f10842ffbdf0e8cf65538f721
     steps:
       # The job starts on any comment that begins with /review (a line break after it too); only
       # /review itself goes on, so /reviewed runs nothing. Actions compares case-insensitively.
