@@ -80,6 +80,27 @@ LargeCase {
         verify(s.actions.isKeyed);
     }
 
+    // "Resume" says that the photos go on, although the focus stays at its button. With the next
+    // button somebody looks for something else: held again.
+    function test_resumeGoesOn() {
+        const s = connected();
+        const controls = controlsFor(s);
+        held(s);
+        findChild(controls, "pause").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Space);
+        verify(s.actions.paused);
+        verify(s.actions.isKeyed);
+
+        keyClick(Qt.Key_Space);
+        verify(!s.actions.paused);
+        verify(!s.actions.isKeyed);
+        const seen = s.view.shownId;
+        s.view.intervalSeconds = 1;
+        tryVerify(function() { return s.view.shownId !== seen; });
+        findChild(controls, "favorite").forceActiveFocus(Qt.TabFocusReason);
+        verify(s.actions.isKeyed);
+    }
+
     function test_tellsNextPhoto() {
         const s = connected();
         const controls = controlsFor(s);
