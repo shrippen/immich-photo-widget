@@ -57,7 +57,7 @@ QtObject {
         PlasmaCore.Action {
             text: i18n("Choose photos…")
             icon.name: "view-preview"
-            onTriggered: menu.aim.act(menu.chooseRequested)
+            onTriggered: menu.aim.act(function() { menu.chooseRequested(); })
         }
     ]
 }

@@ -372,6 +372,36 @@ TestCase {
         compare(s.view.shownId, "other-album");
     }
 
+    // A turn came due under the menu: what was chosen is seen on its photo first.
+    function test_menuKeepsItsPhoto_data() {
+        return [{ tag: "large", text: "View large" }, { tag: "favorite", text: "Add to favorites" }];
+    }
+
+    function test_menuKeepsItsPhoto(data) {
+        const s = connectTo("v4");
+        const menu = createTemporaryObject(menus, test, { actions: s.actions });
+        s.view.isResting = Qt.binding(function() { return menu.aim.isHolding; });
+        tryCompare(s.view, "shownId", "own");
+        menu.aim.open();
+        s.view.intervalSeconds = 1;
+        tryVerify(function() { return s.view._isDue; });
+
+        trigger(menu, data.text);
+        wait(500);
+        compare(s.view.shownId, "own");
+        tryCompare(s.view, "shownId", "other-album");
+    }
+
+    // Opened before the first photo came: the entries are about the one that comes.
+    function test_menuBeforeThePhoto() {
+        const s = connectTo("v4", { kind: "favorites" });
+        const menu = createTemporaryObject(menus, test, { actions: s.actions });
+        compare(s.actions.photoId, "");
+        menu.aim.open();
+        tryVerify(function() { return s.actions.isFavorite; });
+        verify(menu.aim.isFavorite);
+    }
+
     // The photo stays while the menu is read, but not for good: Plasma does not tell when a menu closes.
     function test_menuHoldsThePhoto() {
         const s = connectTo("v4");

@@ -66,6 +66,13 @@ QtObject {
         view.togglePause();
     }
 
+    // The slideshow gives the photo its whole time again.
+    function stay() {
+        if (canBrowse) {
+            view.stay();
+        }
+    }
+
     // Jumps to this photo of the slideshow.
     function show(id) {
         view.showPhoto(id);

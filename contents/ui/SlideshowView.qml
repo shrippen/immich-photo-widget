@@ -135,6 +135,11 @@ Item {
         }
     }
 
+    // The photo on screen has its whole time again.
+    function stay() {
+        _awaitTurn();
+    }
+
     // The time of a photo goes on in a rest, or rests shorter than it would put off every turn.
     function _takeTurn() {
         if (isResting) {

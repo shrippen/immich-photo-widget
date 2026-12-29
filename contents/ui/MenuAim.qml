@@ -5,7 +5,7 @@ import QtQuick
  * an open menu, and the entries must not reach another one.
  *
  *   about to show ─► open() ─► the photo is kept, and the slideshow holds
- *   entry chosen ──► act() ──► done with that photo, the slideshow goes on
+ *   entry chosen ──► act() ──► done with that photo, which then has its whole time again
  */
 QtObject {
     id: aim
@@ -34,14 +34,17 @@ QtObject {
     function open() {
         _photoId = actions.photoId;
         _partnerId = actions.partnerId;
-        _isAimed = true;
+        // No photo yet: the entries are about the one that comes.
+        _isAimed = _photoId !== "";
         _hold.restart();
     }
 
-    // Does what an entry says: what(photoId, partnerId). First that, then the turn that came due.
+    // Does what an entry says: what(photoId, partnerId). A turn that came due meanwhile is dropped,
+    // else the photo would leave before the heart on it is seen.
     function act(what) {
         what(photoId, partnerId);
         _isAimed = false;
+        actions.stay();
         _hold.stop();
     }
 }
