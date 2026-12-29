@@ -91,6 +91,9 @@ TestCase {
             all.push({ tag: version, version: version, kind: "album", ids: ["shared"], from: " · from the album shared" });
             all.push({ tag: version + " mix", version: version, kind: "recent album", ids: ["album:shared"],
                        photo: "daughters", from: " · from the album shared" });
+            // Recent brings it, too.
+            all.push({ tag: version + " mix, twice", version: version, kind: "recent album", ids: ["album:shared"],
+                       photo: "own", from: " · from the album shared" });
             all.push({ tag: version + " recent", version: version, kind: "recent", ids: [], from: "" });
         }
         return all;

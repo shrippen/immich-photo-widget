@@ -108,7 +108,7 @@ QtObject {
     // info with isNew and the album's name where the photo is new; info may be null.
     function mark(info, assetId) {
         const found = _found()[assetId];
-        return info && found ? Object.assign({ isNew: true, album: found.album }, info) : info;
+        return info && found ? Object.assign({}, info, { isNew: true, album: found.album }) : info;
     }
 
     // The ids of all which are new, without those of `barred`

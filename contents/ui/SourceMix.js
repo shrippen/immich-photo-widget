@@ -236,6 +236,15 @@ function _prepare(source) {
     source.isRenewing = false;
 }
 
+// { id: album } of the photos the chosen albums have: another source may bring the same photo.
+function _albumsOf(source) {
+    const albums = {};
+    source.parts.filter(function(part) { return part.kind === Source.Kind.ALBUM; }).forEach(function(part) {
+        part.stock.forEach(function(p) { albums[p.id] = p.album; });
+    });
+    return albums;
+}
+
 // The round of the plan, or the error where no part has anything.
 function _deliver(source, hidden, callback) {
     let plan = _plan(source, hidden);
@@ -243,10 +252,11 @@ function _deliver(source, hidden, callback) {
     if (plan.takes.every(function(take) { return take.photos.length === 0; })) {
         plan = _plan(source, []);
     }
+    const albums = _albumsOf(source);
     const lists = plan.takes.map(function(take, at) {
         take.move();
         const kind = source.parts[at].kind;
-        const photos = take.photos.map(function(p) { return Object.assign({}, p, { from: kind }); });
+        const photos = take.photos.map(function(p) { return Object.assign({}, p, { from: kind, album: p.album || albums[p.id] }); });
         return source.settings.shuffle ? Source.shuffled(photos) : photos;
     });
     source.parts.forEach(function(part) {

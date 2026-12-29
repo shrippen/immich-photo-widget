@@ -23,6 +23,25 @@ NewCase {
 
     Component { id: captions; PhotoCaption { width: 400 } }
 
+    // In two chosen albums: the one where it is new counts.
+    function test_newInSecondAlbum() {
+        const list = createTemporaryObject(newsOf, test);
+        list.learn("family", "Family", [{ id: "own", createdAt: new Date().toISOString() }]);
+        compare(list.mark({ album: "Holidays" }, "own").album, "Family");
+        compare(list.mark({ album: "Holidays" }, "other").album, "Holidays");
+    }
+
+    // The album got another name in Immich, its photos are the same.
+    function test_renamedAlbum() {
+        const list = loaded(album());
+        const order = ids(list);
+        list._replace(list.photos.map(function(p) { return Object.assign({}, p, { album: "Renamed" }); }), null);
+        compare(ids(list), order);
+        list.askAbout("own");
+        tryVerify(function() { return list.info("own") !== null; });
+        compare(list.info("own").album, "Renamed");
+    }
+
     // The searches for new photos since `before`
     function lookups(before) {
         return searches().slice(before).filter(function(s) { return s[1].createdAfter !== undefined; });
