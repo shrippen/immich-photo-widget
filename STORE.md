@@ -31,7 +31,8 @@ the `.plasmoid` of the GitHub release, never a local build. The changelog is the
 > - Buttons: back, pause, next, favorite, large view
 > - "Don't show this photo again" in the right-click menu; hidden photos can be brought back
 > - Keeps some photos for times without a connection
-> - Rests while a window is full screen or the screen is locked; on battery, if you like
+> - Rests while a window is full screen; from Plasma 6.4 on also while the screen is locked and,
+>   if you like, on battery
 > - A click shows the photo on the full screen
 > - Round corners, Plasma frame or passepartout
 > - Works by keyboard; named for screen readers

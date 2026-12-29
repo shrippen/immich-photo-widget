@@ -44,7 +44,7 @@ The same photos as the desktop's wallpaper, a second package: **Immich Photo Wal
 the desktop, **Desktop and Wallpaper**, and choose it as wallpaper type. Sources, faces, offline
 store, pairs and resting are those of the widget; a new photo every minute, date and place off.
 Switches for all photos (on) or only the newest few, and for pausing on battery. Right-click for the
-next photo or to hide one, of two the left or the right. If a widget is set up already, the first
+next photo or to hide one, of two the left or the right. If a widget (0.2.0 or later) is set up already, the first
 step offers **Same photos as in the widget**: server, key and photos in one go. Photos hidden in the
 widget are not hidden here. The lock screen shows no photos.
 

@@ -22,13 +22,14 @@ English part of `CHANGELOG.md`.
 > Your photos, from your own Immich server, as the wallpaper of the Plasma desktop.
 >
 > - Choose it under "Desktop and Wallpaper", set up in three steps: address, key, photos
-> - Or take over the photos of the Immich Photo Widget with one click
+> - Or take over the photos of the Immich Photo Widget (0.2.0 or later) with one click
 > - Recent photos, favorites, random ones, on this day, albums, people or themes; soft fade
 > - Heads are not cut off; upright photos are shown whole on a soft background
 > - Date and place on the photo, if you like
 > - Two upright photos side by side on a wide screen
 > - Right-click: next photo, don't show this one again, or bring hidden ones back
-> - Rests while a window is full screen or the screen is locked; on battery, if you like
+> - Rests while a window is full screen; from Plasma 6.4 on also while the screen is locked and,
+>   if you like, on battery
 > - All photos of your choice, or only the newest few
 > - Keeps some photos for times without a connection
 > - The API key is kept in KWallet, never in a file; the same one as the Immich Photo Widget's

@@ -9,7 +9,7 @@
 Your photos can be the wallpaper now, several sources mix, and photos stay when the server is away.
 
 #### New
-- **Photo wallpaper:** the same photos as the background of your desktop, a package of its own. If a widget is set up already, one click takes over server, key and photos.
+- **Photo wallpaper:** the same photos as the background of your desktop, a package of its own. If a widget of version 0.2.0 is set up already, one click takes over server, key and photos.
 - **Mix sources:** choose several, such as people and an album; they go in turns.
 - **On this day:** photos of this day in earlier years, with "6 years ago" on the photo.
 - **Themes:** beach, snow, mountains, animals or a word of your own, found by Immich's search.
@@ -22,7 +22,7 @@ Your photos can be the wallpaper now, several sources mix, and photos stay when 
 
 #### Improved
 - Heads are no longer cut off: photos are cut around the faces Immich knows.
-- The widget rests while a window is full screen or the screen is locked; on battery, if you like.
+- The widget rests while a window is full screen; from Plasma 6.4 on also while the screen is locked and, if you like, on battery.
 - A sign on the photo says that it is paused; the large view names the album.
 - A refused key leads right to the field for a new one, and what you chose stays.
 - The setup says more clearly how to make a key, and tells which albums are shared.
@@ -31,19 +31,20 @@ Your photos can be the wallpaper now, several sources mix, and photos stay when 
 #### Fixed
 - On Plasma 6.2 and 6.3 the setup hung at the key, because the wallet did not answer.
 - Photos cropped or turned in Immich show that way.
-- After the setup only the chosen photos are shown, no longer the recent ones first.
 
 #### Note
 - "On this day" needs the right `memory.read`, and uncut heads need `face.read` (not on Immich 2). A key from 0.1.0 may lack them: add them in Immich, or make a new key.
 - The kept photos lie readable in your home folder, at most 60 and 40 MB for each widget. The README says where.
 - Tested so far only with a simulated Immich server, not yet with a real one.
 
+[All changes since 0.1.0](https://github.com/shrippen/immich-photo-widget/compare/v0.1.0...v0.2.0)
+
 ### Deutsch
 
 Deine Fotos können jetzt der Hintergrund sein, mehrere Quellen lassen sich mischen, und die Fotos bleiben, wenn der Server weg ist.
 
 #### Neu
-- **Foto-Hintergrund:** dieselben Fotos als Hintergrund deiner Arbeitsfläche, ein eigenes Paket. Ist schon ein Widget eingerichtet, übernimmt ein Klick Server, Schlüssel und Fotos.
+- **Foto-Hintergrund:** dieselben Fotos als Hintergrund deiner Arbeitsfläche, ein eigenes Paket. Ist schon ein Widget der Version 0.2.0 eingerichtet, übernimmt ein Klick Server, Schlüssel und Fotos.
 - **Quellen mischen:** Wähle mehrere, etwa Menschen und ein Album; sie wechseln sich ab.
 - **Heute vor Jahren:** Fotos dieses Tages aus früheren Jahren, mit „Vor 6 Jahren“ auf dem Foto.
 - **Themen:** Strand, Schnee, Berge, Tiere oder ein eigenes Wort, gefunden mit der Suche von Immich.
@@ -56,7 +57,7 @@ Deine Fotos können jetzt der Hintergrund sein, mehrere Quellen lassen sich misc
 
 #### Verbessert
 - Köpfe werden nicht mehr abgeschnitten: Fotos werden um die Gesichter geschnitten, die Immich kennt.
-- Das Widget ruht, solange ein Fenster den ganzen Bildschirm füllt oder der Bildschirm gesperrt ist; auf Wunsch auch im Akkubetrieb.
+- Das Widget ruht, solange ein Fenster den ganzen Bildschirm füllt; ab Plasma 6.4 auch bei gesperrtem Bildschirm und auf Wunsch im Akkubetrieb.
 - Ein Zeichen auf dem Foto sagt, dass es angehalten ist; die große Ansicht nennt das Album.
 - Ein abgelehnter Schlüssel führt direkt zum Feld für einen neuen, und deine Auswahl bleibt.
 - Die Einrichtung erklärt klarer, wie du einen Schlüssel erstellst, und sagt, welche Alben geteilt sind.
@@ -65,12 +66,13 @@ Deine Fotos können jetzt der Hintergrund sein, mehrere Quellen lassen sich misc
 #### Behoben
 - Unter Plasma 6.2 und 6.3 hing die Einrichtung beim Schlüssel, weil die Brieftasche nicht antwortete.
 - In Immich zugeschnittene oder gedrehte Fotos erscheinen auch so.
-- Nach der Einrichtung kommen nur die gewählten Fotos, nicht mehr zuerst die neuesten.
 
 #### Hinweis
 - „Heute vor Jahren“ braucht das Recht `memory.read`, ganze Köpfe brauchen `face.read` (nicht bei Immich 2). Einem Schlüssel aus 0.1.0 fehlen sie vielleicht: in Immich ergänzen oder einen neuen erstellen.
 - Die behaltenen Fotos liegen lesbar in deinem Benutzerordner, je Widget höchstens 60 und 40 MB. Wo, steht in der README.
 - Bisher nur mit einem nachgebauten Immich-Server geprüft, noch nicht mit einem echten.
+
+[Alle Änderungen seit 0.1.0](https://github.com/shrippen/immich-photo-widget/compare/v0.1.0...v0.2.0)
 
 ## [0.1.0] — 2026-12-24
 
