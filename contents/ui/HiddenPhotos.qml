@@ -25,13 +25,22 @@ Rectangle {
     readonly property var _hiddenNow: Array.from(actions.settings.hiddenPhotos)
     on_HiddenNowChanged: _addNew()
 
-    // How long until pictures that did not come are asked for again.
+    // How long until pictures that did not come are asked for again; each time twice as long.
     property int askEvery: 10000
-    // Photos without a picture for now: { id: true }
+    readonly property int _longestWait: 300000
+    property int _tries: 0
+    readonly property int _wait: Math.min(askEvery * Math.pow(2, _tries), _longestWait)
+    // Why photos have no picture for now, { id: ErrorKind }. NONE: the server answered since.
     property var _missing: ({})
-    // Why, while none comes at all; see ErrorKinds.
-    property string _problem: Errors.ErrorKind.NONE
+    // Date and place come on their own way, and may be missing alone.
+    readonly property bool _isIncomplete: Object.keys(_missing).length > 0
+                                          || _ids.some(function(id) { return page.feed.info(id) === null; })
+    // One came: another that fails with the server's own error is broken, not the server.
     property bool _cameOne: false
+    // What keeps all away, to say so
+    readonly property string _problem: Object.values(_missing).find(function(kind) {
+        return Errors.stopsAll(kind) || !page._cameOne && kind !== Errors.ErrorKind.NONE;
+    }) || Errors.ErrorKind.NONE
     readonly property Lifetime _life: Lifetime {}
 
     signal closeRequested()
@@ -56,24 +65,19 @@ Rectangle {
     }
 
     function _pictureEnded(pictureId, err) {
+        // Deleted, or a proxy says so while Immich starts: asked for again, but no trouble to tell.
+        const isAnswer = !err || err.kind === Errors.ErrorKind.GONE;
         const missing = Object.assign({}, _missing);
-        delete missing[pictureId];
-        // One that no longer exists will not come.
-        if (err && err.kind !== Errors.ErrorKind.GONE) {
-            missing[pictureId] = true;
+        if (isAnswer) {
+            Object.keys(missing).forEach(function(id) { missing[id] = Errors.ErrorKind.NONE; });
+        }
+        missing[pictureId] = isAnswer ? Errors.ErrorKind.NONE : err.kind;
+        if (!err) {
+            delete missing[pictureId];
+            _cameOne = true;
+            _tries = 0;
         }
         _missing = missing;
-        if (!err) {
-            _cameOne = true;
-            _problem = Errors.ErrorKind.NONE;
-        } else if (!_cameOne && err.kind !== Errors.ErrorKind.GONE) {
-            _problem = err.kind;
-        }
-    }
-
-    function _retry() {
-        _cameOne = false;
-        askAgain();
     }
 
     color: Kirigami.Theme.backgroundColor
@@ -92,19 +96,22 @@ Rectangle {
     }
 
     Timer {
-        interval: page.askEvery
+        interval: page._wait
         repeat: true
-        running: Object.keys(page._missing).length > 0
-        onTriggered: page._retry()
+        running: page._isIncomplete && !page.feed.isUnwatched
+        onTriggered: {
+            page._tries++;
+            page.askAgain();
+        }
     }
 
     Connections {
         target: page.feed
         function onPhotoDue() {
-            page._retry();
+            page.askAgain();
         }
         function onRefreshed() {
-            page._retry();
+            page.askAgain();
         }
     }
 
