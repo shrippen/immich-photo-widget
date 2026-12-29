@@ -68,7 +68,7 @@
   <div class="feat" data-tier="yellow">
     <span class="feat-tag"><span lang="en">Selection</span><span lang="de">Auswahl</span></span>
     <h3 lang="en">Your choice of photos</h3><h3 lang="de">Du wählst die Fotos</h3>
-    <p lang="en">Recent photos, favorites, random ones, albums or people. Albums and people are picked by their picture.</p><p lang="de">Neueste, Lieblingsfotos, Zufall, Alben oder Menschen. Alben und Menschen wählst du nach ihrem Bild.</p>
+    <p lang="en">Recent photos, favorites, random ones, on this day, albums, people or themes, also several together.</p><p lang="de">Neueste, Lieblingsfotos, Zufall, Heute vor Jahren, Alben, Menschen oder Themen, auch mehrere zusammen.</p>
   </div>
   <div class="feat" data-tier="blue">
     <span class="feat-tag"><span lang="en">On the photo</span><span lang="de">Auf dem Foto</span></span>
@@ -90,6 +90,21 @@
     <h3 lang="en">Fits your desktop</h3><h3 lang="de">Passt zu deinem Desktop</h3>
     <p lang="en">Round corners, Plasma frame or passepartout, with the colors of your Plasma theme.</p><p lang="de">Runde Ecken, Plasma-Rahmen oder Passepartout, in den Farben deines Plasma-Designs.</p>
   </div>
+  <div class="feat" data-tier="red">
+    <span class="feat-tag"><span lang="en">Wallpaper</span><span lang="de">Hintergrund</span></span>
+    <h3 lang="en">Also as your wallpaper</h3><h3 lang="de">Auch als Hintergrund</h3>
+    <p lang="en">A second package shows the same photos as the background of your desktop.</p><p lang="de">Ein zweites Paket zeigt dieselben Fotos als Hintergrund deiner Arbeitsfläche.</p>
+  </div>
+  <div class="feat" data-tier="yellow">
+    <span class="feat-tag"><span lang="en">Together</span><span lang="de">Gemeinsam</span></span>
+    <h3 lang="en">New in a shared album</h3><h3 lang="de">Neu im geteilten Album</h3>
+    <p lang="en">Photos that reached the server in the last week come in between, with a “New” sticker.</p><p lang="de">Fotos, die in der letzten Woche auf den Server kamen, erscheinen zwischendurch, mit dem Aufkleber „Neu“.</p>
+  </div>
+  <div class="feat" data-tier="blue">
+    <span class="feat-tag"><span lang="en">Offline</span><span lang="de">Offline</span></span>
+    <h3 lang="en">Stays without a connection</h3><h3 lang="de">Bleibt ohne Verbindung</h3>
+    <p lang="en">Some of the photos shown lately are kept on your computer and shown while the server is away.</p><p lang="de">Einige der zuletzt gezeigten Fotos bleiben auf deinem Rechner und erscheinen, solange der Server weg ist.</p>
+  </div>
 </section>
 
 <section class="section" id="setup">
@@ -110,6 +125,15 @@
 </section>
 <section class="showcase rev">
   <div class="showcase-text">
+    <span class="showcase-tag"><span lang="en">Wallpaper</span><span lang="de">Hintergrund</span></span>
+    <h2 lang="en">Photos as the wallpaper</h2><h2 lang="de">Fotos als Hintergrund</h2>
+    <p lang="en">Immich Photo Wallpaper is a package of its own. One click takes over server, key and photos of the widget.</p><p lang="de">Der Immich-Fotohintergrund ist ein eigenes Paket. Ein Klick übernimmt Server, Schlüssel und Fotos vom Widget.</p>
+  </div>
+  <figure><img lang="en" src="shots/wallpaper-en.webp" alt="A photo from Immich as the wallpaper, with a widget on it" loading="lazy"><img lang="de" src="shots/wallpaper-de.webp" alt="Ein Foto aus Immich als Hintergrund, darauf ein Widget" loading="lazy">
+    <figcaption><span lang="en">Photo wallpaper</span><span lang="de">Foto-Hintergrund</span></figcaption></figure>
+</section>
+<section class="showcase">
+  <div class="showcase-text">
     <span class="showcase-tag"><span lang="en">Setup</span><span lang="de">Einrichtung</span></span>
     <h2 lang="en">Set up in the widget</h2><h2 lang="de">Einrichten im Widget</h2>
     <p lang="en">Each step says what is missing. The key is checked before it is kept.</p><p lang="de">Jeder Schritt sagt, was fehlt. Der Schlüssel wird geprüft, bevor er gespeichert wird.</p>
@@ -117,7 +141,7 @@
   <figure class="native"><img lang="en" src="shots/setup-en.webp" alt="The setup in the widget, step by step" loading="lazy"><img lang="de" src="shots/setup-de.webp" alt="Die Einrichtung im Widget, Schritt für Schritt" loading="lazy">
     <figcaption><span lang="en">Setup</span><span lang="de">Einrichtung</span></figcaption></figure>
 </section>
-<section class="showcase">
+<section class="showcase rev">
   <div class="showcase-text">
     <span class="showcase-tag"><span lang="en">Settings</span><span lang="de">Einstellungen</span></span>
     <h2 lang="en">What to show</h2><h2 lang="de">Was zu sehen ist</h2>
@@ -126,7 +150,7 @@
   <figure class="native"><img lang="en" src="shots/photos-en.webp" alt="Settings: choosing which photos to show" loading="lazy"><img lang="de" src="shots/photos-de.webp" alt="Einstellungen: welche Fotos zu sehen sind" loading="lazy">
     <figcaption><span lang="en">Settings: Photos</span><span lang="de">Einstellungen: Fotos</span></figcaption></figure>
 </section>
-<section class="showcase rev">
+<section class="showcase">
   <div class="showcase-text">
     <span class="showcase-tag"><span lang="en">Settings</span><span lang="de">Einstellungen</span></span>
     <h2 lang="en">How it looks</h2><h2 lang="de">Wie es aussieht</h2>
@@ -141,12 +165,15 @@
   <h2>Installation</h2>
   <ol lang="en" class="steps"><li>On the desktop choose <strong>Add or Manage Widgets → Get New Widgets → Download New Plasma Widgets</strong>.</li><li>Search for <strong>Immich Photo Widget</strong> and install it.</li><li>Add <strong>Immich Photo Widget</strong> to the desktop or a panel.</li></ol><ol lang="de" class="steps"><li>Wähle auf dem Desktop <strong>Miniprogramme hinzufügen oder verwalten → Neue Miniprogramme holen → Neue Miniprogramme herunterladen</strong>.</li><li>Suche nach <strong>Immich Photo Widget</strong> und installiere es.</li><li>Füge das <strong>Immich-Fotowidget</strong> zum Desktop oder zur Leiste hinzu.</li></ol>
   <p lang="en">Or download the <code>.plasmoid</code> file from the <a href="https://github.com/shrippen/immich-photo-widget/releases/latest">latest release</a> and on the desktop choose <strong>Add or Manage Widgets → Get New Widgets → Install Widget From Local File</strong>, or in a terminal:</p><p lang="de">Oder lade die Datei <code>.plasmoid</code> aus dem <a href="https://github.com/shrippen/immich-photo-widget/releases/latest">neuesten Release</a> herunter und wähle auf dem Desktop <strong>Miniprogramme hinzufügen oder verwalten → Neue Miniprogramme holen → Miniprogramm aus lokaler Datei installieren</strong>, oder im Terminal:</p>
-  <div class="codeblock"><span class="k">kpackagetool6</span> -t Plasma/Applet -i io.github.shrippen.immich-photo-widget-0.1.0.plasmoid</div>
+  <div class="codeblock"><span class="k">kpackagetool6</span> -t Plasma/Applet -i io.github.shrippen.immich-photo-widget-0.2.0.plasmoid</div>
+  <p lang="en">Already installed? Then <code>-u</code> instead of <code>-i</code>.</p><p lang="de">Schon installiert? Dann <code>-u</code> statt <code>-i</code>.</p>
+  <p lang="en">For the wallpaper download the <code>.zip</code> file from the <a href="https://github.com/shrippen/immich-photo-widget/releases/latest">latest release</a> and install it in a terminal. Then right-click the desktop, choose <strong>Desktop and Wallpaper</strong> and there <strong>Immich Photo Wallpaper</strong>.</p><p lang="de">Für den Hintergrund lade die Datei <code>.zip</code> aus dem <a href="https://github.com/shrippen/immich-photo-widget/releases/latest">neuesten Release</a> herunter und installiere sie im Terminal. Dann klick mit rechts auf die Arbeitsfläche, wähle <strong>Arbeitsfläche und Hintergrundbild</strong> und dort <strong>Immich-Fotohintergrund</strong>.</p>
+  <div class="codeblock"><span class="k">kpackagetool6</span> -t Plasma/Wallpaper -i io.github.shrippen.immich-photo-wallpaper-0.2.0.zip</div>
 </section>
 
 <section class="section">
   <h2 lang="en">Requirements</h2><h2 lang="de">Voraussetzungen</h2>
-  <ul lang="en"><li>KDE Plasma 6.2 or later</li><li>KWallet, which keeps the key (part of KDE)</li><li>A running Immich server (version 2 to 4)</li><li>An API key from Immich with <code>asset.read</code> and <code>asset.view</code></li><li>Optional for the key: <code>asset.update</code> (heart), <code>album.read</code> (albums), <code>person.read</code> (people)</li><li>Recommended for WebP pictures: <code>qt6-imageformats</code> (Fedora: <code>qt6-qtimageformats</code>, Debian and Ubuntu: <code>qt6-image-formats-plugins</code>)</li></ul><ul lang="de"><li>KDE Plasma 6.2 oder neuer</li><li>KWallet, der den Schlüssel aufbewahrt (Teil von KDE)</li><li>Ein laufender Immich-Server (Version 2 bis 4)</li><li>Ein API-Schlüssel aus Immich mit <code>asset.read</code> und <code>asset.view</code></li><li>Freiwillig für den Schlüssel: <code>asset.update</code> (Herz), <code>album.read</code> (Alben), <code>person.read</code> (Menschen)</li><li>Empfohlen für WebP-Bilder: <code>qt6-imageformats</code> (Fedora: <code>qt6-qtimageformats</code>, Debian und Ubuntu: <code>qt6-image-formats-plugins</code>)</li></ul>
+  <ul lang="en"><li>KDE Plasma 6.2 or later</li><li>KWallet, which keeps the key (part of KDE)</li><li>A running Immich server (version 2 to 4)</li><li>An API key from Immich with <code>asset.read</code> and <code>asset.view</code></li><li>Optional for the key: <code>asset.update</code> (heart), <code>album.read</code> (albums), <code>person.read</code> (people), <code>memory.read</code> (on this day), <code>face.read</code> (keeps heads in the picture)</li><li>Recommended for WebP pictures: <code>qt6-imageformats</code> (Fedora: <code>qt6-qtimageformats</code>, Debian and Ubuntu: <code>qt6-image-formats-plugins</code>)</li></ul><ul lang="de"><li>KDE Plasma 6.2 oder neuer</li><li>KWallet, der den Schlüssel aufbewahrt (Teil von KDE)</li><li>Ein laufender Immich-Server (Version 2 bis 4)</li><li>Ein API-Schlüssel aus Immich mit <code>asset.read</code> und <code>asset.view</code></li><li>Freiwillig für den Schlüssel: <code>asset.update</code> (Herz), <code>album.read</code> (Alben), <code>person.read</code> (Menschen), <code>memory.read</code> (Heute vor Jahren), <code>face.read</code> (lässt Köpfe im Bild)</li><li>Empfohlen für WebP-Bilder: <code>qt6-imageformats</code> (Fedora: <code>qt6-qtimageformats</code>, Debian und Ubuntu: <code>qt6-image-formats-plugins</code>)</li></ul>
 </section>
 
 <section class="section" id="faq">
@@ -154,14 +181,50 @@
   <div class="faq">
     <details><summary><span lang="en">Where is my key kept?</span><span lang="de">Wo liegt mein Schlüssel?</span></summary><div><p lang="en">In KWallet, the password store of KDE. It is never written into a file.</p><p lang="de">In KWallet, dem Passwortspeicher von KDE. Er wird nie in eine Datei geschrieben.</p></div></details>
     <details><summary><span lang="en">Does the widget change my photos?</span><span lang="de">Ändert das Widget meine Fotos?</span></summary><div><p lang="en">Only the heart changes something in Immich: it sets or removes the favorite. “Don’t show this photo again” applies to this widget only.</p><p lang="de">Nur das Herz ändert etwas in Immich: Es setzt oder entfernt den Favoriten. „Dieses Foto nicht mehr zeigen“ gilt nur für dieses Widget.</p></div></details>
-    <details><summary><span lang="en">Which photos can it show?</span><span lang="de">Welche Quellen gibt es?</span></summary><div><p lang="en">Recent photos, favorites, random ones, albums and people. Several albums or people can be chosen.</p><p lang="de">Neueste, Lieblingsfotos, Zufall, Alben und Menschen. Du kannst mehrere Alben oder Menschen wählen.</p></div></details>
-    <details><summary><span lang="en">What happens without a connection?</span><span lang="de">Was passiert ohne Verbindung?</span></summary><div><p lang="en">The widget shows the photo it has loaded. After a restart it needs the server.</p><p lang="de">Das Widget zeigt das zuletzt geladene Foto. Nach einem Neustart braucht es den Server.</p></div></details>
+    <details><summary><span lang="en">Which photos can it show?</span><span lang="de">Welche Quellen gibt es?</span></summary><div><p lang="en">Recent photos, favorites, random ones, photos of this day in earlier years, albums, people and themes such as beach or snow. Several can be mixed.</p><p lang="de">Neueste, Lieblingsfotos, Zufall, Fotos dieses Tages aus früheren Jahren, Alben, Menschen und Themen wie Strand oder Schnee. Du kannst mehrere mischen.</p></div></details>
+    <details><summary><span lang="en">What happens without a connection?</span><span lang="de">Was passiert ohne Verbindung?</span></summary><div><p lang="en">It shows some of the photos shown lately, after a restart, too. They lie readable in your home folder, at most 60 and 40 MB for each widget.</p><p lang="de">Es zeigt einige der zuletzt gezeigten Fotos, auch nach einem Neustart. Sie liegen lesbar in deinem Benutzerordner, je Widget höchstens 60 und 40 MB.</p></div></details>
   </div>
 </section>
 
 <section class="section" id="changes">
   <h2 lang="en">Changes</h2><h2 lang="de">Änderungen</h2>
   <ol class="changelog">
+    <li class="release" id="v0.2.0">
+      <div class="release-head"><b class="release-version">0.2.0</b><time datetime="2026-12-29"><span lang="en">29 Dec 2026</span><span lang="de">29. Dez. 2026</span></time></div>
+      <div class="release-body">
+        <p class="release-lead"><span lang="en">Your photos can be the wallpaper now, several sources mix, and photos stay when the server is away.</span><span lang="de">Deine Fotos können jetzt der Hintergrund sein, mehrere Quellen lassen sich mischen, und die Fotos bleiben, wenn der Server weg ist.</span></p>
+        <div class="release-group" data-kind="new"><h3><span lang="en">New</span><span lang="de">Neu</span></h3><ul>
+          <li><span lang="en"><strong>Photo wallpaper:</strong> the same photos as the background of your desktop, a package of its own. If a widget of version 0.2.0 is set up already, one click takes over server, key and photos.</span><span lang="de"><strong>Foto-Hintergrund:</strong> dieselben Fotos als Hintergrund deiner Arbeitsfläche, ein eigenes Paket. Ist schon ein Widget der Version 0.2.0 eingerichtet, übernimmt ein Klick Server, Schlüssel und Fotos.</span></li>
+          <li><span lang="en"><strong>Mix sources:</strong> choose several, such as people and an album; they go in turns.</span><span lang="de"><strong>Quellen mischen:</strong> Wähle mehrere, etwa Menschen und ein Album; sie wechseln sich ab.</span></li>
+          <li><span lang="en"><strong>On this day:</strong> photos of this day in earlier years, with "6 years ago" on the photo.</span><span lang="de"><strong>Heute vor Jahren:</strong> Fotos dieses Tages aus früheren Jahren, mit „Vor 6 Jahren“ auf dem Foto.</span></li>
+          <li><span lang="en"><strong>Themes:</strong> beach, snow, mountains, animals or a word of your own, found by Immich's search.</span><span lang="de"><strong>Themen:</strong> Strand, Schnee, Berge, Tiere oder ein eigenes Wort, gefunden mit der Suche von Immich.</span></li>
+          <li><span lang="en"><strong>Period and season:</strong> only the last twelve months or five years, or only photos that fit the time of year.</span><span lang="de"><strong>Zeitraum und Jahreszeit:</strong> nur die letzten zwölf Monate oder fünf Jahre, oder nur Fotos, die zur Jahreszeit passen.</span></li>
+          <li><span lang="en"><strong>New in a shared album:</strong> photos that reached the server in the last week come in between, with a "New" sticker.</span><span lang="de"><strong>Neu im geteilten Album:</strong> Fotos, die in der letzten Woche auf den Server kamen, erscheinen zwischendurch, mit dem Aufkleber „Neu“.</span></li>
+          <li><span lang="en"><strong>Without a connection:</strong> some of the photos shown lately stay on your computer and are shown while the server is away, after a restart, too.</span><span lang="de"><strong>Ohne Verbindung:</strong> Einige der zuletzt gezeigten Fotos bleiben auf deinem Rechner und erscheinen, solange der Server weg ist, auch nach einem Neustart.</span></li>
+          <li><span lang="en"><strong>Two upright photos side by side</strong> on a wide widget.</span><span lang="de"><strong>Zwei Hochformate nebeneinander</strong> in einem breiten Widget.</span></li>
+          <li><span lang="en"><strong>Hidden photos</strong> have their own window in the right-click menu: see them and bring single ones back.</span><span lang="de"><strong>Versteckte Fotos</strong> haben ein eigenes Fenster im Rechtsklick-Menü: ansehen und einzelne zurückholen.</span></li>
+          <li><span lang="en">Dutch, Polish, Portuguese (Brazil), Russian and Ukrainian.</span><span lang="de">Niederländisch, Polnisch, Portugiesisch (Brasilien), Russisch und Ukrainisch.</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="improved"><h3><span lang="en">Improved</span><span lang="de">Verbessert</span></h3><ul>
+          <li><span lang="en">Heads are no longer cut off: photos are cut around the faces Immich knows.</span><span lang="de">Köpfe werden nicht mehr abgeschnitten: Fotos werden um die Gesichter geschnitten, die Immich kennt.</span></li>
+          <li><span lang="en">The widget rests while a window is full screen; from Plasma 6.4 on also while the screen is locked and, if you like, on battery.</span><span lang="de">Das Widget ruht, solange ein Fenster den ganzen Bildschirm füllt; ab Plasma 6.4 auch bei gesperrtem Bildschirm und auf Wunsch im Akkubetrieb.</span></li>
+          <li><span lang="en">A sign on the photo says that it is paused; the large view names the album.</span><span lang="de">Ein Zeichen auf dem Foto sagt, dass es angehalten ist; die große Ansicht nennt das Album.</span></li>
+          <li><span lang="en">A refused key leads right to the field for a new one, and what you chose stays.</span><span lang="de">Ein abgelehnter Schlüssel führt direkt zum Feld für einen neuen, und deine Auswahl bleibt.</span></li>
+          <li><span lang="en">The setup says more clearly how to make a key, and tells which albums are shared.</span><span lang="de">Die Einrichtung erklärt klarer, wie du einen Schlüssel erstellst, und sagt, welche Alben geteilt sind.</span></li>
+          <li><span lang="en">By keyboard the photo waits while you are at its buttons, and screen readers hear more of what changed.</span><span lang="de">Mit der Tastatur wartet das Foto, solange du an seinen Knöpfen bist, und Bildschirmleser hören mehr von dem, was sich ändert.</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="fixed"><h3><span lang="en">Fixed</span><span lang="de">Behoben</span></h3><ul>
+          <li><span lang="en">On Plasma 6.2 and 6.3 the setup hung at the key, because the wallet did not answer.</span><span lang="de">Unter Plasma 6.2 und 6.3 hing die Einrichtung beim Schlüssel, weil die Brieftasche nicht antwortete.</span></li>
+          <li><span lang="en">Photos cropped or turned in Immich show that way.</span><span lang="de">In Immich zugeschnittene oder gedrehte Fotos erscheinen auch so.</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="note"><h3><span lang="en">Note</span><span lang="de">Hinweis</span></h3><ul>
+          <li><span lang="en">"On this day" needs the right <code>memory.read</code>, and uncut heads need <code>face.read</code> (not on Immich 2). A key from 0.1.0 may lack them: add them in Immich, or make a new key.</span><span lang="de">„Heute vor Jahren“ braucht das Recht <code>memory.read</code>, ganze Köpfe brauchen <code>face.read</code> (nicht bei Immich 2). Einem Schlüssel aus 0.1.0 fehlen sie vielleicht: in Immich ergänzen oder einen neuen erstellen.</span></li>
+          <li><span lang="en">The kept photos lie readable in your home folder, at most 60 and 40 MB for each widget. The README says where.</span><span lang="de">Die behaltenen Fotos liegen lesbar in deinem Benutzerordner, je Widget höchstens 60 und 40 MB. Wo, steht in der README.</span></li>
+          <li><span lang="en">Tested so far only with a simulated Immich server, not yet with a real one.</span><span lang="de">Bisher nur mit einem nachgebauten Immich-Server geprüft, noch nicht mit einem echten.</span></li>
+        </ul></div>
+        <a class="release-notes" href="https://github.com/shrippen/immich-photo-widget/releases/tag/v0.2.0"><span lang="en">Release 0.2.0 on GitHub →</span><span lang="de">Release 0.2.0 auf GitHub →</span></a>
+      </div>
+    </li>
     <li class="release" id="v0.1.0">
       <div class="release-head"><b class="release-version">0.1.0</b><time datetime="2026-12-24"><span lang="en">24 Dec 2026</span><span lang="de">24. Dez. 2026</span></time></div>
       <div class="release-body">
@@ -204,7 +267,7 @@
       <div><h4><span lang="en">Source</span><span lang="de">Quelltext</span></h4><a href="https://github.com/shrippen/immich-photo-widget">GitHub</a><a href="https://github.com/shrippen/immich-photo-widget/issues">Issues</a><a href="https://github.com/shrippen/immich-photo-widget/releases">Releases</a></div>
     </nav>
   </div>
-  <div class="foot-meta"><p>GPL-2.0-or-later · shrippen · <a href="#changes">v0.1.0</a> · <a href="https://github.com/NotDonnovan/Plasma-Immich-Gallery"><span lang="en">based on Plasma-Immich-Gallery by NotDonnovan</span><span lang="de">basiert auf Plasma-Immich-Gallery von NotDonnovan</span></a></p></div>
+  <div class="foot-meta"><p>GPL-2.0-or-later · shrippen · <a href="#changes">v0.2.0</a> · <a href="https://github.com/NotDonnovan/Plasma-Immich-Gallery"><span lang="en">based on Plasma-Immich-Gallery by NotDonnovan</span><span lang="de">basiert auf Plasma-Immich-Gallery von NotDonnovan</span></a></p></div>
 </footer>
 
 </body>

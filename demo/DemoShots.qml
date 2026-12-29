@@ -11,7 +11,7 @@ import "DemoPlan.js" as Plan
  *
  * Internal: demo/shots.sh puts this file into its copy of the widget; no package has it.
  *
- *   shot ─► scene (widgets on a wallpaper, large view, setup or settings page) ─► settled ─► PNG
+ *   shot ─► scene (widgets on a wallpaper, the photos as the wallpaper, large view, setup or settings page) ─► settled ─► PNG
  */
 Window {
     id: studio
@@ -23,6 +23,8 @@ Window {
     readonly property int _patience: 15000
     // Pictures fade in and small ones load after the photo is there.
     readonly property int _settleTime: 3000
+    // Longer than any shot takes, also on a busy computer.
+    readonly property int _barTime: 600000
 
     visible: true
     width: _shot.size[0]
@@ -43,6 +45,13 @@ Window {
         property var albumName: []
         property string personId: ""
         property var personName: []
+        property string themes: ""
+        property string themeWord: ""
+        property string period: "all"
+        property bool inSeason: false
+        property bool pauseOnBattery: false
+        // Asked for by the wallpaper, as Plasma's map of settings has it.
+        signal valueChanged(string key, var value)
         property bool shufflePhotos: false
         property bool useAllPhotos: false
         property var hiddenPhotos: []
@@ -126,6 +135,28 @@ Window {
             fillMode: Image.PreserveAspectCrop
         }
 
+        Loader {
+            id: ground
+            anchors.fill: parent
+            active: !!studio._shot.ground
+            sourceComponent: WallpaperPhotos {
+                readonly property bool isReady: actions.photoId === studio._shot.ground
+                settings: Settings { showDateAndPlace: false }
+                widgetId: "ground"
+
+                Timer {
+                    interval: studio._tick
+                    repeat: true
+                    running: !parent.isReady
+                    onTriggered: {
+                        if (parent.hasPhoto) {
+                            parent.actions.show(studio._shot.ground);
+                        }
+                    }
+                }
+            }
+        }
+
         Repeater {
             id: widgets
             model: studio._shot.widgets || []
@@ -166,7 +197,11 @@ Window {
             active: !!studio._shot.setup
             sourceComponent: SetupView {
                 settings: Settings { serverUrl: ""; keyRevision: 0 }
-                Component.onCompleted: step = SetupView.Step[studio._shot.setup]
+                Component.onCompleted: {
+                    // Shown in the drawing of Immich's page.
+                    _server = "https://immich.example.com";
+                    step = SetupView.Step[studio._shot.setup];
+                }
             }
         }
 
@@ -194,7 +229,7 @@ Window {
                 return false;
             }
         }
-        return !large.active || large.item.isReady;
+        return (!large.active || large.item.isReady) && (!ground.active || ground.item.isReady);
     }
 
     function _named(item, name) {
@@ -202,6 +237,12 @@ Window {
             return item;
         }
         return Array.from(item.children).reduce((found, child) => found || _named(child, name), null);
+    }
+
+    // The bars of the widgets that are to show theirs
+    function _bars() {
+        return (_shot.widgets || []).map((widget, i) => widget.bar ? _named(widgets.itemAt(i), "barCard").parent : null)
+            .filter(bar => bar !== null);
     }
 
     function _save() {
@@ -226,12 +267,9 @@ Window {
             if (studio._isReady()) {
                 stop();
                 // The bar comes only while the mouse points at the widget.
-                studio._shot.widgets?.forEach(function(widget, i) {
-                    if (widget.bar) {
-                        const bar = studio._named(widgets.itemAt(i), "barCard").parent;
-                        bar.revealTime = studio._patience;
-                        bar.reveal();
-                    }
+                studio._bars().forEach(function(bar) {
+                    bar.revealTime = studio._barTime;
+                    bar.reveal();
                 });
                 settling.restart();
             } else if (studio._waited > studio._patience) {
@@ -245,7 +283,14 @@ Window {
     Timer {
         id: settling
         interval: studio._settleTime
-        onTriggered: studio._save()
+        onTriggered: {
+            // On a busy computer the bar fades in late.
+            if (studio._bars().some(bar => bar.opacity < 1)) {
+                restart();
+                return;
+            }
+            studio._save();
+        }
     }
 
     Component.onCompleted: _start()

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Screenshots for the landing page, for demo/tools/screenshots.py in shrippen.github.io: takes the
 # shots of demo/shots.json unseen (offscreen) and writes $SHOT_DIR/<name>.png.
-#   demo/shots.sh [de|en]
+#   demo/shots.sh [de|en]      SHOT_TIMEOUT=300: more seconds on a busy computer
 set -euo pipefail
 OUT="${SHOT_DIR:-$(cd "$(dirname "$0")/.." && pwd)/dist/shots}"
 source "$(dirname "$0")/common.sh"
@@ -9,7 +9,7 @@ source "$(dirname "$0")/session.sh"
 mkdir -p "${OUT}"
 
 UI="${PACKAGE}/contents/ui"
-cp "${ROOT}/demo/DemoShots.qml" "${UI}/"
+cp "${ROOT}/demo/DemoShots.qml" "${ROOT}/wallpaper/contents/ui/WallpaperPhotos.qml" "${UI}/"
 python3 - "${ROOT}/demo/shots.json" "${UI}" "${OUT}" "${SERVER}" "${PICTURES}/wallpaper.png" <<'PY'
 import json, pathlib, sys
 shots, ui, folder, server, wallpaper = sys.argv[1:]
@@ -27,7 +27,7 @@ PY
 LOG="${WORK}/viewer.log"
 mkdir -m 700 "${WORK}/run"
 XDG_RUNTIME_DIR="${WORK}/run" QT_QPA_PLATFORMTHEME=kde QT_LOGGING_TO_CONSOLE=1 QT_FORCE_STDERR_LOGGING=1 \
-    setsid timeout --kill-after=3 90 dbus-run-session -- \
+    setsid timeout --kill-after=3 "${SHOT_TIMEOUT:-90}" dbus-run-session -- \
     kwin_wayland --virtual --width 1920 --height 1200 --no-lockscreen --exit-with-session \
     "env QT_QPA_PLATFORM=wayland plasmoidviewer -a ${PACKAGE} -f planar -s 640x480" >"${LOG}" 2>&1 &
 SESSION=$!
