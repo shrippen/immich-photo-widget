@@ -102,6 +102,31 @@ SetupCase {
         compare(s.view._shown.albumId.length > 0, true);
     }
 
+    // A long list scrolls by itself; the step has to follow it.
+    function test_arrowsInLongList() {
+        change("albums=200");
+        const s = open();
+        toPhotos(s);
+        card(s, "album").clicked();
+        const tile = function(name) {
+            return find(s.view, function(i) { return i.name === name && i.subtitle !== undefined; });
+        };
+        tryVerify(function() { return tile("Album 000") !== null; });
+        tile("Album 000").forceActiveFocus(Qt.TabFocusReason);
+        const focused = function() {
+            return find(s.view, function(i) { return i.activeFocus && i.subtitle !== undefined; });
+        };
+        for (let step = 0; step < 15; step++) {
+            keyClick(step < 13 ? Qt.Key_Down : Qt.Key_Up);
+            wait(20);
+        }
+        const page = item(s, "view");
+        tryVerify(function() {
+            const top = focused().mapToItem(page, 0, 0).y;
+            return top >= -1 && (top + focused().height <= page.height + 1 || Math.abs(top) <= 1);
+        }, 1000);
+    }
+
     // Over the tiles, too, the wheel turns the page.
     function test_wheelOverTiles() {
         change("albums=24");

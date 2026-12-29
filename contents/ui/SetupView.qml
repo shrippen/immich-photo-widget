@@ -529,6 +529,9 @@ Rectangle {
             limit: setup.limit
             problem: setup._problem
             stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
+            onFocused: function(tile) {
+                reveal.show(tile);
+            }
             onPicked: function(picked) {
                 const changes = setup._withoutPreset(picked);
                 setup._choice = Object.assign({}, setup._choice, changes);

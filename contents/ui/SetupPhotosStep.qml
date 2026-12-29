@@ -21,6 +21,8 @@ SetupStep {
 
     // The settings that change with a click
     signal picked(var changes)
+    // A tile of a long list got the focus and the list moved; the step has to show it.
+    signal focused(Item tile)
 
     // The source "Done" waits for, or null
     readonly property var _unready: Source.unready(choice, lacking)
@@ -72,6 +74,9 @@ SetupStep {
         extent: TilePicker.Extent.WHOLE
         // The note above says what is missing.
         unallowed: SourceChoice.Unallowed.HIDDEN
+        onFocused: function(tile) {
+            step.focused(tile);
+        }
         onPicked: function(changes) {
             step.picked(changes);
         }

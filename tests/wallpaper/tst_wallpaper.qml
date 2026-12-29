@@ -172,7 +172,9 @@ TestCase {
         action(w, "Hidden photos…").trigger();
         const window = findChild(w.view, "hiddenWindow");
         verify(window.visible);
-        findChild(window, "hidden-" + id).clicked();
+        const tile = function() { return findChild(findChild(window, "content").item, "hidden-" + id); };
+        tryVerify(function() { return tile() !== null; });
+        tile().clicked();
         compare(w.settings.hiddenPhotos.length, 0);
         window.close();
         compare(w.settings.written, 2);
