@@ -24,6 +24,7 @@ QtObject {
     signal noticed(int notice)
     signal settingsRequested()
     signal largeRequested(string photoId)
+    signal hiddenRequested()
 
     readonly property string photoId: view ? view.shownId : ""
     // The setup has taken the widget: nothing is done with a photo then.
@@ -144,6 +145,20 @@ QtObject {
         const id = _lastHidden;
         settings.hiddenPhotos = Array.from(settings.hiddenPhotos).filter(function(h) { return h !== id; });
         view.bringBack(id);
+    }
+
+    // To see them and bring single ones back
+    function openHidden() {
+        hiddenRequested();
+    }
+
+    function reveal(ids) {
+        settings.hiddenPhotos = Array.from(settings.hiddenPhotos).filter(function(h) { return !ids.includes(h); });
+    }
+
+    // As hide(), for a photo that is not on screen
+    function conceal(id) {
+        settings.hiddenPhotos = Array.from(settings.hiddenPhotos).concat([id]);
     }
 
     function showHidden() {

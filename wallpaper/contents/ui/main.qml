@@ -56,10 +56,10 @@ WallpaperItem {
             onTriggered: root._photos.aim.act(function(left, right) { root._actions.hide(right); })
         },
         PlasmaCore.Action {
-            text: i18n("Show hidden photos again")
+            text: i18n("Hidden photos…")
             icon.name: "view-visible"
             visible: root._actions !== null && root._actions.hasHidden
-            onTriggered: root._photos.aim.act(root._actions.showHidden)
+            onTriggered: root._photos.aim.act(root._actions.openHidden)
         },
         PlasmaCore.Action {
             text: i18n("Check again")

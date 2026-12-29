@@ -414,6 +414,18 @@ msgstr "Dieses Foto nicht mehr zeigen"
 msgid "Show hidden photos again"
 msgstr "Versteckte Fotos wieder zeigen"
 
+msgid "Hidden photos"
+msgstr "Versteckte Fotos"
+
+msgid "Hidden photos…"
+msgstr "Versteckte Fotos…"
+
+msgid "Tick the photos you want to see again."
+msgstr "Hake die Fotos an, die du wieder sehen möchtest."
+
+msgid "Show all again"
+msgstr "Alle wieder zeigen"
+
 msgid "Choose photos…"
 msgstr "Fotos auswählen…"
 

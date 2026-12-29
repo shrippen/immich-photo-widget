@@ -46,10 +46,10 @@ QtObject {
             onTriggered: menu.aim.act(menu.actions.hide)
         },
         PlasmaCore.Action {
-            text: i18n("Show hidden photos again")
+            text: i18n("Hidden photos…")
             icon.name: "view-visible"
             visible: menu.actions.hasHidden
-            onTriggered: menu.aim.act(menu.actions.showHidden)
+            onTriggered: menu.aim.act(menu.actions.openHidden)
         },
         PlasmaCore.Action {
             isSeparator: true

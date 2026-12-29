@@ -411,6 +411,18 @@ msgstr "不再显示这张照片"
 msgid "Show hidden photos again"
 msgstr "重新显示已隐藏的照片"
 
+msgid "Hidden photos"
+msgstr "隐藏的照片"
+
+msgid "Hidden photos…"
+msgstr "隐藏的照片…"
+
+msgid "Tick the photos you want to see again."
+msgstr "勾选想再次看到的照片。"
+
+msgid "Show all again"
+msgstr "全部重新显示"
+
 msgid "Choose photos…"
 msgstr "选择照片…"
 

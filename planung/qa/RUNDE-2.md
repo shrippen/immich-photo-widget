@@ -144,7 +144,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `renate/shot-011` bis `013`
 - **Nachgeprüft:** ja, am Code: Es kommen immer alle zurück.
 - **Einordnung:** Neue Funktion.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #88
 
 ### Q2-14 Man sieht nicht, woher ein Foto kommt
 - **Art, Stufe:** fehlt in der Oberfläche, niedrig

@@ -411,6 +411,18 @@ msgstr "この写真を今後表示しない"
 msgid "Show hidden photos again"
 msgstr "非表示の写真を再び表示"
 
+msgid "Hidden photos"
+msgstr "非表示の写真"
+
+msgid "Hidden photos…"
+msgstr "非表示の写真…"
+
+msgid "Tick the photos you want to see again."
+msgstr "もう一度見たい写真にチェックを入れてください。"
+
+msgid "Show all again"
+msgstr "すべて再表示"
+
 msgid "Choose photos…"
 msgstr "写真を選ぶ…"
 
