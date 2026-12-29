@@ -148,6 +148,12 @@ TestCase {
         verify(!ask());
     }
 
+    // A folder names the user.
+    function test_databaseWithoutPath() {
+        ignoreWarning(/^Immich Photo Widget: database \(can't create path …\)$/);
+        verify(!Database.run(function() { throw new Error("can't create path /home/theo/My data/x"); }));
+    }
+
     Component { id: faders; PhotoFader { width: 20; height: 20 } }
 
     function test_silentPhoto() {
