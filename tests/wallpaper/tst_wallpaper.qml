@@ -620,6 +620,17 @@ TestCase {
 
     // ---- "Cancel" takes back the choice of photos, too ----
 
+    // An album is always read whole, and several people or themes give so many each.
+    function test_howManyWithoutAll() {
+        const p = connectedPage();
+        const row = item(p, "allPhotos");
+        verify(row.hint.includes("30"));
+        for (const source of ["album", "people", "themes", "memories", "recent favorites"]) {
+            p.cfg_contentSource = source;
+            compare(row.hint, "", source);
+        }
+    }
+
     // Also what came from the widget and is not among the picks.
     function test_cancelKeepsThePeriod() {
         const p = connectedPage();

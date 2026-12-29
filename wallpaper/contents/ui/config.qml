@@ -349,8 +349,11 @@ QQC2.ScrollView {
             }
 
             SwitchRow {
+                objectName: "allPhotos"
                 title: i18n("All photos")
-                hint: i18n("Switched off, it shows %1.", Fixed.FIXED.photoCount)
+                // True for these alone: an album is read whole, each person or theme gives so many.
+                hint: [Source.Kind.RECENT, Source.Kind.FAVORITES, Source.Kind.RANDOM].includes(page.cfg_contentSource)
+                      ? i18n("Switched off, it shows %1.", Fixed.FIXED.photoCount) : ""
                 switchName: "useAllPhotos"
                 checked: page.cfg_useAllPhotos
                 onToggled: page.cfg_useAllPhotos = checked
