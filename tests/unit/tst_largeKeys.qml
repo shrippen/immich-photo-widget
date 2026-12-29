@@ -21,6 +21,28 @@ LargeCase {
         compare(s.closes.count, 1);
     }
 
+    function test_pauseMark_data() {
+        return [{ tag: "widget", isLarge: false }, { tag: "large", isLarge: true }];
+    }
+
+    // Seen without pointing at the photo (QA round 2, Q2-10).
+    function test_pauseMark(data) {
+        const s = connected();
+        const view = data.isLarge ? openLarge(s) : controlsFor(s);
+        const mark = findChild(view, "pauseMark");
+        verify(!mark.visible);
+        s.actions.togglePause();
+        verify(mark.visible);
+        compare(mark.opacity, 1);
+
+        // "Undo" lies there for a moment.
+        s.actions.hide();
+        tryVerify(function() { return findChild(view, "noticeButton").visible; });
+        compare(mark.opacity, data.isLarge ? 1 : 0);
+        s.actions.togglePause();
+        verify(!mark.visible);
+    }
+
     function test_heartAndHideKeys() {
         const s = connected();
         const large = openLarge(s);

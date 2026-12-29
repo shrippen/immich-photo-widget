@@ -85,6 +85,40 @@ TestCase {
         compare(textFor("v4", "own", off), "");
     }
 
+    function test_album_data() {
+        const all = [];
+        for (const version of ["v2", "v3", "v4"]) {
+            all.push({ tag: version, version: version, kind: "album", ids: ["shared"], from: " · from the album shared" });
+            all.push({ tag: version + " mix", version: version, kind: "recent album", ids: ["album:shared"],
+                       photo: "daughters", from: " · from the album shared" });
+            all.push({ tag: version + " recent", version: version, kind: "recent", ids: [], from: "" });
+        }
+        return all;
+    }
+
+    // Where a photo comes from (QA round 2, Q2-14); the widget itself has no room for it.
+    function test_album(data) {
+        const feed = makeFeed(data.version, { kind: data.kind, ids: data.ids });
+        const id = data.photo || "own";
+        tryVerify(function() { return feed.photos.some(function(p) { return p.id === id; }); });
+        feed.lookUp(id);
+        tryVerify(function() { return feed.info(id) !== null; });
+        const caption = createTemporaryObject(captions, test, { info: feed.info(id), showAlbum: true });
+        compare(caption.text.includes("from the album"), data.from !== "");
+        verify(caption.text.endsWith(data.from), caption.text);
+        caption.showAlbum = false;
+        verify(!caption.text.includes("album"));
+    }
+
+    // The album is said once, also of a new photo.
+    function test_newWithAlbum() {
+        const info = { taken: "2019-06-15T12:00:00", place: "", people: [], isNew: true, album: "Family" };
+        const caption = createTemporaryObject(captions, test, { info: info, showAlbum: true });
+        compare(caption.spoken, "New · " + june + " · from the album Family");
+        caption.showAlbum = false;
+        compare(caption.spoken, "New in album Family · " + june);
+    }
+
     function test_threeNames() {
         const caption = createTemporaryObject(captions, test,
                                               { info: { taken: "", place: "", people: ["A", "B", "C"] } });

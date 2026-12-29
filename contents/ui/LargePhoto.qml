@@ -154,6 +154,13 @@ FocusScope {
         Accessible.ignored: String(source) === ""
     }
 
+    PauseMark {
+        objectName: "pauseMark"
+        actions: large.actions
+        opacity: message.covers ? 0 : 1
+        anchors { left: parent.left; top: parent.top; margins: Kirigami.Units.largeSpacing }
+    }
+
     FocusScope {
         id: chrome
         objectName: "chrome"
@@ -173,6 +180,8 @@ FocusScope {
             detail: Sizes.Detail.FULL
             showDateAndPlace: large.actions.settings.showDateAndPlace === true
             showPeople: large.actions.settings.showPeople === true
+            // Here is room for it, and who asks why this photo is here looks closer.
+            showAlbum: true
             bottomRoom: parent.height - bar.y
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         }

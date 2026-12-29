@@ -76,6 +76,12 @@ msgstr "Uusi"
 msgid "New in album %1"
 msgstr "Uusi albumissa %1"
 
+msgid "Slideshow paused"
+msgstr "Diaesitys keskeytetty"
+
+msgid "from the album %1"
+msgstr "albumista %1"
+
 msgid "No people selected"
 msgstr "Henkilöitä ei valittu"
 

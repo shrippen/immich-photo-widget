@@ -548,9 +548,12 @@ QtObject {
         _news.count(ids);
     }
 
-    // With isMemory where today remembers the photo, isNew and album where it is new.
+    // With isMemory where today remembers the photo, isNew where it is new, and the album it came from.
     function info(assetId) {
-        return _news.mark(_memory.mark(_records.info(assetId), assetId), assetId);
+        const known = _records.info(assetId);
+        const listed = known ? _all.find(function(p) { return p.id === assetId; }) : undefined;
+        const placed = listed && listed.album ? Object.assign({ album: listed.album }, known) : known;
+        return _news.mark(_memory.mark(placed, assetId), assetId);
     }
 
     function lookUp(assetId) {

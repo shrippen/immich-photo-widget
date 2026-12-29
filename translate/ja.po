@@ -74,6 +74,12 @@ msgstr "新着"
 msgid "New in album %1"
 msgstr "アルバム「%1」の新着"
 
+msgid "Slideshow paused"
+msgstr "スライドショーを一時停止中"
+
+msgid "from the album %1"
+msgstr "アルバム「%1」から"
+
 msgid "No people selected"
 msgstr "人物が選択されていません"
 

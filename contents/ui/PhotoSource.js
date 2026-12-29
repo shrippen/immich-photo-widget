@@ -502,6 +502,7 @@ function _readStream(source, stream, callback) {
             return;
         }
         // Only a shared album has news; its own list, where there is one, tells them.
+        stream.album = album.name;
         stream.shared = album.shared ? { id: albumId, name: album.name, photos: album.photos } : null;
         const photos = album.photos;
         if (photos === null) {
@@ -631,6 +632,10 @@ function nextBatch(source, callback) {
             } else if (err) {
                 error = err;
             } else {
+                // So the photo can say where it comes from.
+                if (stream.album) {
+                    step.photos.forEach(function(p) { p.album = stream.album; });
+                }
                 steps.push(step);
                 lists[at] = step.photos;
             }
