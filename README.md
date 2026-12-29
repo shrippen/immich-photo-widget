@@ -7,7 +7,8 @@ A KDE Plasma 6 desktop widget that displays photos from your [Immich](https://im
 ## Features
 
 - **Slideshow mode** — crossfade transitions, configurable interval, pause
-- **Buttons and right-click menu** — back, pause, next, favorite, hide a photo in this widget
+- **Buttons and right-click menu** — back, pause, next, favorite, hide a photo in
+  this widget; “Hidden photos…” shows them and brings single ones back
 - **On the photo** — month, place and people, each can be switched off
 - **Large view** — a click shows the whole photo on the full screen; Esc closes, arrows browse, Space pauses, H favorites, Del hides
 - **Rests when nobody looks** — no new photos while the screen is locked or the active window is
@@ -43,8 +44,8 @@ The same photos as the desktop's wallpaper, a second package: **Immich Photo Wal
 the desktop, **Desktop and Wallpaper**, and choose it as wallpaper type. Sources, faces, offline
 store, pairs and resting are those of the widget; a new photo every minute, date and place off.
 Switches for all photos (on) or only the newest few, and for pausing on battery. Right-click for the
-next photo or to hide one, of two the left or the right. If the widget knows your server's key
-already, you need not type it again. The lock screen shows no photos.
+next photo or to hide one, of two the left or the right. If a widget is set up already, the first
+step offers **Same photos as in the widget**: server, key and photos in one go. The lock screen shows no photos.
 
 Install the `.zip` of the [release](https://github.com/shrippen/immich-photo-widget/releases) with
 `kpackagetool6 --type Plasma/Wallpaper --install <file>`, or build it with
