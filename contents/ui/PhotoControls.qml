@@ -129,6 +129,13 @@ Item {
         }
     }
 
+    PauseMark {
+        objectName: "pauseMark"
+        actions: controls.actions
+        opacity: controls.covered || note.visible ? 0 : 1
+        anchors { left: parent.left; top: parent.top; margins: Kirigami.Units.largeSpacing }
+    }
+
     PhotoNotice {
         id: note
         objectName: "notice"

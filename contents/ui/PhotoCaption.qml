@@ -16,6 +16,8 @@ Item {
     property var info: null
     property bool showDateAndPlace: true
     property bool showPeople: true
+    // Also names the album the photo was chosen from
+    property bool showAlbum: false
     // ONE: a narrow place, one line, the date alone where date and place do not fit.
     enum Lines { WRAPPED, ONE }
     property int lines: PhotoCaption.Lines.WRAPPED
@@ -30,7 +32,7 @@ Item {
         if (!info || detail === Sizes.Detail.PHOTO) {
             return "";
         }
-        return [_when(_isShort ? Sizes.Detail.DATE : detail), _who()].filter(Boolean).join(" · ");
+        return [_when(_isShort ? Sizes.Detail.DATE : detail), _who(), _from()].filter(Boolean).join(" · ");
     }
     // The sticker goes with date and place.
     readonly property bool _isNew: !!info && info.isNew === true && showDateAndPlace
@@ -40,7 +42,7 @@ Item {
         if (!_isNew) {
             return text;
         }
-        const news = info.album ? i18n("New in album %1", info.album) : i18n("New");
+        const news = info.album && _from() === "" ? i18n("New in album %1", info.album) : i18n("New");
         return [news, text].filter(Boolean).join(" · ");
     }
     // Where the text begins; above it the shade fades in.
@@ -86,6 +88,11 @@ Item {
         // The month as it stands alone, e.g. Finnish "kesäkuu", not "kesäkuuta".
         const format = i18n("MMMM yyyy").replace("MMMM", "'" + locale.standaloneMonthName(month) + "'");
         return new Date(Number(match[1]), month, 1).toLocaleDateString(locale, format);
+    }
+
+    // The album the photo came from, with date and place
+    function _from() {
+        return showAlbum && showDateAndPlace && info.album ? i18n("from the album %1", info.album) : "";
     }
 
     function _who() {

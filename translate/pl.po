@@ -78,6 +78,12 @@ msgstr "Nowe"
 msgid "New in album %1"
 msgstr "Nowe w albumie %1"
 
+msgid "Slideshow paused"
+msgstr "Pokaz slajdów wstrzymany"
+
+msgid "from the album %1"
+msgstr "z albumu %1"
+
 msgid "No people selected"
 msgstr "Nie wybrano osób"
 

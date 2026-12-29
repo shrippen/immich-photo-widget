@@ -118,7 +118,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Getan / Gesehen / Erwartet:** In der großen Ansicht angehalten und das vergessen; erst mit der Maus darauf zu sehen. Erwartet: ein Zeichen.
 - **Beleg:** `theo/shot-040`, `041`
 - **Nachgeprüft:** ja, an Theos Bildern
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #87
 
 ### Q2-11 Die Fotoauswahl ist eng
 - **Art, Stufe:** Reibung, niedrig
@@ -153,7 +153,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `theo/shot-027` bis `032`
 - **Nachgeprüft:** ja, an Theos Bildern
 - **Einordnung:** Neue Funktion.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #87
 
 ### Q2-15 Tab bleibt am letzten Knopf stehen
 - **Art, Stufe:** Reibung, niedrig
