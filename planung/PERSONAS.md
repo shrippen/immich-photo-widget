@@ -14,7 +14,7 @@ Wunsch des Eigentümers. Ablauf: Skill `qa-personas`, Aufgaben in `planung/QA.md
 - **In ihren Worten:** „Ich will nur die Fotos sehen. Und wenn etwas nicht geht, will ich wissen, ob
   ich schuld bin.“
 
-## Theo Lindner, 38, Tontechniker (geübt)
+## Theo Lindqvist, 38, Tontechniker (geübt)
 
 - **Rolle:** Betreibt für den Freundeskreis den Fotoserver mit Immich, nutzt Plasma seit Jahren.
 - **Vorwissen:** Kennt Alben, Personen und Schlüssel in Immich; richtet seinen Desktop gern ein.

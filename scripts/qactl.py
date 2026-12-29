@@ -10,7 +10,8 @@ Runs through the wrapper of the session:
     ./qa scroll X Y up|down [STEPS]
     ./qa key KEYS                          e.g. Return, Tab, ctrl+a, Escape
     ./qa type TEXT                         into the field that has the focus
-    ./qa server on|off                     switches the photo server
+    ./qa server on|off|newkey              switches the photo server; newkey: only the second key of
+                                           qa-key.txt is right from now on
     ./qa stop                              ends the session
 
 What a screen reader sees:
@@ -54,7 +55,7 @@ def parser():
     sub.choices["scroll"].add_argument("steps", type=int, nargs="?", default=3)
     sub.add_parser("key").add_argument("keys")
     sub.add_parser("type").add_argument("text")
-    sub.add_parser("server").add_argument("state", choices=("on", "off"))
+    sub.add_parser("server").add_argument("state", choices=("on", "off", "newkey"))
     for name in ("find", "press", "text"):
         command = sub.add_parser(name)
         command.add_argument("--role")

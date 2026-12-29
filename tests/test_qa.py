@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "qa-session.sh"
-TOOLS = ("bwrap", "bsdtar", "xdotool", "kwin_wayland", "plasmashell", "ksecretd", "rsvg-convert")
+TOOLS = ("bwrap", "bsdtar", "xdotool", "kwin_wayland", "plasmashell", "ksecretd", "rsvg-convert", "magick")
 
 
 @unittest.skipUnless(all(map(shutil.which, TOOLS)), "needs Plasma")
@@ -38,11 +38,33 @@ class Session(unittest.TestCase):
             pid = Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[1]
         return lines
 
+    def family(self, pid):
+        """A process and all its descendants."""
+        children = subprocess.run(["pgrep", "-P", pid], capture_output=True, text=True, check=False).stdout.split()
+        return [pid] + [p for child in children for p in self.family(child)]
+
+    def test_tells_an_unknown_key(self):
+        self.assertEqual(self.qa("key", "NoSuchKey").returncode, 1)
+        self.assertIn("NoSuchKey FAILED", (self.work / "actions.log").read_text())
+
+    def test_hears_a_menu(self):
+        self.qa("click", "200", "500", "--right")
+        self.qa("key", "Down")
+        self.assertIn("menu item", self.qa("focus").stdout)
+        self.qa("key", "Escape")
+
     def test_shows_the_widget(self):
-        self.assertEqual(self.qa("shot").stdout.strip(), "shot-001.png")
-        self.assertTrue((self.work / "shot-001.png").stat().st_size > 0)
+        name = self.qa("shot").stdout.strip()
+        self.assertTrue((self.work / name).stat().st_size > 0)
         self.assertIn("Step 1 of 3", self.qa("tree").stdout)
-        self.assertIn("shot=1 tree", (self.work / "actions.log").read_text())
+        self.assertIn(" tree\n", (self.work / "actions.log").read_text())
+
+    def test_shows_true_colours(self):
+        # The bar above the current step has the blue of Breeze.
+        name = self.qa("shot").stdout.strip()
+        pixels = subprocess.run(["magick", self.work / name, "-crop", "104x3+563+137", "-resize", "1x1!", "-depth", "8",
+                                 "rgb:-"], capture_output=True, check=True).stdout
+        self.assertGreater(pixels[2], pixels[0], "red and blue have changed places")
 
     def test_sees_no_own_files(self):
         root = Path(f"/proc/{self.inside()}/root")
@@ -53,10 +75,10 @@ class Session(unittest.TestCase):
     def test_stop_leaves_nothing(self):
         other = self.work.parent / "other"
         subprocess.run([SCRIPT, "start", other], check=True, capture_output=True)
-        pid = (other / "pid").read_text().strip()
+        family = self.family((other / "pid").read_text().strip())
+        self.assertGreater(len(family), 5)
         subprocess.run([other / "qa", "stop"], check=True)
-        left = subprocess.run(["pgrep", "-s", pid], capture_output=True, text=True, check=False)
-        self.assertEqual(left.stdout, "")
+        self.assertEqual([pid for pid in family if Path(f"/proc/{pid}").exists()], [])
 
     def test_has_no_network(self):
         links = Path(f"/proc/{self.inside()}/net/dev").read_text().splitlines()[2:]

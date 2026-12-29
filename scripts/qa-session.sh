@@ -48,11 +48,26 @@ session_pid() {
     fi
 }
 
+# A process and all its descendants.
+family() {
+    local child
+    echo "$1"
+    for child in $(pgrep -P "$1"); do
+        family "$child"
+    done
+}
+
 stop() {
-    local pid
+    local pid inside
     pid="$(session_pid)"
     rm -f "$WORK/pid" "$WORK/ready" "$WORK/qa.sock"
-    [[ -z "$pid" ]] || end_session "$pid"
+    [[ -n "$pid" ]] || return 0
+    mapfile -t inside < <(family "$pid")
+    end_session "$pid"
+    # The jail is a session of its own and takes a moment longer.
+    while ps -p "$(IFS=,; echo "${inside[*]}")" >/dev/null; do
+        sleep 0.1
+    done
 }
 
 # Lays out what the session reads: pictures and both packages.
@@ -60,8 +75,12 @@ prepare() {
     rm -rf "$WORK/app" "$WORK/log"
     mkdir -p "$WORK/app/plasmoids/$ID-widget" "$WORK/app/wallpapers/$ID-wallpaper" "$WORK/log"
     python3 "$REPO/demo/draw_photos.py" "$WORK/app/pictures"
-    bsdtar -xf "$("$REPO/scripts/package-plasmoid.sh")" -C "$WORK/app/plasmoids/$ID-widget"
-    bsdtar -xf "$("$REPO/scripts/package-wallpaper.py")" -C "$WORK/app/wallpapers/$ID-wallpaper"
+    # One session at a time: each packs into the same files in dist/.
+    (
+        flock 9
+        bsdtar -xf "$("$REPO/scripts/package-plasmoid.sh")" -C "$WORK/app/plasmoids/$ID-widget"
+        bsdtar -xf "$("$REPO/scripts/package-wallpaper.py")" -C "$WORK/app/wallpapers/$ID-wallpaper"
+    ) 9<"$REPO/scripts/qa-session.sh"
     printf '127.0.0.1 localhost fotos.lan\n' >"$WORK/app/hosts"
 
     cat >"$WORK/qa" <<WRAPPER

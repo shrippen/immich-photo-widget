@@ -35,6 +35,8 @@ POLL_S = 0.5
 CALL_MS = 20_000
 # The widget as somebody else has left it: on the desktop, not set up.
 PLACE = 'desktops()[0].addWidget("io.github.shrippen.immich-photo-widget", 460, 130, 520, 420)'
+# QImage::Format of KWin's picture -> the order of its bytes
+PIXELS = {4: "BGRX", 5: "BGRA", 6: "BGRA", 16: "RGBX", 17: "RGBA", 18: "RGBA"}
 # What a screen reader calls to use something, in this order.
 ACTIONS = ("press", "toggle", "click", "activate", "showmenu")
 
@@ -74,14 +76,20 @@ def shot(args):
 
     about = answer.unpack()[0]
     size = about["width"], about["height"]
-    image = Image.frombuffer("RGBA", size, parts[0], "raw", "BGRA", about["stride"], 1)
+    order = PIXELS.get(about["format"])
+    if order is None:
+        raise Failed(f"unknown picture format {about['format']}")
+    image = Image.frombuffer("RGBA", size, parts[0], "raw", order, about["stride"], 1)
     name = f"shot-{args['shot']:03}.png"
     image.convert("RGB").save(WORK / name)
     return name
 
 
 def hand(*words):
-    subprocess.run(["xdotool", *map(str, words)], check=True)
+    done = subprocess.run(["xdotool", *map(str, words)], check=True, stderr=subprocess.PIPE, text=True)
+    # Of an unknown key it only complains.
+    if done.stderr:
+        raise Failed(done.stderr.strip())
     time.sleep(HAND_S)
 
 
@@ -186,7 +194,37 @@ def text(args):
         return node.get_name()
 
 
-def focus(_args):
+class Heard:
+    """What had the keyboard last, as told by the programs. A menu is in no list of windows: a
+    screen reader learns of its entries only this way."""
+
+    def __init__(self):
+        self._last = None
+        self._listener = Atspi.EventListener.new(self._hear)
+        for event in ("object:state-changed:focused", "object:state-changed:selected"):
+            self._listener.register(event)
+
+    def _hear(self, event):
+        if event.detail1:
+            self._last = event.source
+
+    def menu_entry(self):
+        """The entry of an open menu that has the keyboard, or None."""
+        while GLib.MainContext.default().iteration(False):
+            pass
+        try:
+            if self._last and "menu" in self._last.get_role_name() \
+                    and self._last.get_state_set().contains(Atspi.StateType.SHOWING):
+                return self._last
+        except GLib.Error:
+            pass  # closed meanwhile
+        return None
+
+
+def focus(heard):
+    entry = heard.menu_entry()
+    if entry:
+        return described(entry)
     found = [node for _, node in everything() if node.get_state_set().contains(Atspi.StateType.FOCUSED)]
     # The window has it, too; the innermost comes last.
     return described(found[-1]) if found else "nothing has the keyboard"
@@ -199,17 +237,20 @@ def focus(_args):
 class PhotoServer:
     def __init__(self):
         self._process = None
+        self._key, self._next_key = KEY_FILE.read_text().split()
 
     def switch(self, args):
-        if args["state"] == "off":
+        if args["state"] != "on":
             self._stop()
-            return
-        self._start()
+        if args["state"] == "newkey":
+            self._key = self._next_key
+        if args["state"] != "off":
+            self._start()
 
     def _start(self):
         if self._process:
             return
-        env = dict(os.environ, DEMO_KEY=KEY_FILE.read_text().strip(), DEMO_TODAY=os.environ["QA_TODAY"])
+        env = dict(os.environ, DEMO_KEY=self._key, DEMO_TODAY=os.environ["QA_TODAY"])
         self._process = subprocess.Popen(
             [sys.executable, "-B", "/app/demo/server.py", "/app/files/pictures", os.environ["QA_LANG"], SERVER_PORT],
             env=env, stdout=subprocess.PIPE)
@@ -288,6 +329,7 @@ def carry_out(commands, args):
 
 def main():
     Atspi.init()
+    heard = Heard()
     server = PhotoServer()
     server.switch({"state": "on"})
     open_wallet()
@@ -296,7 +338,7 @@ def main():
         run_in_plasma(PLACE)
 
     commands = {"shot": shot, "click": click, "drag": drag, "hover": hover, "scroll": scroll, "key": key,
-                "type": write, "tree": tree, "find": find, "press": press, "text": text, "focus": focus,
+                "type": write, "tree": tree, "find": find, "press": press, "text": text, "focus": lambda _args: focus(heard),
                 "server": server.switch}
     with socket.socket(socket.AF_UNIX) as listener:
         listener.bind(str(WORK / "qa.sock"))
