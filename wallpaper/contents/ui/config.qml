@@ -7,6 +7,7 @@ import "Kante"
 import "Addresses.js" as Addresses
 import "ChoiceStore.js" as Choices
 import "ErrorKinds.js" as Errors
+import "FixedSettings.js" as Fixed
 import "PhotoSource.js" as Source
 import "ViewModes.js" as Views
 
@@ -31,8 +32,6 @@ QQC2.ScrollView {
     property bool   cfg_setupOpen
     property string cfg_viewMode
     property int    cfg_slideshowInterval
-    property int    cfg_refreshInterval
-    property int    cfg_photoCount
     property string cfg_contentSource
     property string cfg_albumId
     property var    cfg_albumName: []
@@ -42,10 +41,8 @@ QQC2.ScrollView {
     property string cfg_themeWord
     property string cfg_period
     property bool   cfg_inSeason
-    property bool   cfg_shufflePhotos
     property bool   cfg_useAllPhotos
     property bool   cfg_showDateAndPlace
-    property int    cfg_dailyResetHour
     property bool   cfg_pauseOnBattery
 
     property string cfg_serverUrlDefault
@@ -53,8 +50,6 @@ QQC2.ScrollView {
     property bool   cfg_setupOpenDefault
     property string cfg_viewModeDefault
     property int    cfg_slideshowIntervalDefault
-    property int    cfg_refreshIntervalDefault
-    property int    cfg_photoCountDefault
     property string cfg_contentSourceDefault
     property string cfg_albumIdDefault
     property var    cfg_albumNameDefault
@@ -64,10 +59,8 @@ QQC2.ScrollView {
     property string cfg_themeWordDefault
     property string cfg_periodDefault
     property bool   cfg_inSeasonDefault
-    property bool   cfg_shufflePhotosDefault
     property bool   cfg_useAllPhotosDefault
     property bool   cfg_showDateAndPlaceDefault
-    property int    cfg_dailyResetHourDefault
     property bool   cfg_pauseOnBatteryDefault
 
     readonly property bool _isSettingUp: cfg_serverUrl === "" || cfg_keyRevision <= 0 || cfg_setupOpen
@@ -80,8 +73,6 @@ QQC2.ScrollView {
     readonly property bool _canCancel: _isChanging && cfg_serverUrl === _urlBefore
                                        && cfg_keyRevision === _revisionBefore
     // The choice of photos as it was then: the setup stores each pick at once.
-    readonly property var _picked: ["contentSource", "albumId", "albumName", "personId", "personName",
-                                    "themes", "themeWord"]
     property var _pickedBefore: ({})
     // Cancelled: the hidden setup stays, the wallet may still be writing and it takes that back.
     property bool _isCancelled: false
@@ -157,17 +148,14 @@ QQC2.ScrollView {
         _isChanging = true;
         _urlBefore = cfg_serverUrl;
         _revisionBefore = cfg_keyRevision;
-        _pickedBefore = {};
-        for (const name of _picked) {
-            _pickedBefore[name] = page["cfg_" + name];
-        }
+        _pickedBefore = Choices.photosOf(page, "cfg_");
         cfg_setupOpen = true;
     }
 
     function _cancel() {
         setupLoader.item.cancel();
         _isCancelled = true;
-        for (const name of _picked) {
+        for (const name in _pickedBefore) {
             page["cfg_" + name] = _pickedBefore[name];
         }
         cfg_setupOpen = false;
@@ -362,6 +350,7 @@ QQC2.ScrollView {
 
             SwitchRow {
                 title: i18n("All photos")
+                hint: i18n("Switched off, it shows %1.", Fixed.FIXED.photoCount)
                 switchName: "useAllPhotos"
                 checked: page.cfg_useAllPhotos
                 onToggled: page.cfg_useAllPhotos = checked

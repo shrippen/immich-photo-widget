@@ -80,6 +80,7 @@ Vorschlag: Der Ablauf zieht in einen eigenen Baustein neben dem Zustand; die Anz
 Beleg: `wallpaper/contents/ui/WallpaperPhotos.qml:40-41`, `:65-174`; `contents/ui/WidgetState.qml:73-105`; Tests: `tests/wallpaper/tst_renewed.qml`.
 
 ### 8. Das Hintergrundbild hat vier Einstellungen, die niemand setzen kann
+Behoben: #91
 Anzahl der Fotos, Mischen, Abstand der Suche nach neuen Fotos und Uhrzeit für das Foto des Tages sind angelegt, aber auf seiner Einstellungsseite nicht zu sehen. Wer „Alle Fotos“ ausschaltet, bekommt deshalb fest 30, ohne dass es dort steht. Dieselbe Seite zählt außerdem die Einstellungen der Fotoauswahl von Hand auf, obwohl die Tabelle der Quellen sie liefert.
 
 Teurer wird: jede neue Einstellung und jede neue Quelle mit Auswahl. Fehlt sie in der Aufzählung, nimmt „Abbrechen“ sie nicht zurück, und kein Test verlangt sie dort.

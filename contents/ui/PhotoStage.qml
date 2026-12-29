@@ -1,6 +1,7 @@
 import QtQuick
 
 import "ViewModes.js" as Views
+import "FixedSettings.js" as Fixed
 
 /**
  * The slideshow or the photo of the day. There is one per widget, whether it shows or not: in a
@@ -50,7 +51,7 @@ Item {
             feed: stage.feed
             widgetId: stage.widgetId
             sourceId: stage.feed.chosenSource
-            resetHour: stage.settings.dailyResetHour
+            resetHour: Fixed.read(stage.settings, "dailyResetHour")
         }
     }
 }

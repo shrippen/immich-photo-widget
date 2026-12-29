@@ -369,6 +369,9 @@ msgstr "Kuvien määrä"
 msgid "All photos"
 msgstr "Kaikki kuvat"
 
+msgid "Switched off, it shows %1."
+msgstr "Pois päältä näytetään %1."
+
 msgid "Look for new photos"
 msgstr "Etsi uusia kuvia"
 

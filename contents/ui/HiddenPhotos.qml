@@ -30,17 +30,28 @@ Rectangle {
     readonly property int _longestWait: 300000
     property int _tries: 0
     readonly property int _wait: Math.min(askEvery * Math.pow(2, _tries), _longestWait)
-    // Why photos have no picture for now, { id: ErrorKind }. NONE: the server answered since.
-    property var _missing: ({})
+    // What became of each picture, { id: _here or ErrorKind }. NONE: the server answered since.
+    property var _pictures: ({})
+    readonly property string _here: "here"
+    // The photos with a tile. Further down nothing is asked for, so nothing is missing.
+    property var _seen: []
     // Date and place come on their own way, and may be missing alone.
-    readonly property bool _isIncomplete: Object.keys(_missing).length > 0
-                                          || _ids.some(function(id) { return page.feed.info(id) === null; })
-    // One came: another that fails with the server's own error is broken, not the server.
-    property bool _cameOne: false
-    // What keeps all away, to say so
-    readonly property string _problem: Object.values(_missing).find(function(kind) {
-        return Errors.stopsAll(kind) || !page._cameOne && kind !== Errors.ErrorKind.NONE;
-    }) || Errors.ErrorKind.NONE
+    readonly property bool _isIncomplete: _seen.some(function(id) {
+        return page._pictures[id] !== page._here || page.feed.info(id) === null;
+    })
+    // That many failing at once are not broken pictures but a broken server.
+    readonly property int _manyFailed: 3
+    // What keeps the pictures away, to say so
+    readonly property string _problem: {
+        const states = _seen.map(function(id) { return page._pictures[id]; });
+        const failed = states.filter(function(state) { return state && state !== page._here; });
+        const all = failed.find(Errors.stopsAll);
+        if (all) {
+            return all;
+        }
+        const isServer = failed.length >= _manyFailed || !states.includes(_here);
+        return isServer && failed.length > 0 ? failed[0] : Errors.ErrorKind.NONE;
+    }
     readonly property Lifetime _life: Lifetime {}
 
     signal closeRequested()
@@ -67,17 +78,14 @@ Rectangle {
     function _pictureEnded(pictureId, err) {
         // Deleted, or a proxy says so while Immich starts: asked for again, but no trouble to tell.
         const isAnswer = !err || err.kind === Errors.ErrorKind.GONE;
-        const missing = Object.assign({}, _missing);
+        const pictures = Object.assign({}, _pictures);
         if (isAnswer) {
-            Object.keys(missing).forEach(function(id) { missing[id] = Errors.ErrorKind.NONE; });
+            Object.keys(pictures).filter(function(id) { return pictures[id] !== page._here; })
+                .forEach(function(id) { pictures[id] = Errors.ErrorKind.NONE; });
+            _tries = err ? _tries : 0;
         }
-        missing[pictureId] = isAnswer ? Errors.ErrorKind.NONE : err.kind;
-        if (!err) {
-            delete missing[pictureId];
-            _cameOne = true;
-            _tries = 0;
-        }
-        _missing = missing;
+        pictures[pictureId] = err ? (isAnswer ? Errors.ErrorKind.NONE : err.kind) : _here;
+        _pictures = pictures;
     }
 
     color: Kirigami.Theme.backgroundColor
@@ -135,8 +143,10 @@ Rectangle {
             Layout.fillWidth: true
             visible: page._problem !== Errors.ErrorKind.NONE
             kind: KanteCallout.Kind.Danger
-            text: Errors.isOutage(page._problem) ? errorTexts.sentence(Errors.ErrorKind.UNREACHABLE)
-                                                 : errorTexts.text(page._problem)
+            // It answers, but wrongly.
+            text: page._problem === Errors.ErrorKind.SERVER ? i18n("The photos come back by themselves.")
+                : page._problem === Errors.ErrorKind.UNREACHABLE ? errorTexts.sentence(page._problem)
+                : errorTexts.text(page._problem)
             Accessible.role: Accessible.AlertMessage
             Accessible.name: text
         }
@@ -176,7 +186,14 @@ Rectangle {
                         tile.forceActiveFocus(Qt.TabFocusReason);
                     }
                 }
-                Component.onCompleted: page.feed.askAbout(modelData)
+                Component.onCompleted: {
+                    page._seen = page._seen.concat([modelData]);
+                    page.feed.askAbout(modelData);
+                }
+                Component.onDestruction: {
+                    const id = modelData;
+                    page._seen = page._seen.filter(function(other) { return other !== id; });
+                }
 
                 // Never seen: it says when, where and who.
                 PhotoCaption {

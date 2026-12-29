@@ -150,6 +150,20 @@ TestCase {
         compare(s.settings.serverUrl, server);
     }
 
+    // Back and on with the same address: still the photos of the widget.
+    function test_sharedBackAndOn() {
+        const s = atStart(widgets);
+        findChild(s.view, "share").clicked();
+        tryCompare(s.view, "step", SetupView.Step.KEY);
+        s.view.back();
+        s.view.next();
+        tryCompare(s.view, "step", SetupView.Step.KEY);
+        findChild(s.view, "key").text = "key";
+        s.view.next();
+        tryCompare(s.view, "step", SetupView.Step.PHOTOS);
+        compare(s.settings.personId, "p1");
+    }
+
     // Another server typed instead: its photos are chosen anew.
     function test_sharedThenOther() {
         const s = atStart(widgets);

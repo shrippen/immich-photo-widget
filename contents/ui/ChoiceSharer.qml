@@ -14,11 +14,17 @@ QtObject {
     property bool isRemoved: false
     onIsRemovedChanged: {
         if (isRemoved) {
+            _changed = Choices.changedAt(widgetId);
             Choices.forget(widgetId);
-        } else {
-            _later.restart();
+            return;
         }
+        // Plasma's "Undo": as it was, also in age.
+        if (_changed > 0) {
+            Choices.save(widgetId, Choices.choiceOf(settings), _changed);
+        }
+        _later.restart();
     }
+    property real _changed: 0
 
     // Plasma writes the settings one by one, and the database holds up a frame.
     property int delay: 1000

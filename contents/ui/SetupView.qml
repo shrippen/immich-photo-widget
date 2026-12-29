@@ -160,11 +160,13 @@ Rectangle {
     function _findServer() {
         _address = page.item.address.trim();
         _problem = "";
-        _wanted = null;
         _flow.findServer(_address, function(err, server) {
             if (err) {
                 _problem = errorTexts.refusal(err, _address);
                 return;
+            }
+            if (_wanted && server !== _link.cleanUrl(_wanted.serverUrl)) {
+                _wanted = null;
             }
             _server = server;
             _lookInWallet(server);

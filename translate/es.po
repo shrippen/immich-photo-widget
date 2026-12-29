@@ -369,6 +369,9 @@ msgstr "Número de fotos"
 msgid "All photos"
 msgstr "Todas las fotos"
 
+msgid "Switched off, it shows %1."
+msgstr "Desactivado, muestra %1."
+
 msgid "Look for new photos"
 msgstr "Buscar fotos nuevas"
 
