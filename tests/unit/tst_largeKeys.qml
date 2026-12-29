@@ -40,6 +40,16 @@ LargeCase {
         compare(s.closes.count, 0);
     }
 
+    // TestCase cannot hold a key down: tests/test_held_keys.py does, where PySide6 is there.
+    function test_heldKeysAreRepeats() {
+        const hide = findChild(openLarge(listed(["one", "two"])), "hide");
+        for (const key of [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter]) {
+            verify(hide.isRepeat({ key: key, isAutoRepeat: true }), key);
+            verify(!hide.isRepeat({ key: key, isAutoRepeat: false }), key);
+        }
+        verify(!hide.isRepeat({ key: Qt.Key_Right, isAutoRepeat: true }));
+    }
+
     // With Ctrl they belong to others, e.g. a shortcut of the desktop.
     function test_modifiedKeys() {
         const s = listed(["one", "two"]);
@@ -61,7 +71,7 @@ LargeCase {
             reached.push(item.objectName || item.Accessible.name);
             verify(item.Accessible.name !== "");
         }
-        for (const name of ["back", "pause", "next", "favorite", "close", "Photo 1 of 3", "Photo 3 of 3"]) {
+        for (const name of ["back", "pause", "next", "favorite", "hide", "close", "Photo 1 of 3", "Photo 3 of 3"]) {
             verify(reached.includes(name), name + " not in " + reached.join());
         }
         verify(!reached.includes("large"));

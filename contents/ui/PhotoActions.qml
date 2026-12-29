@@ -18,7 +18,7 @@ QtObject {
     // SlideshowView or DailyPhotoView
     property var view: null
 
-    enum Notice { HIDDEN, NOT_ALLOWED, NOT_OWN, FAILED }
+    enum Notice { HIDDEN, SHOWN, NOT_ALLOWED, NOT_OWN, FAILED }
 
     // Something to tell for a moment.
     signal noticed(int notice)
@@ -126,5 +126,6 @@ QtObject {
 
     function showHidden() {
         settings.hiddenPhotos = [];
+        noticed(PhotoActions.Notice.SHOWN);
     }
 }

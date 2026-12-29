@@ -405,6 +405,12 @@ msgstr "Valitse kuvat…"
 msgid "That did not work. Please try again later."
 msgstr "Se ei onnistunut. Yritä myöhemmin uudelleen."
 
+msgid "This photo is no longer shown. Right-click the widget to show hidden photos again."
+msgstr "Tätä kuvaa ei enää näytetä. Voit näyttää piilotetut kuvat uudelleen napsauttamalla widgetiä hiiren oikealla painikkeella."
+
+msgid "Hidden photos are shown again."
+msgstr "Piilotetut kuvat näytetään taas."
+
 msgid "This photo is no longer shown."
 msgstr "Tätä kuvaa ei enää näytetä."
 
@@ -515,8 +521,11 @@ msgstr "Tässä osoitteessa ei vastaa kuvapalvelinta. Tarkista osoite."
 msgid "No photo server answers at this address. Please check it or leave out http://."
 msgstr "Tässä osoitteessa ei vastaa mikään kuvapalvelin. Tarkista osoite tai jätä http:// pois."
 
-msgid "Make a key in Immich and paste it here."
-msgstr "Luo avain Immichissä ja liitä se tähän."
+msgid "Enter your key."
+msgstr "Anna avaimesi."
+
+msgid "No key yet? Make one in Immich:"
+msgstr "Eikö avainta vielä ole? Luo se Immichissä:"
 
 msgid "Paste the key here"
 msgstr "Liitä avain tähän"

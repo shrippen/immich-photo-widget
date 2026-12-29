@@ -33,13 +33,22 @@ Item {
             return i18n("Only your own photos can be favorites.");
         case PhotoActions.Notice.FAILED:
             return i18n("That did not work. Please try again later.");
+        case PhotoActions.Notice.SHOWN:
+            return i18n("Hidden photos are shown again.");
         default:
             return i18n("This photo is no longer shown.");
         }
     }
 
+    // With the way back once the note is gone, where the callout has room for it.
+    readonly property string _longText: offersUndo
+        ? i18n("This photo is no longer shown. Right-click the widget to show hidden photos again.") : _text
+    readonly property string _calloutText: longGauge.implicitHeight <= roomHeight ? _longText : _text
+
     // Which form it takes hangs on sizes that the form does not change, else it would flip for
-    // ever: the two gauges, wordButton and iconButton, never what is on screen.
+    // ever: the gauges, wordButton and iconButton, never what is on screen.
+    readonly property bool _isInfo: [PhotoActions.Notice.HIDDEN, PhotoActions.Notice.SHOWN,
+                                     PhotoActions.Notice.NOT_OWN].includes(_notice)
     readonly property bool _wantsButton: offersUndo || _notice === PhotoActions.Notice.NOT_ALLOWED
     // Kante's callout needs this much width, and the height its text and button take there.
     // What a callout takes beside its button: margins and sign.
@@ -111,11 +120,10 @@ Item {
     component Shown: KanteCallout {
         width: note._calloutWidth
         height: implicitHeight
-        kind: note._notice === PhotoActions.Notice.HIDDEN || note._notice === PhotoActions.Notice.NOT_OWN
-              ? KanteCallout.Kind.Info : KanteCallout.Kind.Warn
-        text: note._text
+        kind: note._isInfo ? KanteCallout.Kind.Info : KanteCallout.Kind.Warn
+        text: note._calloutText
         Accessible.role: Accessible.AlertMessage
-        Accessible.name: note._text
+        Accessible.name: text
     }
 
     // Two callouts, as one may not lose its button: hidden while the callout is, the callout would
@@ -150,12 +158,20 @@ Item {
         id: bareGauge
     }
 
-    Gauge {
-        id: fullGauge
+    component ButtonGauge: Gauge {
         Item {
             implicitWidth: wordButton.implicitWidth
             implicitHeight: wordButton.implicitHeight
         }
+    }
+
+    ButtonGauge {
+        id: fullGauge
+    }
+
+    ButtonGauge {
+        id: longGauge
+        text: note._longText
     }
 
     // What the text and the button would need, to choose how they lie.

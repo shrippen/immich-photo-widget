@@ -408,6 +408,12 @@ msgstr "Вибрати фото…"
 msgid "That did not work. Please try again later."
 msgstr "Не вийшло. Спробуйте пізніше."
 
+msgid "This photo is no longer shown. Right-click the widget to show hidden photos again."
+msgstr "Це фото більше не показується. Клацніть віджет правою кнопкою, щоб знову показати приховані фото."
+
+msgid "Hidden photos are shown again."
+msgstr "Приховані фото знову показуються."
+
 msgid "This photo is no longer shown."
 msgstr "Це фото більше не показується."
 
@@ -519,8 +525,11 @@ msgstr "За цією адресою не відповідає жоден фот
 msgid "No photo server answers at this address. Please check it or leave out http://."
 msgstr "За цією адресою не відповідає жоден фотосервер. Перевірте адресу або приберіть http://."
 
-msgid "Make a key in Immich and paste it here."
-msgstr "Створіть ключ в Immich і вставте його сюди."
+msgid "Enter your key."
+msgstr "Введіть свій ключ."
+
+msgid "No key yet? Make one in Immich:"
+msgstr "Ще немає ключа? Створіть його в Immich:"
 
 msgid "Paste the key here"
 msgstr "Вставте ключ сюди"

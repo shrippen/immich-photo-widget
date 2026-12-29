@@ -26,7 +26,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `renate/shot-010` bis `013`; `nachpruefung/shot-002` bis `009` (drei Fotos unter einem Menü)
 - **Nachgeprüft:** ja
 - **Einordnung:** Herz und Ausblenden gelten dem Foto, das beim Klick auf den Eintrag zu sehen ist, nicht dem, auf das man rechts geklickt hat.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #82
 
 ### Q1-02 In der großen Ansicht ist das Ausblenden nicht zu sehen
 - **Art, Stufe:** vorhanden, aber nicht auffindbar; mittel
@@ -35,7 +35,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `renate/shot-019` bis `021`; `nachpruefung/shot-015`, `016`
 - **Nachgeprüft:** ja
 - **Einordnung:** Es geht nur mit der Taste Entf, das steht nirgends auf dem Bildschirm. Bei zwei Hochformaten verweist das Widget fürs Ausblenden gerade auf die große Ansicht.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #83
 
 ### Q1-03 Der Schritt „Schlüssel“ passt nicht, wenn man den Schlüssel schon hat
 - **Art, Stufe:** unverständlich, mittel
@@ -44,7 +44,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `renate/shot-003`, `004`; `nachpruefung/shot-001`
 - **Nachgeprüft:** ja
 - **Einordnung:** Die Anleitung kennt nur den Fall, dass man den Server selbst verwaltet. Hängt an der offenen Frage in #3, wer das Widget einrichtet.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #83
 
 ### Q1-04 „Versteckte Fotos wieder zeigen“ bestätigt nichts
 - **Art, Stufe:** Reibung, mittel
@@ -52,7 +52,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Getan / Gesehen / Erwartet:** Eintrag gewählt; keine Meldung. Erwartet: ein Satz, dass die Fotos wieder da sind.
 - **Beleg:** `renate/shot-016` bis `019`
 - **Nachgeprüft:** am Code: Der Eintrag leert nur die Liste, eine Meldung gibt es dafür nicht.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #83
 
 ### Q1-05 „Rückgängig“ ist nach 8 Sekunden weg, ohne Hinweis auf den späteren Weg
 - **Art, Stufe:** Reibung, niedrig
@@ -60,7 +60,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Getan / Gesehen / Erwartet:** Nach gut 20 Sekunden war die Meldung weg. Erwartet: mehr Zeit oder ein Satz, wo man das Foto wiederfindet.
 - **Beleg:** `renate/shot-013`, `014`
 - **Nachgeprüft:** am Code: 8 Sekunden, länger nur mit der Maus darauf.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #83
 
 ### Q1-06 Kleine Schrift bei Bildunterschrift und Skizze
 - **Art, Stufe:** Reibung, niedrig

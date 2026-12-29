@@ -8,7 +8,7 @@ import "Kante"
 import "KantePlasma"
 import "Addresses.js" as Addresses
 
-/** Step 2: the key, with the way to it in Immich. */
+/** Step 2: the key, and below it how to make one in Immich, for who has none yet. */
 SetupStep {
     id: step
 
@@ -35,7 +35,7 @@ SetupStep {
     // A key is for the address it was typed for, never for another one.
     onServerChanged: field.clear()
 
-    heading: i18n("Make a key in Immich and paste it here.")
+    heading: i18n("Enter your key.")
 
     // A hint, not a message: as a callout it pushes the field out of a small widget.
     PlasmaComponents3.Label {
@@ -56,6 +56,12 @@ SetupStep {
         onAccepted: step.accepted()
         Accessible.name: step.heading
         Accessible.description: step.stepText
+    }
+
+    PlasmaComponents3.Label {
+        Layout.fillWidth: true
+        text: i18n("No key yet? Make one in Immich:")
+        wrapMode: Text.Wrap
     }
 
     KantePlasmaButton {

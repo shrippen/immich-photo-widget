@@ -8,7 +8,7 @@ import "KantePlasma"
 /**
  * Back, pause, next, favorite and "large" on the photo. Seen while the mouse points at the widget,
  * a while after a tap, or while a button has the keyboard focus; unseen it takes no click and no
- * tap. A narrow widget drops "large" first, then favorite, pause and back.
+ * tap. In the large view "hide" stands in for "large". A narrow widget drops "large" first, then favorite, pause and back.
  */
 FocusScope {
     id: bar
@@ -65,8 +65,20 @@ FocusScope {
                 bar.reveal();
             }
         }
-        Keys.onReturnPressed: button.clicked()
-        Keys.onEnterPressed: button.clicked()
+        Keys.onPressed: event => {
+            const isEnter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
+            event.accepted = button.isRepeat(event) || isEnter;
+            if (isEnter && !event.isAutoRepeat) {
+                button.clicked();
+            }
+        }
+        Keys.onReleased: event => event.accepted = button.isRepeat(event)
+
+        // Held down, these would hide or flip one photo after the other. Qt tells a release with
+        // each repeat, too, and takes that of Space for a click.
+        function isRepeat(event) {
+            return event.isAutoRepeat && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key);
+        }
 
         PlasmaComponents3.ToolTip {
             text: button.text
@@ -119,6 +131,15 @@ FocusScope {
             icon.color: bar.actions.isFavorite ? Kirigami.Theme.negativeTextColor
                                                : Kirigami.Theme.disabledTextColor
             onClicked: bar.actions.toggleFavorite()
+        }
+
+        // Only here: the widget has it in its context menu, the large view has none.
+        BarButton {
+            objectName: "hide"
+            visible: !bar.canEnlarge && !bar.actions.isPair && bar.fitting > bar.favoriteRank
+            text: i18n("Don't show this photo again")
+            icon.name: "view-hidden"
+            onClicked: bar.actions.hide()
         }
 
         BarButton {

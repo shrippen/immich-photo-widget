@@ -405,6 +405,12 @@ msgstr "Fotos auswählen…"
 msgid "That did not work. Please try again later."
 msgstr "Das hat nicht geklappt. Bitte versuche es später noch einmal."
 
+msgid "This photo is no longer shown. Right-click the widget to show hidden photos again."
+msgstr "Dieses Foto wird nicht mehr gezeigt. Mit einem Rechtsklick auf das Widget kannst du versteckte Fotos wieder zeigen."
+
+msgid "Hidden photos are shown again."
+msgstr "Versteckte Fotos werden wieder gezeigt."
+
 msgid "This photo is no longer shown."
 msgstr "Dieses Foto wird nicht mehr gezeigt."
 
@@ -515,8 +521,11 @@ msgstr "Unter dieser Adresse antwortet kein Fotoserver. Prüfe sie bitte."
 msgid "No photo server answers at this address. Please check it or leave out http://."
 msgstr "Unter dieser Adresse antwortet kein Fotoserver. Bitte prüfe sie oder lass http:// weg."
 
-msgid "Make a key in Immich and paste it here."
-msgstr "Erstelle in Immich einen Schlüssel und füge ihn hier ein."
+msgid "Enter your key."
+msgstr "Gib deinen Schlüssel ein."
+
+msgid "No key yet? Make one in Immich:"
+msgstr "Noch keinen Schlüssel? So erstellst du einen in Immich:"
 
 msgid "Paste the key here"
 msgstr "Schlüssel hier einfügen"
