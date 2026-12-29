@@ -40,18 +40,14 @@ LargeCase {
         compare(s.closes.count, 0);
     }
 
-    // TestCase cannot hold a key down: the button gets the repeats as Keys would hand them on.
-    function test_heldEnterHidesOne() {
-        const s = listed(["one", "two", "three", "four"]);
-        const hide = findChild(openLarge(s), "hide");
-        hide.forceActiveFocus(Qt.TabFocusReason);
-        keyClick(Qt.Key_Return);
-        for (let i = 0; i < 2; i++) {
-            // Each repeat meets the next photo.
-            wait(300);
-            hide.pressByKey({ isAutoRepeat: true });
+    // TestCase cannot hold a key down: tests/test_held_keys.py does, where PySide6 is there.
+    function test_heldKeysAreRepeats() {
+        const hide = findChild(openLarge(listed(["one", "two"])), "hide");
+        for (const key of [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter]) {
+            verify(hide.isRepeat({ key: key, isAutoRepeat: true }), key);
+            verify(!hide.isRepeat({ key: key, isAutoRepeat: false }), key);
         }
-        compare(s.settings.hiddenPhotos, ["one"]);
+        verify(!hide.isRepeat({ key: Qt.Key_Right, isAutoRepeat: true }));
     }
 
     // With Ctrl they belong to others, e.g. a shortcut of the desktop.

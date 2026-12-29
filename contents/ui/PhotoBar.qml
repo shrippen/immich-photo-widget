@@ -65,14 +65,19 @@ FocusScope {
                 bar.reveal();
             }
         }
-        Keys.onReturnPressed: event => button.pressByKey(event)
-        Keys.onEnterPressed: event => button.pressByKey(event)
-
-        // Enter held down would hide or flip one photo after the other.
-        function pressByKey(event) {
-            if (!event.isAutoRepeat) {
+        Keys.onPressed: event => {
+            const isEnter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
+            event.accepted = button.isRepeat(event) || isEnter;
+            if (isEnter && !event.isAutoRepeat) {
                 button.clicked();
             }
+        }
+        Keys.onReleased: event => event.accepted = button.isRepeat(event)
+
+        // Held down, these would hide or flip one photo after the other. Qt tells a release with
+        // each repeat, too, and takes that of Space for a click.
+        function isRepeat(event) {
+            return event.isAutoRepeat && [Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter].includes(event.key);
         }
 
         PlasmaComponents3.ToolTip {
