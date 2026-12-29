@@ -79,7 +79,7 @@ FocusScope {
 
     Keys.onPressed: function(event) {
         wake();
-        if (chrome.activeFocus) {
+        if (!picture.activeFocus) {
             actions.keysHere();
         }
         // A key held down would hide or flip one photo after the other.
@@ -106,11 +106,12 @@ FocusScope {
         id: watch
         objectName: "keyWatch"
         actions: large.actions
-        area: chrome
+        area: large
         photo: picture
         // H and Del mean the photo that was told.
         turns: KeyWatch.Turns.TOLD
-        spoken: caption.spoken
+        // Without a caption another photo is news, too; the caption itself comes a moment later.
+        spoken: caption.spoken || (large.actions.info ? i18n("Photo") : "")
     }
 
     Timer {
