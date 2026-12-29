@@ -23,6 +23,8 @@ Window {
     readonly property int _patience: 15000
     // Pictures fade in and small ones load after the photo is there.
     readonly property int _settleTime: 3000
+    // Longer than any shot takes, also on a busy computer.
+    readonly property int _barTime: 600000
 
     visible: true
     width: _shot.size[0]
@@ -237,6 +239,12 @@ Window {
         return Array.from(item.children).reduce((found, child) => found || _named(child, name), null);
     }
 
+    // The bars of the widgets that are to show theirs
+    function _bars() {
+        return (_shot.widgets || []).map((widget, i) => widget.bar ? _named(widgets.itemAt(i), "barCard").parent : null)
+            .filter(bar => bar !== null);
+    }
+
     function _save() {
         scene.grabToImage(function(result) {
             console.warn("DEMO_SHOT", _shot.name, result.saveToFile(Plan.plan.folder + "/" + _shot.name + ".png"));
@@ -259,12 +267,9 @@ Window {
             if (studio._isReady()) {
                 stop();
                 // The bar comes only while the mouse points at the widget.
-                studio._shot.widgets?.forEach(function(widget, i) {
-                    if (widget.bar) {
-                        const bar = studio._named(widgets.itemAt(i), "barCard").parent;
-                        bar.revealTime = studio._patience;
-                        bar.reveal();
-                    }
+                studio._bars().forEach(function(bar) {
+                    bar.revealTime = studio._barTime;
+                    bar.reveal();
                 });
                 settling.restart();
             } else if (studio._waited > studio._patience) {
@@ -278,7 +283,14 @@ Window {
     Timer {
         id: settling
         interval: studio._settleTime
-        onTriggered: studio._save()
+        onTriggered: {
+            // On a busy computer the bar fades in late.
+            if (studio._bars().some(bar => bar.opacity < 1)) {
+                restart();
+                return;
+            }
+            studio._save();
+        }
     }
 
     Component.onCompleted: _start()

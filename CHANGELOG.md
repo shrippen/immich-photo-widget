@@ -14,7 +14,7 @@ Your photos can be the wallpaper now, several sources mix, and photos stay when 
 - **On this day:** photos of this day in earlier years, with "6 years ago" on the photo.
 - **Themes:** beach, snow, mountains, animals or a word of your own, found by Immich's search.
 - **Period and season:** only the last twelve months or five years, or only photos that fit the time of year.
-- **New in a shared album:** photos others added in the last week come in between, with a "New" sticker.
+- **New in a shared album:** photos that reached the server in the last week come in between, with a "New" sticker.
 - **Without a connection:** some of the photos shown lately stay on your computer and are shown while the server is away, after a restart, too.
 - **Two upright photos side by side** on a wide widget.
 - **Hidden photos** have their own window in the right-click menu: see them and bring single ones back.
@@ -49,7 +49,7 @@ Deine Fotos können jetzt der Hintergrund sein, mehrere Quellen lassen sich misc
 - **Heute vor Jahren:** Fotos dieses Tages aus früheren Jahren, mit „Vor 6 Jahren“ auf dem Foto.
 - **Themen:** Strand, Schnee, Berge, Tiere oder ein eigenes Wort, gefunden mit der Suche von Immich.
 - **Zeitraum und Jahreszeit:** nur die letzten zwölf Monate oder fünf Jahre, oder nur Fotos, die zur Jahreszeit passen.
-- **Neu im geteilten Album:** Was andere in der letzten Woche dazugelegt haben, kommt zwischendurch, mit dem Aufkleber „Neu“.
+- **Neu im geteilten Album:** Fotos, die in der letzten Woche auf den Server kamen, erscheinen zwischendurch, mit dem Aufkleber „Neu“.
 - **Ohne Verbindung:** Einige der zuletzt gezeigten Fotos bleiben auf deinem Rechner und erscheinen, solange der Server weg ist, auch nach einem Neustart.
 - **Zwei Hochformate nebeneinander** in einem breiten Widget.
 - **Versteckte Fotos** haben ein eigenes Fenster im Rechtsklick-Menü: ansehen und einzelne zurückholen.
