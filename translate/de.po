@@ -406,7 +406,7 @@ msgid "That did not work. Please try again later."
 msgstr "Das hat nicht geklappt. Bitte versuche es später noch einmal."
 
 msgid "This photo is no longer shown. Right-click the widget to show hidden photos again."
-msgstr "Dieses Foto wird nicht mehr gezeigt. Ein Rechtsklick auf das Widget holt versteckte Fotos zurück."
+msgstr "Dieses Foto wird nicht mehr gezeigt. Mit einem Rechtsklick auf das Widget kannst du versteckte Fotos wieder zeigen."
 
 msgid "Hidden photos are shown again."
 msgstr "Versteckte Fotos werden wieder gezeigt."

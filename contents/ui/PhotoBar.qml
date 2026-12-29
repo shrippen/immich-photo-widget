@@ -65,8 +65,15 @@ FocusScope {
                 bar.reveal();
             }
         }
-        Keys.onReturnPressed: button.clicked()
-        Keys.onEnterPressed: button.clicked()
+        Keys.onReturnPressed: event => button.pressByKey(event)
+        Keys.onEnterPressed: event => button.pressByKey(event)
+
+        // Enter held down would hide or flip one photo after the other.
+        function pressByKey(event) {
+            if (!event.isAutoRepeat) {
+                button.clicked();
+            }
+        }
 
         PlasmaComponents3.ToolTip {
             text: button.text
