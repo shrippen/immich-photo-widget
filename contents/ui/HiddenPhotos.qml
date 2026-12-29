@@ -4,12 +4,15 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 import "Kante"
+import "ErrorKinds.js" as Errors
 
 /**
- * The photos hidden here, as they were when it opened. A tick brings one back at once, taken away
+ * The photos hidden here since it opened, and before. A tick brings one back at once, taken away
  * it is hidden again.
  *
- *   settings.hiddenPhotos ─(once)─► tiles ─tick─► PhotoActions.reveal() / conceal()
+ *   settings.hiddenPhotos ─► tiles ─tick─► PhotoActions.reveal() / conceal()
+ *
+ * Pictures that did not come are asked for again: now and then, and once the server is back.
  */
 Rectangle {
     id: page
@@ -19,8 +22,21 @@ Rectangle {
 
     // The last hidden one first
     property var _ids: []
+    readonly property var _hiddenNow: Array.from(actions.settings.hiddenPhotos)
+    on_HiddenNowChanged: _addNew()
+
+    // How long until pictures that did not come are asked for again.
+    property int askEvery: 10000
+    // Photos without a picture for now: { id: true }
+    property var _missing: ({})
+    // Why, while none comes at all; see ErrorKinds.
+    property string _problem: Errors.ErrorKind.NONE
+    property bool _cameOne: false
+    readonly property Lifetime _life: Lifetime {}
 
     signal closeRequested()
+    // Tiles without picture or words ask once more.
+    signal askAgain()
 
     // The keys start at the first photo.
     function start() {
@@ -31,16 +47,69 @@ Rectangle {
         return !actions.settings.hiddenPhotos.includes(id);
     }
 
+    // One brought back keeps its tile, so a slip can be taken back.
+    function _addNew() {
+        const added = _hiddenNow.filter(function(id) { return !page._ids.includes(id); });
+        if (added.length > 0) {
+            _ids = added.reverse().concat(_ids);
+        }
+    }
+
+    function _pictureEnded(pictureId, err) {
+        const missing = Object.assign({}, _missing);
+        delete missing[pictureId];
+        // One that no longer exists will not come.
+        if (err && err.kind !== Errors.ErrorKind.GONE) {
+            missing[pictureId] = true;
+        }
+        _missing = missing;
+        if (!err) {
+            _cameOne = true;
+            _problem = Errors.ErrorKind.NONE;
+        } else if (!_cameOne && err.kind !== Errors.ErrorKind.GONE) {
+            _problem = err.kind;
+        }
+    }
+
+    function _retry() {
+        _cameOne = false;
+        askAgain();
+    }
+
     color: Kirigami.Theme.backgroundColor
-    Component.onCompleted: _ids = Array.from(actions.settings.hiddenPhotos).reverse()
+    Component.onCompleted: _addNew()
 
     Keys.onEscapePressed: closeRequested()
 
     ThumbnailQueue {
         id: thumbnails
         load: function(pictureId, callback) {
-            page.feed.loadSmall(pictureId, callback);
+            page.feed.loadSmall(pictureId, page._life.bind(function(err, uri) {
+                page._pictureEnded(pictureId, err);
+                callback(err, uri);
+            }));
         }
+    }
+
+    Timer {
+        interval: page.askEvery
+        repeat: true
+        running: Object.keys(page._missing).length > 0
+        onTriggered: page._retry()
+    }
+
+    Connections {
+        target: page.feed
+        function onPhotoDue() {
+            page._retry();
+        }
+        function onRefreshed() {
+            page._retry();
+        }
+    }
+
+    ErrorTexts {
+        id: errorTexts
     }
 
     ColumnLayout {
@@ -52,6 +121,17 @@ Rectangle {
             Layout.fillWidth: true
             text: i18n("Tick the photos you want to see again.")
             wrapMode: Text.Wrap
+        }
+
+        KanteCallout {
+            objectName: "problem"
+            Layout.fillWidth: true
+            visible: page._problem !== Errors.ErrorKind.NONE
+            kind: KanteCallout.Kind.Danger
+            text: Errors.isOutage(page._problem) ? errorTexts.sentence(Errors.ErrorKind.UNREACHABLE)
+                                                 : errorTexts.text(page._problem)
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: text
         }
 
         GridView {
@@ -114,6 +194,16 @@ Rectangle {
                     pictureId: cell.modelData
                     pictures: thumbnails
                     isChosen: page._isShown(cell.modelData)
+
+                    Connections {
+                        target: page
+                        function onAskAgain() {
+                            page.feed.askAbout(cell.modelData);
+                            if (tile._uri === "") {
+                                tile.showPicture();
+                            }
+                        }
+                    }
 
                     onClicked: {
                         grid.currentIndex = cell.index;
