@@ -127,7 +127,10 @@ SettingsPage {
             }
             _check = _checkOf(err.kind);
             if (_check === ConnectionCard.Check.REFUSED) {
-                _refusal = errorTexts.refusal(err);
+                // Nothing was typed yet that could be copied again.
+                _refusal = err.kind === Errors.ErrorKind.KEY
+                    ? i18n("The photo server no longer accepts the saved key. Please enter a new one.")
+                    : errorTexts.refusal(err);
             }
         });
     }

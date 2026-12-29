@@ -160,6 +160,7 @@ TestCase {
     // The old key is refused and still in the wallet; the wallet is looked into every second.
     function refusedFirst(settings, query = "") {
         const w = connected(Object.assign({ refreshInterval: 1 }, settings), query);
+        w.view._photos.lookTime = 1000;
         renew("key", query ? "&" + query : "");
         w.photos.next();
         tryVerify(function() { return w.said.includes(refused); }, 4000);

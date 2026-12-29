@@ -54,6 +54,15 @@ msgstr[2] "%1 елементів"
 msgid "Connect to your photo server first: choose “%1” on the left."
 msgstr "Спочатку з’єднайтеся зі своїм фотосервером: виберіть ліворуч «%1»."
 
+msgid "The photo server no longer accepts the saved key. Please enter a new one."
+msgstr "Фотосервер більше не приймає збережений ключ. Введіть новий."
+
+msgid "The photo server no longer accepts the saved key. Please enter a new one: choose “%1” on the left."
+msgstr "Фотосервер більше не приймає збережений ключ. Введіть новий: виберіть ліворуч «%1»."
+
+msgid "Enter a new key"
+msgstr "Ввести новий ключ"
+
 msgid "There are no albums here yet."
 msgstr "Тут ще немає альбомів."
 

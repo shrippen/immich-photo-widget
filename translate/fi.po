@@ -52,6 +52,15 @@ msgstr[1] "%1 kohdetta"
 msgid "Connect to your photo server first: choose “%1” on the left."
 msgstr "Yhdistä ensin kuvapalvelimeesi: valitse vasemmalta ”%1”."
 
+msgid "The photo server no longer accepts the saved key. Please enter a new one."
+msgstr "Kuvapalvelin ei enää hyväksy tallennettua avainta. Anna uusi avain."
+
+msgid "The photo server no longer accepts the saved key. Please enter a new one: choose “%1” on the left."
+msgstr "Kuvapalvelin ei enää hyväksy tallennettua avainta. Anna uusi avain: valitse vasemmalta ”%1”."
+
+msgid "Enter a new key"
+msgstr "Anna uusi avain"
+
 msgid "There are no albums here yet."
 msgstr "Täällä ei ole vielä albumeja."
 

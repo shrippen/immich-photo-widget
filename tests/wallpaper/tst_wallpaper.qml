@@ -197,6 +197,29 @@ TestCase {
         compare(notice(w), "");
     }
 
+    // Renewed only after the wallpaper had said it is refused (QA round 2, Q2-04).
+    function test_renewedLater_data() {
+        return [{ tag: "by itself", lookTime: 300, isAsked: false },
+                { tag: "next photo", lookTime: 600000, isAsked: true }];
+    }
+
+    function test_renewedLater(data) {
+        const w = connected({ refreshInterval: 1 });
+        tryVerify(function() { return shows(w); });
+        w.view._photos.lookTime = data.lookTime;
+        change("fail=401");
+        tryVerify(function() { return notice(w) === "Please connect again in the settings."; }, 4000);
+        w.settings.refreshInterval = 3600;
+
+        change("");
+        DBus.SessionBus.entries[Object.keys(DBus.SessionBus.entries)[0]] = "key-read-only";
+        if (data.isAsked) {
+            action(w, "Next photo").trigger();
+        }
+        tryVerify(function() { return notice(w) === ""; }, 4000);
+        compare(String(w.view._photos.actions.feed.apiKey), "key-read-only");
+    }
+
     // The same refused key: asked once more, then no more, also after the next try at 7 s.
     function test_wrongKeyAsksOnce() {
         store(server, "old");

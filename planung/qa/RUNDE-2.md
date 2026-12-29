@@ -65,7 +65,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `theo/shot-063` bis `074`; `nachpruefung-hintergrund/shot-003` bis `011`
 - **Nachgeprüft:** ja: weiter nach 160 Sekunden, möglich sind bis zu 5 Minuten
 - **Einordnung:** Der Hinweis steht mitten auf dem Hintergrund und lag hier genau hinter dem Widget.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #85
 
 ### Q2-05 „Einstellungen öffnen“ führt nach „Zugang abgelehnt“ nicht zum Schlüssel
 - **Art, Stufe:** greift nicht ineinander, mittel
@@ -74,7 +74,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `theo/shot-064` bis `067`
 - **Nachgeprüft:** ja
 - **Einordnung:** Ob Plasma eine bestimmte Seite öffnen lässt, ist nicht geprüft; sonst hilft auf „Fotos“ ein Knopf dorthin.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #85
 
 ### Q2-06 Neues im gemeinsamen Album ist nicht zu finden
 - **Art, Stufe:** vorhanden, aber nicht auffindbar; mittel

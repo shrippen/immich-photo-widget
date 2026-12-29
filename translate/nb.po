@@ -52,6 +52,15 @@ msgstr[1] "%1 elementer"
 msgid "Connect to your photo server first: choose “%1” on the left."
 msgstr "Koble først til bildeserveren din: velg «%1» til venstre."
 
+msgid "The photo server no longer accepts the saved key. Please enter a new one."
+msgstr "Bildeserveren godtar ikke lenger den lagrede nøkkelen. Skriv inn en ny."
+
+msgid "The photo server no longer accepts the saved key. Please enter a new one: choose “%1” on the left."
+msgstr "Bildeserveren godtar ikke lenger den lagrede nøkkelen. Skriv inn en ny: Velg «%1» til venstre."
+
+msgid "Enter a new key"
+msgstr "Skriv inn en ny nøkkel"
+
 msgid "There are no albums here yet."
 msgstr "Det er ingen album her ennå."
 
