@@ -75,6 +75,13 @@ PlasmoidItem {
 
     Plasmoid.contextualActions: photoMenu.entries
 
+    Connections {
+        target: Plasmoid
+        function onContextualActionsAboutToShow() {
+            photoMenu.aim.open();
+        }
+    }
+
     LargeWindow {
         id: largeWindow
         actions: photoActions
@@ -114,7 +121,7 @@ PlasmoidItem {
             feed: photoState.feed
             settings: root.config
             widgetId: String(Plasmoid.id)
-            isResting: restWatch.isResting
+            isResting: restWatch.isResting || photoMenu.aim.isHolding
             isEnlarged: largeWindow.visible
             isAreaSeen: !root.isInPanel || root.expanded
         }

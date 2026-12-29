@@ -8,6 +8,9 @@ QtObject {
     property int status: 0
     property string icon: ""
 
+    // Told by Plasma just before the context menu opens.
+    signal contextualActionsAboutToShow()
+
     // How often the settings were asked for.
     property int configured: 0
 

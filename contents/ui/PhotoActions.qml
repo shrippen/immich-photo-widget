@@ -76,8 +76,9 @@ QtObject {
         largeRequested(id || photoId);
     }
 
-    function toggleFavorite() {
-        feed.toggleFavorite(photoId, function(err) {
+    // id: without it the first on screen
+    function toggleFavorite(id) {
+        feed.toggleFavorite(id || photoId, function(err) {
             if (err) {
                 actions.noticed(actions._refusal(err.kind));
             }

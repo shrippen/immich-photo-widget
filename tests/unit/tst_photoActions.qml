@@ -340,6 +340,55 @@ TestCase {
         compare(entries(menu), ["Show hidden photos again", "Choose photos…"]);
     }
 
+    function trigger(menu, text) {
+        Array.from(menu.entries).find(function(a) { return a.text === text; }).trigger();
+    }
+
+    // The slideshow went on under the open menu (QA round 1, Q1-01).
+    function test_menuMeansItsPhoto() {
+        const s = connectTo("v4", { photoCount: 5 });
+        const menu = createTemporaryObject(menus, test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        menu.aim.open();
+        s.view.advance();
+        tryCompare(s.view, "shownId", "other-album");
+
+        trigger(menu, "Add to favorites");
+        tryVerify(function() { return s.feed.isFavorite("own"); });
+        verify(!s.feed.isFavorite("other-album"));
+        tryVerify(function() { return serverMark("v4", "own"); });
+    }
+
+    function test_menuHidesItsPhoto() {
+        const s = connectTo("v4");
+        const menu = createTemporaryObject(menus, test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        menu.aim.open();
+        s.view.advance();
+        tryCompare(s.view, "shownId", "other-album");
+
+        trigger(menu, "Don't show this photo again");
+        compare(s.settings.hiddenPhotos, ["own"]);
+        compare(s.view.shownId, "other-album");
+    }
+
+    // The photo stays while the menu is read, but not for good: Plasma does not tell when a menu closes.
+    function test_menuHoldsThePhoto() {
+        const s = connectTo("v4");
+        const menu = createTemporaryObject(menus, test, { actions: s.actions });
+        tryCompare(s.view, "shownId", "own");
+        verify(!menu.aim.isHolding);
+
+        menu.aim.open();
+        verify(menu.aim.isHolding);
+        trigger(menu, "Pause");
+        verify(!menu.aim.isHolding);
+
+        menu.aim.holdTime = 50;
+        menu.aim.open();
+        tryCompare(menu.aim, "isHolding", false);
+    }
+
     function test_menuFavorite() {
         const s = connectTo("v4", { kind: "favorites" });
         const menu = createTemporaryObject(menus, test, { actions: s.actions });

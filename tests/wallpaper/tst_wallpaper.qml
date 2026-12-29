@@ -15,6 +15,10 @@ TestCase {
     visible: true
 
     readonly property string server: "http://127.0.0.1:18283/v4"
+    // The desktop's, as Plasma puts the wallpaper into its item.
+    readonly property QtObject plasmoid: QtObject {
+        signal contextualActionsAboutToShow()
+    }
 
     Component {
         id: configs
@@ -119,6 +123,20 @@ TestCase {
         verify(action(w, "Next photo").visible);
         verify(!action(w, "Show hidden photos again").visible);
         verify(!action(w, "Check again").visible);
+    }
+
+    // The photo turned under the open menu.
+    function test_menuMeansItsPhoto() {
+        const w = connected();
+        tryVerify(function() { return shows(w); });
+        const actions = w.view._actions, first = actions.photoId;
+        plasmoid.contextualActionsAboutToShow();
+        verify(w.view._photos.aim.isHolding);
+        actions.next();
+        tryVerify(function() { return actions.photoId !== first; });
+        action(w, "Don't show this photo again").trigger();
+        compare(w.settings.hiddenPhotos, [first]);
+        verify(!w.view._photos.aim.isHolding);
     }
 
     // A calm sentence, and nothing asked of the wallet.

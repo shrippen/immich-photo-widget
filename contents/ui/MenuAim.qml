@@ -1,0 +1,47 @@
+import QtQuick
+
+/**
+ * The photo a context menu is about: the one on screen when it opened. The slideshow may go on under
+ * an open menu, and the entries must not reach another one.
+ *
+ *   about to show ─► open() ─► the photo is kept, and the slideshow holds
+ *   entry chosen ──► act() ──► done with that photo, the slideshow goes on
+ */
+QtObject {
+    id: aim
+
+    // PhotoActions
+    required property var actions
+
+    // Plasma does not tell when a menu closes unused, so the slideshow goes on after this long.
+    property int holdTime: 30000
+    readonly property bool isHolding: _hold.running
+
+    readonly property string photoId: _isAimed ? _photoId : actions?.photoId ?? ""
+    // The photo beside it, "" while one is seen.
+    readonly property string partnerId: _isAimed ? _partnerId : actions?.partnerId ?? ""
+    readonly property bool isPair: partnerId !== ""
+    readonly property bool isFavorite: actions?.feed.isFavorite(photoId) ?? false
+
+    property bool _isAimed: false
+    property string _photoId: ""
+    property string _partnerId: ""
+
+    readonly property Timer _hold: Timer {
+        interval: aim.holdTime
+    }
+
+    function open() {
+        _photoId = actions.photoId;
+        _partnerId = actions.partnerId;
+        _isAimed = true;
+        _hold.restart();
+    }
+
+    // Does what an entry says: what(photoId, partnerId). First that, then the turn that came due.
+    function act(what) {
+        what(photoId, partnerId);
+        _isAimed = false;
+        _hold.stop();
+    }
+}

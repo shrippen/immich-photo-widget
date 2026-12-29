@@ -19,6 +19,10 @@ Item {
     required property var settings
     required property string widgetId
 
+    // The photos the open context menu is about.
+    readonly property MenuAim aim: MenuAim {
+        actions: photos.actions
+    }
     readonly property PhotoActions actions: PhotoActions {
         feed: photoState.feed
         settings: photos.settings
@@ -191,7 +195,7 @@ Item {
         feed: photoState.feed
         settings: photos.settings
         widgetId: photos.widgetId
-        isResting: restWatch.isResting
+        isResting: restWatch.isResting || photos.aim.isHolding
     }
 
     // Date and place, below each of two photos, which PhotoFader lays out so.

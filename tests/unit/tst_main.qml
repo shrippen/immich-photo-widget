@@ -72,7 +72,8 @@ TestCase {
             .replace("Plasmoid.icon:", "property string logoUrl:").replace("logo: Plasmoid.icon", "logo: root.logoUrl")
             .replace(/Plasmoid\.contextualActions:[^\n]*\n/, "")
             .replace("PlasmoidItem {", "PlasmoidItem { property alias spiedActions: photoActions; "
-                     + "property alias spiedMenu: photoMenu; property alias spiedLarge: largeWindow");
+                     + "property alias spiedMenu: photoMenu; property alias spiedLarge: largeWindow; "
+                     + "property alias spiedStage: photoStage");
         return createTemporaryQmlObject(code, test, String(Qt.resolvedUrl("../../contents/ui/page.qml")));
     }
 
@@ -126,6 +127,13 @@ TestCase {
         verify(full);
         widget.spiedActions.openSettings();
         compare(Plasmoid.configured, before + 2);
+    }
+
+    function test_openMenuHolds() {
+        const widget = load(PlasmaCore.Types.Planar);
+        verify(!widget.spiedStage.isResting);
+        Plasmoid.contextualActionsAboutToShow();
+        verify(widget.spiedStage.isResting);
     }
 
     // While the widget is set up (again), there is nothing to do with a photo, and the large view
