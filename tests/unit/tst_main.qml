@@ -136,6 +136,15 @@ TestCase {
         verify(widget.spiedStage.isResting);
     }
 
+    // Somebody is at the buttons with the keyboard (QA round 2, Q2-01).
+    function test_keysHold() {
+        const widget = load(PlasmaCore.Types.Planar);
+        widget.spiedActions.keysHere();
+        verify(widget.spiedStage.isResting);
+        widget.spiedActions.keysGone();
+        verify(!widget.spiedStage.isResting);
+    }
+
     // While the widget is set up (again), there is nothing to do with a photo, and the large view
     // of the one before goes.
     function test_setupTakesThePhoto() {

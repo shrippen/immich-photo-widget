@@ -121,7 +121,7 @@ PlasmoidItem {
             feed: photoState.feed
             settings: root.config
             widgetId: String(Plasmoid.id)
-            isResting: restWatch.isResting || photoMenu.aim.isHolding
+            isResting: restWatch.isResting || photoMenu.aim.isHolding || photoActions.isKeyed
             isEnlarged: largeWindow.visible
             isAreaSeen: !root.isInPanel || root.expanded
         }

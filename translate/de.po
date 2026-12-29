@@ -391,7 +391,7 @@ msgid "Pause"
 msgstr "Pause"
 
 msgid "Resume"
-msgstr "Weiter"
+msgstr "Fortsetzen"
 
 msgid "Don't show this photo again"
 msgstr "Dieses Foto nicht mehr zeigen"

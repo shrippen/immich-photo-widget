@@ -79,6 +79,9 @@ FocusScope {
 
     Keys.onPressed: function(event) {
         wake();
+        if (chrome.activeFocus) {
+            actions.keysHere();
+        }
         // A key held down would hide or flip one photo after the other.
         const isRepeat = event.isAutoRepeat && event.key !== Qt.Key_Left && event.key !== Qt.Key_Right;
         const isPlain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
@@ -97,6 +100,17 @@ FocusScope {
                 large.closeRequested();
             }
         }
+    }
+
+    KeyWatch {
+        id: watch
+        objectName: "keyWatch"
+        actions: large.actions
+        area: chrome
+        photo: picture
+        // H and Del mean the photo that was told.
+        turns: KeyWatch.Turns.TOLD
+        spoken: caption.spoken
     }
 
     Timer {
@@ -127,8 +141,11 @@ FocusScope {
 
     // The picture of the widget's view: nothing is loaded twice.
     Image {
+        id: picture
         objectName: "largePhoto"
         anchors.fill: parent
+        // Told when the view opens; its keys go on to the view.
+        focus: true
         source: large.actions.view ? large.actions.view.shownSource : ""
         fillMode: Image.PreserveAspectFit
         cache: false
