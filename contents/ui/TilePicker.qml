@@ -26,6 +26,8 @@ ColumnLayout {
     property string countText
     // Shown when the server has nothing to choose from
     property string emptyText
+    // Something to know about these entries, above the tiles
+    property string note: ""
 
     // Whether this list is on the page at all
     property bool wanted: true
@@ -34,7 +36,8 @@ ColumnLayout {
 
     // fetch(url, callback(error, entries))
     property var fetch
-    // An entry of the server -> { entryId, entryName, count (-1: unknown), pictureId, isUnlisted }
+    // An entry of the server -> { entryId, entryName, count (-1: unknown), pictureId, isUnlisted,
+    // isTogether: an album shared with people }
     // An unlisted one, e.g. a person without a name, is only offered when it is chosen already.
     property var entryOf
     // loadPicture(url, pictureId, callback(error, dataUri))
@@ -48,7 +51,12 @@ ColumnLayout {
     readonly property int searchFrom: 9
     // The grid scrolls by itself from here on; the half row shows that there is more. Low enough
     // to leave room around it, where the wheel scrolls the page.
-    readonly property real shownRows: 1.5
+    readonly property real shownRows: extent === TilePicker.Extent.WHOLE && _all.length <= wholeUpTo ? Infinity : 1.5
+    // WHOLE where the page is so small that two scrolled areas in each other leave no room, as in the
+    // setup. Every tile of the list exists then, so a long one scrolls by itself all the same.
+    enum Extent { SCROLLED, WHOLE }
+    property int extent: TilePicker.Extent.SCROLLED
+    readonly property int wholeUpTo: 60
 
     readonly property int chosenCount: _choice.ids.length
     readonly property var _choice: Choice.read(idText, names)
@@ -181,7 +189,8 @@ ColumnLayout {
             return i18n("No longer there");
         }
         // An album's count has its videos, too, so these are not all photos.
-        return entry.count < 0 ? "" : i18np("1 item", "%1 items", entry.count);
+        const count = entry.count < 0 ? "" : i18np("1 item", "%1 items", entry.count);
+        return entry.isTogether ? i18n("%1 · shared", count) : count;
     }
 
     // Later: address and revision, or ids and names, are set one after the other.
@@ -209,6 +218,16 @@ ColumnLayout {
               : (picker.chosenCount === 1 && picker._choice.names[0]) || picker.countText
         textFormat: Text.PlainText
         elide: Text.ElideRight
+    }
+
+    QQC2.Label {
+        objectName: "listNote"
+        Layout.fillWidth: true
+        Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+        visible: picker._isReady && picker.note !== ""
+        text: picker.note
+        wrapMode: Text.Wrap
+        font: KanteStyle.smallFont
     }
 
     Kirigami.SearchField {
@@ -280,7 +299,8 @@ ColumnLayout {
         font.weight: Font.DemiBold
     }
 
-    QQC2.ScrollView {
+    // No ScrollView: that takes the wheel also where all tiles are on the page, which stood still then.
+    Item {
         id: scroller
 
         // As high as all entries need, up to shownRows; a search does not change it.
@@ -296,6 +316,18 @@ ColumnLayout {
             // Tiles are at least this wide and fill the row.
             readonly property int tileWidth: Kirigami.Units.gridUnit * 8
             readonly property int columns: Math.max(1, Math.floor(width / tileWidth))
+
+            anchors.fill: parent
+            anchors.rightMargin: interactive ? bar.width : 0
+            interactive: scroller.rows > picker.shownRows
+            // Would follow `interactive`, but the arrow keys are the way to all tiles but one.
+            keyNavigationEnabled: true
+            QQC2.ScrollBar.vertical: QQC2.ScrollBar {
+                id: bar
+                parent: scroller
+                anchors { top: parent.top; right: parent.right; bottom: parent.bottom }
+                visible: grid.interactive
+            }
 
             clip: true
             model: picker._shown

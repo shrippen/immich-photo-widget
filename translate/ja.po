@@ -613,8 +613,14 @@ msgstr "写真サーバーは移転しました。次のアドレスを入力し
 msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
 msgstr "写真サーバーは移転しましたが、新しいアドレスはここに表示できません。サーバーを設定した人に聞いてください。"
 
-msgid "Not encrypted, which is common in your own network."
-msgstr "暗号化されていません。自宅のネットワークでは一般的です。"
+msgid "In your own network, without encryption as is usual there."
+msgstr "自宅のネットワーク内です。一般的な暗号化なしの接続です。"
+
+msgid "New photos in a shared album you choose come sooner. For a week they are marked “New”."
+msgstr "選んだ共有アルバムの新しい写真は早めに表示され、1週間「新着」の印が付きます。"
+
+msgid "%1 · shared"
+msgstr "%1 · 共有"
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "ここの写真はすべて非表示にしました。ボタンでもう一度表示できます。"

@@ -567,7 +567,7 @@ TestCase {
         button(page, "Connect").clicked();
         tryCompare(page, "cfg_keyRevision", 1);
         compare(page.cfg_serverUrl, server);
-        verify(says(page, "Not encrypted, which is common in your own network."));
+        verify(says(page, "In your own network, without encryption as is usual there."));
     }
 
     function test_bareAwayAddress() {

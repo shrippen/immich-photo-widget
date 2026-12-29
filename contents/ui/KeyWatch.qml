@@ -24,6 +24,8 @@ Item {
     property string spoken: ""
 
     readonly property Item _focused: Window.activeFocusItem
+    // A button that goes when it is pressed, e.g. "Undo", keeps the focus unseen.
+    readonly property bool _isShown: _focused !== null && _focused.visible
     // The photo and its caption told last
     property string _toldId: ""
     property string _told: ""
@@ -32,9 +34,16 @@ Item {
 
     signal told(string text)
 
+    // Any key of the view: it prolongs the hold.
+    function keyPressed() {
+        if (_isAtButton()) {
+            actions.keysHere();
+        }
+    }
+
     // Asked when the focus moves: bindings would follow only later.
     function _isAtButton() {
-        return _focused !== photo && _isInside();
+        return _focused !== null && _focused.visible && _focused !== photo && _isInside();
     }
 
     function _isInside() {
@@ -70,13 +79,18 @@ Item {
         }
     }
 
-    onSpokenChanged: Qt.callLater(_tellLater)
-    on_FocusedChanged: {
+    function _look() {
         if (_isAtButton()) {
             actions.keysHere();
         } else {
             actions.keysGone();
         }
+    }
+
+    onSpokenChanged: Qt.callLater(_tellLater)
+    on_IsShownChanged: _look()
+    on_FocusedChanged: {
+        _look();
         // The focus itself tells the photo's name.
         if (_focused === photo && spoken !== "") {
             _toldId = actions.photoId;

@@ -366,6 +366,7 @@ TestCase {
     // A mix is shared out without naming a setting which only the widget has.
     function test_mixNamesNoNumber() {
         const p = atChoice();
+        item(p, "recent").clicked();
         item(p, "favorites").clicked();
         tryVerify(function() { return said(item(p, "setupLoader")).includes("equally often"); });
         verify(!said(item(p, "setupLoader")).includes("Number of photos"));
@@ -444,6 +445,8 @@ TestCase {
         tryVerify(function() { return item(p, "address") !== null; });
         const setup = item(p, "setupLoader").item;
         verify(!setup._isBusy);
+        // The stored photos were chosen, not preselected.
+        verify(setup.isAgain);
         wait(500);
         compare(setup._problem, "");
     }

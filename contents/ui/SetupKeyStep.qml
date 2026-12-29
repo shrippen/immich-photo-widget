@@ -37,16 +37,6 @@ SetupStep {
 
     heading: i18n("Enter your key.")
 
-    // A hint, not a message: as a callout it pushes the field out of a small widget.
-    PlasmaComponents3.Label {
-        objectName: "plainNote"
-        Layout.fillWidth: true
-        visible: step.isPlain
-        text: i18n("Not encrypted, which is common in your own network.")
-        wrapMode: Text.Wrap
-        font: KanteStyle.smallFont
-    }
-
     PlasmaExtras.PasswordField {
         id: field
         objectName: "key"
@@ -56,6 +46,17 @@ SetupStep {
         onAccepted: step.accepted()
         Accessible.name: step.heading
         Accessible.description: step.stepText
+    }
+
+    // A hint, not a message: nothing to do about it, so it stands below the field.
+    PlasmaComponents3.Label {
+        objectName: "plainNote"
+        Layout.fillWidth: true
+        visible: step.isPlain
+        text: i18n("In your own network, without encryption as is usual there.")
+        wrapMode: Text.Wrap
+        font: KanteStyle.smallFont
+        color: KanteStyle.mutedTextColor
     }
 
     PlasmaComponents3.Label {

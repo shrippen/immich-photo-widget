@@ -182,7 +182,7 @@ SetupCase {
         verify(item(s, "next").enabled);
         connectElsewhere(s);
         verify(!item(s, "next").enabled);
-        verify(item(s, "chooseNote").visible);
+        compare(waitsFor(s), "Choose at least one album.");
     }
 
     // Back to step 1, another address typed, connected

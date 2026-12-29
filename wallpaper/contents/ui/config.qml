@@ -235,7 +235,8 @@ QQC2.ScrollView {
             objectName: "setupLoader"
             Layout.fillWidth: true
             // So its buttons, and “Cancel” below, show in Plasma's window at its first size.
-            Layout.preferredHeight: page.implicitHeight - (page._canCancel
+            // All of a bigger window: a strip of it left no room for the photos to choose.
+            Layout.preferredHeight: Math.max(page.implicitHeight, page.availableHeight) - (page._canCancel
                                     ? cancelChange.implicitHeight + column.spacing : 0)
             visible: page._isSettingUp
             active: page._isSettingUp || page._isCancelled
@@ -249,6 +250,7 @@ QQC2.ScrollView {
             // the old key must not hold it up.
             onLoaded: {
                 if (page._isChanging) {
+                    item.isAgain = true;
                     item.cancel();
                     item.step = SetupView.Step.ADDRESS;
                 }

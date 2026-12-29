@@ -33,11 +33,124 @@ SetupCase {
         card(s, data.tag).clicked();
         tryCompare(pickers(s.view), "length", data.picker === "" ? 0 : 1);
         compare(pickers(s.view).join(), data.picker);
-        compare(item(s, "chooseNote").visible, data.note !== "");
+        compare(waitsFor(s), data.note);
         compare(item(s, "next").enabled, data.note === "");
-        if (data.note !== "") {
-            compare(item(s, "chooseNote").text, data.note);
+    }
+
+    function test_preset_data() {
+        return [
+            { tag: "another", clicks: ["people"], source: "people" },
+            { tag: "two others", clicks: ["people", "random"], source: "random people" },
+            { tag: "itself first", clicks: ["recent", "random"], source: "recent random" },
+            { tag: "back again", clicks: ["random", "recent"], source: "recent random" },
+            { tag: "chosen before", stored: "favorites", clicks: ["random"], source: "favorites random" }
+        ];
+    }
+
+    // The first pick takes the place of the preselected "Recent" (QA round 2, Q2-02).
+    function test_preset(data) {
+        const s = open({ contentSource: data.stored || "recent" });
+        toPhotos(s);
+        for (const kind of data.clicks) {
+            card(s, kind).clicked();
         }
+        compare(s.view._shown.contentSource, data.source);
+    }
+
+    // The setup once more, e.g. "Change" of the wallpaper: "Recent" was somebody's choice.
+    function test_presetAgain() {
+        const s = open();
+        s.view.isAgain = true;
+        toPhotos(s);
+        card(s, "random").clicked();
+        compare(s.view._shown.contentSource, "recent random");
+    }
+
+    function test_wholeList_data() {
+        return [{ tag: "few", count: 24, isWhole: true }, { tag: "many", count: 200, isWhole: false }];
+    }
+
+    // No list that scrolls inside the step, which scrolls itself (QA round 2, Q2-11).
+    function test_wholeList(data) {
+        change("albums=" + data.count);
+        const s = open();
+        toPhotos(s);
+        card(s, "album").clicked();
+        const grid = function() {
+            return find(s.view, function(i) { return i.cellHeight !== undefined && i.visible && i.count === data.count; });
+        };
+        tryVerify(function() { return grid() !== null; });
+        tryVerify(function() { return (grid().contentHeight <= grid().height + 1) === data.isWhole; });
+    }
+
+    // Tab reaches one tile, the arrow keys the others, also where the list does not scroll.
+    function test_arrowsOnTiles() {
+        change("albums=24");
+        const s = open();
+        toPhotos(s);
+        card(s, "album").clicked();
+        const tile = function(name) {
+            return find(s.view, function(i) { return i.name === name && i.subtitle !== undefined; });
+        };
+        tryVerify(function() { return tile("Album 000") !== null; });
+        tile("Album 000").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Right);
+        tryVerify(function() { return tile("Album 001").activeFocus; });
+        keyClick(Qt.Key_Down);
+        tryVerify(function() { return !tile("Album 001").activeFocus && tile("Album 000").activeFocus === false; });
+        keyClick(Qt.Key_Space);
+        compare(s.view._shown.albumId.length > 0, true);
+    }
+
+    // Over the tiles, too, the wheel turns the page.
+    function test_wheelOverTiles() {
+        change("albums=24");
+        const s = open();
+        toPhotos(s);
+        card(s, "album").clicked();
+        const tile = function() {
+            return find(s.view, function(i) { return i.name === "Album 012" && i.subtitle !== undefined; });
+        };
+        tryVerify(function() { return tile() !== null; });
+        const page = item(s, "view");
+        tryVerify(function() { return page.contentHeight > 1500; });
+        page.contentY = 800;
+        waitForRendering(s.view);
+        mouseWheel(s.view, s.view.width / 2, s.view.height / 2, 0, -120);
+        tryVerify(function() { return page.contentY > 800; }, 1000);
+    }
+
+    function find(item, accepts) {
+        if (accepts(item)) {
+            return item;
+        }
+        for (const child of item.children) {
+            const found = find(child, accepts);
+            if (found) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    function test_shared_data() {
+        return [{ tag: "with people", query: "", isShared: true }, { tag: "not", query: "unshared=1", isShared: false },
+                { tag: "a link alone", query: "linked=1", isShared: false }];
+    }
+
+    // Which album is shared, and what comes of it (QA round 2, Q2-06).
+    function test_shared(data) {
+        change(data.query);
+        const s = open();
+        toPhotos(s);
+        card(s, "album").clicked();
+        const tile = function(name) {
+            return find(s.view, function(i) { return i.name === name && i.subtitle !== undefined; });
+        };
+        tryVerify(function() { return tile("shared") !== null; });
+        compare(tile("shared").subtitle, data.isShared ? "2 items · shared" : "2 items");
+        compare(tile("second").subtitle, "1 item");
+        compare(item(s, "listNote").visible, data.isShared);
     }
 
     function test_themes_data() {
@@ -56,7 +169,7 @@ SetupCase {
             item(s, "themeWord").forceActiveFocus(Qt.TabFocusReason);
             keyClick("o");
         }
-        verify(!item(s, "chooseNote").visible);
+        compare(waitsFor(s), "");
         compare(s.settings.themes, "");
         next(s);
         compare(s.settings.contentSource, "themes");
@@ -68,14 +181,15 @@ SetupCase {
     function test_mix() {
         const s = open();
         toPhotos(s);
+        card(s, "recent").clicked();
         card(s, "album").clicked();
         card(s, "themes").clicked();
         tryCompare(pickers(s.view), "length", 1);
-        compare(item(s, "chooseNote").text, "Choose at least one album.");
+        compare(waitsFor(s), "Choose at least one album.");
         item(s, "snow").clicked();
         verify(!item(s, "next").enabled);
         s.view._choice = Object.assign({}, s.view._choice, { albumId: "shared", albumName: ["shared"] });
-        compare(item(s, "chooseNote").visible, false);
+        compare(waitsFor(s), "");
         next(s);
         compare(s.settings.contentSource, "recent album themes");
     }
@@ -113,7 +227,7 @@ SetupCase {
         changes[data.names] = ["Old"];
         const s = open(changes);
         toPhotos(s);
-        verify(!item(s, "chooseNote").visible);
+        compare(waitsFor(s), "");
         next(s);
         compare(s.settings[data.ids], data.id);
         compare(s.settings[data.names], ["Old"]);
@@ -124,7 +238,6 @@ SetupCase {
         const s = open({ contentSource: "album", albumId: "," });
         toPhotos(s);
         verify(!item(s, "next").enabled);
-        verify(item(s, "chooseNote").visible);
-        compare(item(s, "chooseNote").text, "Choose at least one album.");
+        compare(waitsFor(s), "Choose at least one album.");
     }
 }

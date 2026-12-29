@@ -31,6 +31,9 @@ ColumnLayout {
     enum Unallowed { SHOWN, HIDDEN }
     property int unallowed: SourceChoice.Unallowed.SHOWN
 
+    // How the lists of albums and people scroll
+    property int extent: TilePicker.Extent.SCROLLED
+
     readonly property var _kinds: Source.kinds(values.contentSource)
 
     // The settings that change with a click
@@ -104,6 +107,7 @@ ColumnLayout {
     AlbumPicker {
         link: picking.link
         wanted: picking._listed(Source.Pick.ALBUM) !== ""
+        extent: picking.extent
         serverUrl: picking.serverUrl
         revision: picking.revision
         idText: picking.values.albumId || ""
@@ -123,6 +127,7 @@ ColumnLayout {
     PeoplePicker {
         link: picking.link
         wanted: picking._listed(Source.Pick.PERSON) !== ""
+        extent: picking.extent
         serverUrl: picking.serverUrl
         revision: picking.revision
         idText: picking.values.personId || ""

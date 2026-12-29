@@ -79,9 +79,7 @@ FocusScope {
 
     Keys.onPressed: function(event) {
         wake();
-        if (!picture.activeFocus) {
-            actions.keysHere();
-        }
+        watch.keyPressed();
         // A key held down would hide or flip one photo after the other.
         const isRepeat = event.isAutoRepeat && event.key !== Qt.Key_Left && event.key !== Qt.Key_Right;
         const isPlain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));

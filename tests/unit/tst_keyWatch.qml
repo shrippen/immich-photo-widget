@@ -124,6 +124,22 @@ LargeCase {
         verify(s.actions.isKeyed);
     }
 
+    // "Undo" goes when it was pressed and keeps the focus: nobody is at a button any more.
+    function test_goneButton() {
+        const s = connected();
+        const large = openLarge(s);
+        s.actions.hide();
+        const undo = findChild(large, "noticeButton");
+        tryVerify(function() { return undo.visible; });
+        undo.forceActiveFocus(Qt.TabFocusReason);
+        verify(s.actions.isKeyed);
+        keyClick(Qt.Key_Space);
+        tryVerify(function() { return !undo.visible; });
+        tryVerify(function() { return !s.actions.isKeyed; }, 1000);
+        keyClick(Qt.Key_Right);
+        verify(!s.actions.isKeyed);
+    }
+
     // Without a caption it is at least told that there is another photo.
     function test_turnWithoutCaption() {
         const s = connected();

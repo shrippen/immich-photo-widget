@@ -40,18 +40,25 @@ PhotosCase {
     }
 
     function test_refusedKey_data() {
-        return [{ tag: "button", hasList: true }, { tag: "words alone", hasList: false }];
+        const refused = "no longer accepts the saved key";
+        return [{ tag: "button", key: "typo", hasList: true, says: refused },
+                { tag: "words alone", key: "typo", hasList: false, says: refused },
+                { tag: "no key, button", key: "", hasList: true, says: "No key is stored" },
+                { tag: "no key, words alone", key: "", hasList: false, says: "Connect to your photo server first" }];
     }
 
     // The way to the field for the new key (QA round 2, Q2-05).
     function test_refusedKey(data) {
         const list = data.hasList ? createTemporaryObject(pageLists, test) : null;
-        store("typo");
+        if (data.key !== "") {
+            store(data.key);
+        }
         const page = openPage({ cfg_contentSource: "recent", cfg_serverUrl: server, cfg_keyRevision: 1 });
         const note = card(page, "refused");
         const open = card(page, "newKey");
         verify(!note.visible);
         tryVerify(function() { return note.visible; });
+        verify(note.text.includes(data.says), note.text);
         compare(open.visible, data.hasList);
         compare(note.text.includes("on the left"), !data.hasList);
         if (list) {

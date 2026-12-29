@@ -40,6 +40,10 @@ Rectangle {
     readonly property var _stored: Source.valuesOf(settings)
     property var _choice: ({})
     readonly property var _shown: Object.assign({}, _stored, _choice)
+    // Set up before, only the connection is another one: the stored source was somebody's choice.
+    property bool isAgain: false
+    // The source was picked here. Until then "Recent" is only the preselection.
+    property bool _hasPicked: false
     property string _problem: ""
     readonly property bool _isBusy: _flow.asking !== ConnectFlow.Asking.NOTHING
     // Step 3 could not ask for the key's rights, the server is not there.
@@ -211,6 +215,21 @@ Rectangle {
         _lacking = lacking;
         // The field and its key go with the step.
         step = SetupView.Step.PHOTOS;
+    }
+
+    // The first pick takes the place of the preselection: mostly it has scrolled away by then, and
+    // photos nobody asked for would come along.
+    function _withoutPreset(changes) {
+        if (changes.contentSource === undefined) {
+            return changes;
+        }
+        const isPreset = !isAgain && !_hasPicked && _shown.contentSource === Source.Kind.RECENT;
+        _hasPicked = true;
+        const others = Source.kinds(changes.contentSource).filter(function(kind) {
+            return kind !== Source.Kind.RECENT;
+        });
+        return isPreset && others.length > 0 ? Object.assign({}, changes, { contentSource: others.join(" ") })
+                                             : changes;
     }
 
     // Chosen in the settings meanwhile: that is newer than what was picked here.
@@ -439,8 +458,17 @@ Rectangle {
                     onClicked: setup.back()
                 }
 
-                Item {
+                // Why "Done" is locked
+                PlasmaComponents3.Label {
+                    objectName: "waitsFor"
                     Layout.fillWidth: true
+                    text: page.item && page.item.waitsFor || ""
+                    wrapMode: Text.Wrap
+                    horizontalAlignment: Text.AlignRight
+                    font: KanteStyle.smallFont
+                    Accessible.role: Accessible.AlertMessage
+                    Accessible.name: text
+                    Accessible.ignored: text === ""
                 }
 
                 PlasmaComponents3.BusyIndicator {
@@ -501,7 +529,8 @@ Rectangle {
             limit: setup.limit
             problem: setup._problem
             stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
-            onPicked: function(changes) {
+            onPicked: function(picked) {
+                const changes = setup._withoutPreset(picked);
                 setup._choice = Object.assign({}, setup._choice, changes);
                 if (setup.picks === SetupView.Picks.AT_ONCE) {
                     for (const name in changes) {

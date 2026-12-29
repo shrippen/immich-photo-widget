@@ -108,6 +108,11 @@ TestCase {
         return label.visible ? label.text : "";
     }
 
+    // What stands beside the locked "Done"
+    function waitsFor(s) {
+        return item(s, "waitsFor").text;
+    }
+
     function next(s) {
         const button = item(s, "next");
         tryVerify(function() { return button.enabled; });

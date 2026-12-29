@@ -617,8 +617,14 @@ msgstr "Fotoservern har flyttat. Skriv in den här adressen: %1"
 msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
 msgstr "Fotoservern har flyttat, men den nya adressen kan inte visas här. Fråga den som ställde in den."
 
-msgid "Not encrypted, which is common in your own network."
-msgstr "Inte krypterat, vilket är vanligt i det egna nätverket."
+msgid "In your own network, without encryption as is usual there."
+msgstr "I ditt eget nätverk, utan kryptering som är vanligt där."
+
+msgid "New photos in a shared album you choose come sooner. For a week they are marked “New”."
+msgstr "Nya bilder från ett delat album som du väljer visas tidigare. I en vecka är de märkta ”Nytt”."
+
+msgid "%1 · shared"
+msgstr "%1 · delat"
 
 msgid "You hid every photo here. The button shows them again."
 msgstr "Du har dolt alla foton här. Knappen visar dem igen."

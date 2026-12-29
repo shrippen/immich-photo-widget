@@ -54,7 +54,7 @@ PhotosCase {
 
     function test_load_data() {
         return [
-            { tag: "album", source: "album", rows: 2, first: "second", second: "2 items",
+            { tag: "album", source: "album", rows: 2, first: "second", second: "2 items · shared",
               subtitle: "1 item", pictured: 1 },
             // The fifth has no name, so it is not offered.
             { tag: "person", source: "people", rows: 4, first: "Person 1", subtitle: "", pictured: 0 },
@@ -208,6 +208,15 @@ PhotosCase {
         wait(300);
         compare(tiles(page)[0]._uri, "");
         compare(tiles(page)[0].iconName, "folder-pictures");
+    }
+
+    // A single row does not scroll; the arrow keys go on all the same.
+    function test_arrowsInOneRow() {
+        const page = connected("album");
+        const first = tiles(page)[0];
+        first.forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Right);
+        verify(tiles(page)[1].activeFocus);
     }
 
     function test_tileKeys() {
