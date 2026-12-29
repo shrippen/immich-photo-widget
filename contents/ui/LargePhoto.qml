@@ -54,7 +54,6 @@ FocusScope {
         case Qt.Key_Left:
         case Qt.Key_Right:
             if (actions.canBrowse) {
-                watch.expect();
                 // As in KDE's viewers: right to left, the left arrow leads on.
                 const onward = large.LayoutMirroring.enabled ? Qt.Key_Left : Qt.Key_Right;
                 key === onward ? actions.next() : actions.back();
@@ -80,6 +79,9 @@ FocusScope {
 
     Keys.onPressed: function(event) {
         wake();
+        if (chrome.activeFocus) {
+            actions.keysHere();
+        }
         // A key held down would hide or flip one photo after the other.
         const isRepeat = event.isAutoRepeat && event.key !== Qt.Key_Left && event.key !== Qt.Key_Right;
         const isPlain = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
@@ -106,6 +108,8 @@ FocusScope {
         actions: large.actions
         area: chrome
         photo: picture
+        // H and Del mean the photo that was told.
+        turns: KeyWatch.Turns.TOLD
         spoken: caption.spoken
     }
 

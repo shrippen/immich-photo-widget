@@ -25,24 +25,47 @@ LargeCase {
         verify(!s.actions.isKeyed);
     }
 
+    // The view as the widget has it: held while the keyboard is at a button.
+    function held(s) {
+        s.view.isResting = Qt.binding(function() { return s.actions.isKeyed; });
+    }
+
+    function letTurnComeDue(s) {
+        s.view.intervalSeconds = 1;
+        tryVerify(function() { return s.view._isDue; });
+        s.view.intervalSeconds = 3600;
+    }
+
     // A turn came due meanwhile: "View large" must open on the photo it was pressed for.
     function test_dueTurnDropped() {
         const s = connected();
         const controls = controlsFor(s);
-        s.view.isResting = Qt.binding(function() { return s.actions.isKeyed; });
+        held(s);
         findChild(controls, "large").forceActiveFocus(Qt.TabFocusReason);
         const seen = s.view.shownId;
-        s.view.intervalSeconds = 1;
-        tryVerify(function() { return s.view._isDue; });
-        s.view.intervalSeconds = 3600;
+        letTurnComeDue(s);
 
         // On to the next button: held without a gap.
         s.actions.keysHere();
         compare(s.view._askedId, seen);
 
+        // The large window takes the focus.
+        keyClick(Qt.Key_Return);
         findChild(controls, "photo").forceActiveFocus();
         wait(300);
         compare(s.view.shownId, seen);
+    }
+
+    // Else windows that come and go could put off every turn of a slow slideshow.
+    function test_dueTurnMadeUp() {
+        const s = connected();
+        const controls = controlsFor(s);
+        held(s);
+        findChild(controls, "next").forceActiveFocus(Qt.TabFocusReason);
+        const seen = s.view.shownId;
+        letTurnComeDue(s);
+        findChild(controls, "photo").forceActiveFocus();
+        tryVerify(function() { return s.view.shownId !== seen; });
     }
 
     // The focus stays where somebody left it.
@@ -72,19 +95,38 @@ LargeCase {
         tryCompare(spy, "count", 2);
     }
 
-    // A slideshow merely left with the focus on the photo does not talk.
-    function test_quietByItself() {
+    function test_turns_data() {
+        return [{ tag: "widget", isLarge: false, told: 0 }, { tag: "large", isLarge: true, told: 1 }];
+    }
+
+    // With the focus on the photo the widget does not talk by itself. The large view does: H and Del
+    // mean the photo there.
+    function test_turns(data) {
         const s = connected();
-        const large = openLarge(s);
-        tryVerify(function() { return findChild(large, "largePhoto").Accessible.name !== "Photo"; });
-        const spy = told(large);
+        const view = data.isLarge ? openLarge(s) : controlsFor(s);
+        const photo = findChild(view, data.isLarge ? "largePhoto" : "photo");
+        tryVerify(function() { return photo.Accessible.name !== "Photo"; });
+        photo.forceActiveFocus();
+        wait(50);
+        const spy = told(view);
         const first = s.view.shownId;
         s.view.advance();
         tryVerify(function() { return s.view.shownId !== first; });
         wait(200);
-        compare(spy.count, 0);
-        keyClick(Qt.Key_Right);
-        tryCompare(spy, "count", 1);
+        compare(spy.count, data.told);
+    }
+
+    // Other keys go on meanwhile, e.g. the arrows.
+    function test_largeKeysHold() {
+        const s = connected();
+        const large = openLarge(s);
+        s.actions.keyTime = 400;
+        findChild(large, "favorite").forceActiveFocus(Qt.TabFocusReason);
+        for (let i = 0; i < 4; i++) {
+            wait(200);
+            keyClick(Qt.Key_Right);
+        }
+        verify(s.actions.isKeyed);
     }
 
     function test_largeFocusHasName() {

@@ -69,13 +69,9 @@ QtObject {
         _keyed.restart();
     }
 
-    // A turn that came due meanwhile is dropped: "View large" takes the keyboard away, too.
     function keysGone() {
-        if (isKeyed) {
-            stay();
-            _isKeyed = false;
-            _keyed.stop();
-        }
+        _isKeyed = false;
+        _keyed.stop();
     }
 
     function next() {
@@ -104,6 +100,8 @@ QtObject {
 
     // id: one of the two on screen; without it the first
     function showLarge(id) {
+        // The large window ends every hold: a turn that came due would change the photo under it.
+        stay();
         largeRequested(id || photoId);
     }
 

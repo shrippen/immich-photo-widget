@@ -15,8 +15,11 @@ Item {
     required property var actions
     // What the buttons lie on
     required property Item area
-    // The photo itself: with the focus there nothing is about to be pressed.
+    // The photo itself: with the focus there the slideshow goes on.
     required property Item photo
+    enum Turns { QUIET, TOLD }
+    // Whether each turn is told with the focus on the photo, where keys may mean it.
+    property int turns: KeyWatch.Turns.QUIET
     // What a screen reader says of the photo
     property string spoken: ""
 
@@ -24,7 +27,6 @@ Item {
     // The photo and its caption told last
     property string _toldId: ""
     property string _told: ""
-    property bool _isExpected: false
     readonly property Lifetime _life: Lifetime {}
     readonly property var _tellLater: _life.bind(function() { watch._tell(); })
 
@@ -44,19 +46,13 @@ Item {
         return false;
     }
 
-    // The next photo was asked for with a key.
-    function expect() {
-        _isExpected = true;
-    }
-
     function _tell() {
         // Not each turn of a slideshow that is merely left with the focus.
-        const isDue = _isExpected || actions.isKeyed || _told === "";
+        const isDue = turns === KeyWatch.Turns.TOLD || actions.isKeyed || _told === "";
         const isKnown = actions.photoId === _toldId && spoken === _told;
         if (!_isInside() && _focused !== photo || !isDue || spoken === "" || isKnown) {
             return;
         }
-        _isExpected = false;
         _toldId = actions.photoId;
         _told = spoken;
         told(spoken);
