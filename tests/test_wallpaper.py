@@ -18,6 +18,8 @@ KCFG = "{http://www.kde.org/standards/kcfg/1.0}"
 OWN_DEFAULTS = {"slideshowInterval": "60", "showDateAndPlace": "false", "useAllPhotos": "true"}
 # Settings of the widget's look alone
 WIDGET_ONLY = {"frameStyle", "widgetOpacity", "showPeople"}
+# Fixed there, see FixedSettings.js: a setting nobody can reach would be a riddle.
+NOT_CHOSEN = {"refreshInterval", "photoCount", "shufflePhotos", "dailyResetHour"}
 # Written by the wallpaper itself: the settings page must not write it back.
 NOT_ON_THE_PAGE = {"hiddenPhotos"}
 
@@ -42,11 +44,16 @@ class Wallpaper(unittest.TestCase):
 
     def test_settings_of_the_widget(self):
         widget, own = settings(ROOT), settings(OWN)
-        self.assertEqual(set(own), set(widget) - WIDGET_ONLY)
+        self.assertEqual(set(own), set(widget) - WIDGET_ONLY - NOT_CHOSEN)
         for name, (kind, default) in own.items():
             with self.subTest(setting=name):
                 self.assertEqual(kind, widget[name][0])
                 self.assertEqual(default, OWN_DEFAULTS.get(name, widget[name][1]))
+
+    def test_fixed_as_in_the_widget(self):
+        code = (ROOT / "contents" / "ui" / "FixedSettings.js").read_text(encoding="utf-8")
+        fixed = dict(re.findall(r"^    (\w+): (\w+)", code, re.M))
+        self.assertEqual(fixed, {name: settings(ROOT)[name][1] for name in NOT_CHOSEN})
 
     def test_page_declares_all(self):
         code = (OWN / "contents" / "ui" / "config.qml").read_text(encoding="utf-8")

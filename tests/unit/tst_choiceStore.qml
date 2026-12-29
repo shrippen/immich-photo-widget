@@ -62,6 +62,21 @@ TestCase {
         tryVerify(function() { return Choices.latest().serverUrl === "https://nas"; });
     }
 
+    // Brought back, it is as old as it was.
+    function test_undoKeepsAge() {
+        const settings = createTemporaryObject(configs, test);
+        const sharer = createTemporaryObject(sharers, test, { settings: settings, widgetId: "1" });
+        tryVerify(function() { return Choices.latest() !== null; });
+        Choices.save("2", { serverUrl: "https://b" }, Date.now() + 1);
+        wait(20);
+        sharer.isRemoved = true;
+        sharer.isRemoved = false;
+        wait(60);
+        compare(Choices.latest().serverUrl, "https://b");
+        Choices.forget("2");
+        compare(Choices.latest().serverUrl, "https://nas");
+    }
+
     function test_sharer() {
         const settings = createTemporaryObject(configs, test);
         const sharer = createTemporaryObject(sharers, test, { settings: settings, widgetId: "1", isSettingUp: true });

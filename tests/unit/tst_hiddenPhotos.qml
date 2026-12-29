@@ -94,7 +94,7 @@ LargeCase {
 
     // The server is away as it opens: said so, and the pictures come once it is back.
     function test_away_data() {
-        return [{ tag: "server", fail: "503", says: "The photo server does not answer. The photos come back by themselves." },
+        return [{ tag: "server", fail: "503", says: "The photos come back by themselves." },
                 { tag: "key", fail: "401", says: "The photo server does not accept the API key. Please connect again in the settings." }];
     }
 
@@ -126,6 +126,48 @@ LargeCase {
         page.askEvery = 50;
         wait(400);
         verify(!findChild(page, "problem").visible);
+    }
+
+    // Alone, a broken one is not blamed on the connection either.
+    function test_onlyBroken() {
+        const s = hidden(["failing-1"]);
+        const page = openPage(s);
+        tryVerify(function() { return findChild(page, "problem").visible; });
+        verify(!findChild(page, "problem").text.includes("does not answer"));
+    }
+
+    function many() {
+        return Array.from({ length: 100 }, function(x, n) { return "favorite-" + String(n + 100).padStart(4, "0"); });
+    }
+
+    // More than the window shows: those further down are not missing.
+    function test_manyRest() {
+        const page = openPage(hidden(many()));
+        page.askEvery = 50;
+        tryVerify(function() { return !page._isIncomplete; });
+        const tries = page._tries;
+        wait(300);
+        compare(page._tries, tries);
+    }
+
+    // It breaks off while scrolling: said, and no longer once all that is seen is there.
+    function test_awayWhileScrolling_data() {
+        return [{ tag: "503", fail: "503" }, { tag: "401", fail: "401" }];
+    }
+
+    function test_awayWhileScrolling(data) {
+        const page = openPage(hidden(many()));
+        const says = findChild(page, "problem");
+        const grid = findChild(page, "hiddenGrid");
+        tryVerify(function() { return !page._isIncomplete; });
+        verify(!says.visible);
+
+        change("fail=" + data.fail);
+        grid.positionViewAtEnd();
+        tryVerify(function() { return says.visible; });
+        change("");
+        grid.positionViewAtBeginning();
+        tryVerify(function() { return !says.visible; });
     }
 
     // The server is back, but the only photo is deleted by now.

@@ -372,6 +372,9 @@ msgstr "Количество фото"
 msgid "All photos"
 msgstr "Все фото"
 
+msgid "Switched off, it shows %1."
+msgstr "Если выключить, показывается %1."
+
 msgid "Look for new photos"
 msgstr "Искать новые фото"
 

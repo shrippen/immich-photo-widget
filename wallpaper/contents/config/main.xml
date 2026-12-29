@@ -21,12 +21,6 @@
         <entry name="slideshowInterval" type="Int">
             <default>60</default>
         </entry>
-        <entry name="refreshInterval" type="Int">
-            <default>300</default>
-        </entry>
-        <entry name="photoCount" type="Int">
-            <default>30</default>
-        </entry>
         <entry name="contentSource" type="String">
             <default>recent</default>
         </entry>
@@ -57,9 +51,6 @@
         <entry name="inSeason" type="Bool">
             <default>false</default>
         </entry>
-        <entry name="shufflePhotos" type="Bool">
-            <default>false</default>
-        </entry>
         <entry name="useAllPhotos" type="Bool">
             <default>true</default>
         </entry>
@@ -70,9 +61,6 @@
         <!-- When and where the photo was taken, written on it -->
         <entry name="showDateAndPlace" type="Bool">
             <default>false</default>
-        </entry>
-        <entry name="dailyResetHour" type="Int">
-            <default>0</default>
         </entry>
         <!-- The slideshow holds while the computer runs on its battery. -->
         <entry name="pauseOnBattery" type="Bool">

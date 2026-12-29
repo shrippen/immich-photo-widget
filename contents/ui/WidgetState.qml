@@ -2,6 +2,7 @@ import QtQuick
 
 import "Addresses.js" as Addresses
 import "ErrorKinds.js" as Errors
+import "FixedSettings.js" as Fixed
 import "SourceMix.js" as Mix
 import "ViewModes.js" as Views
 
@@ -55,11 +56,11 @@ QtObject {
         ids: Mix.ids(kind, state.settings)
         period: state.settings.period || "all"
         inSeason: state.settings.inSeason === true
-        count: state.settings.photoCount
+        count: Fixed.read(state.settings, "photoCount")
         useAll: state.settings.useAllPhotos
         // The photo of the day comes from all photos, not only from the newest ones.
-        shuffle: state.settings.shufflePhotos || state.settings.viewMode !== Views.View.SLIDESHOW
-        refreshSeconds: state.settings.refreshInterval
+        shuffle: Fixed.read(state.settings, "shufflePhotos") || state.settings.viewMode !== Views.View.SLIDESHOW
+        refreshSeconds: Fixed.read(state.settings, "refreshInterval")
         keepsPlace: state.settings.viewMode === Views.View.SLIDESHOW
         hidden: Array.from(state.settings.hiddenPhotos)
     }

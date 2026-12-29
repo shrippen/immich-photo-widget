@@ -366,6 +366,9 @@ msgstr "写真の枚数"
 msgid "All photos"
 msgstr "すべての写真"
 
+msgid "Switched off, it shows %1."
+msgstr "オフにすると %1 枚を表示します。"
+
 msgid "Look for new photos"
 msgstr "新しい写真を確認"
 

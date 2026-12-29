@@ -41,11 +41,9 @@ TestCase {
             property string themeWord: ""
             property string period: "all"
             property bool inSeason: false
-            property bool shufflePhotos: false
             property bool useAllPhotos: false
             property var hiddenPhotos: []
             property bool showDateAndPlace: false
-            property int dailyResetHour: 0
             property bool pauseOnBattery: false
 
             property int written: 0
@@ -621,6 +619,17 @@ TestCase {
     }
 
     // ---- "Cancel" takes back the choice of photos, too ----
+
+    // Also what came from the widget and is not among the picks.
+    function test_cancelKeepsThePeriod() {
+        const p = connectedPage();
+        p._change();
+        p.cfg_period = "year";
+        p.cfg_inSeason = true;
+        item(p, "cancelChange").clicked();
+        compare(p.cfg_period, "all");
+        compare(p.cfg_inSeason, false);
+    }
 
     function test_cancelKeepsTheChoice() {
         const p = connectedPage();

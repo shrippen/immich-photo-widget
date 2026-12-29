@@ -366,6 +366,9 @@ msgstr "照片数量"
 msgid "All photos"
 msgstr "所有照片"
 
+msgid "Switched off, it shows %1."
+msgstr "关闭后显示 %1 张。"
+
 msgid "Look for new photos"
 msgstr "检查新照片"
 

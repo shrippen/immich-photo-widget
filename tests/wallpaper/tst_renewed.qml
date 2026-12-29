@@ -36,11 +36,9 @@ TestCase {
             property string themeWord: ""
             property string period: "all"
             property bool inSeason: false
-            property bool shufflePhotos: false
             property bool useAllPhotos: true
             property var hiddenPhotos: []
             property bool showDateAndPlace: false
-            property int dailyResetHour: 0
             property bool pauseOnBattery: false
 
             signal valueChanged(string key)

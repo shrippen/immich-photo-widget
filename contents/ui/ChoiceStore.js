@@ -14,10 +14,16 @@ const CREATE = "CREATE TABLE IF NOT EXISTS widget_choice "
 // How many photos and how fast stays with each: a wallpaper turns more slowly.
 const TIME = ["period", "inSeason"];
 
-// The choice out of what has the settings as properties
+// Which photos, out of what has the settings as properties, e.g. a page with prefix "cfg_"
+function photosOf(settings, prefix = "") {
+    const photos = Source.valuesOf(settings, prefix);
+    TIME.forEach(function(name) { photos[name] = settings[prefix + name]; });
+    return photos;
+}
+
+// The same with their server
 function choiceOf(settings) {
-    const choice = Source.valuesOf(settings);
-    TIME.forEach(function(name) { choice[name] = settings[name]; });
+    const choice = photosOf(settings);
     choice.serverUrl = settings.serverUrl;
     // Plasma's lists of texts are no arrays, and would be stored as objects.
     ["albumName", "personName"].forEach(function(name) { choice[name] = Array.from(choice[name] || []); });
@@ -34,6 +40,17 @@ function save(widget, choice, now) {
             tx.executeSql("INSERT OR REPLACE INTO widget_choice VALUES (?, ?, ?)", [widget, text, now]);
         }
     });
+}
+
+// When the widget was changed last, 0 where nothing is noted
+function changedAt(widget) {
+    let changed = 0;
+    Database.run(function(tx) {
+        tx.executeSql(CREATE);
+        const rows = tx.executeSql("SELECT changed FROM widget_choice WHERE widget = ?", [widget]).rows;
+        changed = rows.length > 0 ? rows.item(0).changed : 0;
+    });
+    return changed;
 }
 
 function forget(widget) {

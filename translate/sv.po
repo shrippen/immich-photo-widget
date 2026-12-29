@@ -369,6 +369,9 @@ msgstr "Antal foton"
 msgid "All photos"
 msgstr "Alla foton"
 
+msgid "Switched off, it shows %1."
+msgstr "Avstängt visas %1."
+
 msgid "Look for new photos"
 msgstr "Sök efter nya foton"
 
