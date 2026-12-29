@@ -538,6 +538,12 @@ msgstr "写真サーバーのアドレスを入力してください。"
 msgid "For example: %1"
 msgstr "例: %1"
 
+msgid "Or take over what your widget shows, from %1:"
+msgstr "または、ウィジェットに表示中の内容を引き継ぎます（%1）："
+
+msgid "Same photos as in the widget"
+msgstr "ウィジェットと同じ写真"
+
 msgid "No photo server answers at this address. Please check it."
 msgstr "このアドレスでは写真サーバーが応答しません。確認してください。"
 

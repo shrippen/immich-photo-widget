@@ -1,0 +1,68 @@
+import QtQuick
+import QtTest
+import "../../contents/ui"
+import "../../contents/ui/ChoiceStore.js" as Choices
+import "../../contents/ui/Database.js" as Database
+
+// What the widgets show, noted for the setup of the wallpaper.
+TestCase {
+    id: test
+    name: "ChoiceStore"
+
+    Component { id: sharers; ChoiceSharer { delay: 20 } }
+    Component {
+        id: configs
+        QtObject {
+            property string serverUrl: "https://nas"
+            property string contentSource: "album"
+            property string albumId: "a1"
+            property var albumName: ["Family"]
+            property string personId: ""
+            property var personName: []
+            property string themes: ""
+            property string themeWord: ""
+            property string period: "all"
+            property bool inSeason: false
+            property bool showPeople: true
+        }
+    }
+
+    function init() {
+        Database.run(function(tx) { tx.executeSql("DROP TABLE IF EXISTS widget_choice"); });
+    }
+
+    function test_none() {
+        compare(Choices.latest(), null);
+    }
+
+    // Started later, but nothing changed: the other one counts.
+    function test_changedLast() {
+        Choices.save("1", { serverUrl: "https://a" }, 1000);
+        Choices.save("2", { serverUrl: "https://b" }, 2000);
+        compare(Choices.latest().serverUrl, "https://b");
+        Choices.save("1", { serverUrl: "https://a" }, 3000);
+        compare(Choices.latest().serverUrl, "https://b");
+        Choices.save("1", { serverUrl: "https://c" }, 4000);
+        compare(Choices.latest().serverUrl, "https://c");
+    }
+
+    function test_sharer() {
+        const settings = createTemporaryObject(configs, test);
+        const sharer = createTemporaryObject(sharers, test, { settings: settings, widgetId: "1", isSettingUp: true });
+        wait(60);
+        compare(Choices.latest(), null);
+
+        sharer.isSettingUp = false;
+        tryVerify(function() { return Choices.latest() !== null; });
+        const found = Choices.latest();
+        compare(found.serverUrl, "https://nas");
+        compare(found.albumName, ["Family"]);
+        // What the wallpaper decides for itself is not in it.
+        compare(found.showPeople, undefined);
+
+        settings.contentSource = "recent";
+        settings.period = "year";
+        tryVerify(function() { return Choices.latest().period === "year"; });
+        compare(Choices.latest().contentSource, "recent");
+    }
+}

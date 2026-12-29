@@ -34,6 +34,12 @@ PlasmoidItem {
         widgetId: String(Plasmoid.id)
     }
 
+    ChoiceSharer {
+        settings: root.config
+        widgetId: String(Plasmoid.id)
+        isSettingUp: photoState.settingUp
+    }
+
     // During the setup the popup stays while the key is fetched in the browser, and the widget on
     // the desktop takes the keyboard.
     hideOnWindowDeactivate: !photoState.settingUp

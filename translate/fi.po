@@ -542,6 +542,12 @@ msgstr "Kirjoita kuvapalvelimesi osoite."
 msgid "For example: %1"
 msgstr "Esimerkiksi: %1"
 
+msgid "Or take over what your widget shows, from %1:"
+msgstr "Tai käytä samaa kuin sovelmassasi, palvelimelta %1:"
+
+msgid "Same photos as in the widget"
+msgstr "Samat kuvat kuin sovelmassa"
+
 msgid "No photo server answers at this address. Please check it."
 msgstr "Tässä osoitteessa ei vastaa kuvapalvelinta. Tarkista osoite."
 

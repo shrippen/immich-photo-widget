@@ -26,6 +26,10 @@ TestCase {
             property var albumName: []
             property string personId: ""
             property var personName: []
+            property string themes: ""
+            property string themeWord: ""
+            property string period: "all"
+            property bool inSeason: false
         }
     }
     Component { id: stores; KeyStore {} }
@@ -89,6 +93,64 @@ TestCase {
         const s = atKey(data.walletKey);
         wait(300);
         verify(!findChild(s.view, "next").enabled);
+    }
+
+    function atStart(shared) {
+        const settings = createTemporaryObject(configs, test);
+        const view = createTemporaryObject(views, test, {
+            settings: settings, walletKey: SetupView.WalletKey.OFFERED, picks: SetupView.Picks.AT_ONCE, shared: shared
+        });
+        return { view: view, settings: settings };
+    }
+
+    readonly property var widgets: ({
+        serverUrl: server, contentSource: "people", albumId: "", albumName: [], personId: "p1",
+        personName: ["Lina"], themes: "", themeWord: "", period: "year", inSeason: true
+    })
+
+    // One click instead of three steps (QA round 2, Q2-08).
+    function test_shared() {
+        store();
+        const s = atStart(widgets);
+        const share = findChild(s.view, "share");
+        verify(share.visible);
+        share.clicked();
+        tryCompare(s.settings, "keyRevision", 1);
+        compare(s.settings.setupOpen, false);
+        compare(s.settings.serverUrl, server);
+        compare(s.settings.contentSource, "people");
+        compare(s.settings.personId, "p1");
+        compare(s.settings.personName, ["Lina"]);
+        compare(s.settings.period, "year");
+        compare(s.settings.inSeason, true);
+    }
+
+    function test_notShared() {
+        verify(!findChild(atStart(null).view, "share").visible);
+    }
+
+    // The key is gone from the wallet: on with step 2, nothing taken over yet.
+    function test_sharedWithoutKey() {
+        const s = atStart(widgets);
+        findChild(s.view, "share").clicked();
+        tryCompare(s.view, "step", SetupView.Step.KEY);
+        verify(findChild(s.view, "problem").text.includes("No key is stored"), findChild(s.view, "problem").text);
+        compare(s.settings.serverUrl, "");
+        compare(s.settings.contentSource, "recent");
+    }
+
+    // The server is away: said at the address, which is filled in.
+    function test_sharedAway() {
+        const gone = Object.assign({}, widgets, { serverUrl: "http://127.0.0.1:9" });
+        const got = { ok: null };
+        createTemporaryObject(stores, test).save(gone.serverUrl, "key", function(ok) { got.ok = ok; });
+        tryVerify(function() { return got.ok; });
+        const s = atStart(gone);
+        findChild(s.view, "share").clicked();
+        tryVerify(function() { return findChild(s.view, "problem").visible; });
+        compare(s.view.step, SetupView.Step.ADDRESS);
+        compare(findChild(s.view, "address").text, gone.serverUrl);
+        compare(s.settings.serverUrl, "");
     }
 
     // Opening would bring up KWallet's own windows before anybody has typed a key.

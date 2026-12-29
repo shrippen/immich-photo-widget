@@ -546,6 +546,12 @@ msgstr "Wpisz adres swojego serwera zdjęć."
 msgid "For example: %1"
 msgstr "Na przykład: %1"
 
+msgid "Or take over what your widget shows, from %1:"
+msgstr "Albo przejmij to, co pokazuje twój widżet, z %1:"
+
+msgid "Same photos as in the widget"
+msgstr "Te same zdjęcia co w widżecie"
+
 msgid "No photo server answers at this address. Please check it."
 msgstr "Pod tym adresem nie odpowiada żaden serwer zdjęć. Sprawdź adres."
 

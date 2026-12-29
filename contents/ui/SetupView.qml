@@ -67,6 +67,8 @@ Rectangle {
     // shares the wallet, e.g. the wallpaper: a key the widget stored need not be typed again.
     enum WalletKey { IGNORED, OFFERED }
     property int walletKey: SetupView.WalletKey.IGNORED
+    // What a widget shows, see ChoiceStore, or null: it can be taken over at the first step.
+    property var shared: null
     // The address whose key was found in the wallet, "" for none
     property string _walletServer: ""
 
@@ -175,6 +177,33 @@ Rectangle {
         }
         _link.hasKey(server, function(has) {
             _walletServer = has ? server : "";
+        });
+    }
+
+    // Server, key and photos of the widget in one go. The key is in the wallet, but it may be
+    // refused by now, or be gone: then the way leads on from step 2. Anything else is told here.
+    function _takeShared() {
+        const choice = shared;
+        const server = _link.cleanUrl(choice.serverUrl);
+        _problem = "";
+        _flow.checkStored(server, function(err) {
+            if (err) {
+                _address = choice.serverUrl;
+                if ([Errors.ErrorKind.KEY, Errors.ErrorKind.NOT_CONNECTED].includes(err.kind)) {
+                    _server = server;
+                    step = SetupView.Step.KEY;
+                }
+                _problem = errorTexts.setupRefusal(err, _address);
+                return;
+            }
+            _know(server);
+            // Open until all is written, so no half of it shows.
+            settings.setupOpen = true;
+            for (const name in choice) {
+                settings[name] = choice[name];
+            }
+            settings.keyRevision++;
+            settings.setupOpen = false;
         });
     }
 
@@ -499,7 +528,9 @@ Rectangle {
             problem: setup._problem
             isBusy: setup._isBusy
             stepText: i18n("Step %1 of %2", setup.step + 1, setup._names.length)
+            sharedHost: setup.shared ? Addresses.shownAddress(setup.shared.serverUrl) : ""
             onAccepted: setup.next()
+            onShareRequested: setup._takeShared()
         }
     }
 

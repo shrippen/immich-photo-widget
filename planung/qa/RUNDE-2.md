@@ -101,7 +101,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `theo/shot-054` bis `062`
 - **Nachgeprüft:** ja, an Theos Bildern
 - **Einordnung:** Neue Funktion.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #89
 
 ### Q2-09 „Pause“ wird zu „Weiter“ und heißt damit wie der nächste Schritt
 - **Art, Stufe:** unverständlich, niedrig

@@ -538,6 +538,12 @@ msgstr "请输入照片服务器的地址。"
 msgid "For example: %1"
 msgstr "例如：%1"
 
+msgid "Or take over what your widget shows, from %1:"
+msgstr "或者沿用小部件显示的内容（来自 %1）："
+
+msgid "Same photos as in the widget"
+msgstr "与小部件相同的照片"
+
 msgid "No photo server answers at this address. Please check it."
 msgstr "此地址没有照片服务器响应。请检查地址。"
 
