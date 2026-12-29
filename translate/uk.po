@@ -546,6 +546,12 @@ msgstr "Введіть адресу свого фотосервера."
 msgid "For example: %1"
 msgstr "Наприклад: %1"
 
+msgid "Or take over what your widget shows, from %1:"
+msgstr "Або візьміть те, що показує ваш віджет, з %1:"
+
+msgid "Same photos as in the widget"
+msgstr "Ті самі фото, що у віджеті"
+
 msgid "No photo server answers at this address. Please check it."
 msgstr "За цією адресою не відповідає жоден фотосервер. Перевірте адресу."
 

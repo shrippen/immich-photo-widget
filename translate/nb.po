@@ -542,6 +542,12 @@ msgstr "Skriv inn adressen til bildeserveren din."
 msgid "For example: %1"
 msgstr "For eksempel: %1"
 
+msgid "Or take over what your widget shows, from %1:"
+msgstr "Eller ta over det widgeten din viser, fra %1:"
+
+msgid "Same photos as in the widget"
+msgstr "Samme bilder som i widgeten"
+
 msgid "No photo server answers at this address. Please check it."
 msgstr "Ingen bildeserver svarer på denne adressen. Sjekk den."
 

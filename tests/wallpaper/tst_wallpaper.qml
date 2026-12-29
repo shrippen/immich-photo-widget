@@ -3,6 +3,8 @@ import QtTest
 import org.kde.plasma.workspace.dbus as DBus
 import "../../build/wallpaper/contents/ui"
 import "../../build/wallpaper/contents/ui/ImmichApi.js" as API
+import "../../build/wallpaper/contents/ui/ChoiceStore.js" as Choices
+import "../../build/wallpaper/contents/ui/Database.js" as Database
 import "../../build/wallpaper/contents/ui/ErrorKinds.js" as Errors
 
 // The wallpaper as packed: tests/run.sh lays the package out in build/wallpaper first.
@@ -341,6 +343,24 @@ TestCase {
             const top = last.mapToItem(p, 0, 0).y;
             return top >= 0 && top + last.height <= p.height;
         });
+    }
+
+    // What a widget noted is taken over with one click.
+    function test_sameAsWidget() {
+        store();
+        const w = page({ cfg_viewMode: "slideshow", cfg_contentSource: "recent" });
+        tryVerify(function() { return item(w, "address") !== null; });
+        verify(!item(w, "share").visible);
+
+        Choices.save("widget", { serverUrl: server, contentSource: "favorites", period: "year", inSeason: false }, Date.now());
+        const p = page({ cfg_viewMode: "slideshow", cfg_contentSource: "recent" });
+        tryVerify(function() { return item(p, "share") !== null && item(p, "share").visible; });
+        item(p, "share").clicked();
+        tryVerify(function() { return item(p, "pressOk").visible; });
+        compare(p.cfg_serverUrl, server);
+        compare(p.cfg_contentSource, "favorites");
+        compare(p.cfg_period, "year");
+        Database.run(function(tx) { tx.executeSql("DELETE FROM widget_choice"); });
     }
 
     function atChoice() {

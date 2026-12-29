@@ -5,6 +5,7 @@ import org.kde.kirigami as Kirigami
 
 import "Kante"
 import "Addresses.js" as Addresses
+import "ChoiceStore.js" as Choices
 import "ErrorKinds.js" as Errors
 import "PhotoSource.js" as Source
 import "ViewModes.js" as Views
@@ -226,6 +227,8 @@ QQC2.ScrollView {
             property alias personName: page.cfg_personName
             property alias themes: page.cfg_themes
             property alias themeWord: page.cfg_themeWord
+            property alias period: page.cfg_period
+            property alias inSeason: page.cfg_inSeason
         }
 
         // ---- Not connected yet, or changing the connection ----
@@ -243,6 +246,7 @@ QQC2.ScrollView {
             sourceComponent: SetupView {
                 settings: chosen
                 walletKey: SetupView.WalletKey.OFFERED
+                shared: Choices.latest()
                 picks: SetupView.Picks.AT_ONCE
                 limit: SourceChoice.Limit.UNNAMED
             }

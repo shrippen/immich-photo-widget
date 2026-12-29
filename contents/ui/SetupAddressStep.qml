@@ -2,6 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components 3.0 as PlasmaComponents3
 
+import "KantePlasma"
+
 /** Step 1: where the photo server is. */
 SetupStep {
     id: step
@@ -11,7 +13,11 @@ SetupStep {
     readonly property alias address: field.text
     readonly property bool isFilled: field.text.trim() !== ""
 
+    // The server of a widget whose photos can be taken over, "" for none
+    property string sharedHost: ""
+
     signal accepted()
+    signal shareRequested()
 
     input: field
 
@@ -36,5 +42,22 @@ SetupStep {
         Layout.fillWidth: true
         text: i18n("For example: %1", "photos.example.org")
         wrapMode: Text.Wrap
+    }
+
+    PlasmaComponents3.Label {
+        Layout.fillWidth: true
+        visible: step.sharedHost !== ""
+        text: i18n("Or take over what your widget shows, from %1:", step.sharedHost)
+        textFormat: Text.PlainText
+        wrapMode: Text.Wrap
+    }
+
+    KantePlasmaButton {
+        objectName: "share"
+        visible: step.sharedHost !== ""
+        enabled: !step.isBusy
+        text: i18n("Same photos as in the widget")
+        icon.name: "edit-copy"
+        onClicked: step.shareRequested()
     }
 }

@@ -85,6 +85,10 @@ QtObject {
 
     function togglePause() {
         view.togglePause();
+        // Resumed by keyboard, the focus stays at the button; the photos go on all the same.
+        if (!view.paused) {
+            keysGone();
+        }
     }
 
     // The slideshow gives the photo its whole time again.

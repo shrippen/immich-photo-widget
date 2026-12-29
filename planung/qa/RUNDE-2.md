@@ -101,7 +101,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `theo/shot-054` bis `062`
 - **Nachgeprüft:** ja, an Theos Bildern
 - **Einordnung:** Neue Funktion.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #89
 
 ### Q2-09 „Pause“ wird zu „Weiter“ und heißt damit wie der nächste Schritt
 - **Art, Stufe:** unverständlich, niedrig
@@ -163,6 +163,50 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Nachgeprüft:** ja
 - **Einordnung:** Zurück geht es mit Umschalt+Tab. Plasma gibt es vor: Tab geht zum nächsten Widget weiter und bleibt am Ende der Arbeitsfläche stehen, auch beim Taschenrechner von KDE.
 - **Status:** gewählt (29.12.2026); nichts zu beheben, siehe Einordnung
+
+## Nachtest (29.12.2026, Stand 8939903)
+Neue Testpersonen haben die geänderten Stellen gespielt. Alle zehn Aufgaben erreicht, nur A9 mit Umweg.
+
+| Aufgabe | Persona | Ausgang |
+|---|---|---|
+| A1, A2 | Renate | erreicht |
+| A3, zwei Fotos verstecken, eines zurückholen | Renate | erreicht |
+| A6, gleich beim Einrichten | Theo | erreicht |
+| A8 | Theo | erreicht, mit einem Klick |
+| A9 | Theo | mit Umweg: geteiltes Album für einen Moment ausgewählt |
+| K2, Widget und Hintergrund | Theo | erreicht, Schlüssel nur einmal eingetragen |
+| A10, A11 | Ingrid | erreicht |
+| Foto verstecken und zurückholen | Ingrid | erreicht, nur mit der Tastatur |
+
+**Behoben mit #89:** Nach „Fortsetzen“ mit der Tastatur stand das Foto noch minutenlang still (Folge von Q2-01).
+
+Neue Beobachtungen, offen für die nächste Version:
+
+### Q2-16 In der großen Ansicht weckt der erste Klick nur die Knöpfe
+- **Art, Stufe:** Reibung, niedrig
+- **Wo:** Renate, A2
+- **Getan / Gesehen / Erwartet:** Zeiger auf dem X liegen gelassen, die Knöpfe blendeten aus; der Klick blendete sie nur ein. Erwartet: Er schließt.
+- **Beleg:** `renate/shot-011` bis `014`
+- **Nachgeprüft:** am Code
+- **Status:** offen
+
+### Q2-17 „Rückgängig“ ist mit der Tastatur kaum zu erreichen
+- **Art, Stufe:** Reibung, niedrig
+- **Wo:** Ingrid, Foto verstecken
+- **Getan / Gesehen / Erwartet:** Der Knopf verschwand, bevor sie ihn mit Tab erreichte, und der Satz nennt nur den Rechtsklick. Erwartet: Er wartet, und der Satz nennt auch die Menütaste.
+- **Beleg:** `ingrid/shot-008`, `015`
+- **Nachgeprüft:** nein
+- **Status:** offen
+
+### Q2-18 Wie Alben und Menschen zusammenwirken, bleibt unklar
+- **Art, Stufe:** unverständlich, niedrig
+- **Wo:** Theo, A6
+- **Getan / Gesehen / Erwartet:** „Nur Fotos aus deinen Alben.“ klang nach „beides zugleich“; den Satz über die Runden verstand er nicht. Erwartet: „alles aus Reisen, dazu alle mit Mara oder Theo“.
+- **Beleg:** `theo/shot-004` bis `012`
+- **Nachgeprüft:** ja, an Theos Bildern
+- **Status:** offen
+
+Bilder: `~/.cache/claude/immich-photo-widget-qa/runde-2-nachtest/`. Kein Fund: „Anwenden“ bleibt beim Wechsel des Hintergrund-Typs grau; das macht Plasma bei jedem Typ so.
 
 ## Nicht bestätigt
 - Schlüsselfeld ohne Namen (Ingrid): Das Feld ist mit „Gib deinen Schlüssel ein.“ verknüpft; das QA-Werkzeug liest solche Verknüpfungen nicht.
