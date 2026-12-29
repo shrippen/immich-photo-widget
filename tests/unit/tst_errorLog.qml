@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import org.kde.plasma.workspace.dbus as DBus
 import "../../contents/ui"
+import "../../contents/ui/Database.js" as Database
 import "../../contents/ui/PictureFormat.js" as Pictures
 import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/ImmichApi.js" as API
@@ -135,6 +136,16 @@ TestCase {
         wait(300);
         expectLine("server (HTTP 500)");
         log.report(server);
+    }
+
+    // Once, and with the reason, else "without a connection the widget is empty" has no trace.
+    function test_database() {
+        const ask = function() {
+            return Database.run(function(tx) { tx.executeSql("SELECT id FROM no_such_table"); });
+        };
+        ignoreWarning(/^Immich Photo Widget: database \(.*no_such_table.*\)$/);
+        verify(!ask());
+        verify(!ask());
     }
 
     Component { id: faders; PhotoFader { width: 20; height: 20 } }

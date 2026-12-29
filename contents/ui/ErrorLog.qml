@@ -1,7 +1,9 @@
 import QtQuick
 
+import "LogLines.js" as Log
+
 /**
- * The only place that writes errors to the system log (Plasma: the journal), e.g.
+ * Writes errors to the system log (Plasma: the journal), those of the database excepted, e.g.
  *     Immich Photo Widget: server (HTTP 503)
  * Kind and detail are the widget's own words: never a key, address, id, name or answer of the
  * server.
@@ -9,7 +11,6 @@ import QtQuick
 QtObject {
     id: log
 
-    readonly property string _name: "Immich Photo Widget"
     // The widget tries again and again: the same line is written only once in this time, also
     // when something went well or failed differently in between.
     property int repeatAfter: 3600000
@@ -18,14 +19,7 @@ QtObject {
 
     // error: { kind, detail }
     function report(error) {
-        const detail = error.detail ? " (" + error.detail + ")" : "";
-        const line = _name + ": " + error.kind + detail;
-        const now = Date.now();
-        if (line in _written && now - _written[line] < repeatAfter) {
-            return;
-        }
-        _written[line] = now;
-        console.warn(line);
+        Log.writeOnce(_written, Log.line(error.kind, error.detail), repeatAfter);
     }
 
     // Every line counts as new again, e.g. after other settings.
