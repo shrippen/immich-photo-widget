@@ -38,7 +38,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `ingrid/shot-005`, `006`; `nachpruefung/shot-002`, `003`
 - **Nachgeprüft:** ja
 - **Einordnung:** Wie Q1-01, nur mit der Tastatur statt mit dem Menü.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #84
 
 ### Q2-02 „Neueste“ bleibt angehakt, wenn man etwas anderes wählt
 - **Art, Stufe:** unverständlich, hoch
@@ -56,7 +56,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `ingrid/shot-005`, `008`; `nachpruefung/shot-002`, `004`
 - **Nachgeprüft:** ja
 - **Einordnung:** In der großen Ansicht wirken die Tasten, nur gesagt wird nichts.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #84
 
 ### Q2-04 Nach einem neuen Schlüssel steht das Hintergrundbild noch Minuten still
 - **Art, Stufe:** Reibung, mittel
@@ -110,7 +110,7 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Beleg:** `ingrid/shot-006`
 - **Nachgeprüft:** ja
 - **Einordnung:** Nur ein Wort im Deutschen; die anderen Sprachen sind zu prüfen.
-- **Status:** gewählt (29.12.2026)
+- **Status:** gewählt (29.12.2026); behoben mit #84
 
 ### Q2-10 Dem Widget ist nicht anzusehen, dass es angehalten ist
 - **Art, Stufe:** Reibung, niedrig
@@ -161,8 +161,8 @@ Belege: Bilder und `actions.log` unter `~/.cache/claude/immich-photo-widget-qa/r
 - **Getan / Gesehen / Erwartet:** Tab am letzten Knopf bewirkte nichts mehr. Erwartet: weiter oder von vorn.
 - **Beleg:** `nachpruefung`, `actions.log`
 - **Nachgeprüft:** ja
-- **Einordnung:** Zurück geht es mit Umschalt+Tab. Ob Plasma selbst das so will, ist nicht geprüft.
-- **Status:** gewählt (29.12.2026)
+- **Einordnung:** Zurück geht es mit Umschalt+Tab. Plasma gibt es vor: Tab geht zum nächsten Widget weiter und bleibt am Ende der Arbeitsfläche stehen, auch beim Taschenrechner von KDE.
+- **Status:** gewählt (29.12.2026); nichts zu beheben, siehe Einordnung
 
 ## Nicht bestätigt
 - Schlüsselfeld ohne Namen (Ingrid): Das Feld ist mit „Gib deinen Schlüssel ein.“ verknüpft; das QA-Werkzeug liest solche Verknüpfungen nicht.

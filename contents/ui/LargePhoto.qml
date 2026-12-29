@@ -54,6 +54,7 @@ FocusScope {
         case Qt.Key_Left:
         case Qt.Key_Right:
             if (actions.canBrowse) {
+                watch.expect();
                 // As in KDE's viewers: right to left, the left arrow leads on.
                 const onward = large.LayoutMirroring.enabled ? Qt.Key_Left : Qt.Key_Right;
                 key === onward ? actions.next() : actions.back();
@@ -99,6 +100,15 @@ FocusScope {
         }
     }
 
+    KeyWatch {
+        id: watch
+        objectName: "keyWatch"
+        actions: large.actions
+        area: chrome
+        photo: picture
+        spoken: caption.spoken
+    }
+
     Timer {
         id: idle
         interval: large.idleTime
@@ -127,8 +137,11 @@ FocusScope {
 
     // The picture of the widget's view: nothing is loaded twice.
     Image {
+        id: picture
         objectName: "largePhoto"
         anchors.fill: parent
+        // Told when the view opens; its keys go on to the view.
+        focus: true
         source: large.actions.view ? large.actions.view.shownSource : ""
         fillMode: Image.PreserveAspectFit
         cache: false

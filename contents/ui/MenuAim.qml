@@ -15,7 +15,7 @@ QtObject {
 
     // Plasma does not tell when a menu closes unused, so the slideshow goes on after this long.
     property int holdTime: 30000
-    readonly property bool isHolding: _hold.running
+    readonly property bool isHolding: _isHolding
 
     readonly property string photoId: _isAimed ? _photoId : actions?.photoId ?? ""
     // The photo beside it, "" while one is seen.
@@ -23,12 +23,15 @@ QtObject {
     readonly property bool isPair: partnerId !== ""
     readonly property bool isFavorite: actions?.feed.isFavorite(photoId) ?? false
 
+    // Not the timer's running: a restart ends that for a moment, and a due turn slips through.
+    property bool _isHolding: false
     property bool _isAimed: false
     property string _photoId: ""
     property string _partnerId: ""
 
     readonly property Timer _hold: Timer {
         interval: aim.holdTime
+        onTriggered: aim._isHolding = false
     }
 
     function open() {
@@ -36,6 +39,7 @@ QtObject {
         _partnerId = actions.partnerId;
         // No photo yet: the entries are about the one that comes.
         _isAimed = _photoId !== "";
+        _isHolding = true;
         _hold.restart();
     }
 
@@ -45,6 +49,7 @@ QtObject {
         what(photoId, partnerId);
         _isAimed = false;
         actions.stay();
+        _isHolding = false;
         _hold.stop();
     }
 }

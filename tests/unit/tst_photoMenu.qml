@@ -88,6 +88,17 @@ ActionCase {
         tryCompare(s.view, "shownId", "other-album");
     }
 
+    // Opened again: held without a gap a due turn could slip through.
+    function test_menuAgain() {
+        const s = connectTo("v4");
+        const menu = createTemporaryObject(menus, test, { actions: s.actions });
+        const gaps = createTemporaryObject(spies, test, { target: menu.aim, signalName: "isHoldingChanged" });
+        tryCompare(s.view, "shownId", "own");
+        menu.aim.open();
+        menu.aim.open();
+        compare(gaps.count, 1);
+    }
+
     // Opened before the first photo came: the entries are about the one that comes.
     function test_menuBeforeThePhoto() {
         const s = connectTo("v4", { kind: "favorites" });

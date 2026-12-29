@@ -27,8 +27,13 @@ Item {
         return isSecond ? actions.partnerId : actions.photoId;
     }
 
+    // What a screen reader says of the two
+    readonly property string spoken: [first.caption, second.caption].filter(Boolean).join("; ")
+
     component Half: Item {
         id: half
+
+        readonly property string caption: words.text
 
         property string photoId: ""
         property var info: null
@@ -74,6 +79,7 @@ Item {
     }
 
     Half {
+        id: first
         objectName: "firstHalf"
         anchors.left: parent.left
         photoId: pair.actions.photoId

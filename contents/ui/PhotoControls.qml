@@ -21,6 +21,30 @@ Item {
     // What the bar takes at the bottom while it is seen.
     readonly property real barSpace: bar.visible && bar.isShown ? bar.height + Kirigami.Units.largeSpacing : 0
 
+    // The keyboard starts at the photo, e.g. after the setup.
+    function focusPhoto() {
+        spot.forceActiveFocus(Qt.OtherFocusReason);
+    }
+
+    Item {
+        id: spot
+        objectName: "photo"
+        anchors.fill: parent
+        Accessible.role: Accessible.Graphic
+        Accessible.name: watch.spoken || i18n("Photo")
+        Accessible.focusable: true
+        Accessible.ignored: !controls.actions.hasPhoto
+    }
+
+    KeyWatch {
+        id: watch
+        objectName: "keyWatch"
+        actions: controls.actions
+        area: controls
+        photo: spot
+        spoken: controls.actions.isPair ? halves.spoken : caption.spoken
+    }
+
     // A finger does not point: it would leave the bar shown for good.
     HoverHandler {
         id: hover

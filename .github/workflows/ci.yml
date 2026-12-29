@@ -44,9 +44,9 @@ jobs:
         env:
           GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
 
-      # nodejs: actions/checkout runs on it.
+      # nodejs: actions/checkout runs on it. pyside6: tests/test_held_keys.py sends real keys.
       - name: Install Qt and tools
-        run: pacman -Syu --noconfirm --needed nodejs git python python-pipx qt6-declarative zip
+        run: pacman -Syu --noconfirm --needed nodejs git python python-pipx pyside6 qt6-declarative zip
 
       - uses: actions/checkout@v7
 

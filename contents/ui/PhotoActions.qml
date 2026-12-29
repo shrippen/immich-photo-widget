@@ -43,6 +43,16 @@ QtObject {
     readonly property var info: feed.info(photoId)
     readonly property bool hasHidden: settings.hiddenPhotos.length > 0
 
+    // The keyboard is at the buttons, see KeyWatch. Not for good: the focus stays where it was left.
+    property int keyTime: 300000
+    readonly property bool isKeyed: _isKeyed
+    // Not the timer's running: a restart ends that for a moment, and a due turn slips through.
+    property bool _isKeyed: false
+    readonly property Timer _keyed: Timer {
+        interval: actions.keyTime
+        onTriggered: actions._isKeyed = false
+    }
+
     property string _lastHidden: ""
 
     onPhotoIdChanged: feed.lookUp(photoId)
@@ -51,6 +61,20 @@ QtObject {
     onPartnerInfoChanged: {
         if (partnerInfo === null) {
             feed.askAbout(partnerId);
+        }
+    }
+
+    function keysHere() {
+        _isKeyed = true;
+        _keyed.restart();
+    }
+
+    // A turn that came due meanwhile is dropped: "View large" takes the keyboard away, too.
+    function keysGone() {
+        if (isKeyed) {
+            stay();
+            _isKeyed = false;
+            _keyed.stop();
         }
     }
 

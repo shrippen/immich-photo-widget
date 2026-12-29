@@ -64,6 +64,9 @@ FocusScope {
             if (revealing.running) {
                 bar.reveal();
             }
+            if (activeFocus) {
+                bar.actions.keysHere();
+            }
         }
         Keys.onPressed: event => {
             const isEnter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;

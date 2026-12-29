@@ -29,6 +29,13 @@ Item {
     Layout.minimumWidth: Kirigami.Units.gridUnit * 5
     Layout.minimumHeight: Kirigami.Units.gridUnit * 5
 
+    // The setup goes and takes the focus with it.
+    onSettingUpChanged: {
+        if (!settingUp) {
+            overlay.focusPhoto();
+        }
+    }
+
     PhotoFrame {
         id: photoFrame
         anchors.fill: parent
@@ -43,6 +50,7 @@ Item {
         }
 
         overlay: PhotoOverlay {
+            id: overlay
             anchors.fill: parent
             actions: widget.actions
             detail: widget.detail

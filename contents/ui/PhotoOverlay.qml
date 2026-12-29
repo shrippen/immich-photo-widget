@@ -15,6 +15,10 @@ Item {
 
     signal retryRequested()
 
+    function focusPhoto() {
+        controls.focusPhoto();
+    }
+
     PhotoControls {
         id: controls
         anchors.fill: parent
