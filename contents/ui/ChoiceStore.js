@@ -42,15 +42,15 @@ function save(widget, choice, now) {
     });
 }
 
-// When the widget was changed last, 0 where nothing is noted
-function changedAt(widget) {
-    let changed = 0;
+// What is noted of the widget, { choice, changed }, or null
+function noted(widget) {
+    let found = null;
     Database.run(function(tx) {
         tx.executeSql(CREATE);
-        const rows = tx.executeSql("SELECT changed FROM widget_choice WHERE widget = ?", [widget]).rows;
-        changed = rows.length > 0 ? rows.item(0).changed : 0;
+        const rows = tx.executeSql("SELECT choice, changed FROM widget_choice WHERE widget = ?", [widget]).rows;
+        found = rows.length > 0 ? { choice: JSON.parse(rows.item(0).choice), changed: rows.item(0).changed } : null;
     });
-    return changed;
+    return found;
 }
 
 function forget(widget) {

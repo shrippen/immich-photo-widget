@@ -77,6 +77,19 @@ TestCase {
         compare(Choices.latest().serverUrl, "https://nas");
     }
 
+    // Removed in the middle of another setup: the note comes back, not what is half set up.
+    function test_undoInSetup() {
+        const settings = createTemporaryObject(configs, test);
+        const sharer = createTemporaryObject(sharers, test, { settings: settings, widgetId: "1" });
+        tryVerify(function() { return Choices.latest() !== null; });
+        sharer.isSettingUp = true;
+        settings.serverUrl = "https://new";
+        sharer.isRemoved = true;
+        compare(Choices.latest(), null);
+        sharer.isRemoved = false;
+        compare(Choices.latest().serverUrl, "https://nas");
+    }
+
     function test_sharer() {
         const settings = createTemporaryObject(configs, test);
         const sharer = createTemporaryObject(sharers, test, { settings: settings, widgetId: "1", isSettingUp: true });
