@@ -27,7 +27,7 @@ SetupCase {
     function test_plainNote() {
         const s = open();
         toKey(s, host);
-        compare(item(s, "plainNote").text, "Connected in your own network, without encryption as is usual there.");
+        compare(item(s, "plainNote").text, "In your own network, without encryption as is usual there.");
         verify(item(s, "plainNote").visible);
     }
 

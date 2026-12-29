@@ -320,6 +320,8 @@ ColumnLayout {
             anchors.fill: parent
             anchors.rightMargin: interactive ? bar.width : 0
             interactive: scroller.rows > picker.shownRows
+            // Would follow `interactive`, but the arrow keys are the way to all tiles but one.
+            keyNavigationEnabled: true
             QQC2.ScrollBar.vertical: QQC2.ScrollBar {
                 id: bar
                 parent: scroller

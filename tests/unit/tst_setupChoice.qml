@@ -57,6 +57,15 @@ SetupCase {
         compare(s.view._shown.contentSource, data.source);
     }
 
+    // The setup once more, e.g. "Change" of the wallpaper: "Recent" was somebody's choice.
+    function test_presetAgain() {
+        const s = open();
+        s.view.isAgain = true;
+        toPhotos(s);
+        card(s, "random").clicked();
+        compare(s.view._shown.contentSource, "recent random");
+    }
+
     function test_wholeList_data() {
         return [{ tag: "few", count: 24, isWhole: true }, { tag: "many", count: 200, isWhole: false }];
     }
@@ -72,6 +81,25 @@ SetupCase {
         };
         tryVerify(function() { return grid() !== null; });
         tryVerify(function() { return (grid().contentHeight <= grid().height + 1) === data.isWhole; });
+    }
+
+    // Tab reaches one tile, the arrow keys the others, also where the list does not scroll.
+    function test_arrowsOnTiles() {
+        change("albums=24");
+        const s = open();
+        toPhotos(s);
+        card(s, "album").clicked();
+        const tile = function(name) {
+            return find(s.view, function(i) { return i.name === name && i.subtitle !== undefined; });
+        };
+        tryVerify(function() { return tile("Album 000") !== null; });
+        tile("Album 000").forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Right);
+        tryVerify(function() { return tile("Album 001").activeFocus; });
+        keyClick(Qt.Key_Down);
+        tryVerify(function() { return !tile("Album 001").activeFocus && tile("Album 000").activeFocus === false; });
+        keyClick(Qt.Key_Space);
+        compare(s.view._shown.albumId.length > 0, true);
     }
 
     // Over the tiles, too, the wheel turns the page.

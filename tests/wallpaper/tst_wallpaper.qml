@@ -445,6 +445,8 @@ TestCase {
         tryVerify(function() { return item(p, "address") !== null; });
         const setup = item(p, "setupLoader").item;
         verify(!setup._isBusy);
+        // The stored photos were chosen, not preselected.
+        verify(setup.isAgain);
         wait(500);
         compare(setup._problem, "");
     }

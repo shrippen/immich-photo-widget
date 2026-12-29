@@ -621,8 +621,8 @@ msgstr "Фотосервер переїхав. Введіть цю адресу:
 msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
 msgstr "Фотосервер переїхав, але нову адресу тут показати не можна. Запитайте того, хто його налаштовував."
 
-msgid "Connected in your own network, without encryption as is usual there."
-msgstr "Підключено у власній мережі, як зазвичай, без шифрування."
+msgid "In your own network, without encryption as is usual there."
+msgstr "У власній мережі, як зазвичай, без шифрування."
 
 msgid "New photos in a shared album you choose come sooner. For a week they are marked “New”."
 msgstr "Нові фото з вибраного спільного альбому показуються раніше. Тиждень на них стоїть позначка «Нове»."

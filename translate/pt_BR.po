@@ -617,8 +617,8 @@ msgstr "O servidor de fotos mudou de lugar. Digite este endereço: %1"
 msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
 msgstr "O servidor de fotos mudou de lugar, mas o novo endereço não pode ser mostrado aqui. Pergunte a quem o configurou."
 
-msgid "Connected in your own network, without encryption as is usual there."
-msgstr "Conectado na sua própria rede, sem criptografia, como é comum."
+msgid "In your own network, without encryption as is usual there."
+msgstr "Na sua própria rede, sem criptografia, como é comum."
 
 msgid "New photos in a shared album you choose come sooner. For a week they are marked “New”."
 msgstr "As fotos novas de um álbum compartilhado que você escolher aparecem antes. Durante uma semana, levam a marca “Nova”."

@@ -250,6 +250,7 @@ QQC2.ScrollView {
             // the old key must not hold it up.
             onLoaded: {
                 if (page._isChanging) {
+                    item.isAgain = true;
                     item.cancel();
                     item.step = SetupView.Step.ADDRESS;
                 }

@@ -210,6 +210,15 @@ PhotosCase {
         compare(tiles(page)[0].iconName, "folder-pictures");
     }
 
+    // A single row does not scroll; the arrow keys go on all the same.
+    function test_arrowsInOneRow() {
+        const page = connected("album");
+        const first = tiles(page)[0];
+        first.forceActiveFocus(Qt.TabFocusReason);
+        keyClick(Qt.Key_Right);
+        verify(tiles(page)[1].activeFocus);
+    }
+
     function test_tileKeys() {
         change("albums=12");
         const page = connected("album");

@@ -613,8 +613,8 @@ msgstr "照片服务器已搬迁。请输入此地址：%1"
 msgid "The photo server has moved, but the new address cannot be shown here. Ask whoever set it up."
 msgstr "照片服务器已迁移，但新地址无法在此显示。请询问安装它的人。"
 
-msgid "Connected in your own network, without encryption as is usual there."
-msgstr "已在自己的网络中连接，通常不加密。"
+msgid "In your own network, without encryption as is usual there."
+msgstr "在自己的网络中，通常不加密。"
 
 msgid "New photos in a shared album you choose come sooner. For a week they are marked “New”."
 msgstr "所选共享相册中的新照片会更早显示，并在一周内标有“新照片”。"

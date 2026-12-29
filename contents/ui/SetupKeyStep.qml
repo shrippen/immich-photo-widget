@@ -53,7 +53,7 @@ SetupStep {
         objectName: "plainNote"
         Layout.fillWidth: true
         visible: step.isPlain
-        text: i18n("Connected in your own network, without encryption as is usual there.")
+        text: i18n("In your own network, without encryption as is usual there.")
         wrapMode: Text.Wrap
         font: KanteStyle.smallFont
         color: KanteStyle.mutedTextColor

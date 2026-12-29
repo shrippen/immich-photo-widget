@@ -40,6 +40,8 @@ Rectangle {
     readonly property var _stored: Source.valuesOf(settings)
     property var _choice: ({})
     readonly property var _shown: Object.assign({}, _stored, _choice)
+    // Set up before, only the connection is another one: the stored source was somebody's choice.
+    property bool isAgain: false
     // The source was picked here. Until then "Recent" is only the preselection.
     property bool _hasPicked: false
     property string _problem: ""
@@ -221,7 +223,7 @@ Rectangle {
         if (changes.contentSource === undefined) {
             return changes;
         }
-        const isPreset = !_hasPicked && _shown.contentSource === Source.Kind.RECENT;
+        const isPreset = !isAgain && !_hasPicked && _shown.contentSource === Source.Kind.RECENT;
         _hasPicked = true;
         const others = Source.kinds(changes.contentSource).filter(function(kind) {
             return kind !== Source.Kind.RECENT;
