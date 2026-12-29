@@ -30,6 +30,12 @@ This file holds only what is particular to this repository.
 - `demo/` starts the widget with made-up photos and takes the screenshots: `demo/README.md`.
   Internal, never in the package or in a text for users.
 
+## QA rounds
+
+- `scripts/qa-session.sh` runs a real Plasma desktop unseen, for testing persons (skill
+  `qa-personas`): `planung/PERSONAS.md`, `planung/QA.md`, reports in `planung/qa/`. Internal, too.
+- `tests/test_qa.py` starts such a session; it is skipped where Plasma is missing, as in CI.
+
 ## Repository (this project)
 
 - CI runs on the GitHub mirror (`.github/workflows/ci.yml`) and reports back to Gitea as the
