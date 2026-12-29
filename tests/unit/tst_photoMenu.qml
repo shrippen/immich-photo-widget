@@ -29,11 +29,11 @@ ActionCase {
         s.actions.hide();
         tryCompare(s.view, "shownId", "other-album");
         compare(entries(menu), ["View large", "Add to favorites", "Don't show this photo again",
-                                "Show hidden photos again",
+                                "Hidden photos…",
                                 "Choose photos…"]);
         s.actions.hide();
         tryCompare(s.view, "shownId", "");
-        compare(entries(menu), ["Show hidden photos again", "Choose photos…"]);
+        compare(entries(menu), ["Hidden photos…", "Choose photos…"]);
     }
 
     function trigger(menu, text) {

@@ -183,10 +183,24 @@ Item {
         widgetId: photos.widgetId
     }
 
+    HiddenWindow {
+        id: hiddenWindow
+        objectName: "hiddenWindow"
+        actions: photos.actions
+        feed: photoState.feed
+    }
+
+    Connections {
+        target: photos.actions
+        function onHiddenRequested() {
+            hiddenWindow.open(photos);
+        }
+    }
+
     RestWatch {
         id: restWatch
         settings: photos.settings
-        // The wallpaper opens no window of its own.
+        // The wallpaper opens no window that covers it.
         ownWindow: QtObject {
             readonly property bool active: false
         }

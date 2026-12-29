@@ -89,8 +89,17 @@ PlasmoidItem {
         widgetState: photoState
     }
 
+    HiddenWindow {
+        id: hiddenWindow
+        actions: photoActions
+        feed: photoState.feed
+    }
+
     Connections {
         target: photoActions
+        function onHiddenRequested() {
+            hiddenWindow.open(root);
+        }
         // Here and nowhere else: a panel widget has no full view until it is opened.
         function onSettingsRequested() {
             Plasmoid.internalAction("configure").trigger();

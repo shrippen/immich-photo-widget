@@ -501,8 +501,8 @@ function _readStream(source, stream, callback) {
             callback(err, null);
             return;
         }
-        // Only a shared album has news; its own list, where there is one, tells them.
         stream.album = album.name;
+        // Only a shared album has news; its own list, where there is one, tells them.
         stream.shared = album.shared ? { id: albumId, name: album.name, photos: album.photos } : null;
         const photos = album.photos;
         if (photos === null) {

@@ -414,6 +414,18 @@ msgstr "Deze foto niet meer tonen"
 msgid "Show hidden photos again"
 msgstr "Verborgen foto's weer tonen"
 
+msgid "Hidden photos"
+msgstr "Verborgen foto's"
+
+msgid "Hidden photos…"
+msgstr "Verborgen foto's…"
+
+msgid "Tick the photos you want to see again."
+msgstr "Vink de foto's aan die je weer wilt zien."
+
+msgid "Show all again"
+msgstr "Alles weer tonen"
+
 msgid "Choose photos…"
 msgstr "Foto's kiezen…"
 

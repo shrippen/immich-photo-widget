@@ -414,6 +414,18 @@ msgstr "Visa inte det här fotot igen"
 msgid "Show hidden photos again"
 msgstr "Visa dolda foton igen"
 
+msgid "Hidden photos"
+msgstr "Dolda foton"
+
+msgid "Hidden photos…"
+msgstr "Dolda foton…"
+
+msgid "Tick the photos you want to see again."
+msgstr "Markera fotona som du vill se igen."
+
+msgid "Show all again"
+msgstr "Visa alla igen"
+
 msgid "Choose photos…"
 msgstr "Välj foton…"
 

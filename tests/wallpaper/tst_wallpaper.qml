@@ -121,7 +121,7 @@ TestCase {
         verify(!w.view.loading);
         compare(notice(w), "");
         verify(action(w, "Next photo").visible);
-        verify(!action(w, "Show hidden photos again").visible);
+        verify(!action(w, "Hidden photos…").visible);
         verify(!action(w, "Check again").visible);
     }
 
@@ -166,10 +166,17 @@ TestCase {
         action(w, "Don't show this photo again").trigger();
         compare(w.settings.hiddenPhotos.length, 1);
         compare(w.settings.written, 1);
-        verify(action(w, "Show hidden photos again").visible);
+        const id = w.settings.hiddenPhotos[0];
+        verify(action(w, "Hidden photos…").visible);
 
-        action(w, "Show hidden photos again").trigger();
+        action(w, "Hidden photos…").trigger();
+        const window = findChild(w.view, "hiddenWindow");
+        verify(window.visible);
+        const tile = function() { return findChild(findChild(window, "content").item, "hidden-" + id); };
+        tryVerify(function() { return tile() !== null; });
+        tile().clicked();
         compare(w.settings.hiddenPhotos.length, 0);
+        window.close();
         compare(w.settings.written, 2);
     }
 
@@ -638,7 +645,7 @@ TestCase {
             return w.view._actions.photoId !== "" && w.view._actions.photoId !== "shared-0045";
         });
 
-        action(w, "Show hidden photos again").trigger();
+        w.view._actions.showHidden();
         compare(w.settings.hiddenPhotos.length, 0);
         verify(action(w, "Don't show this photo again").visible);
     }

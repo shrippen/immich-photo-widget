@@ -700,6 +700,7 @@ QtObject {
         }
         // Unchanged: keep the list, a shuffled one would only change its order.
         if (_idList(batch) === _idList(_all)) {
+            _nameAlbums(batch);
             return;
         }
         if (!current) {
@@ -708,6 +709,14 @@ QtObject {
         }
         const front = current.map(function(p) { return p.id; });
         _all = current.concat(batch.filter(function(p) { return !front.includes(p.id); }));
+    }
+
+    // The same photos, but an album may have another name by now.
+    function _nameAlbums(batch) {
+        const names = new Map(batch.map(function(p) { return [p.id, p.album]; }));
+        if (_all.some(function(p) { return p.album !== names.get(p.id); })) {
+            _all = _all.map(function(p) { return Object.assign({}, p, { album: names.get(p.id) }); });
+        }
     }
 
     // front: the ids on screen, which lead the round, see reachedEnd
