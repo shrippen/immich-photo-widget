@@ -20,7 +20,7 @@ WallpaperItem {
     readonly property var _photos: photos.item
     readonly property var _actions: _photos ? _photos.actions : null
     readonly property bool _hasPhoto: _photos !== null && _photos.hasPhoto
-    readonly property bool _isPair: _actions !== null && _actions.isPair
+    readonly property bool _isPair: _photos !== null && _photos.aim.isPair
     // Said over the photo, too.
     readonly property bool _mustTell: _photos !== null && _photos.needsSettings
     // The splash screen of the login waits for the first photo, but not for long.
@@ -34,40 +34,48 @@ WallpaperItem {
             text: i18n("Next photo")
             icon.name: "media-skip-forward"
             visible: root._actions !== null && root._actions.canBrowse
-            onTriggered: root._actions.next()
+            onTriggered: root._photos.aim.act(root._actions.next)
         },
         PlasmaCore.Action {
             text: i18n("Don't show this photo again")
             icon.name: "view-hidden"
             visible: root._actions !== null && root._actions.hasPhoto && !root._isPair
-            onTriggered: root._actions.hide()
+            onTriggered: root._photos.aim.act(root._actions.hide)
         },
         // With two side by side, "this photo" would not say which one.
         PlasmaCore.Action {
             text: i18n("Don't show the left photo again")
             icon.name: "view-hidden"
             visible: root._isPair
-            onTriggered: root._actions.hide(root._actions.photoId)
+            onTriggered: root._photos.aim.act(root._actions.hide)
         },
         PlasmaCore.Action {
             text: i18n("Don't show the right photo again")
             icon.name: "view-hidden"
             visible: root._isPair
-            onTriggered: root._actions.hide(root._actions.partnerId)
+            onTriggered: root._photos.aim.act(function(left, right) { root._actions.hide(right); })
         },
         PlasmaCore.Action {
             text: i18n("Show hidden photos again")
             icon.name: "view-visible"
             visible: root._actions !== null && root._actions.hasHidden
-            onTriggered: root._actions.showHidden()
+            onTriggered: root._photos.aim.act(root._actions.showHidden)
         },
         PlasmaCore.Action {
             text: i18n("Check again")
             icon.name: "view-refresh"
             visible: root._photos !== null && root._photos.isStuck
-            onTriggered: root._photos.retry()
+            onTriggered: root._photos.aim.act(root._photos.retry)
         }
     ]
+
+    // The menu is the desktop's, and only the desktop tells: the Plasmoid of a wallpaper does not.
+    Connections {
+        target: root.parent?.plasmoid ?? null
+        function onContextualActionsAboutToShow() {
+            root._photos?.aim.open();
+        }
+    }
 
     Timer {
         interval: root._splashWait

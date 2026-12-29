@@ -5,104 +5,10 @@ import "../../contents/ui/ErrorKinds.js" as Errors
 import "../../contents/ui/DailyStore.js" as Store
 import "../../contents/ui/ImmichApi.js" as API
 
-// Pause, the bar, the menu, favorites and hidden photos.
-TestCase {
+// Pause, the bar, favorites and hidden photos.
+ActionCase {
     id: test
     name: "PhotoActions"
-    when: windowShown
-    width: 300
-    height: 200
-    visible: true
-
-    readonly property string run: String(Date.now())
-
-    // As Plasmoid.configuration.
-    Component {
-        id: configs
-        QtObject {
-            property var hiddenPhotos: []
-            property bool showDateAndPlace: false
-            property bool showPeople: false
-        }
-    }
-    Component { id: feeds; PhotoFeed {} }
-    Component { id: fakeFeeds; FakeFeed {} }
-    Component { id: slideshows; SlideshowView { anchors.fill: parent; intervalSeconds: 3600 } }
-    Component { id: dailies; DailyPhotoView { anchors.fill: parent } }
-    Component { id: actionSets; PhotoActions {} }
-    Component { id: menus; PhotoMenu {} }
-    Component { id: overlays; PhotoControls { anchors.fill: parent } }
-    Component { id: spies; SignalSpy {} }
-    Component { id: layers; PhotoOverlay {} }
-
-    function i18n(text) {
-        const args = Array.from(arguments).slice(1);
-        return (text).replace(/%(\d)/g, function(all, n) { return args[n - 1]; });
-    }
-
-    function i18np(one, many, count) {
-        return (count === 1 ? one : many).replace("%1", count);
-    }
-
-    // Goes first: what it looks at must still be there.
-    property Item overlay: null
-
-    function cleanup() {
-        if (overlay) {
-            overlay.destroy();
-            wait(0);
-        }
-        change("");
-    }
-
-    function change(query) {
-        const xhr = new XMLHttpRequest();
-        xhr.open("GET", "http://127.0.0.1:18283/v4/api/change?" + query, false);
-        xhr.send();
-    }
-
-    // A widget with a slideshow over these photos.
-    function start(ids) {
-        const feed = createTemporaryObject(fakeFeeds, test);
-        const settings = createTemporaryObject(configs, test);
-        feed.hidden = Qt.binding(function() { return settings.hiddenPhotos; });
-        const all = ids.map(function(id) { return { id: id }; });
-        feed.photos = Qt.binding(function() {
-            return all.filter(function(p) { return !settings.hiddenPhotos.includes(p.id); });
-        });
-        const view = createTemporaryObject(slideshows, test, { feed: feed });
-        return { feed: feed, view: view, settings: settings };
-    }
-
-    // The same with the real feed against the fake server.
-    function connectTo(version, extra, viewType, hidden) {
-        const settings = createTemporaryObject(configs, test, { hiddenPhotos: hidden || [] });
-        const feed = createTemporaryObject(feeds, test, Object.assign({
-            serverUrl: "http://127.0.0.1:18283/" + version, apiKey: "key"
-        }, extra || {}));
-        feed.hidden = Qt.binding(function() { return settings.hiddenPhotos; });
-        const view = createTemporaryObject(viewType || slideshows, test, viewType === dailies
-            ? { feed: feed, widgetId: run + version + Math.random(), sourceId: feed.chosenSource }
-            : { feed: feed });
-        const actions = createTemporaryObject(actionSets, test,
-                                              { feed: feed, settings: settings, view: view });
-        const notices = createTemporaryObject(spies, test, { target: actions, signalName: "noticed" });
-        return { feed: feed, view: view, settings: settings, actions: actions, notices: notices };
-    }
-
-    function ids(feed) {
-        return feed.photos.map(function(p) { return p.id; });
-    }
-
-    // What the server says about a photo.
-    function serverMark(version, id) {
-        let answer;
-        API.readFavorite("http://127.0.0.1:18283/" + version, "key", id, function(err, mark) {
-            answer = mark;
-        });
-        tryVerify(function() { return answer !== undefined; });
-        return answer;
-    }
 
     function test_pauseHolds() {
         const s = start(["one", "two", "three"]);
@@ -309,50 +215,6 @@ TestCase {
                                            { feed: feed, widgetId: run + "stored", sourceId: "recent" });
         tryCompare(view, "shownId", "a2");
         compare(feed.asked, ["a2"]);
-    }
-
-    function entries(menu) {
-        const out = [];
-        for (let i = 0; i < menu.entries.length; i++) {
-            const entry = menu.entries[i];
-            if (entry.visible && !entry.isSeparator) {
-                out.push(entry.text);
-            }
-        }
-        return out;
-    }
-
-    function test_menu() {
-        const s = connectTo("v4");
-        const menu = createTemporaryObject(menus, test, { actions: s.actions });
-        tryCompare(s.view, "shownId", "own");
-        compare(entries(menu), ["View large", "Next photo", "Pause", "Add to favorites", "Don't show this photo again",
-                                "Choose photos…"]);
-        s.actions.togglePause();
-        compare(entries(menu)[2], "Resume");
-        s.actions.hide();
-        tryCompare(s.view, "shownId", "other-album");
-        compare(entries(menu), ["View large", "Add to favorites", "Don't show this photo again",
-                                "Show hidden photos again",
-                                "Choose photos…"]);
-        s.actions.hide();
-        tryCompare(s.view, "shownId", "");
-        compare(entries(menu), ["Show hidden photos again", "Choose photos…"]);
-    }
-
-    function test_menuFavorite() {
-        const s = connectTo("v4", { kind: "favorites" });
-        const menu = createTemporaryObject(menus, test, { actions: s.actions });
-        tryVerify(function() { return s.view.shownId !== ""; });
-        compare(entries(menu)[3], "Remove from favorites");
-    }
-
-    function test_menuDaily() {
-        const s = connectTo("v4", {}, dailies);
-        const menu = createTemporaryObject(menus, test, { actions: s.actions });
-        tryVerify(function() { return s.view.shownId !== ""; });
-        compare(entries(menu), ["View large", "Add to favorites", "Don't show this photo again",
-                                "Choose photos…"]);
     }
 
     function shownButtons(overlay) {

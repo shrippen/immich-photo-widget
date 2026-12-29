@@ -66,6 +66,13 @@ QtObject {
         view.togglePause();
     }
 
+    // The slideshow gives the photo its whole time again.
+    function stay() {
+        if (canBrowse) {
+            view.stay();
+        }
+    }
+
     // Jumps to this photo of the slideshow.
     function show(id) {
         view.showPhoto(id);
@@ -76,8 +83,9 @@ QtObject {
         largeRequested(id || photoId);
     }
 
-    function toggleFavorite() {
-        feed.toggleFavorite(photoId, function(err) {
+    // id: without it the first on screen
+    function toggleFavorite(id) {
+        feed.toggleFavorite(id || photoId, function(err) {
             if (err) {
                 actions.noticed(actions._refusal(err.kind));
             }
