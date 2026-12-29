@@ -92,6 +92,51 @@ LargeCase {
         compare(s.settings.hiddenPhotos, []);
     }
 
+    // The server is away as it opens: said so, and the pictures come once it is back.
+    function test_away_data() {
+        return [{ tag: "server", fail: "503", says: "The photo server does not answer. The photos come back by themselves." },
+                { tag: "key", fail: "401", says: "The photo server does not accept the API key. Please connect again in the settings." }];
+    }
+
+    function test_away(data) {
+        const s = hidden(["favorite-0001", "own"]);
+        change("fail=" + data.fail);
+        const page = openPage(s);
+        const says = findChild(page, "problem");
+        tryVerify(function() { return says.visible; });
+        compare(says.text, data.says);
+        compare(tile(page, "own").name, "Photo");
+
+        change("");
+        page.askEvery = 50;
+        tryVerify(function() { return tile(page, "own")._uri.startsWith("data:image/"); });
+        tryVerify(function() { return tile(page, "own").name.startsWith("Hamburg"); });
+        tryVerify(function() { return !says.visible; });
+    }
+
+    // The feed has seen that the server is back: no waiting for the next try.
+    function test_backAtOnce() {
+        const s = hidden(["own"]);
+        change("fail=503");
+        const page = openPage(s);
+        tryVerify(function() { return findChild(page, "problem").visible; });
+        change("");
+        s.feed.photoDue();
+        tryVerify(function() { return tile(page, "own")._uri !== "" && tile(page, "own").name !== "Photo"; });
+    }
+
+    // One hidden in the widget while the window is open comes in front.
+    function test_hiddenMeanwhile() {
+        const s = hidden(["favorite-0001"]);
+        const page = openPage(s);
+        s.actions.conceal("favorite-0002");
+        compare(page._ids, ["favorite-0002", "favorite-0001"]);
+        tryVerify(function() { return tile(page, "favorite-0002") !== null; });
+        findChild(page, "revealAll").clicked();
+        compare(s.settings.hiddenPhotos, []);
+        compare(page._ids.length, 2);
+    }
+
     function test_window() {
         const s = hidden(["favorite-0001"]);
         const window = createTemporaryObject(windows, test, { actions: s.actions, feed: s.feed });
