@@ -48,7 +48,8 @@ next photo or to hide one, of two the left or the right. If a widget (0.2.0 or l
 step offers **Same photos as in the widget**: server, key and photos in one go. Photos hidden in the
 widget are not hidden here. The lock screen shows no photos.
 
-Install the `.zip` of the [release](https://github.com/shrippen/immich-photo-widget/releases) with
+Install it under **Desktop and Wallpaper → Get New Plugins** ([KDE Store](https://store.kde.org/p/2385736)),
+or the `.zip` of the [release](https://github.com/shrippen/immich-photo-widget/releases) with
 `kpackagetool6 --type Plasma/Wallpaper --install <file>`, or build it with
 `scripts/package-wallpaper.py`.
 

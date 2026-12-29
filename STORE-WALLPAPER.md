@@ -1,6 +1,6 @@
 # KDE Store entry of the wallpaper
 
-Entry: not yet made, the owner creates it; category **Plasma Wallpaper Plugins** (Plasma 6
+Entry: https://store.kde.org/p/2385736, category **Plasma 6 Wallpaper Plugins** (Plasma 6
 Extensions). The file is the `.zip` of the GitHub release, never a local build. The changelog is the
 English part of `CHANGELOG.md`.
 
