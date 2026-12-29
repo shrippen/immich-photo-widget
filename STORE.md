@@ -38,7 +38,7 @@ the `.plasmoid` of the GitHub release, never a local build. The changelog is the
 > - Works by keyboard; named for screen readers
 > - The API key is kept in KWallet, never in a file
 >
-> The same photos as your wallpaper: Immich Photo Wallpaper, a package of its own.
+> The same photos as your wallpaper: Immich Photo Wallpaper, https://store.kde.org/p/2385736
 >
 > In Chinese, Dutch, English, Finnish, French, German, Italian, Japanese, Norwegian, Polish,
 > Portuguese (Brazil), Russian, Spanish, Swedish and Ukrainian.

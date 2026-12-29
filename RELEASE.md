@@ -20,7 +20,7 @@ release in words, because it publishes.
    create vX.Y.Z --repo shrippen/immich-photo-widget --title "Immich Photo Widget X.Y.Z"
    --notes-file notes.md --no-input`.
 8. KDE Store (https://store.kde.org/p/2385226): the owner uploads the `.plasmoid` of the GitHub release; texts: `STORE.md`.
-   The wallpaper has its own entry: the owner uploads the `.zip`; texts: `STORE-WALLPAPER.md`.
+   The wallpaper has its own entry (https://store.kde.org/p/2385736): the owner uploads the `.zip`; texts: `STORE-WALLPAPER.md`.
 
 9. Landing page (`docs/index.html`): a new entry at the top of `#changes`, in both languages,
    and the version in the footer and in the terminal command. Then the overview, repo `shrippen.github.io`:
